@@ -31,9 +31,9 @@ figure, or a form the result must not take, it finds the scenario of
 `frame/design.md` *User scenarios & acceptance* or the `Verified by` cell
 of `frame/plan.md` *Phases* that holds that same instance, figure or form,
 and proposes one where the frame holds only the mechanism that should
-produce it. Where the item's *Why this way* gives it fewer rounds than the
-default of three, it also reads the route against `## Removes` as the
-paragraph of `skills/implement/agentic-route.md` *Under agentic* opening
+produce it. Where the item's *Why this way* routes it `straight to the PR`,
+it also reads the route against `## Removes` as the paragraph of
+`skills/implement/agentic-route.md` *Under agentic* opening
 **A route is raised when the work outgrows it** states, and that reading
 is no proposal to the framer.
 Each reading goes to the framer in one message, as a proposal with its

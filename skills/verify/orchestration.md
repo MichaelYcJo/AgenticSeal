@@ -24,8 +24,7 @@ command, which is no part of this gate; nothing else broad runs, and the hand-ba
 `unverified`, and that label is what keeps the narrow scope honest.
 `skills/verify/SKILL.md` *Scope: cheap and often, broad and once* holds the
 reason: a run taken before the rounds is spent by the first finding. Findings
-are the expected case rather than the exception: the review chain runs three
-finding rounds by default (`docs/running/the-run.md` *The run*).
+are the expected case rather than the exception.
 
 **A record shows that the build and any review rounds have ended.** Which
 record, for a work item with rounds and for one with none, is stated by

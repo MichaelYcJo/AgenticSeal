@@ -300,66 +300,68 @@ other design the orchestrator asks for no drawing. A drawing committed
 after a `cleared` verdict lapses the inspection, since `user-flow.md` is no
 closing record (`docs/forms/the-inspection.md` *The inspection*).
 
-**The orchestrator ends the rounds when they stop paying.** Which rounds
-count, the finding round at which the weighing is owed, by default and for a
-work item routed for one review, which is no cap, and where the count starts
-again are `docs/running/the-run.md` *The run*'s. At that point, and at any
-round where a signal below shows, the
-orchestrator weighs what the next round can catch against what it costs:
+**A `should` is deferred unless its fix is small, and no round stands only
+to read a `should`'s fix.** A `must` gets its fix pass, and its verifying
+round unless the row *No fix that no round reads* of `skills/core/SKILL.md`
+*Judgment is not licence to skip a party* gives that pass to the inspector.
+Every other finding takes a home that costs no round, or a fix that the
+same row gives to the inspector. This paragraph is the one statement of
+that rule, and each other text cites it.
+
+- **The default.** Before any fix of a round, the orchestrator appends to
+  each open `should` its close block, the `verdict:` reading `deferred
+  #<N>` and the `answer:` saying why, at rung 2 or rung 3 of the homes
+  `docs/running/the-run.md` *The run* gives. At rung 3, the `should`
+  findings one round defers go to one new `from-review` issue for that
+  round, each finding a numbered item of it, and each close names that
+  issue; several closes may name one issue. Rung 3 as an
+  `agentory/follow-up.md` row holds only where a round is still to come
+  after the row's commit or the core's row gives that commit to the
+  inspector, since its commit after the last round otherwise costs a round
+  (`skills/implement/before-the-preflight.md` *Orchestrator: drain the rows
+  before the broad run, and keep the records*).
+- **The exception.** A `should` whose fix the orchestrator judges small,
+  before the fix, is fixed: a fix that touches the work item's records
+  alone, or one that holds the three clauses of
+  `skills/implement/orchestration.md` *A small change*, the counted clause
+  judged on the finding's paste-ready fix.
+- **A round with no open `must`.** No round follows, so the fix is the
+  orchestrator's (the paragraph opening **Two commits after the build are
+  the orchestrator's**). It commits a fix only where the commits after the
+  round's `target:` stay small by count with it. A `should` whose fix would
+  pass the bound is closed `deferred #<N>`, and its edit is undone before
+  any commit. After the commit, `lib/small_change.py` reads the count
+  through the check, and the inspector confirms each close.
+- **A round with an open `must`.** A `should` judged small rides in the
+  `must`'s fix pass, and the verifying round that pass owes reads it. Every
+  other `should` is deferred.
+- **A misjudged fix.** Where the check still owes a verifying round after
+  a `should`'s fix, the round runs.
+- **A regression or a reopened finding.** A `should` that carries a
+  `regression:` or a `reopens:` line takes the same rule. Only a `must`
+  takes a route of *A regression is routed by comparing the fix with the
+  frame* below.
+- **Past a chain's third finding.** The paragraph opening **A chain of
+  findings that reaches its third finding stops the fixes** holds, and gives
+  no fix.
+
+The default is a step before any fix, and the close blocks of that step
+reach the branch together at the next point, the commit before the
+preflight, as the paragraph opening **The
+orchestrator commits its records at the points** of
+`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket* states. A repair that the inspector's withheld verdict asks for is
+no finding and takes no close, so this rule does not reach it. A round
+reads that repair unless the core's row gives it to the inspector.
+
+**The signals that a run is not converging** are what *A regression is
+routed by comparing the fix with the frame* below and the paragraph opening
+**Where the signal is one mechanism** read, and no count of rounds weighs
+them:
 
 | | What |
 |---|---|
-| The signals that the run is not converging | a round finds as many findings as the one before it, or more; a finding carries a `regression:` line; a finding carries a `recurs:` line; one kind of finding returns with a new instance, each fix pass having fixed the coordinate it was handed; a fix adds a mechanism, a check, a mark or a grammar rule, in place of removing a cause; a chain of findings joined by `reopens:` or `recurs:` lines reaches its third finding, which stops the fixes with no weighing (*A chain of findings that reaches its third finding stops the fixes* below) |
-| What the next round can catch | what the diff of the last fixes can break, because that diff is the round's target (the *Target* row above), and a sentence of a record a later step acts on that the fixes made false. A fix that changes no assertion, such as a test's comment or its name, can be caught out only on its own wording |
-| What going on costs | a round close to a finding round's price, since the frame, the inherited records and the probes set it |
-| What stopping costs | each open finding a home somebody acts on, by the homes *The run* gives, and a defect the release ships where the home is nobody's |
-
-A fix that changes no assertion owes no round of its own where another fix
-already owes one: it rides in that fix pass, and that pass's verifying
-round reads it. This weighs what a round costs and changes no invariant.
-
-The verifying round a regression's fix pass is owed whatever the count, and
-the row of `frame/plan.md` *Judgments of the run* that each decision to go
-on or to stop takes, are *The run*'s too. That round is not owed where the
-row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
-licence to skip a party* gives the pass to the inspector. When the
-orchestrator stops, every finding still open takes a home: the orchestrator
-appends its close block, its `verdict:` reading `deferred <home>` and its
-`answer:` saying why the run stopped there, and the close blocks of that
-step reach the branch together at the next point, the commit before the
-preflight, as the paragraph opening **The orchestrator commits its records at
-the points** of `skills/implement/orchestration.md` *Orchestrator: the order
-inside a ticket* states.
-
-**A row that judges the run excessive binds every row after it.** Its
-grounds name what the next round could catch and what it would cost. From
-that row on, a `must` gets its fix pass, and its verifying round unless the
-core's row gives that pass to the inspector. Every
-other finding takes a home that costs no round: rung 2, 3 or 4 of the homes
-*The run* gives, where the orchestrator appends its close block reading
-`deferred <home>` and spawns no fix pass for it, or a fix that the row *No
-fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence
-to skip a party* gives to the inspector. Rung 3 is such a home as a new issue,
-and as an `agentory/follow-up.md` row only where a round is still to come after
-the row's commit or the core's row gives that commit to the inspector, since
-its commit after the last round otherwise costs a round
-(`skills/implement/before-the-preflight.md` *Orchestrator: drain the rows before
-the broad run, and keep the records*). A later row spends no round on
-a finding that is not a `must`, whatever document it cites. The first row
-of `skills/implement/before-the-preflight.md` *Orchestrator: drain the rows before
-the broad run, and keep the records* and rung 1 of *The run*'s homes are
-among those documents, because the stop row has already weighed that fix
-against the round it costs. A finding with a `regression:` line is no
-exception: from the stop row on, the orchestrator routes a `must` alone by
-*A regression is routed by comparing the fix with the frame* below, and
-every other regression takes a home that costs no round, as every other
-finding does, never a fix pass and never the framer, whose redesign would
-end the stop.
-Only a design change ends the stop, and the count starts again at the
-first finding round that reviews the new design. A repair that the
-inspector's withheld verdict asks for is no finding and takes no row, so the
-stop does not reach it. A round reads that repair unless the core's row
-gives it to the inspector.
+| The signals that the run is not converging | a round finds as many findings as the one before it, or more; a finding carries a `regression:` line; a finding carries a `recurs:` line; one kind of finding returns with a new instance, each fix pass having fixed the coordinate it was handed; a fix adds a mechanism, a check, a mark or a grammar rule, in place of removing a cause; a chain of findings joined by `reopens:` or `recurs:` lines reaches its third finding, which stops the fixes (*A chain of findings that reaches its third finding stops the fixes* below) |
 
 **A chain of findings that reaches its third finding stops the fixes, and the
 orchestrator weighs nothing to stop them.** A finding joins the finding its
@@ -391,13 +393,12 @@ that round is closed, the orchestrator writes the stop row in
 `frame/plan.md` *Judgments of the run*: its `Judgment` cell opens with
 `Which chain of findings stops the fixes:` and holds the chain's third
 finding as `` `round-<N>#<n>` ``, and its grounds name the chain's
-findings. The paragraph opening **A row that judges the run excessive binds
-every row after it** binds every later row. From that round on, an open
+findings. From that round on, an open
 `must` gets its fix pass, and its verifying round unless the core's row
 gives that pass to the inspector. The orchestrator closes every other open
 finding, a `should` by the form, with `deferred #<N>`, where `#<N>` is an
 issue that owns the ground or a new one: rung 2 or rung 3 of the homes *The
-run* gives, never rung 4 and never a fix. The stop binds a fix whoever makes
+run* gives, never a fix. The stop binds a fix whoever makes
 it: a fix pass the orchestrator obtains, one it makes itself, and an edit it
 makes outside a fix pass, and the fix that the row *No fix that no round
 reads* of `skills/core/SKILL.md` gives to the inspector is no exception.
@@ -442,22 +443,24 @@ this paragraph weighs a mechanism's edges.
 The run does not end on the condition that a round found nothing, since no
 number of rounds is sure to meet it. A verifying round that raises a
 `should` finding the crafter closes `rejected`, with its grounds, has
-opened nothing needing a fix, and it does not count.
+opened nothing needing a fix.
 Its record is still not the last one: the check refuses a `rejected`
 finding in the last record, and a `fixed` one that the row *No fix that no
 round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a
 party* gives to a round, so one more verifying round
 reads that answer alone, and answers it as `skills/code-review/SKILL.md`
 *Earlier rounds* states. A finding of that round that carries a `reopens:`
-line gets its fix pass, and one more verifying round unless the core's row
-gives that pass to the inspector; a round carrying a
-`regression:` line is routed as the section below says, and where the work
-item returns to its framer the run goes on with the redesign. The run ends
+line takes the rule of the paragraph opening **A `should` is deferred unless
+its fix is small**, by its severity: a `must` gets its fix pass, and one more
+verifying round unless the core's row gives that pass to the inspector; a
+round carrying a `regression:` line is routed as the section below says,
+and where the work item returns to its framer the run goes on with the
+redesign. The run ends
 only on a round whose record holds no finding without a close block, no
 `rejected` one, and no `fixed` one the core's row gives to a round, and
 whose `target:` commit is HEAD, or is followed only by commits the core's
-row gives to the inspector (a verifying round, or the round the
-orchestrator stopped at, whose open findings took their homes), since the
+row gives to the inspector (a verifying round, or the round whose open
+findings took their homes), since the
 check refuses a ready pull request whose last record fails one of those
 conditions. A fix committed after that round that the core's row gives to
 a round, a leftover whose home is the diff among them, is followed by one
@@ -470,9 +473,9 @@ the round that found it.** A finding's `regression:` line routes nothing
 by itself. Its grounds hold one sentence comparing the fix with the frame,
 as `skills/code-review/SKILL.md` *Earlier rounds* states, and the
 orchestrator routes the round on that sentence (`docs/running/the-run.md`
-*The run*). Once a row has judged the run excessive, only a `must` takes a
-route below, and any other regression takes a home by the paragraph
-opening **A row that judges the run excessive binds every row after it**:
+*The run*). Only a `must` takes a route below, and any other regression takes
+the rule of the paragraph opening **A `should` is deferred unless its fix
+is small**:
 
 | The sentence says | The route |
 |---|---|
