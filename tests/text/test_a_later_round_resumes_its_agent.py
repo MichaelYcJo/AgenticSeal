@@ -237,3 +237,15 @@ def test_the_proofers_every_round_sentences_name_the_resumed_one_apart():
     )
     assert "가 정한 경우에 이어 받아" in flat("README.ko.md")
     assert "while that agent's context is small" not in flat("README.md")
+
+
+def test_the_agent_set_gives_the_reading_order_to_a_finding_round_and_breakage_to_every_round():
+    """Round 7 of #2082: the lead of `docs/running/the-agent-set.md` that
+    narrows the reading order to a finding round keeps every round's breakage
+    at the seams its diff touches. Seen red with the lead's second clause
+    giving the breakage to a finding round alone."""
+    assert (
+        "A finding round reads the change against the issue and the code before it "
+        "opens the work item's frame, and every round aims its breakage at the seams "
+        "its diff touches." in flat("docs/running/the-agent-set.md")
+    )
