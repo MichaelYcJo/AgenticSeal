@@ -98,17 +98,17 @@ The work changes no flow a user follows: the steps it changes are the orchestrat
   file: docs/checks/the-pull-request-check.md
   section: What the check reads at the pull request
   from: **The broad run has one home, `trail/gate.md`, on either routing answer.**
-  to: **Where `agentory/config.json` holds `Test runner` at `local`, the broad run has one home, `trail/gate.md`, on either routing answer.**
+  to: **Where `agentory/config.json` names no check in `Test runner`, the broad run has one home, `trail/gate.md`, on either routing answer.**
 - add
   file: docs/checks/the-pull-request-check.md
   section: What the check reads at the pull request
-  to: **Where `agentory/config.json` names a check in `Test runner`, the broad gate arm reads no `trail/gate.md`.** The check the key names runs the broad gate on the pull request's head, in the same workflow run as this check or in a run beside it, so this check cannot read its result: `agentic pr-wait` and `agentic pr-merge` read it, and the base branch's ruleset holds a person's merge where it requires the check. The arm opens no gate record, refuses none that is absent or behind HEAD, and prints one notice naming the key and the check. A key that will not read is refused at `agentory/config.json`, since a key read as absent would ask a record the repository no longer writes. `lib/broad_gate_check.py` is the key's one reader.
+  to: **Where `agentory/config.json` names a check in `Test runner`, the broad gate arm reads no `trail/gate.md`.** The check the key names runs the broad gate on the pull request's head, in the same workflow run as this check or in a run beside it, so this check cannot read its result: `agentic pr-wait` and `agentic pr-merge` read it, and the base branch's ruleset holds a person's merge where it requires the check. The arm opens no gate record, refuses none that is absent or behind HEAD, and prints one notice naming the key and the check. A key that will not read is refused at `agentory/config.json`, since a key read as absent would ask a record the repository no longer writes. The value `local` is the key written out and reads as an absent key does. `lib/broad_gate_check.py` is the key's one reader.
     check: tests/skills/test_chain_check.py
 - change
   file: docs/running/what-a-script-gates.md
   section: The checks
   from: the `aicd` blocks of the round records, `trail/gate.md` and `inspection.md` through `lib/fields.py`
-  to: the `aicd` blocks of the round records, of `inspection.md` and, where `agentory/config.json` holds `Test runner` at `local` (`lib/broad_gate_check.py`), of `trail/gate.md`, through `lib/fields.py`
+  to: the `aicd` blocks of the round records, of `inspection.md` and, where `agentory/config.json` names no check in `Test runner` (`lib/broad_gate_check.py`), of `trail/gate.md`, through `lib/fields.py`
 - change
   file: docs/running/what-a-script-gates.md
   section: The checks
@@ -122,28 +122,28 @@ The work changes no flow a user follows: the steps it changes are the orchestrat
 - add
   file: docs/running/the-broad-gate.md
   section: The broad gate
-  to: **Where `agentory/config.json` names a check in `Test runner`, a CI check takes the broad gate, and the orchestrator takes no broad run.** The key names a check of the repository's pull request workflow that runs what the `Broad gate` key's command runs, and that check passing on the pull request's head is the broad gate's evidence. `agentic pr-wait` and `agentic pr-merge` read it there, and the base branch's ruleset holds a person's merge where it requires the check. So no `trail/gate.md` is written, the pull request check's broad gate arm asks for none, the inspector reads none, and a merge of the base owes no broad run, since the check runs again at the merge's push. A local run that records its timing beside a CI run of the same suite cost 17 of the inspector's 88 withhold grounds from `v0.60.0` to 2026-12-19 (#2064). A repository that declares no key keeps the recorded run the rest of this document states. `templates/setup/config.md` *Test runner* gives the key's form.
+  to: **Where `agentory/config.json` names a check in `Test runner`, a CI check takes the broad gate, and the orchestrator takes no broad run.** The key names a check of the repository's pull request workflow that runs what the `Broad gate` key's command runs, and that check passing on the pull request's head is the broad gate's evidence. `agentic pr-wait` and `agentic pr-merge` read it there, and the base branch's ruleset holds a person's merge where it requires the check. So no `trail/gate.md` is written, the pull request check's broad gate arm asks for none, the inspector reads none, and a merge of the base owes no broad run, since the check runs again at the merge's push. A local run that records its timing beside a CI run of the same suite cost 17 of the inspector's 88 withhold grounds from `v0.60.0` to 2026-12-19 (#2064). A repository whose key reads `local`, which an absent key reads as, keeps the recorded run the rest of this document states. `templates/setup/config.md` *Test runner* gives the key's form.
     check: tests/skills/test_chain_check.py tests/skills/test_pr_wait.py
 - change
   file: docs/forms/the-inspection.md
   section: The inspection
   from: It is spawned once the changelog fragment is written, beside the orchestrator's broad run, on both routing answers, and before the pull request body is written; before its verdict it waits for that run to end and reads the record the run writes to `trail/gate.md`, it runs nothing broad, and its order of work is `agents/inspector.md`'s. Where that run ends with no run recorded at the audited commit, the inspector writes no verdict: the gate's exit code has told the orchestrator, which answers the failure and spawns the inspector again beside the next run.
-  to: It is spawned once the changelog fragment is written, on both routing answers, and before the pull request body is written, it runs nothing broad, and its order of work is `agents/inspector.md`'s. Where `agentory/config.json` holds `Test runner` at `local`, it is spawned beside the orchestrator's broad run, and before its verdict it waits for that run to end and reads the record the run writes to `trail/gate.md`. Where that run ends with no run recorded at the audited commit, the inspector writes no verdict: the gate's exit code has told the orchestrator, which answers the failure and spawns the inspector again beside the next run. Where the key is declared, no run stands beside it and it reads no gate record, since the check the key names runs on the pull request's head after the verdict.
+  to: It is spawned once the changelog fragment is written, on both routing answers, and before the pull request body is written, it runs nothing broad, and its order of work is `agents/inspector.md`'s. Where `agentory/config.json` holds `Test runner` at `local`, or holds no such key, it is spawned beside the orchestrator's broad run, and before its verdict it waits for that run to end and reads the record the run writes to `trail/gate.md`. Where that run ends with no run recorded at the audited commit, the inspector writes no verdict: the gate's exit code has told the orchestrator, which answers the failure and spawns the inspector again beside the next run. Where the key names a check, no run stands beside it and it reads no gate record, since the check the key names runs on the pull request's head after the verdict.
 - change
   file: docs/running/the-review-and-parity-arms.md
   section: The declaration, and where the check went
   from: and the broad run's `trail/gate.md` and the inspector's `inspection.md` beside it
-  to: and, where `agentory/config.json` holds `Test runner` at `local`, the broad run's `trail/gate.md`, and the inspector's `inspection.md` beside it
+  to: and, where `agentory/config.json` holds `Test runner` at `local` or no such key, the broad run's `trail/gate.md`, and the inspector's `inspection.md` beside it
 - change
   file: docs/running/the-review-and-parity-arms.md
   section: The declaration, and where the check went
   from: `trail/gate.md` beside the work item's records, naming the one broad run the orchestrator took at a SHA the tree can see, and the inspector's `inspection.md` reading `cleared` at HEAD.
-  to: where `agentory/config.json` holds `Test runner` at `local`, `trail/gate.md` beside the work item's records, naming the one broad run the orchestrator took at a SHA the tree can see; and the inspector's `inspection.md` reading `cleared` at HEAD.
+  to: where `agentory/config.json` holds `Test runner` at `local` or no such key, `trail/gate.md` beside the work item's records, naming the one broad run the orchestrator took at a SHA the tree can see; and the inspector's `inspection.md` reading `cleared` at HEAD. A draft pull request prints instead of failing, and the declaration is printed either way
 - change
   file: docs/running/the-review-and-parity-arms.md
   section: The declaration, and where the check went
   from: **`straight to the PR` owes the broad run's `trail/gate.md` and the inspector's `inspection.md` and turns off the reviewer alone, and `Review` has two answers, not three.**
-  to: **`straight to the PR` owes the inspector's `inspection.md`, and the broad run's `trail/gate.md` where `Test runner` reads `local`, and turns off the reviewer alone, and `Review` has two answers, not three.**
+  to: **`straight to the PR` owes the inspector's `inspection.md`, and the broad run's `trail/gate.md` where `Test runner` reads `local` or is absent, and turns off the reviewer alone, and `Review` has two answers, not three.**
 - change
   file: docs/running/the-review-and-parity-arms.md
   section: The declaration, and where the check went
