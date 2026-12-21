@@ -34,6 +34,11 @@ step opens, of `frame/design.md`, `frame/grounding.md`, `frame/plan.md`,
 *Judgments of the run* as correcting any of them.
 ```
 
+```aicd
+verdict: fixed 8b888e3f8
+answer: The paragraph opening **The frame is what HEAD holds.** of `skills/implement/SKILL.md` now says each reader reads each frame file its step opens, of the five named kinds, as HEAD holds it, so it no longer sends the builder or the inspector to `frame/grounding.md`.
+```
+
 ### 2. The texts that say what `agentic path` reads still name `frame/design.md` alone
 
 ```aicd
@@ -66,6 +71,11 @@ PATH_FROM = (
 
 In `README.md:549` and the last cell of `docs/running/what-a-script-gates.md:118`, "a fold that changes no line of `frame/design.md`" becomes "a fold that changes no line of `frame/design.md` or `frame/grounding.md`". In `README.ko.md:538`, "`frame/design.md` 의 줄을 바꾸지 않는 접기" becomes "`frame/design.md` 나 `frame/grounding.md` 의 줄을 바꾸지 않는 접기". In `docs/running/what-a-script-gates.md:107`, "the commits that changed its `frame/design.md`" becomes "the commits that changed its `frame/design.md` or `frame/grounding.md`".
 
+```aicd
+verdict: fixed 8b888e3f8
+answer: The two README rows and the `agentic path` row of `docs/running/what-a-script-gates.md` say `frame/design.md` or `frame/grounding.md`, the `agentic pr-body` row names both files, and `PATH_FROM` of `pr_body.py` names `frame/grounding.md` with the other three, so each pull request body says it; the expected body of `tests/skills/test_pr_body.py` follows the constant. Searches run again at HEAD, outside `agentory/threads`: `git grep -n -o -F 'a fold that changes no line of `frame/design.md`'` prints README.md:549 and docs/running/what-a-script-gates.md:118, each now the start of the longer sentence naming both files; the other two searches print nothing. A further search for the sources of the path's history, `git grep -n -E "history of (its|the work item)|frame changed|changes? of the frame"` outside `agentory/threads`, `tests` and `docs/experiments`, printed only statements that name no file list (the docstrings of `lib/frame_parts.py`, `run_path.py`, `pr_body.py` and `docs/forms/the-inspection.md`), which stand. The search is a sample of the fact's words.
+```
+
 ### 3. The settle's dry run puts a work item with no `frame/design.md` last in its group and calls it unordered
 
 ```aicd
@@ -85,6 +95,11 @@ for the work item, the earliest of them, are one candidate. Leaving such a work 
 out of the groups, as before this change, is another. Whichever is chosen, the
 `unordered` line holds only for a pair whose dating commits git cannot order, and its
 words name what dated each work item.
+```
+
+```aicd
+verdict: fixed 8b888e3f8
+answer: Taken the choice the round names second in kind, ordering such an item by its merged commit as the others are: `changed_sections.py#order` dates a work item with no design by the first commit that adds any file inside its directory, from the same one `git log` it already reads, and sorts every item by that commit's place in the log, so such an item stands in merge order beside the others and is `unordered` only where git cannot order the two commits. An id no commit adds a file of still comes last with None. The words of `settle.py#UNORDERED`, the dry run's line, and `skills/settle/SKILL.md` name what dates an item. Case: `test_a_work_item_with_no_design_is_dated_by_the_first_file_it_added`, seen red with `agentic red --from 9558e2ca8` (`1 failed, 200 deselected`; `agentic red: red`), and `agentic mutate` over the two lines of the fix (the `anyfile` record and the sort key) printed `2 mutants, 2 red, 0 SURVIVED`. The paths of `order` that stand are held by the cases that passed before and after: an item with a design, a moved directory (`test_a_spec_moved_into_place_is_ordered_by_the_commit_that_moved_it`) and an id no commit adds (`test_a_work_item_no_commit_adds_is_marked_unordered`).
 ```
 
 ### 4. The last row of `## Rule changes` states a decision that `docs/running/what-a-script-gates.md` does not hold
@@ -121,6 +136,11 @@ Why it matters: the last sentence of the first *Changed* entry reads "Designs wr
 
 ```markdown
 Designs written in the operation form before this release pass the pull request's check and `agentic gate --preflight`, which read no line of them.
+```
+
+```aicd
+verdict: fixed 8b888e3f8
+answer: The last sentence of the first *Changed* entry of `changelog.md` now says designs in the operation form pass the pull request's check and `agentic gate --preflight`, which read no line of them.
 ```
 
 ### 6. Test docstrings and comments still state the grounding's old place and the operations' readers
@@ -178,6 +198,11 @@ tests/conftest.py:1593-1595
  -> "shared by `tests/skills/test_changed_sections.py` and `tests/skills/test_settle.py`."
 ```
 
+```aicd
+verdict: fixed 8b888e3f8
+answer: Each sentence the round listed is rewritten in the words the round gave, `tests/skills/test_rules.py` and a comment of `tests/text/test_settle_reads_before_it_removes.py` among the further ones found. The class was searched again at HEAD, outside `agentory/threads`: `git grep -n -E 'Grounding' -- ':!agentory/threads'` prints the template's title, fixtures of designs in the older form, the `frame/grounding.md` fixtures of `tests/skills/test_run_path.py`, `tests/skills/test_unstarted_job.py:3`, which cites G4 of an earlier work item's frame as it stood, and `tests/text/test_the_rules_have_one_owner.py:1581`, which says the section held what it held; each stands. `git grep -n -i -E 'operation|chain_check' -- tests`, filtered to the operation grammar, prints `tests/skills/test_passages.py:5` and `tests/text/test_settle_reads_before_it_removes.py:240`, both of which now say the reading is gone or what the document asked before #2069. The search is a sample, and it did not read each docstring of the test files.
+```
+
 ### 7. The root's README states that no record under `agentory/threads/` is written for a person, and then names four that are
 
 ```aicd
@@ -201,6 +226,11 @@ keep the form a person reads; outside them, no part of a record under
 states the rule, and `docs/layout/the-record-layout.md` *Each file is
 read in a context other than its writer's* lists each record's readers and the
 part each acts on.
+```
+
+```aicd
+verdict: fixed 8b888e3f8
+answer: The paragraph of `agentory/README.md` and of `templates/setup/agentory-README.md`, kept equal, now says that `pr.md`, each `pr.<lang>.md`, `changelog.md` and `user-flow.md` keep the form a person reads and that outside them no part of a record under `agentory/threads/` is written for a person, so the sentence `tests/behaviour/test_the_frame_is_cut_by_reader.py` pins stays and the exception stands inside it.
 ```
 
 ## Confirmations
