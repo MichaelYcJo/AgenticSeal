@@ -407,8 +407,8 @@ request.
     `the pull request checks`, the file the path names under the
     repository's top |
     refuses at exit 1, writing nothing, a coordinate that does not resolve,
-    a text an open row's Item cell already holds, a text or words holding a
-    line break or a path of this machine, a memo its reader refuses, and a
+    a text an open row's Item cell holds or that holds an open row's Item
+    cell, a text or words holding a line break or a path of this machine, a memo its reader refuses, and a
     row the reader does not return as written; writes the memo from
     `templates/records/sdd-gaps.md` where none stands | whether the row's
     kind is the item's: the inspector |
