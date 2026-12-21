@@ -56,6 +56,11 @@ before first, since its job is the answers, and then reads in the order
 below. Answer each finding the round
 ```
 
+```aicd
+verdict: fixed 1e5b84f11
+answer: Step 6, the rule opening **A round reads the records a later step acts on** and the rule opening **A verifying round answers the closed findings** of `agents/proofer.md` now say each record is read whole of a finding round and a verifying round run by a fresh proofer, and the resumed proofer's paragraph gives what a resumed one reads. `test_the_proofers_every_round_sentences_name_the_resumed_one_apart` pins the three clauses; `agentic red --from c76284747` printed `agentic red: red` with that case failing. Search: `git grep -n -i -E "starts? cold|each (record )?whole|records? whole|read(s)? (it |them |each )?whole|every round reads|each round reads|alike read|Two stages|(every|each) round (reaches|reads|starts)" -- agents skills docs README.md CONTRIBUTING.md` printed `skills/implement/agentic-route.md:119` ("Every round reads its work item's frame and the records a later step acts on", true of a resumed proofer from its context, so it stands), `docs/running/the-agent-set.md:343` (finding 2's class, fixed), the README sentence round 5 repaired, and unrelated parsers. It is a sample over an unbounded domain of wordings.
+```
+
 ### 2. A resumed proofer cannot reach its view of the code before it reads the framer's account, which the two stages require of every round
 
 ```aicd
@@ -87,6 +92,11 @@ no unit. Each changes what `skills/code-review/SKILL.md` *Two stages, in order*
 or `agents/proofer.md` says, and none is this round's to pick.
 ```
 
+```aicd
+verdict: fixed 1e5b84f11
+answer: Option (a), as the orchestrator decided it in `frame/design.md` *Scope* item 3. `skills/code-review/SKILL.md` *Two stages, in order* opens "A finding round reaches its view of the code before it reads the framer's account" and, where it gives the steps, says the order binds a finding round and that a verifying round run by a resumed proofer reads the fix diff with the frame in context. The same class stood in the policy root, `docs/running/the-agent-set.md` at the paragraph opening "A round reads the change against the issue and the code before it opens the work item's frame", which said every round; it now says "A finding round", and I added a row to the table of `## Rule changes` in `frame/design.md` for it, a frame line the builder does not write, named here for the orchestrator to read. The case above pins the new sentence in `skills/code-review/SKILL.md`. Search for any other sentence that says the order binds every round: the `git grep` of finding 1's close, plus `git grep -n -F -e "A round reaches its view" -e "A round reads the change against"`, printed only those two.
+```
+
 ### 3. The READMEs give a verifying round's resume one condition where the rule gives four
 
 ```aicd
@@ -109,6 +119,11 @@ and the resumed proofer reaches each verdict again at the new target. Each round
 회차는 그 회차가 답하는 기록을 쓴 proofer 를 `skills/code-review/orchestration.md`
 가 정한 경우에 이어 받아 돌리고, 이어 받은 proofer 는 새 대상에서 판정을 모두
 다시 내립니다. 회차마다
+```
+
+```aicd
+verdict: fixed 1e5b84f11
+answer: `README.md` now reads "in the cases `skills/code-review/orchestration.md` gives" and `README.ko.md` "`skills/code-review/orchestration.md` 가 정한 경우에", keeping the opening words the case `test_the_readme_says_a_verifying_round_resumes_its_proofer` pins, which still passes. The new case asserts the cite in both editions and the absence of "while that agent's context is small" in `README.md`; it failed against `c76284747`. `git grep -n -i "context is small\|맥락이 작은" -- README.md README.ko.md docs` printed nothing else after the fix.
 ```
 
 ## Confirmations
