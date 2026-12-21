@@ -45,10 +45,9 @@ comes first, then one field per line, indented two spaces:
   quotes, and who means to replace what that design's `to` writes, quotes
   that `to` as the `from`; where that design's build has written its `to`
   into the policy root, the `to` is the text the framer reads there.
-  Otherwise the settle names the two operations on a `same text:` line and
-  keeps what each `to` adds, as the build of the later design does where it
-  merges the release branch (`skills/implement/SKILL.md` *Document
-  layout*).
+  Otherwise the settling session keeps what each `to` adds, as the build of
+  the later design does where it merges the release branch
+  (`skills/implement/SKILL.md` *Document layout*).
 - A value continues on the lines below it indented four spaces, and lands
   with that indent removed. A code span closes on the line that opens it: a
   line that begins inside a span an earlier line opened is refused at its

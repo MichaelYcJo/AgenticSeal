@@ -50,14 +50,14 @@ agentic settle --apply
 agentic fold
 ```
 
-The first prints each group of released designs whose rule changes name one section, in
+The first prints each group of released work items whose commits changed one section, in
 merge order, and every open row of every released record. Before the first, the session
 running the settle asks the person whether any directory besides `agentory/` holds
 decisions to fold, and passes each one named to the first as `--from <dir>`. Where the
 first lists a document of one, the session proposes each document as promote or skip,
 and the person marks the rows in a second question, before the session's first edit.
 Between the first and the second, the session reads each group's section against its
-operations and the code, writes the section where it does not state the group's latest
+designs and the code, writes the section where it does not state the group's latest
 decision, writes each decision the person marked promote into its section, and closes
 each open row with what closed it, asking nobody about any of them. A named directory is
 read and never written (`docs/checks/the-fold.md` *The fold, and what tells it from a

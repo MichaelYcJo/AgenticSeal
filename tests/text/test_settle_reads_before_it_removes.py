@@ -190,21 +190,15 @@ def test_step_5_sends_the_session_to_the_section_for_the_released_routes():
     assert "`Seal-Routing: no work item`, and `git log --grep`" not in step, step
 
 
-def test_step_4_keeps_what_each_to_of_a_same_text_pair_adds():
-    """#1916, design *Scope* item 4 and *User scenarios* row *The settle
-    keeps what each `to` adds*. Step 4 of the settling session's procedure
-    reads the dry run's `same text:` line by its opening, says that an
-    operation it names restates nothing of the earlier one, and keeps what
-    each `to` adds, the code deciding where the two cannot both stand. The
-    settle after the release is the run on the real path. Seen red against
-    step 4 before #1916."""
+def test_step_4_keeps_what_each_design_of_a_group_adds():
+    """#1916 and #2069, design *Scope* item 9. Step 4 of the settling
+    session's procedure says that where two designs of a group quote one text
+    the section keeps what each adds, the code deciding where the two cannot
+    both stand. The settle after the release is the run on the real path."""
     procedure = flat(section(skill(), "## The settling session's procedure"))
     step = procedure.split(" 4. ")[1].split(" 5. ")[0]
-    # The line's opening, which `skills/settle/scripts/settle.py#SAME_TEXT`
-    # prints.
-    assert "`same text:` line" in step, step
-    assert "restates nothing of the earlier one" in step, step
-    assert "keeps what each `to` adds" in step, step
+    assert "Where two designs of a group quote one text" in step, step
+    assert "the section keeps what each adds" in step, step
     assert "where the two cannot both stand, the code decides" in step, step
 
 
@@ -254,9 +248,9 @@ def test_a_build_writes_the_korean_editions_operation_too():
 def test_step_4_reads_each_section_before_it_writes_it():
     """#1970, rows A5 and A6. Step 4 of the settling session's procedure has the
     session leave a section that states the group's latest decision as the
-    code bears it out, write one where an operation was not written, names the
-    draft's line `already written` as a line to read, and the skill's opening
-    says who wrote the operation. Seen red against step 4 before #1970, which
+    code bears it out, write one where a design states a rule no build wrote,
+    names a commit that changed a section for no rule as one to leave, and the
+    skill's opening says who wrote the operation. Seen red against step 4 before #1970, which
     had the session write each section."""
     text = skill()
     step = flat(section(text, "## The settling session's procedure"))
@@ -266,7 +260,7 @@ def test_step_4_reads_each_section_before_it_writes_it():
         "so the section is read before it is written",
         "leave it as it stands",
         "as in a design built before builds wrote them",
-        "each one it printed on an `already written` line is read",
+        "A commit can change a section for a reason that is no rule",
     ):
         assert sentence in step, sentence
     # Round 1 of #1970, finding 4: the code having moved past a decision is the
@@ -278,6 +272,23 @@ def test_step_4_reads_each_section_before_it_writes_it():
     # The opening paragraph's account of who writes an operation first.
     opening = flat(text.split("## When it runs")[0])
     assert "The work item's build writes each operation into the policy root" in opening
+
+
+def test_step_5_opens_the_rule_changes_of_each_design_listed_to_read_whole():
+    """S6 of #2069. A released design whose work item's commits changed no
+    section is in no group, and step 5 of the settling session's procedure
+    has the session open its `## Rule changes` and write by hand a rule it
+    states that the policy root does not hold, an operation in the form
+    designs took before builds wrote their rules among them. Seen red against
+    step 5 before #2069, which read the designs the reader could not group."""
+    procedure = flat(section(skill(), "## The settling session's procedure"))
+    step = procedure.split(" 5. ")[1].split(" 6. ")[0]
+    for sentence in (
+        "Open `## Rule changes` of each work item listed to read whole",
+        "write by hand a rule it states that the policy root does not hold",
+        "an operation in the form designs took before builds wrote their rules",
+    ):
+        assert sentence in step, sentence
 
 
 def test_the_proofer_weighs_a_named_pin_of_a_fact_as_the_builds():

@@ -9,13 +9,8 @@ refusing at its line any block that does not match whole, and names, without
 refusing it, a line that opens like one of the section's forms and is not it.
 Each operation carries its fields' lines at their lines in the design
 (`Op.lines`), by which `skills/code-review/scripts/chain_check.py` names a
-check line inside a `to` at its line. `order` reads merge
-order from git, `merge_order` reads it in local mode from the merge commits
-`settle` hands it, `group` joins the released designs whose operations name one
-place into one group, `unordered` names the pairs inside a group that no
-ancestry orders, `same_text` names the pairs of work items inside a group
-whose `from`s quote one text of the working tree's document, and
-`section_lines` finds a section's lines in a document.
+check line inside a `to` at its line. The settle no longer reads this
+section (`skills/settle/scripts/changed_sections.py`).
 `pending` reads the designs not yet settled, and `removed_by` says which of
 their `remove` items with no `from` takes a line's section out, for the two
 readers that excuse such a line: `skills/settle/scripts/rules.py` and
@@ -24,25 +19,17 @@ readers that excuse such a line: `skills/settle/scripts/rules.py` and
 and what its `to` repeats of another rule document, over texts their caller
 hands them, for `chain_check.py` to name as notices; a copy is read
 through `passages.py`, the paste check's reader, loaded on first use.
-`apply_op` places one operation in one document's text as the grammar
-places it, for `settle --draft` to write; it reads a table row
-through `lib/tables.py`, loaded on first use.
-`settle` prints what they read and writes what `apply_op` returns; nothing
-here writes a file.
+Nothing here writes a file.
 
-Headings and fences are read through `lib/lines.py` (`live_lines`,
-`heading_level`, `liveness`, `blank_fences`, `comment_lines`) and a text's
-lines through `lib/blocks.py#gfm_lines`, each loaded on first use, so this
-module spells no fence or heading rule of its own. A design is a
-record and carries no HTML comment, so `parse` reads it with no comment
-state and refuses a section line that begins with `<!--`; `headings`
-keeps the comment state for `section_lines` and `overlapping`, which read the
-policy documents. Where an operation's `file` stands in the policy root is
-`lib/config.py#policy_group`'s answer, loaded on first use.
+Headings are read through `changed_sections.py#headings` and a text's lines
+through `lib/blocks.py#gfm_lines`, each loaded on first use, so this module
+spells no fence or heading rule of its own. A design is a record and carries
+no HTML comment, so `parse` reads it with no comment state and refuses a
+section line that begins with `<!--`. Where an operation's `file` stands in
+the policy root is `lib/config.py#policy_group`'s answer, loaded on first use.
 """
 
 import ast
-import bisect
 import collections
 import glob
 import os
@@ -60,10 +47,9 @@ GRAMMAR_READER = "lib/items.py"
 BLOCKS = "lib/blocks.py"
 FIELDS = "lib/fields.py"
 PASSAGES = "skills/settle/scripts/passages.py"
-TABLES = "lib/tables.py"
-GITCMD = "lib/gitcmd.py"
 OPTIN = "lib/optin.py"
 CONFIG_READER = "lib/config.py"
+SECTIONS = "skills/settle/scripts/changed_sections.py"
 
 HEADING = "Rule changes"
 # Each operation's fields: (required, optional). The item lines, their fields
@@ -130,23 +116,6 @@ def passages():
     return sibling.load(PASSAGES)
 
 
-def tables():
-    """`lib/tables.py`, the reader of a GFM table row held to
-    cmark-gfm, loaded on first use."""
-    import sibling
-
-    return sibling.load(TABLES)
-
-
-def gitcmd():
-    """`lib/gitcmd.py`, which starts every git command this reads, under
-    one bound and read the same under any git configuration, loaded on
-    first use."""
-    import sibling
-
-    return sibling.load(GITCMD)
-
-
 def optin():
     """`lib/optin.py`, which names a thread's places, loaded on first use."""
     import sibling
@@ -162,28 +131,27 @@ def config():
     return sibling.load(CONFIG_READER)
 
 
-def heading_text(line):
-    """A heading line's text, without its `#` runs, trimmed."""
-    text = line.strip().lstrip("#").strip()
-    return re.sub(r"(^|\s+)#+\s*$", "", text).strip()
+def sections():
+    """`skills/settle/scripts/changed_sections.py`, which reads headings and
+    a section's lines for the settle too, loaded on first use."""
+    import sibling
+
+    return sibling.load(SECTIONS)
 
 
 def headings(lines, comments=True):
-    """`[(index, level, text)]` for every live heading in LINES. `comments`
-    is `live_lines`'s: `parse` reads a design with none."""
-    r = reader()
-    out = []
-    for n, (line, live) in enumerate(r.live_lines(lines, comments=comments)):
-        level = r.heading_level(line) if live else None
-        if level is not None:
-            out.append((n, level, heading_text(line)))
-    return out
+    """`changed_sections.py#headings`."""
+    return sections().headings(lines, comments)
 
 
 def letters(text):
-    """TEXT's letters, case folded. A heading whose letters are those of
-    `HEADING` and that is not `## HEADING` is a near miss of it."""
-    return re.sub(r"[^a-z]", "", text.casefold())
+    """`changed_sections.py#letters`."""
+    return sections().letters(text)
+
+
+def section_lines(text, section):
+    """`changed_sections.py#section_lines`."""
+    return sections().section_lines(text, section)
 
 
 def parse(text, policy_root):
@@ -350,156 +318,6 @@ def pattern(old):
     return re.compile(pat)
 
 
-def section_lines(text, section):
-    """`((first, last), None)`: the lines, counted from 1, that SECTION spans
-    in TEXT, from its heading to its last line of text before the next
-    heading of its level or higher, and the whole document where SECTION is
-    None; or `(None, why)` where the document is absent or the heading is not
-    there once. Headings are read through `headings`, with the comment state
-    a policy document keeps."""
-    if text is None:
-        return None, "the document is not in the tree"
-    lines = blocks().gfm_lines(text)
-    if section is None:
-        return (1, len(lines)), None
-    marks = headings(lines)
-    at = [(n, lv) for n, lv, t in marks if t == section]
-    if not at:
-        return None, f"no heading `{section}`"
-    if len(at) > 1:
-        return None, f"heading `{section}` appears {len(at)} times"
-    h, level = at[0]
-    end = next((n for n, lv, _ in marks if n > h and lv <= level), len(lines))
-    while end > h + 1 and not lines[end - 1].strip():
-        end -= 1
-    return (h + 1, end), None
-
-
-# --- placing one operation in one document's text -----------------------------
-
-
-def _cut(text, s, e):
-    """TEXT with [s, e) removed, and the line or blank line it leaves tidied."""
-    if e < len(text) and text[e] in " \t":
-        while e < len(text) and text[e] in " \t":
-            e += 1
-    else:
-        while s > 0 and text[s - 1] in " \t":
-            s -= 1
-    out = text[:s] + text[e:]
-    start = out.rfind("\n", 0, s) + 1
-    stop = out.find("\n", s)
-    if out[start : stop if stop >= 0 else len(out)].strip():
-        return out
-    out = out[:start] + (out[stop + 1 :] if stop >= 0 else "")
-    if out[max(0, start - 2) : start] == "\n\n" and out[start : start + 1] == "\n":
-        out = out[:start] + out[start + 1 :]
-    return out
-
-
-def _last_row(lines, first, stop, new):
-    """The index in LINES of the last row of the last table in
-    LINES[first:stop], where NEW is one line `tables.py#table_cells` reads
-    as a row; else None. A table opens where `tables.py#opens_table` finds a
-    header over its delimiter row, on a line outside a fence or a comment,
-    and its rows run to the first blank line, as GFM ends a table."""
-    walker = tables()
-    if "\n" in new or walker.table_cells(new) is None:
-        return None
-    bare = [line.rstrip("\r\n") for line in lines]
-    live = [flag for _, flag in reader().live_lines(bare)]
-    last, n = None, first
-    while n < stop:
-        under = [(n + 1, bare[n + 1])] if n + 1 < stop else []
-        if not (live[n] and walker.opens_table(n, bare[n], under)):
-            n += 1
-            continue
-        n += 1
-        while n + 1 < stop and bare[n + 1].strip():
-            n += 1
-        last, n = n, n + 1
-    return last
-
-
-def apply_op(text, op):
-    """OP placed in TEXT, a document's text with its line ends, as *Rule
-    changes* in `skills/settle/rule-changes.md` places each kind: `(new text, None)`;
-    `(None, None)` where a `remove` with no `from` leaves the document empty,
-    so it is deleted; or `(None, why)` where OP is not placed, WHY naming the
-    file and the section. TEXT is None for a document not in the tree.
-
-    A `from` is found by `pattern` in its section's lines, and only once
-    there. An `add` whose `to` is one table row lands as the last row of the
-    last table in the section's own text (`_last_row`), and where no table
-    stands there, as any `add` does. The document's line end, CRLF or LF, is
-    kept in what it writes. `agentic settle --draft` calls it once per released
-    operation. `copies` above applies an operation too, to the whole document
-    with no section, for the runs of words the document will hold; a new
-    operation kind is applied in both."""
-    if op.kind == "add" and op.section is None:
-        if text is not None:
-            return None, f"{op.file} exists, and an add with no section creates one"
-        return op.new + "\n", None
-    if text is None:
-        return None, f"{op.file} does not exist"
-    lines = blocks().gfm_lines(text, keepends=True)
-    marks = headings([line.rstrip("\r\n") for line in lines])
-    at = [(n, lv) for n, lv, t in marks if t == op.section]
-    if not at:
-        return None, f"no heading `{op.section}` in {op.file}"
-    h, level = at[0]
-    end = next((n for n, lv, _ in marks if n > h and lv <= level), len(lines))
-    # A whole-section removal whose heading text the section's own
-    # sub-headings repeat names the outer one: a title and the first section
-    # under it often read alike, and the outer range holds every other match.
-    nested = op.kind == "remove" and op.old is None and all(n < end for n, _ in at)
-    if len(at) > 1 and not nested:
-        return None, f"heading `{op.section}` appears {len(at)} times in {op.file}"
-    nl = "\r\n" if "\r\n" in text else "\n"
-
-    if op.kind == "remove" and op.old is None:
-        out = "".join(lines[:h] + lines[end:])
-        if not out.strip():
-            return None, None
-        if end == len(lines):
-            out = out.rstrip("\r\n") + nl
-        return out, None
-
-    if op.kind == "add":
-        own = next((n for n, _, _ in marks if n > h), len(lines))
-        row = _last_row(lines, h + 1, own, op.new)
-        if row is not None:
-            head = lines[: row + 1]
-            if not head[-1].endswith(("\n", "\r")):
-                head[-1] += nl
-            return "".join([*head, op.new + nl, *lines[row + 1 :]]), None
-        q = own
-        while q > h + 1 and not lines[q - 1].strip():
-            q -= 1
-        head = lines[:q]
-        if not head[-1].endswith(("\n", "\r")):
-            head[-1] += nl
-        tail = lines[q:own] + lines[own:]
-        rule = nl.join(op.new.split("\n")) + nl
-        gap = [nl] if own < len(lines) and not lines[q:own] else []
-        return "".join([*head, nl, rule, *gap, *tail]), None
-
-    offset = len("".join(lines[: h + 1]))
-    region = "".join(lines[h + 1 : end])
-    hits = list(pattern(op.old).finditer(region))
-    if not hits:
-        return None, f"the `from` text is not in section `{op.section}` of {op.file}"
-    if len(hits) > 1:
-        return None, (
-            f"the `from` text appears {len(hits)} times in section `{op.section}` "
-            f"of {op.file}"
-        )
-    s, e = offset + hits[0].start(), offset + hits[0].end()
-    if op.kind == "change":
-        return text[:s] + nl.join(op.new.split("\n")) + text[e:], None
-    return _cut(text, s, e), None
-
-
 # --- what an operation takes out of a test and repeats of a document ----------
 
 # A string constant of a test reads as a pin of a rule's text from this many
@@ -635,205 +453,3 @@ def removed_by(items, rel, text, line):
         if span and span[0] <= line <= span[1]:
             return item
     return None
-
-
-# --- the released designs, by place and in merge order ------------------------
-
-
-def place(op):
-    return (op.file, op.section)
-
-
-def where(p):
-    """A place as a person reads it."""
-    return f"{p[0]} section `{p[1]}`" if p[1] else p[0]
-
-
-def overlapping(read):
-    """`same(p, q)`: whether two places can name one text. They do when they
-    are one file and one section holds the other, a section's range holding
-    its sub-sections, or either is the whole document. READ(path) is the
-    document as it stands, whose headings decide what holds what."""
-    held_by = {}
-
-    def lineage(p):
-        if p not in held_by:
-            text, found = read(p[0]), {p[1]}
-            marks = headings(blocks().gfm_lines(text)) if text and p[1] else []
-            at = [n for n, (_, _, t) in enumerate(marks) if t == p[1]]
-            if len(at) == 1:
-                level = marks[at[0]][1]
-                for _, lv, t in reversed(marks[: at[0]]):
-                    if lv < level:
-                        found.add(t)
-                        level = lv
-            held_by[p] = found
-        return held_by[p]
-
-    def same(p, q):
-        if p[0] != q[0]:
-            return False
-        return None in (p[1], q[1]) or p[1] in lineage(q) or q[1] in lineage(p)
-
-    return same
-
-
-def order(root, ref, ids, specs):
-    """`[(id, commit)]` for IDS in merge order: the first commit reachable from
-    REF that adds the id's `frame/design.md` under SPECS, the `/`-joined
-    `<name>/threads` of the root in the tree, in `git log --topo-order
-    --reverse` order, a directory moved under a new id counting as added
-    where it lands. An id no such commit adds comes last, with commit None.
-    Raises `lib/gitcmd.py#Exited` where git exits non-zero, since it then
-    printed no history to read."""
-    r = gitcmd().git(
-        root, "log", "-z", "--full-history", "--topo-order",
-        "--reverse", "--no-renames", "--diff-filter=A", "--name-only",
-        "--format=%x01%H",
-        ref, "--", specs,
-        check=True,
-    )  # fmt: skip
-    first, commit, design = {}, None, optin().DESIGN
-    # `-z` ends each path with a NUL and quotes none, whatever
-    # `core.quotePath` says; a commit's field opens with U+0001, which no
-    # path under SPECS starts with, and the path that follows it opens with
-    # a newline.
-    for line in r.stdout.split("\0"):
-        line = line.lstrip("\n")
-        if line.startswith("\x01"):
-            commit = line[1:]
-            continue
-        parts = line[len(specs) + 1 :].split("/", 1)
-        if line.startswith(specs + "/") and len(parts) == 2 and parts[1] == design:
-            first.setdefault(parts[0], commit)
-    known = [i for i in first if i in ids]
-    return [(i, first[i]) for i in known] + [(i, None) for i in ids if i not in first]
-
-
-def merge_order(root, ref, pairs):
-    """PAIRS, `[(id, commit)]`, sorted by each commit's place in `git rev-list
-    --topo-order --reverse REF`: the merge order of local-mode designs, which
-    no commit adds, read from their pull requests' merge commits. A pair
-    whose commit REF does not reach comes last, in the order handed. Raises
-    `lib/gitcmd.py#Exited` where git exits non-zero, as `order` does."""
-    r = gitcmd().git(root, "rev-list", "--topo-order", "--reverse", ref, check=True)
-    place = {commit: n for n, commit in enumerate(r.stdout.split())}
-    return sorted(pairs, key=lambda pair: place.get(pair[1], len(place)))
-
-
-def _ancestor(root, a, b):
-    return a != b and gitcmd().is_ancestor(root, a, b)
-
-
-def group(specs, same):
-    """`[(places, [(id, Op)])]` for SPECS, `[(id, [Op])]` in merge order.
-
-    Two places are one group where SAME (`overlapping`) says they can name
-    one text, and a place joins every group it overlaps, so a group is the
-    history of one rule. Each group lists its places and its operations in
-    the order SPECS hands them, and the groups come in the order of their
-    first operation. A design with operations at two places that cannot name
-    one text is in two groups."""
-    places = []
-    for _, ops in specs:
-        for o in ops:
-            if place(o) not in places:
-                places.append(place(o))
-    parent = list(range(len(places)))
-
-    def find(n):
-        while parent[n] != n:
-            parent[n] = parent[parent[n]]
-            n = parent[n]
-        return n
-
-    for n, p in enumerate(places):
-        for m in range(n):
-            if same(p, places[m]):
-                parent[find(n)] = find(m)
-    # A group is first met at its first place, and places are in the order
-    # of the operations that name them, so the dict keeps the groups' order.
-    out = {}
-    for n, p in enumerate(places):
-        out.setdefault(find(n), ([], []))[0].append(p)
-    for work_item, ops in specs:
-        for o in ops:
-            out[find(places.index(place(o)))][1].append((work_item, o))
-    return list(out.values())
-
-
-def unordered(root, commits):
-    """`[(a, b)]` for the ids of COMMITS, `[(id, commit)]` in merge order,
-    whose commits no ancestry orders: commits on two branches, or a commit
-    None, which `order` hands an id no commit adds. The commits are the ones
-    that add each design, or in local mode its pull request's merge commit."""
-    out = []
-    for n, (a, ca) in enumerate(commits):
-        for b, cb in commits[n + 1 :]:
-            if a == b:
-                continue
-            if None in (ca, cb) or not (
-                ca == cb or _ancestor(root, ca, cb) or _ancestor(root, cb, ca)
-            ):
-                out.append((a, b))
-    return out
-
-
-def _matches(text, op):
-    """`[(start, end, line)]` for each match of OP's `from`, by `pattern`, in
-    the lines OP's place spans in TEXT (`section_lines`): its characters'
-    offsets in TEXT and the line, counted from 1, where it begins. [] where
-    the document or the place is not there."""
-    span, _ = section_lines(text, op.section)
-    if not span:
-        return []
-    lines = blocks().gfm_lines(text, keepends=True)
-    starts = [0]
-    for line in lines:
-        starts.append(starts[-1] + len(line))
-    offset = starts[span[0] - 1]
-    region = "".join(lines[span[0] - 1 : span[1]])
-    return [
-        (
-            offset + m.start(),
-            offset + m.end(),
-            bisect.bisect_right(starts, offset + m.start()),
-        )
-        for m in pattern(op.old).finditer(region)
-    ]
-
-
-def same_text(ops, read):
-    """`[(a, b, file, line)]` for OPS, one group's `[(id, Op)]` in merge
-    order: each two work items, A the earlier and B the later, with an
-    operation each whose `from`s match text of the document FILE that both
-    share, LINE being the line, counted from 1, where that shared text
-    begins. READ(path) is the document as the working tree holds it, or None.
-
-    A `from` is found by `pattern` in the lines its place spans, the lines
-    the dry run's `from found` reads, and each of its occurrences counts;
-    two matches share text where they share one character of the document,
-    so two that only touch share none. An operation with no `from`, one
-    whose `from` is not found, and one whose document or place is not there
-    take part in no pair. Two operations of one work item are not compared.
-    Two operations whose matches share text at more than one place are
-    given at the first, and two work items are given once at one line."""
-    found = [
-        (work_item, o.file, _matches(read(o.file), o)) for work_item, o in ops if o.old
-    ]
-    out = []
-    for n, (a, file, hits) in enumerate(found):
-        for b, other, theirs in found[n + 1 :]:
-            if a == b or file != other:
-                continue
-            shared = [
-                max((s, ls), (t, lt))
-                for s, e, ls in hits
-                for t, f, lt in theirs
-                if s < f and t < e
-            ]
-            if shared:
-                pair = (a, b, file, min(shared)[1])
-                if pair not in out:
-                    out.append(pair)
-    return out

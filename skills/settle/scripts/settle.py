@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""settle — show the released designs by section, and remove what a settle leaves.
+"""settle — show the sections the released work items changed, and remove what
+a settle leaves.
 
-  settle                        the dry run: each group of released designs that
-                                name one section, the designs to read whole, every
+  settle                        the dry run: each group of released work items
+                                whose commits changed one section, the work
+                                items that changed none, every
                                 open row, the files named like a record and not
                                 read, the judgments of each run, those of
                                 the plans the two newest removing commits
@@ -16,11 +18,6 @@
   settle --from DIR            the dry run, and every document of DIR, a
                                 directory a person names, with the commits
                                 that added and last changed each; repeatable
-  settle --draft                write every released operation the policy root
-                                does not hold into the policy root in merge
-                                order, name each `add` and `change` it
-                                already holds, and name each one not placed;
-                                it decides nothing
   settle --all-earlier          the dry run, with the judgments of the plans
                                 every earlier settle removed, not only those
                                 of the two newest removing commits
@@ -37,32 +34,36 @@ is reachable from the ref. `gh pr list --head <branch> --state merged` names
 the merge commit whatever the merge method was; it is asked once per branch,
 and only in local mode.
 
-**The designs say what was decided and in what order, the code says what holds
-now, and the settling session reads each section against them and writes it
-where it does not state the latest decision the code bears out. The script reads
-and removes, and with `--draft` writes the released operations the policy root
-does not hold literally into the policy root; it judges nothing.**
-`skills/settle/SKILL.md` is the settling session's procedure.
+**The documents say what holds, the designs say what was decided and in what
+order, and the code says what holds now. The settling session reads each
+section against them and writes it where it does not state the latest decision
+the code bears out. The script reads and removes; it writes no policy
+document and judges nothing.** `skills/settle/SKILL.md` is the settling
+session's procedure.
 
-**The dry run is the timeline.** Each released design's `## Rule changes` is
-read through `rule_changes.py`, as `--released-at` holds it where the root is
-shared and from its directory in local mode. The designs whose
-operations name one place, a file and a section, are one group, two places
-one group where `rule_changes.py#overlapping` says they can name one text, and
-each group is listed in merge order: the commits that add each design
-(`rule_changes.py#order`), or in local mode the pull requests' merge commits
-(`rule_changes.py#merge_order`). Each operation
-carries its design's coordinate and two facts read from the working tree:
-whether its `from` is found in the section, and whether its `to` is. Two designs
-in one group whose commits no ancestry orders are marked unordered for
-the settling session to order by content. Two designs in one group with an
-operation each whose `from`s quote one text of the working tree's document
-(`rule_changes.py#same_text`) are named on a `same text:` line, the earlier
-first, with the line where that text begins, so the settling session keeps
-what each `to` adds. A design whose section does not parse,
-that has none, or in which the reader names a line it did not read, is
-listed to read whole. Every open `## Not verified` row of
-every released record is listed with the backticked paths it names and
+**The dry run is the timeline.** Each released work item's commits are read on
+`--released-at` (`changed_sections.py#read`): where the root is shared, each
+commit that is no merge and that adds a file inside the work item's directory
+or carries a routing trailer naming it, and in local mode the pull request's
+merge commit, read against its first parent. Each `.md` file of the policy root
+or of one of its groups that such a commit changed is one place for each
+heading that holds a changed line, the heading of the commit's own text for a
+line it added and of its parent's text for a line it removed. A document a
+commit added or deleted, and a changed line above a document's first heading,
+are a place with no section. The places that can name one text, one holding
+the other, are one group (`changed_sections.py#overlapping`), and each group is
+listed with its places' lines in the working tree, or the words saying the
+heading is not there, and its work items in merge order: the commits that add
+each design (`changed_sections.py#order`), or in local mode the pull requests'
+merge commits (`changed_sections.py#merge_order`). Each work item carries its
+design's path where its directory holds one. Two work items in one group whose
+commits no ancestry orders are marked unordered for the settling session to
+order by content. A work item whose commits changed no section is listed to
+read whole, and a commit `git` could not read is named with what git said and
+the others are read. A merge commit of the shared reading is not read, so a
+section only a merge's own resolution changed is not in a group.
+
+Every open `## Not verified` row of every released record is listed with the backticked paths it names and
 whether each is in the working tree. A file in a released work item's
 directory named like a record this reads there, `gaps.md`, `frame/design.md`
 or `frame/plan.md`, at any path but that record's own, is named as not read,
@@ -98,7 +99,7 @@ and drops its trailer. Where no commit removed a plan the range opens after the 
 commit adding a file inside a work item's directory, and the section's first
 line names it. It is printed where it lists a commit or says why it lists
 none, with `--all-earlier` as without it, and not in local mode, where no ref
-holds the root, or under `--apply` or `--draft`. The script decides none of
+holds the root, or under `--apply`. The script decides none of
 the listed commits to be a route: a settle's commit and a commit that moves
 the version stand there too.
 
@@ -120,27 +121,6 @@ listed under the first. Which section a document bears on, and whether it is pro
 the settling session's to propose and the person's to mark: nothing here
 reads what a document says. A root holding no work item lists them before
 its settled line.
-
-**`--draft` writes the released operations as they are written, and decides
-nothing.** It reads what the dry run reads, and applies each
-operation of each design the dry run groups, in merge order and in the order
-its design writes them, through `rule_changes.py#apply_op` to the policy
-root in the working tree, each over the text the earlier ones left. A
-superseded operation is applied like any other. An `add` or a `change`
-whose `to` its section already holds, by the reading the dry run prints as
-`to found`, taken over that text, is not applied: it is printed as
-`already written`, with its kind, its work item and its design's coordinate,
-and the text stays as it was. An operation `apply_op`
-does not place is printed with its kind, its work item, its design's
-coordinate and the reason, and the rest go on. It writes each document it
-changed once, with its line ends, creates the one an `add` with no section
-names and deletes the one a `remove` empties, and prints the dry run's
-`same text:` lines, how many operations it placed of how many and how many
-were already written, and the sentence that sends the settling session to the
-procedure's step 4. The `same text:` lines are read from the working tree
-before the draft writes. A second run writes again an `add` whose `to` a later
-operation of the first run rewrote, and names as not placed each `remove` the
-first run took out: that is a limit the skill states, not a guard.
 
 **`--apply` removes, and only that.** It removes every released work item
 directory whose record holds no open row in the working tree, unless its
@@ -187,15 +167,14 @@ local root, each released local work item is listed with its pull request's
 number and its merge commit, and each unreleased one with why: no
 `routing.md` that `lib/routing.py` reads as a declaration naming a branch,
 no merged pull request from its branch, or no listed merge commit
-`--released-at` reaches, a pull request listed with none among them. What `--apply` removes there no commit holds, and
-the dry run names `agentic export` for a copy. A `gh` that cannot be asked
+`--released-at` reaches, a pull request listed with none among them. What
+`--apply` removes there no commit holds, and the dry run names `agentic export` for a copy. A `gh` that cannot be asked
 refuses the run, since every local work item would then read as unreleased.
 A repository that opted out with the scratch marker, an empty FILE read the
 way `lib/optin.py#home_at` reads it, is refused.
 
-Exit codes: 0 the report was produced, `--apply` kept nothing, `--draft`
-ran, whatever it placed, or the root holds no work item, which is the state
-a complete settle reaches; 1 `--apply` kept a directory whose record holds
+Exit codes: 0 the report was produced, `--apply` kept nothing, or the root
+holds no work item, which is the state a complete settle reaches; 1 `--apply` kept a directory whose record holds
 an open row or cannot be read, or whose published note does not carry its
 entry; 2 the
 arguments or the tree were unusable: a `--released-at` ref that does not
@@ -209,9 +188,8 @@ list `gh` cannot give or a `git` that cannot read what a note is checked
 by, each before anything is removed, a sibling script that is
 not beside it, a `--from` that names no directory of the working tree, one
 outside the repository, the `agentory/` root or a path under it, `--from`
-beside `--apply`, which removes only under `agentory/threads/`, `--draft`
-beside `--apply` or `--from`, and `--all-earlier` beside `--apply` or
-`--draft`, which print none of what it widens. An interpreter below
+beside `--apply`, which removes only under `agentory/threads/`, and
+`--all-earlier` beside `--apply`, which prints none of what it widens. An interpreter below
 the floor never reaches this file through `agentic settle`: `lib/launch.py`
 refuses `agentic` with 2 first.
 """
@@ -226,16 +204,14 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(HERE, "..", "..", "..", "lib")
 # The modules this command reads, each as `lib/sibling.py#load` names it.
-# `lib/gaps.py` reads a closing memo's `## Not verified`, `lib/items.py`
-# holds the no-change block's word, and `lib/blocks.py` splits a text into
-# GFM lines.
+# `lib/gaps.py` reads a closing memo's `## Not verified`, and `lib/blocks.py`
+# splits a text into GFM lines.
 READER = "lib/gaps.py"
-ITEMS = "lib/items.py"
 BLOCKS = "lib/blocks.py"
 CONFIG = "lib/config.py"
 OPTIN = "lib/optin.py"
 ROUTING = "lib/routing.py"
-RULES = "skills/settle/scripts/rule_changes.py"
+SECTIONS = "skills/settle/scripts/changed_sections.py"
 FOLD_CHECK = "skills/settle/scripts/fold_check.py"
 NO_ITEM = "skills/settle/scripts/no_item_commits.py"
 TABLES = "lib/tables.py"
@@ -290,11 +266,6 @@ def policy_root(root):
     return sibling.load(CONFIG).policy_root(
         optin.home_at(root, optin.git_common_dir(root))
     )
-
-
-def show(root, ref, rel):
-    r = gitcmd.git(root, "show", f"{ref}:{rel}")
-    return r.stdout if r.returncode == 0 else None
 
 
 # --- what the tree says ----------------------------------------------------
@@ -895,11 +866,11 @@ UNMERGED_HEADING = "unreleased in local mode and untouched, each with why:"
 
 # The dry run's headings, each pinned by `tests/skills/test_settle.py`.
 GROUPS_HEADING = (
-    "groups: the released designs whose rule changes name one section, in merge "
-    "order.\nThe settling session reads each section against its group and the "
-    "code, and writes it\nwhere it does not state the group's latest decision "
-    "(`skills/settle/SKILL.md`);\n`from` and `to` say whether that text is in "
-    "the section now:"
+    "groups: the sections of the policy root that the released work items' "
+    "commits changed, in\nmerge order. The settling session reads each section "
+    "against its group's designs'\n`## Rule changes` and the code, and writes "
+    "it where it does not state the group's\nlatest decision "
+    "(`skills/settle/SKILL.md`):"
 )
 UNORDERED = (
     "unordered: {a} and {b}: no ancestry orders the commits that add their "
@@ -909,19 +880,17 @@ UNORDERED_LOCAL = (
     "unordered: {a} and {b}: no ancestry orders their pull requests' merge "
     "commits,\n        so order them by content"
 )
-# The line `skills/settle/SKILL.md` step 4 reads by its opening `same text:`,
-# printed by the dry run under its group and by `--draft` before its count.
-SAME_TEXT = (
-    "same text: {a} and {b}: both `from`s quote the text at {where},\n"
-    "        so the later restates nothing of the earlier: keep what each "
-    "`to` adds"
+PLAIN_HEADING = (
+    "to read whole: released work items whose commits changed no section of the "
+    "policy root. The\nsettling session opens each design's `## Rule changes` "
+    "and writes by hand a rule it states\nthat the policy root does not hold "
+    "(`skills/settle/SKILL.md`):"
 )
-WHOLE_HEADING = (
-    "to read whole: released designs no group holds, for the settling session "
-    "to read\nand write any rule they state the same way:"
+NO_DESIGN = "no frame/design.md"
+UNREAD_HEADING = (
+    "not read: commits whose places git could not read, so the sections they "
+    "changed are not\nin the groups above:"
 )
-NO_SECTION = "no `## Rule changes` section"
-NOTHING_HEADING = "the no-change block (`- {nothing}`), so no section to write:"
 ROWS_HEADING = (
     "open rows: every open `## Not verified` row of every released record, for "
     "the\nsettling session to decide as moot, answered, a measurement no record "
@@ -1058,37 +1027,12 @@ FROM_UNDER_ROOT = (
     "this runs in, so nothing was read.\n"
 )
 
-# What `--draft` refuses, each with exit 2 before anything is read.
-DRAFT_WITH_APPLY = (
-    "settle: --draft and --apply cannot be given together: the draft is "
-    "written and read before anything is removed, so nothing was written and "
-    "nothing was removed.\n"
-)
-DRAFT_WITH_FROM = (
-    "settle: --draft and --from cannot be given together: the draft writes "
-    "only the released designs' operations, and a promoted document is "
-    "written by the settling session, so nothing was read and nothing was "
-    "written.\n"
-)
-
 # What `--all-earlier` refuses, each with exit 2 before anything is read:
 # it widens only what the dry run prints.
 EARLIER_WITH_APPLY = (
     "settle: --all-earlier and --apply cannot be given together: --apply "
     "prints none of the judgments earlier settles removed, so nothing was read "
     "and nothing was removed.\n"
-)
-EARLIER_WITH_DRAFT = (
-    "settle: --all-earlier and --draft cannot be given together: the draft "
-    "prints none of the judgments earlier settles removed, so nothing was read "
-    "and nothing was written.\n"
-)
-# `--draft`'s last line, after its count.
-DRAFTED = (
-    "This draft decides nothing. Read every section it wrote, and every section "
-    "of an operation\nit named already written, against the code, and write each "
-    "operation it did not place by\nhand, as step 4 of `skills/settle/SKILL.md` "
-    "*The settling session's procedure* says.\n"
 )
 
 
@@ -1253,18 +1197,18 @@ def plan_rows(text):
     (`lib/lines.py#live_lines`). The table is read through
     `lib/tables.py#gfm_table` over the section's lines alone, and
     nothing here grades a cell."""
-    rules = sibling.load(RULES)
+    sections = sibling.load(SECTIONS)
     tables = sibling.load(TABLES)
     lines = sibling.load(BLOCKS).gfm_lines(text)
-    marks = rules.headings(lines)
+    marks = sections.headings(lines)
     unread = [
         NEAR_JUDGMENTS.format(line=n + 1, written=lines[n].strip(), heading=JUDGMENTS)
         for n, _lv, t in marks
-        if t != JUDGMENTS and rules.letters(t) == rules.letters(JUDGMENTS)
+        if t != JUDGMENTS and sections.letters(t) == sections.letters(JUDGMENTS)
     ]
     if not any(t == JUDGMENTS for _n, _lv, t in marks):
         return [], unread
-    span, why = rules.section_lines(text, JUDGMENTS)
+    span, why = sections.section_lines(text, JUDGMENTS)
     if span is None:
         return [], [*unread, why]
     first, last = span
@@ -1500,134 +1444,68 @@ def no_item_listing(root, ref, present):
     return (NO_ITEM_START.format(ref=ref, short=start[1]) if listed else ""), listed
 
 
-def facts(root, op, rules):
-    """`[(field, found)]` for one operation, read from the working tree:
-    whether its `from` and its `to` are in the lines its place spans. Where
-    the place is not there, neither is."""
-    return reading(read_text(root, op.file), op, rules)
+def timeline(root, ref, ids, records, specs, merged=None):
+    """The released work items IDS, under SPECS (`threads`), as the dry run
+    lists their sections: what `changed_sections.py#read` names as the places
+    their commits changed, grouped by place and ordered by merge order.
 
-
-def reading(text, op, rules):
-    """`[(field, found)]` as `facts` gives it, over TEXT, the document OP
-    names as the caller holds it, None where it is not there. The dry run
-    reads it from the working tree and `--draft` from the text the
-    operations before OP left, so the two answer one question of one
-    reading."""
-    span, _ = rules.section_lines(text, op.section)
-    region = ""
-    if span:
-        lines = sibling.load(BLOCKS).gfm_lines(text)
-        region = "\n".join(lines[span[0] - 1 : span[1]])
-    return [
-        (field, bool(span) and bool(rules.pattern(value).search(region)))
-        for field, value in (("from", op.old), ("to", op.new))
-        if value
-    ]
-
-
-def timeline(root, ref, ids, reader, records, specs, merged=None):
-    """The released designs IDS, under SPECS (`threads`), as the dry run
-    shows them.
-
-    Where the root is shared, each `frame/design.md` is read as REF holds it, the
-    text that was reviewed and released, and the merge order is the commits
-    that add the designs (`rule_changes.py#order`). In local mode no ref holds
-    a design, so it is read from its directory under RECORDS, and the merge
-    order is the merge commits MERGED names, `{id: (number, merge commit)}`
-    (`rule_changes.py#merge_order`). A design with operations joins the groups
-    `rule_changes.py#group` forms in merge order, each group carrying its
-    `unordered` pairs and its `same` ones (`rule_changes.py#same_text`), and
-    `specs` lists those
-    designs in that order with their operations, for `--draft`; one whose
-    section does not
-    parse, that has none, or that holds a line the reader names as not read
-    (`Parsed.unread`), is to be read whole; one holding the no-change
-    block has nothing to write; a directory with no `frame/design.md` states no
-    rule."""
-    rules = sibling.load(RULES)
-    policy = policy_root(root)
-    parsed, whole, nothing, spec_less = {}, [], [], []
-    for work_item_id in ids:
-        if not has_spec(records, work_item_id, specs):
-            spec_less.append(work_item_id)
-            continue
-        rel = f"{specs}/{work_item_id}/{DESIGN}"
-        if merged is None:
-            text = show(root, ref, rel) or ""
-        else:
-            text = read_text(records, rel) or ""
-        found = rules.parse(text, policy)
-        if found.errors:
-            whole.append((work_item_id, *found.errors[0]))
-        elif found.unread:
-            # A line the reader did not read can hold a rule change no group
-            # would hold, so the design is read whole, at that line.
-            whole.append((work_item_id, *found.unread[0]))
-        elif found.ops is None:
-            whole.append((work_item_id, 0, NO_SECTION))
-        elif not found.ops:
-            nothing.append(work_item_id)
-        else:
-            parsed[work_item_id] = found.ops
-    if merged is None:
-        ordered = rules.order(root, ref, list(parsed), specs)
-    else:
-        pairs = [(i, merged[i][1]) for i in parsed]
-        ordered = rules.merge_order(root, ref, pairs)
+    Where the root is shared, the merge order is the commits that add the
+    designs (`changed_sections.py#order`). In local mode no ref holds a
+    design, a work item's commit is its pull request's merge commit, MERGED
+    names it, `{id: (number, merge commit)}`, and the merge order is theirs
+    (`changed_sections.py#merge_order`). Each group carries its work items and
+    the pairs of them no ancestry orders. A work item whose commits changed no
+    section is in `plain`, and a commit `git` could not read is in `unread`.
+    `designs` is the set of the work items whose directory holds a
+    `frame/design.md`."""
+    sections = sibling.load(SECTIONS)
+    reading = sections.read(root, ref, ids, specs, policy_root(root), git_out, merged)
+    held = [i for i in ids if i in reading.places]
+    ordered = []
+    if held and merged is None:
+        ordered = sections.order(root, ref, held, specs)
+    elif held:
+        ordered = sections.merge_order(root, ref, [(i, merged[i][1]) for i in held])
     commits = dict(ordered)
-    same = rules.overlapping(lambda rel: read_text(root, rel))
+    same = sections.overlapping(lambda rel: read_text(root, rel))
     groups = []
-    for places, ops in rules.group([(i, parsed[i]) for i, _ in ordered], same):
-        members = list(dict.fromkeys(i for i, _ in ops))
+    for places, members in sections.group(
+        [(i, reading.places[i]) for i, _ in ordered], same
+    ):
         groups.append(
             {
                 "places": [
-                    (p, *rules.section_lines(read_text(root, p[0]), p[1]))
+                    (p, *sections.section_lines(read_text(root, p[0]), p[1]))
                     for p in places
                 ],
-                "ops": [(i, o, facts(root, o, rules)) for i, o in ops],
-                "unordered": rules.unordered(root, [(i, commits[i]) for i in members]),
-                "same": rules.same_text(ops, lambda rel: read_text(root, rel)),
+                "items": members,
+                "unordered": sections.unordered(
+                    root, [(i, commits[i]) for i in members]
+                ),
             }
         )
     return {
         "groups": groups,
-        "specs": [(i, parsed[i]) for i, _ in ordered],
-        "whole": whole,
-        "nothing": nothing,
-        "spec_less": spec_less,
-        "with_rules": len(parsed),
+        "plain": [i for i in ids if i not in reading.places],
+        "unread": reading.unread,
+        "designs": {i for i in ids if has_spec(records, i, specs)},
     }
 
 
 def place_line(p, span, why):
     """A group's place as a person reads it, with its lines or why none."""
     file, section = p
-    named = f"{file} section `{section}`" if section else f"{file}, the whole document"
+    named = f"{file} section `{section}`" if section else f"{file}, no section"
     if span:
         return f"place: {named}, at {file}:{span[0]}-{span[1]}"
     return f"place: {named}: {why} in the working tree"
 
 
-def op_line(work_item_id, op, found, specs):
-    """One operation of a group: its kind, its design's coordinate under
-    SPECS (`threads`) and what the working tree holds of its texts."""
-    where = f"{specs}/{work_item_id}/{DESIGN}:{op.line}"
-    said = (
-        ", ".join(f"{f} {'found' if ok else 'not found'}" for f, ok in found)
-        or "the whole section"
-    )
-    return f"{op.kind}  {work_item_id}  {where}  {said}"
-
-
-def same_text_lines(g):
-    """The `same text:` lines of one group G of `timeline`: one for each two
-    work items `rule_changes.py#same_text` gives, the earlier first, with the
-    line where the text both `from`s quote begins."""
-    return [
-        SAME_TEXT.format(a=a, b=b, where=f"{file}:{line}")
-        for a, b, file, line in g["same"]
-    ]
+def design_line(work_item_id, specs, designs):
+    """A work item as a group or the plain list names it: its id and its
+    design's path under SPECS (`threads`), or the words that it has none."""
+    where = f"{specs}/{work_item_id}/{DESIGN}" if work_item_id in designs else NO_DESIGN
+    return f"{work_item_id}  {where}"
 
 
 # --- the dry run -----------------------------------------------------------
@@ -1688,13 +1566,12 @@ def survey(root, ref, home=None, every=False):
         "unreleased": [i for i in present if i not in on_base],
         "merged": merged or {},
         "why": why,
-        "timeline": timeline(root, ref, ids, reader, records, specs, merged),
+        "timeline": timeline(root, ref, ids, records, specs, merged),
         "rows": open_rows(root, records, ids, reader, specs),
         "misplaced": [(i, held) for i in ids if (held := misplaced(records, i, specs))],
         "judgments": judgments(records, ids, specs),
         "earlier": earlier_judgments(root, ref, present, every),
         "no_item": ("", []) if local else no_item_listing(root, ref, present),
-        "nothing": sibling.load(ITEMS).NOTHING,
     }
     found["citations"], found["readers"] = citations(root, ids, specs)
     return found
@@ -1917,11 +1794,8 @@ def report(found, ref, out):
     write(
         f"released at {ref}: {console.plural(total, 'work item')}; "
         f"{len(found['unreleased'])} unreleased and untouched\n"
-        f"    {t['with_rules']} state rule changes, {len(t['nothing'])} hold the "
-        f"no-change block, {len(t['whole'])} to read whole, "
-        f"{len(t['spec_less'])} wrote no frame/design.md\n"
-        f"    {console.plural(len(t['groups']), 'group')}; "
-        f"{console.plural(count, 'open row')} in "
+        f"    {console.plural(len(t['groups']), 'group')}, {len(t['plain'])} to "
+        f"read whole; {console.plural(count, 'open row')} in "
         f"{console.plural(len(rows), 'record')}\n"
     )
     if local and found["released"]:
@@ -1942,23 +1816,18 @@ def report(found, ref, out):
             write(f"\ngroup {n}\n")
             for p, span, why in g["places"]:
                 write(f"    {place_line(p, span, why)}\n")
-            for k, (work_item_id, op, said) in enumerate(g["ops"], 1):
-                write(f"    {k}. {op_line(work_item_id, op, said, specs)}\n")
+            for k, work_item_id in enumerate(g["items"], 1):
+                write(f"    {k}. {design_line(work_item_id, specs, t['designs'])}\n")
             for a, b in g["unordered"]:
                 write(f"    {unordered.format(a=a, b=b)}\n")
-            for line in same_text_lines(g):
-                write(f"    {line}\n")
-    if t["whole"]:
-        write(f"\n{WHOLE_HEADING}\n")
-        for work_item_id, line, why in t["whole"]:
-            where = f"{specs}/{work_item_id}/{DESIGN}" + (f":{line}" if line else "")
-            write(f"    {work_item_id}  {where}  {why}\n")
-    if t["nothing"]:
-        write(f"\n{NOTHING_HEADING.format(nothing=found['nothing'])}\n")
-        write("".join(f"    {i}\n" for i in t["nothing"]))
-    if t["spec_less"]:
-        write("\nno `frame/design.md`, so no rule stated:\n")
-        write("".join(f"    {i}\n" for i in t["spec_less"]))
+    if t["unread"]:
+        write(f"\n{UNREAD_HEADING}\n")
+        for work_item_id, why in t["unread"]:
+            write(f"    {work_item_id + '  ' if work_item_id else ''}{why}\n")
+    if t["plain"]:
+        write(f"\n{PLAIN_HEADING}\n")
+        for work_item_id in t["plain"]:
+            write(f"    {design_line(work_item_id, specs, t['designs'])}\n")
     if rows:
         reader = sibling.load(READER)
         write(f"\n{ROWS_HEADING}\n")
@@ -2042,64 +1911,6 @@ def report(found, ref, out):
         "\nNothing was written and nothing was removed. The settling session "
         "writes the\nsections and closes the rows; `agentic settle --apply` removes.\n"
     )
-    return 0
-
-
-# --- the draft -------------------------------------------------------------
-
-
-def draft(found, root, out):
-    """Write every operation of every design the dry run groups into the
-    policy root, in merge order and in the order its design writes them,
-    each through `rule_changes.py#apply_op` over the text the earlier ones
-    left, except an `add` or a `change` whose `to` its section already
-    holds, by the reading the dry run prints as `to found` (`reading`) over
-    that text: it is printed as `already written` with its kind, its work
-    item and its design's coordinate, and not applied, so the text is as it
-    would be without it. Each document an operation names is read once and
-    written once at the end, with its line ends as they are; one an `add`
-    with no section names is created, the policy root with it where it is
-    absent, and one a `remove` empties is deleted. Each operation not placed
-    is printed with its reason, the rest go on, and nothing decides which
-    operation is the latest: the exit code is 0 whatever was placed. The
-    groups' `same text:` lines, read before anything was written, are printed
-    before the count."""
-    rules = sibling.load(RULES)
-    texts, placed, written, total = {}, 0, 0, 0
-    for work_item_id, ops in found["timeline"]["specs"]:
-        for op in ops:
-            total += 1
-            if op.file not in texts:
-                texts[op.file] = read_text(root, op.file)
-            where = f"{found['threads']}/{work_item_id}/{DESIGN}:{op.line}"
-            if dict(reading(texts[op.file], op, rules)).get("to"):
-                out.write(f"already written  {op.kind}  {work_item_id}  {where}\n")
-                written += 1
-                continue
-            text, why = rules.apply_op(texts[op.file], op)
-            if why:
-                out.write(f"not placed  {op.kind}  {work_item_id}  {where}  {why}\n")
-                continue
-            texts[op.file] = text
-            placed += 1
-    for g in found["timeline"]["groups"]:
-        for line in same_text_lines(g):
-            out.write(f"{line}\n")
-    for rel, text in texts.items():
-        path = gitcmd.under_root(root, rel)
-        if text is None:
-            if os.path.isfile(path):
-                os.remove(path)
-            continue
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8", newline="") as f:
-            f.write(text)
-    policy = policy_root(root)
-    out.write(
-        f"placed {placed} of {console.plural(total, 'operation')} in {policy}/, "
-        f"{written} already written\n"
-    )
-    out.write(DRAFTED)
     return 0
 
 
@@ -2218,7 +2029,7 @@ def main(argv=None):
     """The dry run or the apply; the exit code is the verdict."""
     ap = argparse.ArgumentParser(
         prog="agentic settle",
-        description="Show the released designs' rule changes by section, and "
+        description="Show the sections the released work items' commits changed, and "
         "remove released work item directories.",
     )
     ap.add_argument(
@@ -2254,35 +2065,18 @@ def main(argv=None):
         "refused beside --apply",
     )
     ap.add_argument(
-        "--draft",
-        action="store_true",
-        help="write every operation of the released designs that the policy "
-        "root does not hold into it as it stands, in merge order, name each add "
-        "and change it already holds, and name each one not placed with the "
-        "reason; it decides nothing. Refused beside --apply and --from",
-    )
-    ap.add_argument(
         "--all-earlier",
         action="store_true",
         help="the dry run, with the judgments of the plans every commit on "
         "--released-at removed, where the dry run alone reads those of the two "
-        "newest such commits. Refused beside --apply and --draft",
+        "newest such commits. Refused beside --apply",
     )
     args = ap.parse_args(argv)
-    if args.draft and args.apply:
-        sys.stderr.write(DRAFT_WITH_APPLY)
-        return 2
-    if args.draft and args.named:
-        sys.stderr.write(DRAFT_WITH_FROM)
-        return 2
     if args.named and args.apply:
         sys.stderr.write(FROM_WITH_APPLY)
         return 2
     if args.all_earlier and args.apply:
         sys.stderr.write(EARLIER_WITH_APPLY)
-        return 2
-    if args.all_earlier and args.draft:
-        sys.stderr.write(EARLIER_WITH_DRAFT)
         return 2
     # A git or `gh` command that did not answer is no answer to any of the
     # reads below, so the run stops with the runner's one line at the code
@@ -2300,7 +2094,7 @@ def main(argv=None):
 
 def _settled(args):
     """The run `main` parsed ARGS for, past the refusals of its flags: the
-    dry run, `--apply`, `--from` or `--draft`, and its exit code."""
+    dry run, `--apply` or `--from`, and its exit code."""
     root = os.path.abspath(args.root or os.getcwd())
     # The root is resolved through the one resolver, `lib/optin.py#home_at`,
     # handed the common git directory this also needs for the opt-out sentence.
@@ -2370,8 +2164,6 @@ def _settled(args):
         except Unread as refused:
             sys.stderr.write(NOTE_UNREAD.format(why=refused))
             return 2
-    if args.draft:
-        return draft(found, root, out=sys.stdout)
     if listed is not None:
         found["documents"] = listed
     return report(found, args.released_at, out=sys.stdout)

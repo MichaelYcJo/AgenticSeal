@@ -1,12 +1,12 @@
 ---
 name: settle
 description: |
-  Settle the released work items: show the rule changes their `frame/design.md`
-  files state, grouped by the section each names and in merge order, write
-  each section of the policy documents (`docs/` unless `Policy root` names
-  another) against its group's operations and the code, write each section
-  that does not state the group's latest decision, decide every open row of
-  their records, then remove their directories.
+  Settle the released work items: show the sections of the policy documents
+  (`docs/` unless `Policy root` names another) that their commits changed,
+  grouped by section and in merge order, read each section against its
+  group's designs and the code, write each section that does not state the
+  group's latest decision, decide every open row of their records, then remove
+  their directories.
   Use when: preparing a release and the work items have accumulated; a
   session asks what `agentory/threads/` is still holding, or runs `agentic settle`.
 ---
@@ -21,16 +21,15 @@ root edits the root there (`skills/implement/SKILL.md` *Document layout*), so
 the settle meets a section that already holds each `to` a build wrote. The
 section's grammar, the shape of a rule and the index are
 `skills/settle/rule-changes.md`, which the design's author opens to write
-the section and the settling session opens before step 4 of the procedure.
-Released
+the section. Released
 designs pile up into a timeline: a later design may restate what an earlier
 one decided, and the code may have moved past both. **The designs say what
 was decided and in what order,
 the code says what holds now, and the settling session reads each section
 against them and writes it as the latest decision the code bears out where
-it does not state that decision. The script reads and removes, and with
-`--draft` writes the released operations the policy root does not hold yet
-literally into it as a starting text; it judges nothing.**
+it does not state that decision. The script reads and removes, and lists
+where to look: the sections the released work items' commits changed. It
+writes no policy document and judges nothing.**
 
 The settling session is the session the owner runs the settle in. **It puts
 the person at most two questions, both before its first edit, and none after
@@ -41,17 +40,14 @@ from the tree: it takes a default where the tree does not decide and writes
 it down, and the owner reviews its pull request.
 
 ```
-agentic settle                  the dry run: each group of released designs that
-                             name one section, the designs to read whole, every
-                             open row, the files named like a record and not
-                             read, and what --apply removes
+agentic settle                  the dry run: each group of released work items
+                             whose commits changed one section, the work items
+                             that changed none, every open row, the files named
+                             like a record and not read, and what --apply
+                             removes
 agentic settle --from DIR       the dry run, and every document of DIR, a
                              directory a person names, with the commits that
                              added and last changed each; repeatable
-agentic settle --draft          write every released operation the policy root
-                             does not hold yet in merge order, name each
-                             add and change already written, and name each
-                             one not placed; it decides nothing
 agentic settle --all-earlier    the dry run, with the judgments of the plans
                              every earlier settle removed, not only those of
                              the two newest removing commits
@@ -80,24 +76,30 @@ gate refuses a branch over an unsettled work item.
 `frame/design.md` as that ref holds it, or in local mode as its directory holds it,
 and writes nothing:
 
-- **Each group**: the designs whose operations name one place, a file and a
-  section, in merge order. Two places are one group where one section holds
-  the other, because a section's range holds its sub-sections. A design's
-  place in the order is the first commit on `--released-at` that adds its
-  `frame/design.md`, or in local mode its pull request's merge commit's place
-  on `--released-at`. The group opens with each place's lines in the working
-  tree, or the words saying its heading is not there, and lists each
-  operation with its design's coordinate and whether its `from` and its `to`
-  are found in the section now. Two designs whose commits no ancestry orders
-  are marked `unordered`, for the settling session to order by content. Two
-  designs of the group with an operation each whose `from`s quote one text
-  of the working tree's document are named on a `same text:` line, the
-  earlier first, with the line where that text begins, which step 4 of the
-  procedure reads.
-- **The designs to read whole**: one whose `## Rule changes` does not parse,
-  with the reader's reason, one with no such section, and one in which the
-  reader names a line it did not read, a heading near `## Rule changes`
-  among them, with that line and its reason.
+- **Each group**: the work items whose commits changed one section of the
+  policy root, in merge order. A work item's commits are, where the root is
+  shared, each commit on `--released-at` that is no merge and that adds a
+  file inside its directory or carries a routing trailer naming it, and in
+  local mode its pull request's merge commit, read against its first parent.
+  A commit changes a place for each heading that holds a line it changed: a
+  `.md` file of the policy root, or of one of its groups, and the innermost
+  heading above the line, in the commit's text for a line it added and in its
+  parent's text for a line it removed. A document the commit added or deleted,
+  and a changed line above a document's first heading, are a place with no
+  section. A `.ko.md` edition is a document of its own. Two places are one
+  group where one section holds the other, because a section's range holds its
+  sub-sections, and a work item that changed two sections is in both groups.
+  A work item's place in the order is the first commit on `--released-at`
+  that adds its `frame/design.md`, or in local mode its pull request's merge
+  commit's place on `--released-at`. The group opens with each place's lines
+  in the working tree, or the words saying its heading is not there, and
+  lists each work item with its design's path. Two work items whose commits no
+  ancestry orders are marked `unordered`, for the settling session to order
+  by content. A merge commit shows no diff of its own, so a section only a
+  merge's own resolution changed is not in a group, which no guard covers.
+- **The work items to read whole**: each released work item whose commits
+  changed no section, with its design's path where it holds one. A commit
+  `git` could not read is named with what git said, and the others are read.
 - **Every open `## Not verified` row** of every released record, each with
   the backticked paths it names and whether each is in the working tree.
   Their heading names the four kinds of *The settling session's procedure*
@@ -179,7 +181,7 @@ and writes nothing:
   session reads each line (step 5). A `git` that fails is named with what it
   said, and none is listed. The section is printed where it lists a commit
   or says one of those lines, with `--all-earlier` as without it, and not in
-  local mode or under `--apply` or `--draft`. A merge commit shows no diff
+  local mode or under `--apply`. A merge commit shows no diff
   of its own, so a file only a merge's own resolution added is not read.
 - **The named directories**, printed only with `--from`: each directory
   named, with its count of documents, and under it one line per document.
@@ -206,8 +208,8 @@ and writes nothing:
 - **What `--apply` removes**, the citations into it from outside
   `agentory/threads/`, and the checks under `tests/` that read `agentory/threads`.
 
-Nothing is refused or held in the dry run: a stale `from`, a section that
-does not parse, an unordered pair and an open row are all shown.
+Nothing is refused or held in the dry run: an unordered pair, a commit git
+could not read and an open row are all shown.
 
 ## The settling session's procedure
 
@@ -221,39 +223,30 @@ does not parse, an unordered pair and an open row are all shown.
    `skills/settle/named-directories.md` *Directories a person names*. The
    listing is git's facts about each file, and the settling session writes
    the row. Where it lists none, ask nothing more.
-4. Optionally, first run `agentic settle --draft`, after opening
-   `skills/settle/draft.md` *What `--draft` writes*,
-   and commit what it wrote as one commit before any other edit, so the
-   pull request shows the literal pass and the settling session's judgment
-   as two diffs. The draft decides nothing: every section it wrote is read
-   below against the code like a section the settling session wrote, each
-   operation it printed as not placed is written by hand, and each one it
-   printed on an `already written` line is read as the sentence below says.
-   Then, for each group, read every operation in merge order, the section
-   as it stands, and the code the rule names, its `check:` targets first.
-   Each row the person's answer left marked `promote` joins the group of
-   the place it names, as `skills/settle/named-directories.md` *Directories
-   a person names* says. A work item's build writes its design's operations
-   into the section in its own pull request, so the section is read before
-   it is written: where it states the group's latest decision as the code
-   bears it out, leave it as it stands; where an operation was not written,
-   as in a design built before builds wrote them, write the section as the
-   latest decision states it, in the settling session's own words; where
-   the code has moved past that decision, write what the code does. A short
-   `to` can stand in its section as words another sentence also holds, and
-   then an `already written` line hides an operation no build wrote: read
-   that line's section for the rule and not for the words.
-   An earlier
-   operation the latest one restates is superseded: it is settled with its
-   group and not applied, and where the draft wrote it, it is taken out.
-   A later operation named on a `same text:` line of the dry run restates
-   nothing of the earlier one the line names, because both framers quoted
-   the section before either was settled. The section keeps what each
-   `to` adds, and where the two cannot both stand, the code decides
-   between them, as it decides where the code has moved past a decision.
-   The rest of the document stays as it was, and no marker is written.
-5. Read each design listed to read whole, and write any rule it states the
-   same way. Then read *The judgments* and *The judgments earlier settles
+4. For each group, open `skills/settle/rule-changes.md` once, then read the
+   section as it stands, the `## Rule changes` of each design the group
+   lists in merge order, and the code the rule names, its `check:` targets
+   first. Each row the person's answer left marked `promote` joins the group
+   of the place it names, as `skills/settle/named-directories.md`
+   *Directories a person names* says. A work item's build writes its
+   decisions into the section in its own pull request, so the section is
+   read before it is written: where it states the group's latest decision as
+   the code bears it out, leave it as it stands; where a design states a rule
+   that no build wrote, as in a design built before builds wrote them, write
+   the section as the latest decision states it, in the settling session's
+   own words; where the code has moved past that decision, write what the
+   code does. A commit can change a section for a reason that is no rule, such
+   as a rewrap, and the settling session reads it and leaves the section. An
+   earlier design's decision that a later one restates is superseded: it is
+   settled with its group. Where two designs of a group quote one text, the
+   section keeps what each adds, and where the two cannot both stand, the code
+   decides between them, as it decides where the code has moved past a
+   decision. The rest of the document stays as it was, and no marker is
+   written.
+5. Open `## Rule changes` of each work item listed to read whole, and write
+   by hand a rule it states that the policy root does not hold, an operation
+   in the form designs took before builds wrote their rules among them, as
+   step 4 writes a group's. Then read *The judgments* and *The judgments earlier settles
    removed*: where one kind of judgment recurs across work items or across
    releases, or kept costing rounds, rewrite the section that kind stands on
    in this settle, as step 4 writes a group's, so the guidance improves from
@@ -347,9 +340,10 @@ does not parse, an unordered pair and an open row are all shown.
     `Broad gate` command again. The step is done when the `Broad gate`
     command passes with no edit after it.
 11. Open the pull request. Its body lists, per group, the decision and its
-    grounds (the work item ids in merge order, the superseded operations,
+    grounds (the work item ids in merge order, the superseded decisions,
     the code coordinate, and the path of each promoted document), each
-    operation the draft did not place with how it was written, the rows
+    rule a design stated that the policy root did not hold with how it was
+    written, the rows
     by kind with what closed each, the defaults it took, the answers for
     the checks that read the corpus, each kind of judgment that recurred
     across releases with the releases it recurred in, each row that keeps a

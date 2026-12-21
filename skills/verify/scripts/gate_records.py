@@ -60,8 +60,7 @@ through the reader named:
   rule changes  each operation of `frame/design.md`'s `## Rule changes`,
                 parsed by `skills/settle/scripts/rule_changes.py#parse`, read
                 against its document in the working tree by
-                `skills/settle/scripts/settle.py#reading`, the reading of
-                `agentic settle`'s dry run: an `add` or a `change` whose `to`
+                `reading` below: an `add` or a `change` whose `to`
                 is not in its section, a `remove` whose `from` text is still
                 in its section, and a `remove` with no `from` whose section's
                 heading still stands. Each operation is read against the tree
@@ -126,7 +125,6 @@ READERS = {
     "chain": "skills/code-review/scripts/chain_check.py",
     "path": "skills/code-review/scripts/run_path.py",
     "rules": "skills/settle/scripts/rule_changes.py",
-    "settle": "skills/settle/scripts/settle.py",
 }
 
 NOT_LOADED = "{path} would not load ({why}), so no record was read"
@@ -145,7 +143,7 @@ NO_RECORD = (
 TO_ABSENT = "`{kind}`: its `to` is not in {place}{why}"
 FROM_STANDS = "`remove`: the text its `from` quotes still stands in {place}"
 SECTION_STANDS = "`remove`: the heading `{section}` still stands in {file}"
-WOULD_WRITE = "; `agentic settle`'s dry run would still write it"
+WOULD_WRITE = "; the build did not write it into the policy root"
 BEFORE_PREFLIGHT = (
     "the row is spelt `{opening}`, so it closes before the preflight: its "
     "answerer takes the run and closes it with `agentic close-row`; where "
@@ -560,9 +558,9 @@ def frames(r, item, rel):
 
 def rule_changes(r, root, item, rel):
     """`[(path, line, sentence)]` for the `## Rule changes` operations of the
-    work item at ITEM, `/`-joined REL, under ROOT, that `agentic settle`'s dry
-    run would still write: each at its line in the design, naming its
-    document and section and which fact holds. [] where the item holds no
+    work item at ITEM, `/`-joined REL, under ROOT, that the document does not
+    hold as the operation states it: each at its line in the design, naming
+    its document and section and which fact holds. [] where the item holds no
     design, or its section is absent, the no-change block, or refused by the
     parser."""
     design = f"{rel}/{r.optin.DESIGN}"
@@ -588,11 +586,28 @@ def rule_changes(r, root, item, rel):
     return out
 
 
+def reading(text, op, rules):
+    """`[(field, found)]`: whether OP's `from` and its `to` are in the lines
+    its place spans in TEXT, the document it names as the caller holds it,
+    None where it is not there. Where the place is not there, neither is.
+    `rules` is `rule_changes.py`, which finds the lines and the pattern."""
+    span, _ = rules.section_lines(text, op.section)
+    region = ""
+    if span:
+        lines = rules.blocks().gfm_lines(text)
+        region = "\n".join(lines[span[0] - 1 : span[1]])
+    return [
+        (field, bool(span) and bool(rules.pattern(value).search(region)))
+        for field, value in (("from", op.old), ("to", op.new))
+        if value
+    ]
+
+
 def _unwritten(r, doc, op):
     """The sentence naming what of OP the document text DOC, None where it
     is not in the tree, does not hold, or None where it holds it."""
     place = f"`{op.file}` section `{op.section}`" if op.section else f"`{op.file}`"
-    found = dict(r.settle.reading(doc, op, r.rules))
+    found = dict(reading(doc, op, r.rules))
     if op.kind in ("add", "change"):
         if found.get("to"):
             return None
