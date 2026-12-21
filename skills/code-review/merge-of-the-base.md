@@ -143,7 +143,11 @@ past the newest broad run, the orchestrator writes one row of
 `frame/plan.md` *Judgments of the run* for that merge. The row names the
 merge commit, the paths the command above printed, what the merge owed,
 and, where the stand-in was taken, the workflow and job whose run stood in,
-with the grounds of that judgment. The inspector reads the row. A merge
+with the grounds of that judgment. The inspector reads the row. Each spawn
+of the inspector in this paragraph follows the preflight at the commit it
+audits, as `skills/code-review/gate-to-pull-request.md` *Orchestrator: from
+the preflight to the open pull request* states in the paragraph opening
+**Every spawn of the inspector follows the preflight**. A merge
 after the verdict that owes no inspector writes no row, since the row's
 commit of `frame/plan.md` would lapse the inspection the merge keeps. Its
 record is the merge commit, on which a reader runs the command above

@@ -197,8 +197,11 @@ of the broad run, over each work item the chain arm judges. It refuses a
 `frame/plan.md` whose `## Phases` table the reader of `agentic path`
 refuses; a phase whose `trail/phases/phase-N.md` stands while its Status
 cell is empty; under an `Implementation` row reading `crafter`, a phase
-whose Status cell names a commit while no such record stands; and an
-operation of `## Rule changes` that the settle's dry run would still write.
+whose Status cell names a commit while no such record stands; an
+operation of `## Rule changes` that the settle's dry run would still
+write; and, under an `Implementation` row reading `crafter`, a work item
+that holds no frame: no `frame/design.md`, no
+`frame/plan.md`, or a plan whose `## Phases` table holds no phase row.
 Whether an open row is truly of the kind its cell spells, and whether
 a closed row's second cell says more than its run or its record showed,
 are judgments of meaning, and stay the inspector's.

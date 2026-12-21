@@ -1710,6 +1710,119 @@ class TestDefinition:
         assert 'READ = "{item}: read, and nothing refused"' in arm
 
 
+# --- the preflight that runs before each spawn of the inspector -------------------
+
+GATE_TO_PR = ROOT / "skills" / "code-review" / "gate-to-pull-request.md"
+MERGE_OF_THE_BASE = ROOT / "skills" / "code-review" / "merge-of-the-base.md"
+# The lead of the one paragraph that states the preflight before each spawn
+# (#2066, H3), and the words each other paragraph cites it by.
+PREFLIGHT_LEAD = "**Every spawn of the inspector follows the preflight at the commit it audits.**"
+PREFLIGHT_CITED = "**Every spawn of the inspector follows the preflight**"
+# A paragraph that spawns the inspector: a spawn verb whose object is the
+# inspector, or the inspector's spawn.
+SPAWNS_THE_INSPECTOR = re.compile(
+    r"\bspawns?\s+(?:the\s+)?(?:`inspector`|inspector)\b"
+    r"|\bspawn it again\b|\binspector's spawn\b|\binspector spawned\b"
+)
+
+
+def paragraphs(path):
+    """The paragraphs of `path`, each with its whitespace collapsed."""
+    text = path.read_text(encoding="utf-8")
+    return [" ".join(p.split()) for p in re.split(r"\n\s*\n", text)]
+
+
+class TestPreflightBeforeEachSpawn:
+    def test_the_paragraph_states_the_rule_once(self):
+        """#2066, H3 and S3: one paragraph of `gate-to-pull-request.md` has
+        the preflight, exit 0, at the commit each spawn audits, the spawn
+        after a repair of the records alone among them, and states that no
+        inspector is spawned where it exits other than 0 (S9)."""
+        found = [p for p in paragraphs(GATE_TO_PR) if p.startswith(PREFLIGHT_LEAD)]
+        assert len(found) == 1, found
+        rule = found[0]
+        for phrase in (
+            "follows an exit 0 of `agentic gate --preflight --base <base>` run at the "
+            "commit the spawn audits",
+            "the spawn after a repair of the records alone among them",
+            "Where the preflight already exited 0 at that commit",
+            "it is not run again",
+            "Where it exits other than 0, spawn no inspector",
+            "the spawn is at the commit that passes it",
+        ):
+            assert phrase in rule, f"the paragraph no longer says {phrase!r}"
+
+    def test_each_paragraph_that_spawns_the_inspector_cites_it(self):
+        """#2066, *Scope* item 9 and S3: every paragraph of the two files
+        whose text spawns the inspector, except the rule's own, cites the
+        rule by its lead, so a spawn added without the preflight names the
+        rule it follows. The paragraphs are listed by what spawns the
+        inspector, not by the ones this work read."""
+        found = []
+        for path in (GATE_TO_PR, MERGE_OF_THE_BASE):
+            for paragraph in paragraphs(path):
+                if paragraph.startswith(PREFLIGHT_LEAD):
+                    continue
+                if SPAWNS_THE_INSPECTOR.search(paragraph):
+                    found.append((path.name, paragraph[:60], PREFLIGHT_CITED in paragraph))
+        assert len(found) >= 4, found
+        assert all(cited for _name, _head, cited in found), found
+        assert {name for name, _head, _cited in found} == {
+            GATE_TO_PR.name,
+            MERGE_OF_THE_BASE.name,
+        }, found
+
+    def test_a_repair_of_the_records_alone_runs_the_preflight_before_its_spawn(self):
+        """#2066, H3: the paragraph that takes a `withheld` verdict has the
+        records-only repair, and an `Answered` line, run the preflight at the
+        new commit before the spawn, where it had spawned with no preflight
+        (#1938)."""
+        text = " ".join(GATE_TO_PR.read_text(encoding="utf-8").split())
+        start = text.index("**Commit `inspection.md`; a verdict other than `cleared`")
+        paragraph = text[start : text.index("**The preflight is the orchestrator's")]
+        for phrase in (
+            "commit what it changed in the records in one commit, run "
+            "`agentic gate --preflight --base <base>` at that commit, and on its exit 0 "
+            "spawn the inspector again at the new HEAD",
+            "commit, run the preflight at that commit, and spawn the inspector again on "
+            "its exit 0",
+        ):
+            assert phrase in paragraph, f"the paragraph no longer says {phrase!r}"
+        assert "records in one commit, and spawn the inspector again" not in paragraph
+
+
+class TestPreflightReadsACrafterRoute:
+    def test_the_texts_that_list_the_arm_s_reads_name_the_frame(self):
+        """#2066, H4, operations 1 and 7: the paragraphs and the row that
+        list what the records arm refuses name a crafter route with no frame,
+        beside its phase read."""
+        arm = " ".join(
+            (ROOT / "docs" / "running" / "the-broad-gate.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        assert (
+            "and, under an `Implementation` row reading `crafter`, a work item that "
+            "holds no frame: no `frame/design.md`, no `frame/plan.md`, or a plan whose "
+            "`## Phases` table holds no phase row."
+        ) in arm
+        script = " ".join(
+            (ROOT / "docs" / "running" / "what-a-script-gates.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        assert (
+            "the `Implementation` row of `routing.md`, with the presence of "
+            "`frame/design.md` and `frame/plan.md` under a `crafter` row"
+        ) in script
+        orchestration = " ".join(GATE_TO_PR.read_text(encoding="utf-8").split())
+        assert (
+            "under the same route a work item that holds no frame, which is no "
+            "`frame/design.md`, no `frame/plan.md`, or a plan whose `## Phases` table "
+            "holds no phase row"
+        ) in orchestration
+
+
 # --- the document that states the inspection ------------------------------------
 
 
