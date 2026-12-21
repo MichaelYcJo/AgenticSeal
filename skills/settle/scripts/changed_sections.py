@@ -32,8 +32,8 @@ overlaps another place with no heading in the same document only.
 `group` joins places into groups: two places are one group where one section
 holds the other (`overlapping`). `order`, `merge_order` and `unordered` give
 the merge order of the work items, which is the order of the commits that add
-their designs, or in local mode of their pull requests' merge commits, and
-the pairs no ancestry orders. `section_lines` finds a section's lines in a
+their designs, or for a work item with no design its first file, or in local
+mode of their pull requests' merge commits, and the pairs no ancestry orders. `section_lines` finds a section's lines in a
 document, for the group's place and for the plan's *Judgments of the run*.
 
 The merge order of `order`, `merge_order` and `unordered` starts `git` through

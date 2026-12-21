@@ -54,7 +54,8 @@ are a place with no section. The places that can name one text, one holding
 the other, are one group (`changed_sections.py#overlapping`), and each group is
 listed with its places' lines in the working tree, or the words saying the
 heading is not there, and its work items in merge order: the commits that add
-each design (`changed_sections.py#order`), or in local mode the pull requests'
+each design, or a design-less work item's first file
+(`changed_sections.py#order`), or in local mode the pull requests'
 merge commits (`changed_sections.py#merge_order`). Each work item carries its
 design's path where its directory holds one. Two work items in one group whose
 commits no ancestry orders are marked unordered for the settling session to
@@ -1451,7 +1452,8 @@ def timeline(root, ref, ids, records, specs, merged=None):
     their commits changed, grouped by place and ordered by merge order.
 
     Where the root is shared, the merge order is the commits that add the
-    designs (`changed_sections.py#order`). In local mode no ref holds a
+    designs, or a design-less work item's first file
+    (`changed_sections.py#order`). In local mode no ref holds a
     design, a work item's commit is its pull request's merge commit, MERGED
     names it, `{id: (number, merge commit)}`, and the merge order is theirs
     (`changed_sections.py#merge_order`). Each group carries its work items and
