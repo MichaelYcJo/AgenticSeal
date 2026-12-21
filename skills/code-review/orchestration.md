@@ -309,9 +309,10 @@ same row gives to the inspector. This paragraph is the one statement of
 that rule, and each other text cites it.
 
 - **The default.** Before any fix of a round, the orchestrator appends to
-  each open `should` its close block, the `verdict:` reading `deferred
-  #<N>` and the `answer:` saying why, at rung 2 or rung 3 of the homes
-  `docs/running/the-run.md` *The run* gives. At rung 3, the `should`
+  each open `should` that the exception below does not hold its close
+  block, the `verdict:` reading `deferred #<N>` and the `answer:` saying
+  why, at rung 2 or rung 3 of the homes `docs/running/the-run.md` *The run*
+  gives. At rung 3, the `should`
   findings one round defers go to one new `from-review` issue for that
   round, each finding a numbered item of it, and each close names that
   issue; several closes may name one issue. Rung 3 as an
@@ -347,9 +348,8 @@ that rule, and each other text cites it.
 
 The default is a step before any fix, and the close blocks of that step
 reach the branch together at the next point, the commit before the
-preflight, as the paragraph opening **The
-orchestrator commits its records at the points** of
-`skills/implement/orchestration.md` *Orchestrator: the order inside a
+preflight, as the paragraph opening **The orchestrator commits its
+records at the points** of `skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket* states. A repair that the inspector's withheld verdict asks for is
 no finding and takes no close, so this rule does not reach it. A round
 reads that repair unless the core's row gives it to the inspector.
