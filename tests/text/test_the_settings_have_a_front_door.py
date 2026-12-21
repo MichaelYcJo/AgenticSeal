@@ -14,8 +14,13 @@ it. Whether its sentences say the rest is the proofer's to read.
 nothing can mutation-test.
 """
 
+import re
+
 import pytest
-from conftest import flat, read, section
+from conftest import flat, load_lib_module, read, section
+
+CONFIG = load_lib_module("config.py", "agentic_config_for_the_front_door")
+TABLES = load_lib_module("tables.py", "agentic_tables_for_the_front_door")
 
 # No TARGET: its cases hold the config door across the config skill, the bootstrap, the config template and the READMEs.
 
@@ -23,39 +28,6 @@ SKILL = ("skills", "config", "SKILL.md")
 # The bootstrap is the orchestrator's since #292, in its own file since #1046.
 BOOTSTRAP = ("skills", "implement", "bootstrap.md")
 TEMPLATE = ("templates", "setup", "config.md")
-
-
-ROWS = (
-    "Commit and pull request language",
-    "Record language",
-    "Mode",
-    "Broad gate",
-    # The checks a builder runs over the tree at each hand-back (#1981).
-    "Fast checks",
-    # The fold's values, read by `agentic fold` (#566, #953).
-    "Document token ceiling",
-    "Policy root",
-    # The reference roots (#688), missing from the skill until #647 counted
-    # the table, and the row a signer declares its pact in (#647).
-    "Reference specs",
-    "Pact",
-    # The inspection mark on a pull request body, read by `agentic pr-body`, and on
-    # the release note, read by this repository's `mark` job (#1204).
-    "Pull request inspection mark",
-    "Release note inspection mark",
-    # The file lengths a repository states, read by the pull request's check
-    # and by `agentic gate` through it (#1727).
-    "File length",
-    # The bound and the tests of a small change, read by the pull request's
-    # check for the commits after the last round record (#1704, #1725).
-    "Small change",
-    # The seconds `agentic pr-wait` and `agentic pr-merge` hold a cancelled
-    # check whose job no runner took (#1906).
-    "Rerun wait",
-    # The check that stands in for the broad run, read by `agentic pr-wait`,
-    # `agentic pr-merge` and the pull request's check (#2067).
-    "Test runner",
-)
 
 
 def test_the_small_change_key_has_one_home_and_every_string_rule_names_it():
@@ -191,15 +163,53 @@ def test_the_fast_checks_key_is_stated_where_a_builder_and_a_person_read_it():
     )
 
 
-@pytest.mark.parametrize("row", ROWS)
-def test_the_skill_names_every_row_the_template_ships(row):
-    """S1. A door that shows two of three rows is a door somebody has to go
-    round anyway."""
-    # The key a person writes into `config.json` through the skill, which the
-    # plugin's scripts read by that spelling, named by the skill and shipped
-    # by the template.
-    assert row in flat(*SKILL), f"the skill does not name `{row}`"
-    assert row in flat(*TEMPLATE), f"the template no longer ships `{row}`"
+def table_keys():
+    """(keys, refusals) for the table of `templates/setup/config.md` *Each
+    key's choices*, the `Key` cell of each row as the one code span it holds,
+    and one sentence for each row whose `Key` cell holds anything else."""
+    text = section(read(*TEMPLATE), "## Each key's choices")
+    rows, refusals = TABLES.gfm_table(
+        text, ("Key", "Values", "Default", "What each value does", "Section")
+    )
+    keys = []
+    for line, cells in rows:
+        span = re.fullmatch(r"`([^`]+)`", cells[0].strip())
+        if span is None:
+            refusals.append(f"line {line}: the `Key` cell is {cells[0]!r}")
+        else:
+            keys.append(span.group(1))
+    return keys, refusals
+
+
+def test_the_table_and_the_keys_the_code_names_differ_in_no_name():
+    """Done when 2 of #2073, H1: a key `lib/config.py#KEYS` names has a row in
+    `templates/setup/config.md` *Each key's choices*, and a row names a key
+    that module holds, each name once. Seen red with a row deleted and with a
+    name added to `KEYS`."""
+    keys, refusals = table_keys()
+    assert not refusals, refusals
+    assert len(keys) == len(set(keys)), f"a key has two rows: {sorted(keys)}"
+    names = set(CONFIG.KEYS)
+    assert len(CONFIG.KEYS) == len(names), "`KEYS` names a key twice"
+    assert not names - set(keys), f"no row names {sorted(names - set(keys))}"
+    assert not set(keys) - names, f"`KEYS` does not name {sorted(set(keys) - names)}"
+
+
+def test_a_read_of_a_key_the_code_does_not_name_raises_naming_it():
+    """Done when 2 of #2073: every read of a `config.json` member by its key
+    passes `lib/config.py#check_key`, which raises under the suite's
+    variable for a key `KEYS` does not name, whichever reader asks, and
+    names the key. Seen red against the tree before the check."""
+    pairs = [("Mode", "shared")]
+    for read_it in (
+        lambda: CONFIG.config_value(pairs, "No such key"),
+        lambda: CONFIG.config_value(None, "No such key"),
+        lambda: CONFIG.member_values(pairs, "No such key"),
+        lambda: CONFIG.declared_value("", "No such key"),
+        lambda: CONFIG.switch("", "No such key", "nothing is drawn"),
+    ):
+        with pytest.raises(CONFIG.UnnamedKey, match="No such key"):
+            read_it()
 
 
 def test_the_mode_row_is_routed_to_agentic_mode():

@@ -261,40 +261,43 @@ class Test_policy_group:
         assert config.policy_group(path, policy) is None
 
 
+SWITCH = "Pull request inspection mark"
+
+
 class Test_switch:
     def test_accepts_yes_exactly_as_on_and_says_nothing(self, tmp_path):
         home = str(tmp_path / "agentory")
-        write_config(home, table(("A switch", "yes")))
-        assert config.switch(home, "A switch", "nothing is drawn") == (True, None)
+        write_config(home, table((SWITCH, "yes")))
+        assert config.switch(home, SWITCH, "nothing is drawn") == (True, None)
 
     @pytest.mark.parametrize(
         "text",
-        [None, table(("Mode", "shared")), table(("A switch", ""))],
+        [None, table(("Mode", "shared")), table((SWITCH, ""))],
         ids=["no file", "no key", "empty"],
     )
     def test_refuses_no_root_no_key_and_an_empty_key_in_silence(self, tmp_path, text):
         home = str(tmp_path / "agentory")
         if text is not None:
             write_config(home, text)
-        assert config.switch(home, "A switch", "nothing is drawn") == (False, None)
-        assert config.switch("", "A switch", "nothing is drawn") == (False, None)
+        assert config.switch(home, SWITCH, "nothing is drawn") == (False, None)
+        assert config.switch("", SWITCH, "nothing is drawn") == (False, None)
 
     @pytest.mark.parametrize(
         "text, said",
         [
             (
-                table(("A switch", "Yes")),
-                "`A switch` reads `Yes`, not `yes`, so the key is not read and "
+                table((SWITCH, "Yes")),
+                "`Pull request inspection mark` reads `Yes`, not `yes`, so the key is not read and "
                 "nothing is drawn",
             ),
             (
-                table(("A switch", "{on}")),
-                "`A switch` reads `{on}`, not `yes`, so the key is not read and "
+                table((SWITCH, "{on}")),
+                "`Pull request inspection mark` reads `{on}`, not `yes`, so the key is not read and "
                 "nothing is drawn",
             ),
             (
-                table(("A switch", "yes"), ("A switch", "yes")),
-                "`A switch` is not read: `A switch` appears 2 times — one value; "
+                table((SWITCH, "yes"), (SWITCH, "yes")),
+                "`Pull request inspection mark` is not read: `Pull request inspection mark` appears 2 times — one value; "
                 "nothing is drawn",
             ),
         ],
@@ -307,7 +310,7 @@ class Test_switch:
         sentence."""
         home = str(tmp_path / "agentory")
         write_config(home, text)
-        assert config.switch(home, "A switch", "nothing is drawn") == (False, said)
+        assert config.switch(home, SWITCH, "nothing is drawn") == (False, said)
 
 
 class Test_normalise_remote:
@@ -437,8 +440,22 @@ class Test_config_value:
         pairs = [("Mode", "shared"), ("Broad gate", "")]
         assert config.config_value(pairs, "Mode") == ("shared", None)
         assert config.config_value(pairs, "Broad gate") == ("", None)
-        assert config.config_value(pairs, "Ledger frozen from") == (None, None)
+        assert config.config_value(pairs, "Rerun wait") == (None, None)
         assert config.config_value(None, "Mode") == (None, None)
+
+    def test_a_key_the_code_does_not_name_reads_as_it_did_outside_the_suite(
+        self, config, monkeypatch
+    ):
+        """Scenario 11 of #2073: `check_key` acts only where the suite's
+        variable is set, so a released reader that asks for a key `KEYS` does
+        not name, in a user's session, a hook or a check script, is answered
+        from the file as it was before the check. Seen red with the check made
+        to act whatever the variable holds."""
+        monkeypatch.delenv(config.CHECK_KEYS_VARIABLE)
+        pairs = [("A key no row names", "x")]
+        assert config.config_value(pairs, "A key no row names") == ("x", None)
+        assert config.member_values(pairs, "A key no row names") == ["x"]
+        assert config.declared_value("", "A key no row names") == (None, None)
 
     def test_an_item_spelt_otherwise_names_no_item(self, config):
         """A key is spelt as `templates/setup/config.md` spells it, case
