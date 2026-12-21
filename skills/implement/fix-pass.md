@@ -37,10 +37,11 @@ holds, and runs a recorded probe again only to see whether its fix closed
 the finding.
 
 Where the pass makes the repair an inspector's `withheld` verdict asks for,
-the edit touches the reason's own words, with no further clause beside them,
-and every other statement of that fact is corrected as contract rule 19
-states. `skills/code-review/gate-to-pull-request.md` *Orchestrator: from
-the preflight to the open pull request* states that of the repair.
+the repair changes the words the reason names, and it adds no clause the
+reason did not name. Every other statement of that fact is corrected as
+contract rule 19 states. `skills/code-review/gate-to-pull-request.md`
+*Orchestrator: from the preflight to the open pull request* states that of
+the repair.
 
 ## A paste-ready fix is read before it is applied
 

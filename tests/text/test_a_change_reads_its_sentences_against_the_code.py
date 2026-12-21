@@ -63,18 +63,31 @@ def test_the_last_phase_reads_both_before_its_runs_and_a_resume_does_too():
         step_6,
         (
             "the plan's last",
+            "rows whose Status cell reads `deferred #N`",
+            "write `changelog.md` for step 8's commit",
             f"open {CITED}",
-            "make its two reads over the work item's commits before step 7",
+            "make its two reads, over the work item's commits and over "
+            "`changelog.md` as the working tree holds it, before step 7",
             "A spawn that resumes that phase before its close makes them too",
             "a phase that a later row follows makes neither",
         ),
         "step 6 of the crafter's order",
+    )
+    step_9 = steps[steps.index("9. In a fix pass") : steps.index("10. Hand back")]
+    holds(
+        step_9,
+        (
+            "what step 6 says of the plan's last phase",
+            "a fix pass makes the two reads over its range",
+        ),
+        "step 9 of the crafter's order",
     )
     holds(
         said(IMPLEMENT),
         (
             f"The plan's last phase makes the two reads of {CITED}",
             "a phase that a later row follows makes neither",
+            "A row the run defers to an issue is no later row",
         ),
         "`skills/implement/SKILL.md`",
     )
@@ -82,7 +95,11 @@ def test_the_last_phase_reads_both_before_its_runs_and_a_resume_does_too():
         said(NEW_FILE),
         (
             "A phase that a later row follows makes neither read",
-            "a phase that closed with no such reads owes none afterwards",
+            "a row the run defers to an issue is no later row",
+            "the orchestrator makes the two reads over the work item's commits as "
+            "the builder, before the round that reads them",
+            "the first read takes it as the working tree holds it",
+            "owes none for that phase",
             "`git log --first-parent --no-merges -p <start>..HEAD`",
         ),
         "the file",
@@ -190,8 +207,8 @@ def test_a_repair_adds_no_clause_its_reason_did_not_name():
     holds(
         said(FIX_PASS),
         (
-            "the edit touches the reason's own words, with no further clause "
-            "beside them",
+            "the repair changes the words the reason names, and it adds no clause "
+            "the reason did not name",
         ),
         "`skills/implement/fix-pass.md`",
     )

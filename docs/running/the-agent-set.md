@@ -200,7 +200,10 @@ judgment, so no script reads for one.
 describes, and searches the tree for each fact the change removed or
 changed, at the close of the plan's last phase and in each fix pass, so that
 a round that follows reads each correction before the inspector meets the
-sentence.** The orchestrator reads the changelog fragment against HEAD before the
+sentence.** A row of *Phases* that the run defers to an issue is no later
+row, and where the orchestrator defers the last rows after the phase before
+them closed with neither read, the orchestrator makes both reads as the
+builder. The orchestrator reads the changelog fragment against HEAD before the
 inspector's spawn. In release 0.67.0 of this repository every `withheld`
 verdict stood on a sentence of these kinds, most of them sentences the diff
 did not touch, and each cost an inspector's run and a repair (#2090). The

@@ -6,19 +6,35 @@ phase (`agents/crafter.md` *Order of work*, step 6, and
 its test*), and in each fix pass (`skills/implement/fix-pass.md` *The narrow
 set, then the read of the range*). The orchestrator opens it at step 2 of
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket*, where it reads `changelog.md`, and where it repairs a `withheld`
+ticket*, where it reads `changelog.md`, where it repairs a `withheld`
 reason (`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request*).
+preflight to the open pull request*), and where it defers the last rows of
+`frame/plan.md` *Phases* after the phase before them closed with neither
+read.
 
 The plan's last phase is the phase of the last row of `frame/plan.md`
-*Phases* when the builder is spawned for it. Its two reads cover the work
-item's own commits, every phase's, against the code at HEAD. The builder
-makes them before the phase's runs and commits each correction, so that the
-runs and the command of the `Fast checks` key read the corrections. It makes
-them so whether the spawn is the phase's first or resumes a phase that
-stopped before its close. A phase that a later row follows makes neither
-read, and a phase that closed with no such reads owes none afterwards: each
-later fix pass makes both reads over its range.
+*Phases* whose Status cell does not read `deferred #N`, as the rows stand
+when the builder is spawned for it: a row the run defers to an issue is no
+later row. Its two reads cover the work item's own commits, every phase's,
+against the code at HEAD. The builder writes the work item's `changelog.md`
+before the two reads, and the first read takes it as the working tree holds
+it, since the fragment reaches the branch in the phase's records commit
+after the runs (`skills/implement/SKILL.md` *A phase's records reach the
+branch in one commit, after the phase's runs*). The builder makes the reads
+before the phase's runs and commits each correction outside the work item's
+directory, so that the runs and the command of the `Fast checks` key read
+the corrections. It makes them so whether the spawn is the phase's first or
+resumes a phase that stopped before its close. A phase that a later row
+follows makes neither read.
+
+Where the orchestrator defers the last rows of *Phases* after the phase
+before them closed with neither read, the orchestrator makes the two reads
+over the work item's commits as the builder, before the round that reads
+them, or, where no round runs, before the preflight.
+
+A work item whose last phase closed under a release that held no such reads
+owes none for that phase, and each later fix pass makes both reads over its
+range.
 
 `git log --first-parent --no-merges -p <start>..HEAD` prints the work item's
 own commits and no merge of the base, `<start>` being the parent of the work

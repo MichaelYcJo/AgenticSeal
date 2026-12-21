@@ -447,7 +447,9 @@ is a fix pass's, as `skills/implement/fix-pass.md` *The narrow set, then the
 read of the range* states. The plan's last phase makes the two reads of
 `skills/implement/sentences-against-the-code.md`, *The sentences the change
 wrote* and *Each fact the change removed or changed*, before its runs, and a
-phase that a later row follows makes neither. Where the build or a read
+phase that a later row follows makes neither. A row the run defers to an
+issue is no later row, and that file states who makes the two reads where
+the last rows are deferred after the phase before them closed. Where the build or a read
 shows the builder a statement HEAD contradicts, the builder fixes it where
 it stands in a file the builder writes: the code, tests and documents of the
 work, each file holding a sentence those two reads rewrite, `gaps.md`,
