@@ -59,6 +59,11 @@ pass or inspection spawned is `docs/running/the-run.md` *The run*'s.
     )
 ```
 
+```aicd
+verdict: deferred #2082
+answer: The chain of `round-3#1` stopped the fixes; the owner approved phase 2 of this work item on 2026-12-21, `frame/design.md` *Scope* item 8 at e0511b6b2, which builds this finding's ground as a new design that round 4 reviews.
+```
+
 ### 2. The policy root's two statements of when the preflight runs still name the inspector's spawn alone
 
 ```aicd
@@ -79,6 +84,11 @@ The operation of finding 1 states the meaning for every text of the plugin, the 
 <!-- no text beyond finding 1's operation: its `to` names an inspection after the work item's first in every text of the plugin -->
 ```
 
+```aicd
+verdict: deferred #2082
+answer: The chain of `round-3#1` stopped the fixes; the owner approved phase 2 of this work item on 2026-12-21, `frame/design.md` *Scope* item 8 at e0511b6b2, which builds this finding's ground as a new design that round 4 reviews.
+```
+
 ### 3. The run's table counts segments from two sources that disagree for a resumed agent
 
 ```aicd
@@ -95,6 +105,11 @@ Take a work item whose rounds 2 to 4 run in one resumed proofer. Its completion 
 ```markdown
 <!-- skills/verify/orchestration.md:352 -->
 | Segments: count, minutes and tokens per kind | the rows of `agentic cost --work-item`, one per segment and one per slice of a resumed agent's transcript, which is one per completion notice; never a count of the subagent transcripts, which counts a resumed agent once |
+```
+
+```aicd
+verdict: deferred #2082
+answer: The chain of `round-3#1` stopped the fixes; the owner approved phase 2 of this work item on 2026-12-21, `frame/design.md` *Scope* item 8 at e0511b6b2, which builds this finding's ground as a new design that round 4 reviews.
 ```
 
 ## Confirmations
