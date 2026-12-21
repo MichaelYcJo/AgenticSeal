@@ -34,6 +34,12 @@ The case's name at `:83` was written at 4eed8c86 and still reads `test_no_party_
 def test_the_crafter_and_the_inspector_open_no_part_of_the_grounding():
 ```
 
+```aicd
+verdict: fixed 0a1b4d287
+answer: The case is renamed `test_the_crafter_and_the_inspector_open_no_part_of_the_grounding`, as the round gave it; no other text names the case (`git grep` outside `agentory/threads/` printed only the case's own line), and `bin/test tests/behaviour/test_the_frame_is_cut_by_reader.py -q` gave 10 passed. A small change by count: no counted file outside tests and records.
+location: `tests/behaviour/test_the_frame_is_cut_by_reader.py:83`
+```
+
 ## Confirmations
 
 What matched: inspection reason 2 is answered. The two sentences now name the crafter and the inspector as the parties that do not open the grounding: `agents/framer.md:93-94` and `docs/layout/the-record-layout.md:206-210`. The round searched the whole tree, this work item's records among them, for every other sentence that says who opens `frame/grounding.md`. It ran `git grep -n -i grounding` filtered for the words open, read, builder, crafter, inspector, proofer, framer, orchestrator and party, which is a sample of the fact's words. Every sentence the search printed agrees with the repair, except the finding above:
