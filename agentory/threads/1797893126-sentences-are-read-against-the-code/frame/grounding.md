@@ -107,10 +107,11 @@ another commit.
   words the edit replaced. `agentory/follow-up.md` holds, for the repository owner, the
   row #1612 wrote, which sends the hook to the weighing of `skills/core/SKILL.md` *The
   rule a mechanism is kept against*.
-- **F10 A count stated in other words, `executed`.** `git diff 49dd3153a 4b2639c3c --
-  templates/setup/config.md` and `git show 4b2639c3c:lib/config.py`: the template's
-  head said "with four exceptions", and the module docstring says "Every absent key but
-  four has a default" and "`Mode` is the fourth".
+- **F10 A count stated in other words, `executed`.** `git show c071edaad^:templates/setup/config.md` and
+  `git show c071edaad^:lib/config.py`, the release branch before #2086's squash: the
+  template's head said "with four exceptions", and the module docstring said "Every
+  absent key but four has a default" and "`Mode` is the fourth"; #2086's inspection
+  withheld where its build had changed the head alone.
 - **F11 The places that state what this work changes, `executed`.** The command was
   `git grep -n -i -E 'no read of (its|a) range|makes no read|read of (a|its) range|reworded or removed|other places across the tree|census that steps|closing read|without (the )?read(ing)? (of )?its range' -- ':!agentory' ':!docs/experiments'`.
   Each line it printed:
