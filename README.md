@@ -345,9 +345,8 @@ A finding round's proofer starts cold. It is a fresh subagent, so the
 conversation that built the change never reaches it: it reads the diff, the
 work item's records whole (the frame, `gaps.md` and `changelog.md` among them)
 and the earlier round records. A verifying round resumes the proofer whose
-round it answers while that agent's context is small, and the resumed proofer
-reaches each verdict again at the new target
-(`skills/code-review/orchestration.md`). Each round writes
+round it answers, in the cases `skills/code-review/orchestration.md` gives,
+and the resumed proofer reaches each verdict again at the new target. Each round writes
 `trail/rounds/round-N.md`, and the crafter closes each finding as fixed,
 rejected with its grounds, or deferred to a named home. The run ends with a
 verifying round, which reads the last fixes and the work item's records again,

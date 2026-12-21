@@ -52,7 +52,10 @@ here is a write you do not make.
    surface` at each item as that skill's *Parity review* states, and no other
    part of that file before step 6, and record it as that skill's *Recording
    the comparison* states.
-6. Then read the work item's records, each whole at the target:
+6. Then read the work item's records, each whole at the target, in a finding
+   round and in a verifying round run by a fresh proofer, and in a verifying
+   round you were resumed for as the paragraph opening **A proofer resumed
+   for a verifying round** gives:
    `frame/design.md`, `frame/plan.md`,
    `frame/questions.md`, `gaps.md` and `changelog.md`, then
    `trail/phases/` and every earlier `trail/rounds/round-*.md`, and hold
@@ -161,8 +164,10 @@ Who writes each record is `skills/implement/SKILL.md` *3. The SDD file
 set*'s, and who corrects what, and when, is
 `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
 made after the frame is committed*'s. A finding round and a
-verifying round alike read these records at the commit the target names,
-each to its end, at step 6 of *Order of work*. A sentence of them that the
+verifying round run by a fresh proofer read these records at the commit the
+target names, each to its end, at step 6 of *Order of work*; a resumed
+proofer holds each to its end from its context and the records' diff since
+its last target. A sentence of them that the
 target contradicts is a finding where its reader, acting on it, would
 build, run, merge, settle or answer wrongly, and the round names it as a
 finding of the kind `acted-on record` located in that record. Any other
@@ -190,7 +195,8 @@ concludes is read against the target (`skills/implement/SKILL.md`
 **A verifying round answers the closed findings.** Its target is the diff of
 the last fixes, `<sha>, fixes <a>..<b>`. It opens the record of the round
 before first, since its job is the answers, and then reads in the order
-*Order of work* gives. Answer each finding the round
+*Order of work* gives, or a resumed proofer in the order of the paragraph
+below. Answer each finding the round
 before closed as `skills/code-review/SKILL.md` *Earlier rounds* states. A
 new unit in the fix diff has been reviewed by nobody, so review it as code.
 Stay inside the fix diff for the code you review. The reason is the

@@ -213,3 +213,25 @@ def test_the_readme_says_a_verifying_round_resumes_its_proofer():
         assert phrase in flat(name), (
             f"{name} no longer says a verifying round resumes its proofer"
         )
+
+
+def test_the_proofers_every_round_sentences_name_the_resumed_one_apart():
+    """Round 6: the definition's step 6 and two rules say each record is read
+    whole of a finding round and a fresh verifying round, and the resumed
+    proofer's paragraph gives its own reading; the two stages' order binds a
+    finding round; the READMEs cite the rule's cases for the resume."""
+    proofer = flat(PROOFER)
+    for fact in (
+        "each whole at the target, in a finding round and in a verifying round run by a fresh proofer, and in a verifying round you were resumed for as the paragraph opening **A proofer resumed for a verifying round** gives",
+        "A finding round and a verifying round run by a fresh proofer read these records at the commit the target names",
+        "or a resumed proofer in the order of the paragraph below",
+    ):
+        assert fact in proofer, f"{PROOFER} lost {fact!r}"
+    stages = flat("skills/code-review/SKILL.md")
+    assert (
+        "The order binds a finding round, which holds a build to its frame. A verifying round reviews the fix diff against the findings it answers, and one run by a resumed proofer reads that diff with the frame in context"
+        in stages
+    )
+    assert "in the cases `skills/code-review/orchestration.md` gives" in flat("README.md")
+    assert "가 정한 경우에 이어 받아" in flat("README.ko.md")
+    assert "while that agent's context is small" not in flat("README.md")
