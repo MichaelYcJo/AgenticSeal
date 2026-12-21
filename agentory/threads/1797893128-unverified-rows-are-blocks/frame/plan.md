@@ -69,3 +69,4 @@ A closing memo an item writes under the installed release is in the table's form
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-22 | What did the reading of the frame against #2038 propose? 1 proposal: 0 agree, 0 agree with a change, 1 reject. | The orchestrator read the frame at `f77e24cca` against the issue's grammar and *Done when* 1 to 3, and proposed that `agentic settle --apply` keep a directory whose memo holds a fence like a block, since such a fence can hide an open row. The framer rejected it on `docs/checks/the-fold.md` *The fold, and what tells it from a deletion* and folded the risk into the settling session's step 6, which opens each such fence the dry run names (*Scope* item 11, A5, `frame/grounding.md` `## Alternatives dropped`). Q1 stays open on its default. | `skills/implement/frame-reading.md` *The frame is read against the issue at the spawn* |
