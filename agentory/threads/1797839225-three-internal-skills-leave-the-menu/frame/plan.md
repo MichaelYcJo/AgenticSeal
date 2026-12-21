@@ -18,7 +18,7 @@ The work builds on the frontmatter of the three skills and the cases of `tests/b
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | The three skills only the parties open leave the person's slash menu, and a case keeps them loadable. *Scope* items 1 and 2 | `bin/test <the test file the case stands in> tests/behaviour/test_chain_hooks_hardening.py tests/text/test_the_agent_contract_holds_the_universal_rules.py -q`, and the `Fast checks` command of `agentory/config.json`. *Done when* 1 and 2 are what the harness does with the field, so their runs on the real path are S1 and S2: headless `claude -p` sessions with this worktree as the plugin, which the orchestrator takes because the run starts a session | |
+| 1 | nothing | The three skills only the parties open leave the person's slash menu, and a case keeps them loadable. *Scope* items 1 and 2 | `bin/test <the test file the case stands in> tests/behaviour/test_chain_hooks_hardening.py tests/text/test_the_agent_contract_holds_the_universal_rules.py -q`, and the `Fast checks` command of `agentory/config.json`. *Done when* 1 and 2 are what the harness does with the field, so their runs on the real path are S1 and S2: headless `claude -p` sessions with this worktree as the plugin, which the orchestrator takes because the run starts a session | `9bed714d9` |
 
 ## Overlap with the release
 
