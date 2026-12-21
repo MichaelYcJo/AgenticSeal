@@ -628,7 +628,16 @@ class Test_main:
         assert "### agenticseal" in said
         assert "### owlery" in said
         assert "Rounds after a work item's first:" in said
-        assert "of which `should fix`" in said
+        mine = [
+            row["class"]
+            for row in rows(_out, "rounds.tsv")
+            if row["repo"] == "agenticseal" and row["class"] != "first"
+        ]
+        share = round(100 * mine.count("should fix") / len(mine))
+        assert (
+            f"Rounds after a work item's first: {len(mine)}, of which "
+            f"`should fix` {mine.count('should fix')} ({share} %)."
+        ) in said
         assert "`regression:` lines: 1 over" in said
         assert "- 1700000001-every-class: 1" in said
 
