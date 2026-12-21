@@ -688,13 +688,7 @@ def test_a_should_is_deferred_unless_its_fix_is_small():
         "A `should` that carries a `regression:` or a `reopens:` line takes the "
         "same rule",
         "holds, and gives no fix",
-        "each open `should` that no exception below holds",
-        "A `should` whose finding shows an *Asked* item of the issue or a row of "
-        "the frame's `## Removes` unmet, or an operation of `## Rule changes` "
-        "contradicting the rule it sets, is not deferred",
-        "`agents/inspector.md`, the rule opening **A withhold names the change**",
-        "It is fixed in the run, and a round reads the fix unless the core's row "
-        "gives it to the inspector",
+        "each open `should` that the exception below does not hold",
     ):
         assert fact in rule, f"{ORCH} *A `should` is deferred* lost {fact!r}"
     sentence = (
@@ -710,6 +704,12 @@ def test_a_should_is_deferred_unless_its_fix_is_small():
     ) in " ".join(read("README.md").split())
     assert "고치고, 그 수정은 inspector 가 읽거나 열린 `must` 가 있으면" in " ".join(
         read("README.ko.md").split()
+    )
+    record = " ".join(section(read(REVIEW), "## The record").split())
+    assert (
+        "a decision or a *Done when* item of the issue the change does not meet, "
+        "on which `agents/inspector.md` withholds as ground (a) whatever the "
+        "severity" in record
     )
     routes = led(ORCH, "The orchestrator routes a regression before it obtains")
     assert "A `should` is deferred unless its fix is small" in routes

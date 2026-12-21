@@ -370,7 +370,9 @@ names, the headings and the vocabulary words a checker reads, which the
 round writes, are among what stays English.
 
 - A finding is a defect. `must` is a policy clause or a promise the
-  change breaks, or a defect to fix before merge; `should` is a defect the
+  change breaks, a decision or a *Done when* item of the issue the change
+  does not meet, on which `agents/inspector.md` withholds as ground (a)
+  whatever the severity, or a defect to fix before merge; `should` is a defect the
   release would ship, a tool doing something wrong or telling a person
   something wrong; whether its fix is made in the run is the
   orchestrator's, as `skills/code-review/orchestration.md` *Orchestrator: the
