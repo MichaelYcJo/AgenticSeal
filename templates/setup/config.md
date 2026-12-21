@@ -102,7 +102,7 @@ spelling that item reads.
 | `File length` | a JSON object with the members `guide`, `limit`, `paths` and `exceptions` | none: no file is named or refused for its length | `guide` names each counted file a pull request grew past it, `limit` refuses each counted file past it that `exceptions` does not name, `paths` says which files are counted | *File length* |
 | `Small change` | a JSON object with the members `lines` and `tests` | `lines` 50, and `tests` `**/tests/**`, `**/test/**` and `**/__tests__/**` | `lines` is the count below which the commits after the last round record are a small change, and `tests` names the paths not counted | *Small change* |
 | `Rerun wait` | a whole number of seconds of 1 or more, written as a string | none: the wait ends at a cancelled check as it always did | the seconds `agentic pr-wait` and `agentic pr-merge` hold a check whose job no runner took | *Rerun wait* |
-| `Test runner` | `local`, or a CI check's name exactly as `gh pr checks <N> --json name` lists it | `local` | `local` has the orchestrator take the broad run and record it; a check's name makes that check passing on the pull request's head the broad gate's evidence | *Test runner* |
+| `Test runner` | `local`, or a CI check's name exactly as `gh pr checks <N> --json name` lists it; only a person writes a check's name, after confirming that the check runs the `Broad gate` command | `local` | `local` has the orchestrator take the broad run and record it; a check's name makes that check passing on the pull request's head the broad gate's evidence | *Test runner* |
 
 ## Commit and pull request language
 

@@ -128,10 +128,10 @@ def test_the_test_runner_key_is_stated_with_its_default_its_writer_and_its_costs
         "`agentic pr-checks remove` and then `agentic pr-checks install`",
     ):
         assert fact in body, f"*Test runner* no longer states {fact!r}"
-    skill = flat("skills", "config", "SKILL.md")
-    assert "only a person writes a check's name" in skill, (
-        "the key's row names no writer"
+    assert "only a person writes a check's name" in choices_row("Test runner"), (
+        "the key's row in *Each key's choices* names no writer"
     )
+    skill = flat("skills", "config", "SKILL.md")
     assert "no party of a run proposes one" in skill, "the edit item names no writer"
 
 
@@ -157,10 +157,23 @@ def test_the_fast_checks_key_is_stated_where_a_builder_and_a_person_read_it():
         "A build released before this key reads a `config.json` that holds it as one that does not",
     ):
         assert fact in body, f"*Fast checks* no longer states {fact!r}"
-    skill = flat(*SKILL)
-    assert "a builder runs nothing over the tree at its hand-back" in skill, (
-        "the skill's row for `Fast checks` names no default"
-    )
+    assert "a builder runs nothing over the tree at its hand-back" in choices_row(
+        "Fast checks"
+    ), "the key's row in *Each key's choices* names no default"
+
+
+CHOICES_HEADER = ("Key", "Values", "Default", "What each value does", "Section")
+
+
+def choices_row(key):
+    """The cells of KEY's row in the table of `templates/setup/config.md`
+    *Each key's choices*, folded to one line."""
+    text = section(read(*TEMPLATE), "## Each key's choices")
+    rows, _ = TABLES.gfm_table(text, CHOICES_HEADER)
+    for _, cells in rows:
+        if cells[0].strip() == f"`{key}`":
+            return " ".join(" ".join(cells).split())
+    raise AssertionError(f"*Each key's choices* has no row for {key!r}")
 
 
 def table_keys():
@@ -168,9 +181,7 @@ def table_keys():
     key's choices*, the `Key` cell of each row as the one code span it holds,
     and one sentence for each row whose `Key` cell holds anything else."""
     text = section(read(*TEMPLATE), "## Each key's choices")
-    rows, refusals = TABLES.gfm_table(
-        text, ("Key", "Values", "Default", "What each value does", "Section")
-    )
+    rows, refusals = TABLES.gfm_table(text, CHOICES_HEADER)
     keys = []
     for line, cells in rows:
         span = re.fullmatch(r"`([^`]+)`", cells[0].strip())
@@ -235,12 +246,61 @@ def test_the_way_back_from_shared_is_spelled():
 
 
 def test_the_bootstrap_names_the_way_back_to_its_own_questions():
-    """S7. A person who answers a question in a batch has no reason to expect
-    a way back to it, so the batch has to say there is one."""
-    # The command a person types to change an answer later.
-    assert "/agentic:config" in flat(*BOOTSTRAP), (
-        "first setup asks three questions and names nothing that changes the "
-        "answers later"
+    """S7, and scenario 8 of #2073. A person who answers a question in a batch
+    has no reason to expect a way back to it, so the setup's last message is
+    one line naming the command that shows each key with its choices and
+    changes it. Seen red with the sentence deleted."""
+    # The sentence that makes the line the setup's last message, which the
+    # orchestrator says and a person reads.
+    assert (
+        "**The last message of the setup is one line: `/agentic:config` shows "
+        "each key with its choices and changes it.**"
+    ) in flat(*BOOTSTRAP), "the setup's last message names no way back"
+
+
+def test_step_one_prints_every_row_of_the_table_and_names_the_keys_no_row_names():
+    """Scenarios 1 to 4 of #2073. The skill's step 1 opens *Each key's
+    choices* in the plugin's template and prints each row, a key the file does
+    not carry among them; names a member no row names as a key no item reads;
+    and, where the file will not read, prints each row with no current value.
+    The skill holds no table of keys of its own. Seen red with each sentence
+    deleted. Whether the session prints what the sentences say is the run of
+    Done when 1."""
+    skill = flat(*SKILL)
+    for said in (
+        # The table step 1 reads, cited as phase 1's heading spells it.
+        "`$CLAUDE_PLUGIN_ROOT/templates/setup/config.md` at *Each key's choices*",
+        # Every row, present in the file or not.
+        "Print every row of the table: the key, its current value in the file or "
+        "that the file does not carry it, the values it takes, and its default",
+        # A misspelt member.
+        "A member of the file that no row names as a key is printed as a key no "
+        "item reads, spelt as written",
+        # A file that will not read.
+        "print each row's values and default with no current value",
+        # The two required keys, by their spelling.
+        "`Commit and pull request language` and `Record language`",
+    ):
+        assert said in skill, f"step 1 no longer says {said!r}"
+    assert "| Key | Default | What it governs |" not in skill, (
+        "the skill holds a table of keys beside *Each key's choices*"
+    )
+
+
+def test_the_readmes_opening_names_the_command_and_the_root_is_the_templates_text():
+    """Scenario 9 of #2073. The prose before the template's first heading
+    names `/agentic:config` as what shows and changes the settings, and this
+    repository's root README is the template's text. Seen red with the
+    sentence deleted."""
+    template = read("templates", "setup", "agentory-README.md")
+    opening = " ".join(template.split("\n## ")[0].split())
+    # The line a person reads in the README's opening, which names the command.
+    assert (
+        "`/agentic:config` shows each setting with its choices and changes it."
+        in opening
+    ), "the README's opening names no command that shows the settings"
+    assert read("agentory", "README.md") == template, (
+        "the root's README is no longer the template's text"
     )
 
 

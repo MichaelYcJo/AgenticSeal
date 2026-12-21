@@ -61,29 +61,29 @@ def test_s4_the_configs_this_plugin_writes_are_silent():
 
 
 def test_the_template_and_the_config_skill_carry_the_pact_row():
-    """`templates/setup/config.md` documents the `Pact` key and `/agentic:config`
-    shows it."""
+    """`templates/setup/config.md` documents the `Pact` key and its row of
+    *Each key's choices* is what `/agentic:config` shows."""
     template = flat("templates", "setup", "config.md")
-    skill = flat("skills", "config", "SKILL.md")
     # The key `PACT_KEY` in the template's bold lead, which a person writing
     # `agentory/config.json` copies and `lib/config.py#pact_declaration` matches.
     assert f"**`{config.PACT_KEY}`**" in template
-    # The same key in the skill's table row, which `/agentic:config` shows.
-    assert f"| `{config.PACT_KEY}` |" in skill
+    # The same key in the row of *Each key's choices*, which `/agentic:config`
+    # prints.
+    assert f"| `{config.PACT_KEY}` |" in template
 
 
 def test_the_template_and_the_config_skill_carry_the_pact_signers_key():
     """S7. `templates/setup/config.md` *Pact* documents the `Pact signers`
-    key the pact's repository lists its signers in, and `/agentic:config`
-    shows it."""
+    key the pact's repository lists its signers in, and its row of *Each key's
+    choices* is what `/agentic:config` shows."""
     template = flat("templates", "setup", "config.md")
-    skill = flat("skills", "config", "SKILL.md")
     # The key `SIGNERS_KEY` in the template's bold lead, which a person
     # writing the pact's repository's `agentory/config.json` copies and
     # `lib/config.py#signer_declaration` matches.
     assert f"**`{config.SIGNERS_KEY}`**" in template
-    # The same key in the skill's table row, which `/agentic:config` shows.
-    assert f"| `{config.SIGNERS_KEY}` |" in skill
+    # The same key in the row of *Each key's choices*, which `/agentic:config`
+    # prints.
+    assert f"| `{config.SIGNERS_KEY}` |" in template
 
 
 # --- S4: the routing step across repositories -------------------------------
