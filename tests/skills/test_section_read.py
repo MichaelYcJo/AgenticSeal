@@ -120,9 +120,9 @@ class Test_main:
 
     def test_accepts_each_heading_opening_with_the_words(self, capsysbinary, tmp_path):
         path = tmp_path / "two.md"
-        path.write_text(
-            "## Fix one\nfirst\n## Other\nnot asked\n  ## Fix two\nsecond\n",
-            encoding="utf-8",
+        # Bytes, so that Windows writes no CR the expected text does not hold.
+        path.write_bytes(
+            b"## Fix one\nfirst\n## Other\nnot asked\n  ## Fix two\nsecond\n"
         )
         assert ran(capsysbinary, str(path), "## Fix")[:2] == (
             0,
