@@ -1128,9 +1128,10 @@ def test_a_leftovers_home_and_an_answer_after_the_batch_take_no_row_of_the_plan(
     home on its close block's `verdict:` line and its party on its `answer:`
     line, and no other record restates either; a question that arises after
     the batch is one row of `frame/questions.md` and no row of *Judgments of
-    the run*; and the plan template's *Judgments of the run* names neither
-    a leftover's home nor an answer after the batch. Shown red against the
-    three texts before #2065."""
+    the run*; and the plan template's *Judgments of the run* names no
+    finding's home and no answer after the batch, and names the home of a
+    leftover that holds no close block. Shown red against the three texts
+    before #2065."""
     run = flat("docs", "running", "the-run.md")
     assert (
         "The finding's close block names the home on its `verdict:` line and "
@@ -1148,6 +1149,7 @@ def test_a_leftovers_home_and_an_answer_after_the_batch_take_no_row_of_the_plan(
     judgments = flattened(section(read(*PLAN_TEMPLATE), "## Judgments of the run"))
     for gone in ("a leftover's home", "the orchestrator's answer to a question"):
         assert gone not in judgments, f"the plan template still names {gone!r}"
+    assert "the home of a leftover that holds no close block" in judgments
 
 
 def test_the_crafter_reads_the_frame_as_head_holds_it():

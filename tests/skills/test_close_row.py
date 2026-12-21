@@ -333,7 +333,7 @@ class Test_main:
     ):
         """Round 2's correction of H3: the command asks no tree which
         repository it belongs to, so another repository's tree, whose HEAD
-        is not the checkout's, is refused, and its run is closed by hand."""
+        is not the checkout's, is refused, and its run closes through `--taken-at`."""
         scratch = tmp_path / "scratch"
         other = git_repo(scratch / "other")
         # `git_repo` makes one commit from fixed content, which two calls in
