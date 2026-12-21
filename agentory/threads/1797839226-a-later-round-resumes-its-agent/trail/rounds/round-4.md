@@ -49,6 +49,11 @@ The fix narrows the definition to the sentences that neither call the start fres
         "and neither calls it fresh nor sets it against a resume, means the start that `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* gives it"
 ```
 
+```aicd
+verdict: fixed bc670039e
+answer: The operation's `to` in `frame/design.md` `## Rule changes` and `docs/running/the-run.md:8` now say that a sentence which calls a later act spawned, and neither calls it fresh nor sets it against a resume, means the start `skills/code-review/orchestration.md` gives. The sentence is split in two and the `from` grows to "and a fix pass is followed by none". `tests/text/test_a_later_round_resumes_its_agent.py` reads the new clause; `agentic red --from 938ee85ba` showed it red against the old text. Search for other sentences defining what spawned means for a later act: `git grep -n -i -E "calls? (a|the) .{0,60}spawned|means the start|spawned (for|rather)|rather than resumed" -- docs skills agents templates` printed `agents/crafter.md:53` (a spawn set against a resume, now outside the definition), `agents/framer.md:243` and `skills/implement/fold-and-reframe.md:56` (a framer's fold, not a later act), `docs/method/aicd.md:22`, `docs/running/measuring-a-run.md:3`, `skills/code-review/orchestration.md:270` and the definition itself; none says something other than the definition. It is a sample over an unbounded domain of wordings.
+```
+
 ### 2. The Segments row says a slice is one per completion notice, and the meter cuts a slice at each coordinator message
 
 ```aicd
@@ -67,6 +72,11 @@ A reader who checks the count against the notices, as the clause invites, finds 
 ```markdown
 <!-- skills/verify/orchestration.md:352 -->
 | Segments: count, minutes and tokens per kind | the rows of `agentic cost --work-item`, one per segment and one per slice of a resumed agent's transcript, which `skills/verify/scripts/session_cost.py#resume_cuts` cuts at each coordinator message; never a count of the subagent transcripts, which counts a resumed agent once, and never a count of the completion notices, which a message sent to a running agent does not add to |
+```
+
+```aicd
+verdict: fixed bc670039e
+answer: The row of `skills/verify/orchestration.md` now says a slice is cut by `session_cost.py#resume_cuts` at each coordinator message, and that a count of the completion notices is no source either. The case `test_the_segments_row_counts_the_rows_of_the_cost_command` asserts the new clause and the old clause's absence, red against the old text by `agentic red`. Search for any sentence equating slices with notices: `git grep -n -i -E "hands? back once|once per resume|per (completion )?notice|one per (resume|hand-?back)|a slice (is|per)|completion notice" -- docs skills agents templates README.md` and the work item's changelog, gaps and frame printed `docs/running/the-run.md:211` (a notice of an agent's end, no count), the row itself, and the changelog fragment, which said a resumed agent "hands back once per resume"; that sentence now says the meter cuts the transcript into one row per slice.
 ```
 
 ### 3. Done when 2's reading asks for each later round's cost, and the meter carries a resumed agent's tokens on its first slice
@@ -88,6 +98,11 @@ Under this work's rule, a verifying round and a later inspection are later slice
 
 <!-- frame/plan.md:35, in the Verified by cell of row 1 -->
 The act is the reading of the later rounds' and inspections' cost in the next milestone's runs, from each resumed agent's transcript with `agentic cost --segments`: each slice's minutes and largest context, and the transcript's tokens, which its first slice carries, against the per-agent figures of `frame/design.md` G3.
+```
+
+```aicd
+verdict: fixed bc670039e
+answer: The first cell of `gaps.md` row 1 is rewritten as the round gives it: the later rounds' and inspections' cost, read with `agentic cost --segments` on each resumed agent's transcript, each slice's minutes and largest context, and the transcript's tokens, which its first slice carries for every slice, against the per-agent figures of G3. The Verified by cell of `frame/plan.md` row 1 was rewritten the same way by the orchestrator at 938ee85ba. `git grep -n -E "cost of each later round" -- agentory/threads/1797839226-a-later-round-resumes-its-agent` after the fix prints only the round records.
 ```
 
 ## Confirmations
