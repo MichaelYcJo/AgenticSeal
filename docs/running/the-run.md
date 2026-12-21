@@ -5,10 +5,30 @@ each agent; an agent opens the section its definition cites.
 
 ## The run
 
-**A run ends with a verifying round.** It is spawned after the last fixes are committed, and a fix pass is followed by none where its reader is the inspector, by the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*. It answers every finding the round before closed, on the lines `skills/code-review/SKILL.md` *Earlier rounds* defines. A round opening nothing that needs a fix does not count toward the three finding rounds, which mark where the orchestrator weighs a loop that is not converging and are no cap: such a round is the loop having converged.
+**A run ends with a verifying round.** It is spawned after the last fixes are committed, and a fix pass is followed by none where its reader is the inspector, by the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*. It answers every finding the round before closed, on the lines `skills/code-review/SKILL.md` *Earlier rounds* defines.
 check: run-ends-with-verifying-round
 
-**The orchestrator ends the rounds when they stop paying, and a run has three finding rounds by default, counted from the last design change, as the point where it weighs that rather than spawning the next round by habit.** A work item that the orchestrator routed under `agentic` for one review has one finding round as that point, counted the same way, and the **Review** bullet of `skills/implement/agentic-route.md` *Under agentic* says which items those are. The lean side of the benchmark of 2026-12-10 reached its result with one review and a fix pass (`docs/experiments/2026-12-10-iadd-against-vanilla.md`, #1929). A design change is a reframe, or a new phase the owner approved in `frame/plan.md`, so the first finding round that reviews new work starts the count again at one, whatever the record's number. The signals the orchestrator weighs at that point, and the routes of a regression, are `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round*'s. A regression's fix pass is followed by one verifying round whatever the count, unless the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party* gives the pass to the inspector. Every such decision, past the third round or at it, is a row of `frame/plan.md` *Judgments of the run* naming the counts weighed and this section; the proofer writes no line for it. When the orchestrator stops, every finding still open takes a home from the table below and reads `deferred <home>`. These decisions are the orchestrator's, and the orchestrator asks no person to make them.
+**A round after a work item's first is owed and never weighed: a
+`must`'s fix pass owes one, as a merge of the base and a design change
+do, and a `should` buys none.** A fix pass is followed by its verifying
+round unless the row *No fix that no round reads* of
+`skills/core/SKILL.md` *Judgment is not licence to skip a party* gives
+the pass to the inspector. A `should` is fixed in the run only where
+its fix is small, read by the inspector or, beside an open `must`, by the
+verifying round that `must`'s fix pass owes, and otherwise goes to an
+issue, as `skills/code-review/orchestration.md` *Orchestrator: the run ends
+with a verifying round* states in the paragraph that opens **A `should`
+is deferred unless its fix is small**. While a `should` bought a round,
+21 of this repository's 32 rounds after a work item's first, and 93 of
+Owlery's 184, stood only to read a `should`'s fix (#2064). A design
+change is a reframe, or a new phase the owner approved in
+`frame/plan.md`, and the first finding round that reviews it starts
+again the count of a chain of findings that section reads. The routes
+of a regression, and the signals that a run is not converging, are that
+section's too. Each route the orchestrator takes is a row of
+`frame/plan.md` *Judgments of the run* naming this section; the proofer
+writes no line for it. These decisions are the orchestrator's, and the
+orchestrator asks no person to make them.
 check: tests/behaviour/test_chain_hooks_hardening.py
 
 **A regression is routed by comparing the fix with the frame.** A
@@ -23,16 +43,15 @@ check: tests/text/test_the_rules_have_one_owner.py
 
 **A leftover finding goes where somebody will act on it, and the
 orchestrator writes why there.** The homes, with when each fits, are the
-rows below; the cheapest home that reaches a party who agreed to act is
-the one to take, and a new issue is not the default. The one exception is
-a finding that is not a `must` and stands open at or after the round
-where a chain of findings joined by `reopens:` or `recurs:` lines reaches
-its third finding: its home, and what holds the stop, are stated once, in
-`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
-verifying round*, in the paragraph that opens **A chain of findings that
-reaches its third finding**. The
-repository owner chose that such a run fixes its `must` findings alone
-and sends the rest to an issue (#1829). The finding's close block names the
+rows below; the cheapest home that fits is the one to take, and a new
+issue is taken only where no open issue owns the ground. A `must` takes rung
+1. A `should` takes rung 1 only where its fix is small, and rung 2 or rung
+3 otherwise, as
+`skills/code-review/orchestration.md` *Orchestrator: the run ends with
+a verifying round* states once, in the paragraph that opens **A
+`should` is deferred unless its fix is small**, and past a chain's
+third finding in the paragraph that opens **A chain of findings that
+reaches its third finding**. The finding's close block names the
 home on its `verdict:` line and the party on its `answer:` line, and no
 other record of the work item restates either:
 
@@ -40,8 +59,7 @@ other record of the work item restates either:
 |---|---|---|
 | 1 | the branch owns the unit, or the crafter answers the finding with grounds | the diff, or the round record with the grounds |
 | 2 | an open issue already owns the ground | a comment on that issue; the verdict reads `deferred #N` |
-| 3 | the finding names a party who agreed to act on it | a new issue labelled `from-review`, or an `agentory/follow-up.md` row where there is no tracker; the verdict reads `deferred #N` |
-| 4 | it names nobody | the round record alone, and the pull request body |
+| 3 | no open issue owns the ground | a new issue labelled `from-review`, or an `agentory/follow-up.md` row where there is no tracker; the verdict reads `deferred #N` |
 
 **After the batch asked before the first edit, no decision about the
 branch's content stops a run, unless the person chose at the outset, under
@@ -172,7 +190,10 @@ during a run* states; the merge is then the person's, as it is without the
 delegation.
 check: tests/skills/test_pr_merge.py
 
-**The orchestrator's judgments of a run are rows of `frame/plan.md` *Judgments of the run*, each with its grounds and the document it stands on.** The decisions this section leaves to the orchestrator, to go on past the third round or to stop and a regression's route, are judgments and not sequences, and `skills/core/SKILL.md` *A judgment stands on a source document, and is written down with both* asks that each be written where the next session reads it. A decision that changes the frame after its commit is written into the frame itself, and a leftover's home into its finding's close block, so neither takes a row here: a fact written into two records is a pair a later reader finds disagreeing, as 47 of the 88 grounds the inspector withheld on between `v0.60.0` and 2026-12-19 did (#2064). The settle's dry run prints the judgment rows of the released work items and, beside them, rows earlier settles removed, which the history still holds, as far back as `skills/settle/SKILL.md` *What the dry run shows* states. The settling session rewrites the section where one kind of judgment keeps costing rounds, in one release or across several, and deciding that two rows are one kind is its own judgment. A row that keeps a correction the person gave is written as `skills/settle/SKILL.md` *The settling session's procedure* step 5 states. The framer's judgments stand in its *Alternatives considered* and the proofer's in its findings, and neither is copied here.
+**The orchestrator's judgments of a run are rows of `frame/plan.md` *Judgments of the run*, each with its grounds and the document it stands on.** The decision this section leaves to the orchestrator, a regression's
+route, is a judgment and not a sequence, and `skills/core/SKILL.md` *A
+judgment stands on a source document, and is written down with both*
+asks that it be written where the next session reads it. A decision that changes the frame after its commit is written into the frame itself, and a leftover's home into its finding's close block, so neither takes a row here: a fact written into two records is a pair a later reader finds disagreeing, as 47 of the 88 grounds the inspector withheld on between `v0.60.0` and 2026-12-19 did (#2064). The settle's dry run prints the judgment rows of the released work items and, beside them, rows earlier settles removed, which the history still holds, as far back as `skills/settle/SKILL.md` *What the dry run shows* states. The settling session rewrites the section where one kind of judgment keeps costing rounds, in one release or across several, and deciding that two rows are one kind is its own judgment. A row that keeps a correction the person gave is written as `skills/settle/SKILL.md` *The settling session's procedure* step 5 states. The framer's judgments stand in its *Alternatives considered* and the proofer's in its findings, and neither is copied here.
 
 **The orchestrator's rows of *Judgments of the run* are text, and no script reads them.** What a row states of a change is `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*'s, in the paragraph opening **A row the orchestrator writes names a judgment**. A check of the records arm, a subcommand that reads the rows, a hook and an agent field were weighed for these rows and set aside (#1639): the false rows that release 0.39.2's rounds and its inspector named restated what a fold commit changed or judged what a sentence meant, a script reads neither exactly, and a row that holds no inventory of a change has none to get wrong.
 

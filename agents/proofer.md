@@ -208,8 +208,9 @@ of `skills/code-review/SKILL.md` *Probes and regression tests* at the
 seams the fix diff touches, and write a difference the fixes left in the
 records alone as a nit.
 What you open outside it anyway you report like anything else, and a round
-whose spawn prompt says the run stops at a number of rounds still reports
-what it finds at the severity it finds it. Where the round's range holds a
+writes each finding at the severity *The record* of
+`skills/code-review/SKILL.md` defines, whatever that severity decides of its
+fix. Where the round's range holds a
 merge of the base, open `skills/code-review/merge-round.md` before you
 review, and review as it states.
 
