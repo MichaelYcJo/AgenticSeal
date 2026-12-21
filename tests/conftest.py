@@ -466,6 +466,15 @@ def load_lib_module(filename, name):
 # writes it.
 ROOT_MARKER = load_lib_module("optin.py", "agentic_optin_for_fixtures").MARKER
 
+# `lib/config.py#check_key` raises for a key of `config.json` that the module
+# does not name, and acts only where this variable is set. It is set here, at
+# import, so every case and every child that inherits `os.environ` meets the
+# check, and nothing outside the suite does: a user's session, a hook and a
+# check script read each key as they did before the check.
+os.environ[
+    load_lib_module("config.py", "agentic_config_for_conftest").CHECK_KEYS_VARIABLE
+] = "1"
+
 
 def mark_root(home):
     """HOME made a directory whose `README.md` opens with the marker, the way
