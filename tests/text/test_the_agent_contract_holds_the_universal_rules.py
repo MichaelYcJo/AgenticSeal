@@ -131,7 +131,8 @@ FACTS = {
             "`git grep -l '<words>'`",
             "`git grep -c '<words>'`",
             "`sed -n '/^## <heading words>/,/^## /p' <file>`",
-            "`git grep -n '^#' <file>`",
+            r"`sed -n '/^### <heading words>/,/^#\{2,3\} /p' <file>`",
+            "`git grep -n -E '^#{2,6} ' <file>`",
         ),
     ),
 }
