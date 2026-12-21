@@ -39,7 +39,9 @@ tokens sent fresh, the tokens written to the cache and the tokens read
 from it, each message counted once. A resumed agent pays its whole
 earlier context again on every turn, so its largest turn is the number
 that tells a resume worth taking from one that is not, and the
-orchestrator reads it before it resumes an implementer for a fix pass.
+orchestrator reads it before it resumes an implementer for a fix pass, a
+proofer for a verifying round or an inspector for an inspection after the
+work item's first.
 It is measured, and it gates nothing.
 check: tests/skills/test_session_cost.py
 

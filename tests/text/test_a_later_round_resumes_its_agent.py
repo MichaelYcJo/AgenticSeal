@@ -1,0 +1,106 @@
+"""A verifying round, an inspection after the work item's first and a fix
+pass each resume one agent under the fix pass's threshold, and the texts
+that start those acts and the parties that are resumed say so (#2082).
+
+The cases hold the sentences of S1 to S6 of the work's design in the files
+the tree holds. Whether the orchestrator reads the context and resumes is
+no text's to show. Each was seen red with its sentence deleted.
+"""
+
+from conftest import flat, flattened, read, section
+from test_review_axes import led
+
+# No TARGET: its cases hold sentences of the review skill's orchestrator half, the pull request gate, the proofer's and the inspector's definitions and two cost statements.
+
+ORCH = "skills/code-review/orchestration.md"
+GATE = "skills/code-review/gate-to-pull-request.md"
+ROUTE = "skills/implement/agentic-route.md"
+PROOFER = "agents/proofer.md"
+INSPECTOR = "agents/inspector.md"
+MEASURING = "docs/running/measuring-a-run.md"
+RULE = "A verifying round and an inspection after the work item's first each resume one agent"
+
+
+def test_the_rule_names_who_is_resumed_and_under_which_threshold():
+    """S1: the proofer that wrote the record the round answers, the
+    inspector that ran last for the work item, each of the work item, and
+    the fix pass's threshold and command cited and not restated."""
+    rule = led(ORCH, RULE)
+    for fact in (
+        "the paragraph opening **A fix pass resumes the implementer**",
+        "resumes the proofer that wrote the round record the round answers",
+        "resumes the inspector that ran last for the work item",
+        "two work items run side by side resume none of each other's",
+        "resumes the agent only while that context is below the threshold",
+    ):
+        assert fact in rule, f"{ORCH} *{RULE}* lost {fact!r}"
+    assert "806,241" not in rule, "the threshold stands in the fix pass's paragraph alone"
+
+
+def test_the_rule_names_each_fresh_spawn():
+    """S2: a finding round, a context at the threshold, an agent the
+    harness cannot resume, an act after the cost reading is posted, and a
+    new phase."""
+    rule = led(ORCH, RULE)
+    for fact in (
+        "A finding round is a fresh proofer: the work item's first round, and the first round that reviews a new design",
+        "An agent whose largest context is at the threshold or above it",
+        "An agent the harness can no longer resume, on a new day or another machine",
+        "An act of any of the three after the work item's cost reading has been posted",
+        "A new phase stays a fresh crafter",
+    ):
+        assert fact in rule, f"{ORCH} *{RULE}* lost {fact!r}"
+
+
+def test_the_steps_that_start_the_acts_cite_the_rule():
+    """S3: the verifying round's spawn sentence and the inspector's
+    preflight paragraph cite the rule's paragraph."""
+    cite = f"the paragraph opening **{RULE}**"
+    ending = flattened(section(read(ORCH), "## Orchestrator: the run ends with a verifying round"))
+    assert cite in ending, f"{ORCH}: the verifying round's spawn cites no rule"
+    spawn = led(GATE, "Every spawn of the inspector follows the preflight")
+    assert cite in spawn, f"{GATE}: the inspector's spawns cite no rule"
+    assert "`skills/code-review/merge-of-the-base.md`" in spawn
+
+
+def test_the_resumed_proofer_reads_what_the_range_changed():
+    """S4: the order of its reading, the clone of the new round, the
+    diff of the records since its last target, the closed findings' runs,
+    no file reopened, no verdict carried, every verdict reached again."""
+    rule = led(PROOFER, "A proofer resumed for a verifying round")
+    for fact in (
+        "in the new round's scratch directory",
+        "the record of the round before, then the issue, then the fix diff with the code it calls",
+        "git diff <your last target>..<target> -- agentory/threads/<item>/",
+        "Run again the `evidence: executed` line of each closed finding",
+        "Open again no file of the plugin that your context holds",
+        "*Earlier rounds carry coordinates, never verdicts*",
+        "no verdict of it stands",
+        "Reach each verdict again at the new target",
+        "judge each record sentence your context holds against the fix diff",
+    ):
+        assert fact in rule, f"{PROOFER} lost {fact!r}"
+
+
+def test_the_resumed_inspector_takes_its_context_as_a_place_to_look():
+    """S5: it reads what the re-run rule gives, and no row of its earlier
+    audit is a result at HEAD."""
+    text = flat(INSPECTOR)
+    for fact in (
+        "An inspector resumed for a re-run reads what this rule gives, as one spawned fresh does",
+        "no row of it is a result at HEAD",
+    ):
+        assert fact in text, f"{INSPECTOR} lost {fact!r}"
+
+
+def test_the_cost_statements_name_the_proofer_that_runs_the_round():
+    """S6: a verifying round run by a fresh proofer runs close to a finding
+    round, in both sentences, and the policy root names all three resumes."""
+    target = flat(ORCH)
+    assert "a verifying round run by a fresh proofer pays the frame" in target
+    assert "so it runs close to a finding round, and one run by a resumed proofer pays its held context instead" in target
+    assert "a verifying round run by a fresh proofer costs close to a finding round" in flat(ROUTE)
+    assert (
+        "a proofer for a verifying round or an inspector for an inspection after the work item's first"
+        in flat(MEASURING)
+    )

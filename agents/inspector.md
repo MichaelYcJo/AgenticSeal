@@ -432,3 +432,8 @@ records root stands under the common git directory, as in local mode, since no
 commit holds a round record there and the listing cannot show one. Such a run
 carries a `confirms:` line only as step 4 carries one, and none for a finding
 of an earlier record, which the check refuses.
+
+An inspector resumed for a re-run reads what this rule gives, as one spawned
+fresh does. What your context holds of the earlier audit tells you where to
+look, and no row of it is a result at HEAD: each claim you rest a verdict
+on is read or run again at HEAD.

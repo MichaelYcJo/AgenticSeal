@@ -504,6 +504,12 @@ audits.** The first spawn and each one again, the spawn after a repair of
 the records alone among them, follows an exit 0 of
 `agentic gate --preflight --base <base>` run at the commit the spawn audits,
 so the records arm has read the records of every tree an inspector audits.
+Each run of the inspector after the work item's first, by this file or by
+`skills/code-review/merge-of-the-base.md`, is a resume or a fresh spawn as
+the paragraph opening **A verifying round and an inspection after the work
+item's first each resume one agent** of `skills/code-review/orchestration.md`
+*Orchestrator: a phase is a fresh crafter, and a fix pass resumes the
+implementer* gives, and the preflight precedes it either way.
 Where the preflight already exited 0 at that commit, as for a spawn at the
 commit the last spawn audited, it is not run again. Where it exits other
 than 0, spawn no inspector: repair what its lines name, commit the repair,

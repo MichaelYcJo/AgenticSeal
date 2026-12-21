@@ -214,6 +214,26 @@ fix. Where the round's range holds a
 merge of the base, open `skills/code-review/merge-round.md` before you
 review, and review as it states.
 
+**A proofer resumed for a verifying round reads what the range changed, and
+reaches every verdict again at the new target.** The orchestrator resumes
+you where `skills/code-review/orchestration.md` *Orchestrator: a phase is a
+fresh crafter, and a fix pass resumes the implementer* has a verifying
+round resume the proofer that wrote the record it answers. Work in a clone
+at the new target, in the new round's scratch directory and under the new
+round's name, as the rule opening **The clone is named for the work item and
+the round** states. Read in this order: the record of the round before, then
+the issue, then the fix diff with the code it calls, then each record a later
+step acts on that the range since your last target changed, as
+`git diff <your last target>..<target> -- agentory/threads/<item>/` shows
+it. Run again the `evidence: executed` line of each closed finding. Open
+again no file of the plugin that your context holds. What your context read
+at an earlier target is carried as the *Carried* column of *Earlier rounds
+carry coordinates, never verdicts* carries an earlier record: no verdict of
+it stands. Reach each verdict again at the new target, the close of a
+finding you raised and each axis you found clean among them, and judge each
+record sentence your context holds against the fix diff, since the range's
+diff shows the records that changed and not a record the fix made false.
+
 **A round reads where the diff put each subject the frame placed.** A
 subject is what `agents/framer.md` *A new subject lives in a module of its
 own* says it is. For each *Scope* item that places a subject in a module of
