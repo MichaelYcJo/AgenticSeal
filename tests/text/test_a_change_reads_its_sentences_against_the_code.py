@@ -153,11 +153,6 @@ def test_the_account_of_the_search_has_one_form_and_a_home():
         "*Each fact the change removed or changed*",
     )
     holds(
-        said(NEW_FILE),
-        ("Where no phase wrote `changelog.md`, it writes the fragment first",),
-        "the orchestrator's reads after it defers the last rows",
-    )
-    holds(
         said(IMPLEMENT, "### 3. The SDD file set"),
         (
             "in the plan's last phase, the account of its search",

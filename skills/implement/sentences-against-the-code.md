@@ -30,9 +30,7 @@ follows makes neither read.
 Where the orchestrator defers the last rows of *Phases* after the phase
 before them closed with neither read, the orchestrator makes the two reads
 over the work item's commits as the builder, before the round that reads
-them, or, where no round runs, before the preflight. Where no phase wrote
-`changelog.md`, it writes the fragment first, as the builder of a last
-phase does.
+them, or, where no round runs, before the preflight.
 
 A work item whose last phase closed under a release that held no such reads
 owes none for that phase, and each later fix pass makes both reads over its
