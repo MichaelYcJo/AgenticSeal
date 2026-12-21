@@ -151,6 +151,7 @@ class Test_answerers:
         assert "closes it with `agentic close-row`" in said
         assert "with `agentic close-row --record`" in said
         assert "opens it again with `agentic open-row --answer later-act`" in said
+        assert "on `frame/questions.md` with `agentic close-row --record`" in said
         assert "takes the opening" not in said
 
     @pytest.mark.parametrize(
