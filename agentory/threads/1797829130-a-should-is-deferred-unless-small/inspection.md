@@ -1,49 +1,46 @@
 # Inspection: 1797829130-a-should-is-deferred-unless-small
 
-`<root>` is the worktree under audit, `<clone>` a `git clone --no-local` of it at `cb83dd366` in the inspector's scratch directory, with the worktree's `.venv` copied in, and `<scratch>` that directory. `git -C <clone> status --porcelain` printed nothing before the first run and after the last.
+`<root>` is the worktree under audit, `<clone>` a `git clone --no-local` of it at `448718deb` in the inspector's scratch directory, with the worktree's `.venv` copied in, `<py>` that copy's interpreter called by its path in `<clone>`, and `<scratch>` that directory. `git -C <clone> status --porcelain` printed nothing before the first run and after the last. A round record was written after the block at `cb83dd366` (`c81145537`, `eabc52a35`, `d0b4b0035`, `432dcb81b`), so this run audits as a first run does. `448718deb` rewraps one paragraph of `skills/code-review/SKILL.md` and changes no word (`git diff -w --word-diff=porcelain 432dcb81b 448718deb` printed no changed word).
 
 ## Claims re-run
 
 | Claim | Source | Command | Result |
 |---|---|---|---|
-| round-1#3: the new case is red at the text before the fix | `trail/rounds/round-1.md` finding 3, `answer:` | in `<clone>`, `docs/running/the-run.md` from `183fdac51`, then `bin/test tests/text/test_review_axes.py -q -p no:xdist -k deferred_should_that_no_open`; restored | holds: 1 failed at `tests/text/test_review_axes.py:708`; at HEAD 1 passed (executed) |
-| round-1#3: the case pins rung 3's row as well | the same | HEAD's text with only the rung 3 row put back to "the finding names a party who agreed to act on it", same case | holds: 1 failed at `:710` (executed) |
-| round-1#3: small by count | the same | `python3 skills/code-review/scripts/chain_check.py --baseline 952dcb9ba --root <root> --inspecting` | holds: one counted path, `docs/running/the-run.md`, and the check owes `confirms: round-1#3` (executed) |
-| round-1#3: first judged clause of *A small change* | `skills/implement/orchestration.md` *A small change* | the two rows above | holds: the case fails with the change taken out (executed) |
-| round-1#3: second judged clause | the same | `git grep -n -e "no open issue owns" -e "agreed to act" -- lib hooks bin skills/*/scripts .github` | holds: exit 1, no program reads the homes table's words (executed) |
-| round-1#3: the finding's searches reach every statement | finding 3 `evidence:` | its two `git grep -n -F` at HEAD | holds: they print only `frame/design.md` `from:` lines and the round record (executed) |
-| phase 1: seven mutants of `skills/code-review/orchestration.md` red | `trail/phases/phase-1.md`, *Seen red* | `bin/agentic mutate` with the record's printed `--replace` (the others are elided there), its `--tests` | holds for the one re-run: red (executed); the elided six not re-run |
-| phase 1: two mutants of `docs/running/the-run.md` red | the same | the record's command, both `--replace` | holds: 2 red, 0 survived (executed) |
-| phase 1: mutants of `skills/implement/agentic-route.md` red | the same | the record's printed `--replace`, its `--tests` | holds for the one re-run: red (executed) |
-| phase 2: the first-round filter's mutant red | `trail/phases/phase-2.md` | the record's command | holds: red, `Test_main::test_accepts_two_clones_and_prints_the_share_and_the_regressions` failed (executed) |
-| phase 1: the cell's search prints only the keep file | `trail/phases/phase-1.md` | the cell's `git grep -P` piped through `LC_ALL=C sort` and `diff` against `frame/keep-1.txt` | holds: exit 0; at `952dcb9ba` the same search prints 35 lines, so it can fail (executed) |
-| phase 1: `agentic rules --check` exits 0 | the same | `bin/agentic rules --check` in `<clone>` | holds: exit 0, 233 check lines hold, the one `not read` line of `skills/agent-contract/SKILL.md:343` (executed) |
-| phase 2: `agentic layout --check tests` refuses nothing | `trail/phases/phase-2.md` | `bin/agentic layout --check tests` in `<clone>` | holds: exit 0, 0 refused (executed) |
-| phase 2: the probe prints 21 of 32 here | the same | `python3 -I docs/experiments/2026-12-21-were-the-should-rounds-worth-their-cost/probe.py <root> <root> --out <scratch>/probe-out2` | holds: 63 rounds over 31 items, `should fix` 21 of 32 (66 %), 6 `regression:` lines, exit 0 (executed) |
-| phase 2: the probe prints 93 of 184 in Owlery | the same | not run | unverified: no Owlery clone in this session's directories; the orchestrator answers |
-| the suites the phases name pass | phase records | none | the broad run of `trail/gate.md` at `cb83dd366` answered it (read) |
+| round-3#1: the case is red at the text before the fix | `trail/rounds/round-3.md` finding 1, `answer:` | in `<clone>`, `skills/code-review/SKILL.md` from `d0b4b0035`, then `<py> -m pytest tests/text/test_review_axes.py -q -p no:xdist -k a_should_is_deferred_unless`; restored from HEAD | holds: 1 failed at `tests/text/test_review_axes.py:714`; at HEAD `tests/text/test_review_axes.py` and `tests/behaviour/test_docs_line_wrap.py` 101 passed (executed) |
+| round-3#1: small by count | the same | `python3 skills/code-review/scripts/chain_check.py --baseline 952dcb9ba --root <root> --inspecting`; `git diff --numstat d0b4b0035..448718deb` | holds: one counted path, `skills/code-review/SKILL.md`, and the check owes `confirms: round-3#1` (executed) |
+| round-3#1: first judged clause of *A small change* | `skills/implement/orchestration.md` *A small change* | the red row above | holds: the case fails with the change taken out (executed) |
+| round-3#1: second judged clause | the same | `git grep -n -e 'Unless it leaves' -e 'wrong sentence an agent' -- lib hooks bin skills/*/scripts .github evals` | holds: exit 1, no program reads the sentence (executed) |
+| round-3#1: the fix covers the class of its defect | contract rule 12; `skills/code-review/SKILL.md` *Earlier rounds* | ``git grep -n -e 'is `should`' -e 'are `should`' -e '`should` is a defect' -- . ':!agentory/threads' ':!docs/experiments'``, a sample | does not hold: `docs/forms/the-round-record.md:27-28` still reads "A wrong sentence an agent reads and acts on is `should`." with no condition, the sentence the fix qualified in *The record*, so the two texts still give a wrong sentence that leaves the issue unmet two grades (executed) |
+| phase 1: two mutants of `docs/running/the-run.md` red | `trail/phases/phase-1.md` *Seen red* | the record's `agentic mutate` with both `--replace`, its `--tests` run through `<py> -m pytest` | holds: 2 red, 0 survived (executed, at `432dcb81b`, whose `docs/` and tests `448718deb` leaves as they were) |
+| phase 1: mutants of `skills/code-review/orchestration.md` red | the same | the record's printed `--replace`, its `--tests` | holds for the one re-run: red; the elided six not re-run (executed, at `432dcb81b`) |
+| 34aef172d's close of round-2#1: the `must` clause and its condition are pinned | `trail/rounds/round-2.md` finding 1, `answer:` | `agentic mutate skills/code-review/SKILL.md` with two `--replace`, one dropping "a decision or" from the `must` clause, one turning "Unless it leaves" into "Where it leaves", `--tests` the case above | holds: 2 red, 0 survived (executed, at `432dcb81b`; both strings stand unwrapped at `448718deb`) |
+| phase 1: the cell's search prints only the keep file | `trail/phases/phase-1.md` | the cell's `git grep -P` in `<clone>`, through `LC_ALL=C sort` and `diff` against `frame/keep-1.txt` | holds: exit 0; at `952dcb9ba` two of its patterns alone print 9 lines, so it can fail (executed) |
+| `## Removes` rows "The row that judges the run excessive" and "A regression's round owed whatever the count": nothing of them stands | `frame/design.md` `## Removes`; the block at `cb83dd366`, reason (1) | ``git grep -n -e "run's last" -e 'whatever the count' -e 'names the next verifying round' -e 'go on or stop' -e 'go-on' -- . ':!agentory/threads' ':!docs/experiments'``, a sample | holds: the sentence of reason (1) is gone (`git diff cb83dd366..HEAD -- skills/code-review/orchestration.md`); each line printed is a merge's round or a rejection's round, which no row removes (executed) |
+| phase 1: `agentic rules --check` exits 0 | `trail/phases/phase-1.md` | `bin/agentic rules --check` in `<clone>` | holds: exit 0, 233 check lines hold, the one `not read` line of `skills/agent-contract/SKILL.md:343` (executed) |
+| phase 2: the probe's runs and mutant | `trail/phases/phase-2.md` | not re-run: no commit since `cb83dd366` touches the probe or its case file | carried from the block at `cb83dd366` (read) |
+| the suites the phases name pass | phase records | none | the broad run of `trail/gate.md` at `448718deb` answered it (read) |
 
 ## The change against the issue
 
 | Item of the issue | Read against | Result |
 |---|---|---|
 | Asked 1, a `should` closes `deferred` by default and names its home | `skills/code-review/orchestration.md` *The default* bullet; `docs/running/the-run.md` homes table | holds (read) |
-| Asked 2, fixed only where small by count, else an issue | the same paragraph, *The exception* and *A round with no open `must`* | holds (read) |
-| Asked 3, a `must` keeps its round, the chain stop unchanged | the same section; `lib/chain_stop.py`, `close_blocks.py`, `chain_check.py`, `lib/small_change.py` unchanged | holds (read; `git diff --quiet` exit 0, executed) |
-| Asked 4, remove what stood on the old rule | `skills/code-review/orchestration.md:432-433` | does not hold: "The row that decides either names the next verifying round as the run's last." still stands |
-| Done when 1, no round only for `should` fixes, invariant row unchanged | `skills/core/SKILL.md` not in the diff; round 1 closes and no round 2 | holds (executed, read) |
-| Done when 2, the probe added under `docs/experiments/...` and its reading after the release | the probe and its record; `gaps.md` later-act row, phase 2 *Verified by* | holds: the probe stands; the reading is the owner's after the release (read) |
+| Asked 2, fixed only where small by count, else an issue | the same paragraph, *The exception*, *A round with no open `must`* and *A round with an open `must`*; `docs/running/the-run.md:16-19`, `README.md:349-352`, `README.ko.md:348-351` | holds: the three restatements now name the ride beside an open `must` (read) |
+| Asked 3, a `must` keeps its round, the chain stop unchanged | the same section; `skills/code-review/SKILL.md:373-375`; `git diff --stat 952dcb9ba..HEAD -- lib hooks bin skills/core skills/code-review/scripts skills/implement/scripts .github` | holds: empty diff (executed); a finding that leaves the issue unmet is graded `must` (read) |
+| Asked 4, rewrite the deciding text and remove what stood on the old rule | `skills/code-review/orchestration.md` at the paragraph opening **Where the signal is one mechanism**; the keep-file search | holds: the sentence naming a round as the run's last is gone (executed) |
+| Done when 1, no round only for `should` fixes, invariant row unchanged | `skills/core/SKILL.md` not in the diff; round 2 read a repair, round 3 a `must`'s fix | holds (executed, read) |
+| Done when 2, the probe added under `docs/experiments/...`, its reading after the release | the probe and its record; `gaps.md` later-act row, phase 2 *Verified by* | holds: the probe stands; the reading is the owner's after the release (read) |
+| `changelog.md` against HEAD and the issue | `changelog.md:7` and `:13` against the paragraph and *The record* | holds (read) |
 
-## Notes
-
-| Record | What HEAD or the issue gives |
-|---|---|
-| `frame/design.md` `## Rule changes`, operation 2, `to` | "A `should` is fixed in the run only where that row gives its fix to the inspector"; `skills/code-review/orchestration.md` *A round with an open `must`* has a small `should` ride in the `must`'s fix pass, read by its verifying round. The settle writes this `to` again (#2074 item 1 says so) |
-| `gaps.md` row 2 and `frame/plan.md` *Judgments of the run* row 2, "closed `deferred #2074` ... before any fix" | #2074 was created at 2026-12-21T05:45:58Z, after the fix commit `4827cb622` (05:45:42Z), so no close naming it was written before the fix |
-| `skills/code-review/orchestration.md:432-433` | states the stop by a row naming a round as the run's last, which the `## Removes` rows "The row that judges the run excessive" and "A regression's round owed whatever the count, the row each go-on or stop takes" remove; #2074 item 2 says it stood on that row |
+No note.
 
 ```aicd
 target: cb83dd366 against 952dcb9ba
 confirms: round-1#3
 Verdict: withheld reason: (1) `skills/code-review/orchestration.md:432-433`, "The row that decides either names the next verifying round as the run's last.", still states the stop by a row that `frame/design.md` `## Removes` rows "The row that judges the run excessive, and its binding of every later row" and "A regression's round owed whatever the count, the row each go-on or stop takes, ..." remove (round-1#2, deferred #2074, raised by the proofer); (2) `frame/design.md` `## Rule changes` operation 2's `to`, "A `should` is fixed in the run only where that row gives its fix to the inspector", is contradicted by `skills/code-review/orchestration.md` *A round with an open `must`*, where a small `should` rides in the `must`'s fix pass and its verifying round reads it, and the settle would write that `to` (round-1#1, deferred #2074); (3) `gaps.md` `## Not verified` row 2 and `frame/plan.md` *Judgments of the run* row 2 say the two findings closed `deferred #2074` before any fix, but #2074 was opened after the fix commit `4827cb622`, so the cell claims an order its record does not show (the orchestrator's)
+```
+
+```aicd
+target: 448718deb against 952dcb9ba
+Verdict: withheld reason: round-3#1, fixed `467720029` by the orchestrator: the close does not hold for the class of its defect, since `docs/forms/the-round-record.md:27-28` still reads "A wrong sentence an agent reads and acts on is `should`." with no condition, against the `must` clause of `skills/code-review/SKILL.md:373-375` for which the fix qualified *The record*'s same sentence, so a reader of the round record's form still grades a wrong sentence that leaves the issue unmet `should` (contract rule 12). The three reasons of the block at `cb83dd366` are met at HEAD
 ```
