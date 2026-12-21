@@ -944,7 +944,13 @@ class Test_unrun:
 
     def test_places_the_repositorys_top_as_the_run_form_does(self, repo, capsys):
         code, memo, _out, _err = run_nothing(
-            repo, capsys, "--taken-at", head(repo), "--", "ls", str(repo / "f.txt")
+            repo,
+            capsys,
+            "--taken-at",
+            head(repo),
+            "--",
+            "ls",
+            f"{repo.as_posix()}/f.txt",
         )
         assert code == 0
         assert "ran `ls <root>/f.txt` at" in memo
