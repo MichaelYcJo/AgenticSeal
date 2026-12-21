@@ -38,6 +38,12 @@ opens the work item's frame, and every round aims its breakage at the seams
 its diff touches.** In the measurement of 2026-12-10
 ```
 
+```aicd
+verdict: fixed bf920ba25
+answer: The lead of `docs/running/the-agent-set.md` now reads as the round gave it: the reading order binds a finding round, and every round aims its breakage at the seams its diff touches; row 4 of `## Rule changes` says the same. A new case pins the lead, seen red against the narrowed lead (1 failed, 11 passed) and green at HEAD (executed). A small change by count: one counted file outside tests and records, one clause, a case holds it, no format another program reads.
+location: `docs/running/the-agent-set.md:343-345`
+```
+
 ## Confirmations
 
 ```aicd
