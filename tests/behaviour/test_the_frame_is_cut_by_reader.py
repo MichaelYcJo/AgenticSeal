@@ -80,7 +80,7 @@ def test_the_round_template_labels_no_confirmation():
     assert "What holds: " in text and "What matched: " in text
 
 
-def test_no_party_that_builds_or_inspects_opens_the_grounding():
+def test_the_crafter_and_the_inspector_open_no_part_of_the_grounding():
     """S2: the crafter's and the inspector's steps say the party opens no part
     of `frame/grounding.md`; the proofer names the one moment it opens it, and
     the orchestrator's reading names it among what it reads."""
