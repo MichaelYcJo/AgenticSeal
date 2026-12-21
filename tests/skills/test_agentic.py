@@ -3778,6 +3778,7 @@ class Test_main:
             ("range", "skills/implement/scripts/range_read.py"),
             ("close", "skills/implement/scripts/close_blocks.py"),
             ("close-row", "skills/implement/scripts/close_row.py"),
+            ("open-row", "skills/implement/scripts/open_row.py"),
         ],
     )
     def test_accepts_each_tool_and_hands_its_script_every_argument(
@@ -3884,6 +3885,18 @@ class Test_main:
             "close-row run a command and close a row of a work item's gaps.md on "
             "it, writing the command and the commit it ran at, refusing a run "
             "that exits non-zero or moves HEAD" in shown
+        )
+
+    def test_the_open_row_line_names_what_it_writes_and_refuses(self, capsys, tmp_path):
+        """#2065, S9: `agentic --help` lists `open-row` and says what it
+        writes and what it refuses (contract rule 14)."""
+        with pytest.raises(SystemExit):
+            AGENTIC.main(["--help"], cwd=str(tmp_path))
+        shown = " ".join(capsys.readouterr().out.split())
+        assert (
+            "open-row write one open row of a work item's gaps.md from its kind "
+            "and coordinate, refusing a coordinate that does not resolve, or "
+            "write the no-change block" in shown
         )
 
     def test_the_range_line_names_the_records_a_fix_pass_prints_whole(

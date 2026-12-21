@@ -761,4 +761,262 @@ class Test_run:
         assert code is None and why
 
 
+def run_nothing(top, capsys, *argv, row="S1 on the real path"):
+    """`(exit code, memo text after, stdout, stderr)` of the command over the
+    work item of TOP with ARGV, a form that runs nothing."""
+    code = CLOSE.main([str(top / ITEM), "--row", row, *argv])
+    out = capsys.readouterr()
+    memo = (top / ITEM / "gaps.md").read_bytes().decode("utf-8")
+    return code, memo, out.out, out.err
+
+
+class Test_unrun:
+    """H4 of #2065: `--record` closes a row on a record of the work item and
+    `--taken-at` on a run taken before, and neither runs anything."""
+
+    # The cases of `--record`.
+
+    def test_accepts_a_record_of_the_work_item_and_runs_nothing(
+        self, repo, tmp_path, capsys
+    ):
+        """S12: the row's Item cell is `closed ` and the item, its second
+        cell `` recorded in `routing.md` ``, with the words after a colon
+        where `--words` gives them; every other line is as it was; the arm
+        passes the row."""
+        code, memo, out, err = run_nothing(repo, capsys, "--record", "routing.md")
+        assert (code, err, runs(tmp_path)) == (0, "", 0)
+        line = closed("S1 on the real path", "recorded in `routing.md`")
+        assert memo == MEMO.replace(
+            "| S1 on the real path | before the preflight |", line
+        )
+        assert out.startswith("agentic close-row: closed the row at line 7 of ")
+        assert GATE.closings(R, str(repo), str(repo / ITEM), ITEM) == []
+
+    def test_accepts_words_after_the_colon(self, repo, capsys):
+        words = "the round read it | and held"
+        code, memo, _out, err = run_nothing(
+            repo, capsys, "--record", "routing.md", "--words", words
+        )
+        assert (code, err) == (0, "")
+        cell = "recorded in `routing.md`: the round read it \\| and held"
+        assert closed("S1 on the real path", cell) in memo
+        assert GATE.closings(R, str(repo), str(repo / ITEM), ITEM) == []
+
+    @pytest.mark.parametrize(
+        "path, said",
+        [
+            ("../1-item-2/x.md", "leaves the work item's directory"),
+            ("gaps.md", "is the memo's own path"),
+            ("none.md", "no file stands at `none.md`"),
+            ("a`b", "a cell cannot hold the path"),
+            ("", "a cell cannot hold the path"),
+        ],
+        ids=["leaves", "the memo", "no file", "a backtick", "empty"],
+    )
+    def test_refuses_a_path_the_records_arm_would_refuse(
+        self, repo, tmp_path, capsys, path, said
+    ):
+        """S12: exit 1, the memo as it stood."""
+        code, memo, _out, err = run_nothing(repo, capsys, "--record", path)
+        assert (code, memo, runs(tmp_path)) == (1, MEMO, 0)
+        assert said in err, err
+
+    def test_refuses_a_directory_in_place_of_a_file(self, repo, capsys):
+        (repo / ITEM / "trail").mkdir()
+        code, memo, _out, err = run_nothing(repo, capsys, "--record", "trail")
+        assert (code, memo) == (1, MEMO)
+        assert "a directory, and no file, stands at `trail`" in err
+
+    @pytest.mark.parametrize(
+        "row, said",
+        [("S9", "no open row of `"), ("on the real path", "the open rows of `")],
+    )
+    def test_refuses_a_text_no_open_row_or_more_than_one_holds(
+        self, repo, capsys, row, said
+    ):
+        code, memo, _out, err = run_nothing(
+            repo, capsys, "--record", "routing.md", row=row
+        )
+        assert (code, memo) == (1, MEMO)
+        assert said in err, err
+
+    @pytest.mark.parametrize(
+        "words", ["a\nb", "  ", ""], ids=["break", "blank", "empty"]
+    )
+    def test_refuses_words_holding_a_line_break_or_nothing(self, repo, capsys, words):
+        code, memo, _out, err = run_nothing(
+            repo, capsys, "--record", "routing.md", "--words", words
+        )
+        assert (code, memo) == (1, MEMO)
+        assert "the words holds a line break or is blank" in err
+
+    def test_refuses_words_naming_a_path_of_this_machine(
+        self, repo, capsys, monkeypatch, tmp_path
+    ):
+        home = str(tmp_path / "home" / "m")
+        monkeypatch.setattr(
+            CLOSE.MACHINE, "home", lambda expanded=None, path=None: [home]
+        )
+        code, memo, _out, err = run_nothing(
+            repo, capsys, "--record", "routing.md", "--words", f"read {home}/x"
+        )
+        assert (code, memo) == (1, MEMO)
+        assert "would name this machine's home directory" in err
+
+    def test_refuses_a_work_item_no_repository_holds(self, tmp_path, capsys):
+        item = tmp_path / "loose"
+        item.mkdir()
+        (item / "gaps.md").write_text(MEMO, encoding="utf-8", newline="")
+        (item / "routing.md").write_text("# R\n", encoding="utf-8")
+        outside = tmp_path / "elsewhere"
+        outside.mkdir()
+        cwd = os.getcwd()
+        os.chdir(outside)
+        try:
+            code = CLOSE.main([str(item), "--row", "S1", "--record", "routing.md"])
+        finally:
+            os.chdir(cwd)
+        assert code == 1
+        assert (
+            "git names no repository holding the work item" in capsys.readouterr().err
+        )
+
+    @pytest.mark.parametrize(
+        "argv",
+        [
+            ["--record", "routing.md", "--", "x"],
+            ["--record", "routing.md", "--taken-at", "abc1234", "--", "x"],
+            ["--record", "routing.md", "--scratch", "."],
+            ["--words", "x", "--", "x"],
+            ["--taken-at", "abc1234"],
+        ],
+        ids=[
+            "a command",
+            "two forms",
+            "a scratch",
+            "words of the run form",
+            "no command",
+        ],
+    )
+    def test_refuses_arguments_with_exit_2(self, repo, argv):
+        with pytest.raises(SystemExit) as stopped:
+            CLOSE.main([str(repo / ITEM), "--row", "S1", *argv])
+        assert stopped.value.code == 2
+
+    # The cases of `--taken-at`.
+
+    def test_accepts_a_commit_the_branch_holds_and_runs_nothing(
+        self, repo, tmp_path, capsys
+    ):
+        """S12: the second cell is `ran` with the command as the run form
+        joins it and the commit as given; the command did not run; the arm
+        passes the row."""
+        commit = head(repo)
+        argv = ("--taken-at", commit, "--", *MARKS)
+        code, memo, out, err = run_nothing(repo, capsys, *argv)
+        assert (code, err, runs(tmp_path)) == (0, "", 0)
+        cell = f"ran `{shlex.join(MARKS)}` at `{commit}`"
+        assert memo == MEMO.replace(
+            "| S1 on the real path | before the preflight |",
+            closed("S1 on the real path", cell),
+        )
+        assert out.startswith("agentic close-row: closed the row at line 7 of ")
+        assert GATE.closings(R, str(repo), str(repo / ITEM), ITEM) == []
+
+    def test_accepts_words_and_a_commit_that_is_an_ancestor(self, repo, capsys):
+        first = head(repo)
+        git_out(repo, "commit", "--allow-empty", "-qm", "later")
+        code, memo, _out, err = run_nothing(
+            repo,
+            capsys,
+            "--taken-at",
+            first[:12],
+            "--words",
+            "ran in another repository's tree",
+            "--",
+            "echo",
+            "a b",
+        )
+        assert (code, err) == (0, "")
+        cell = f"ran `echo 'a b'` at `{first[:12]}`: ran in another repository's tree"
+        assert closed("S1 on the real path", cell) in memo
+        assert GATE.closings(R, str(repo), str(repo / ITEM), ITEM) == []
+
+    def test_places_the_repositorys_top_as_the_run_form_does(self, repo, capsys):
+        code, memo, _out, _err = run_nothing(
+            repo, capsys, "--taken-at", head(repo), "--", "ls", str(repo / "f.txt")
+        )
+        assert code == 0
+        assert "ran `ls <root>/f.txt` at" in memo
+
+    def test_refuses_a_commit_the_branch_does_not_hold(self, repo, capsys):
+        """S12: a commit HEAD does not descend from."""
+        base = head(repo)
+        git_out(repo, "checkout", "-q", "-b", "other")
+        git_out(repo, "commit", "--allow-empty", "-qm", "elsewhere")
+        stray = head(repo)
+        git_out(repo, "checkout", "-q", base)
+        code, memo, _out, err = run_nothing(
+            repo, capsys, "--taken-at", stray, "--", "x"
+        )
+        assert (code, memo) == (1, MEMO)
+        assert f"HEAD does not descend from `{stray}`" in err
+
+    @pytest.mark.parametrize(
+        "commit, said",
+        [
+            ("deadbeef" * 5, "reads `" + "deadbeef" * 5 + "` as no commit"),
+            ("HEAD", "a cell cannot hold the commit 'HEAD'"),
+            ("ABC1234", "a cell cannot hold the commit 'ABC1234'"),
+        ],
+        ids=["no such commit", "a name that is no hash", "upper case"],
+    )
+    def test_refuses_a_commit_git_reads_as_none_or_a_cell_cannot_hold(
+        self, repo, capsys, commit, said
+    ):
+        code, memo, _out, err = run_nothing(
+            repo, capsys, "--taken-at", commit, "--", "x"
+        )
+        assert (code, memo) == (1, MEMO)
+        assert said in err, err
+
+    def test_refuses_a_command_text_a_cell_cannot_hold(self, repo, capsys):
+        code, memo, _out, err = run_nothing(
+            repo, capsys, "--taken-at", head(repo), "--", "a`b"
+        )
+        assert (code, memo) == (1, MEMO)
+        assert "a cell cannot hold the command" in err
+
+    def test_refuses_the_causes_the_run_form_refuses_before_its_run(
+        self, repo, capsys, monkeypatch, tmp_path
+    ):
+        commit = head(repo)
+        code, memo, _out, err = run_nothing(
+            repo, capsys, "--taken-at", commit, "--", "x", row="S9"
+        )
+        assert (code, memo) == (1, MEMO)
+        assert "no open row of `" in err
+        home = str(tmp_path / "home" / "m")
+        monkeypatch.setattr(
+            CLOSE.MACHINE, "home", lambda expanded=None, path=None: [home]
+        )
+        code, memo, _out, err = run_nothing(
+            repo, capsys, "--taken-at", commit, "--", "cat", f"{home}/x"
+        )
+        assert (code, memo) == (1, MEMO)
+        assert "would name this machine's home directory" in err
+
+    def test_refuses_a_write_that_fails_with_exit_2(self, repo, capsys, monkeypatch):
+        def broken(src, dst):
+            raise OSError("disk full")
+
+        monkeypatch.setattr(os, "replace", broken)
+        code, memo, _out, err = run_nothing(
+            repo, capsys, "--taken-at", head(repo), "--", "x"
+        )
+        assert (code, memo) == (2, MEMO)
+        assert "could not be written (disk full)" in err
+        assert sorted(os.listdir(repo / ITEM)) == ["gaps.md", "routing.md"]
+
+
 test_census = census_case(TARGET)

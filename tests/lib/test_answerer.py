@@ -90,6 +90,47 @@ class Test_read:
         assert ANSWERER.read(cell) is None
 
 
+class Test_spelt:
+    @pytest.mark.parametrize(
+        ("opening", "coordinate", "cell"),
+        [
+            (ANSWERER.LATER_ACT, "2", "a later act, phase 2"),
+            (ANSWERER.LATER_ACT, "12", "a later act, phase 12"),
+            (ANSWERER.BROAD_RUN, None, "the broad run"),
+            (
+                ANSWERER.CHECKS,
+                ".github/workflows/test.yml",
+                "the pull request checks, `.github/workflows/test.yml`",
+            ),
+            (ANSWERER.BEFORE, None, "before the preflight"),
+        ],
+    )
+    def test_accepts_each_opening_read_back_as_both(self, opening, coordinate, cell):
+        """#2065, H3: the cell `agentic open-row` writes, which `read` gives
+        back as the opening and its coordinate."""
+        assert ANSWERER.spelt(opening, coordinate) == cell
+        assert ANSWERER.read(cell) == (opening, coordinate)
+
+    @pytest.mark.parametrize(
+        ("opening", "coordinate"),
+        [
+            (ANSWERER.LATER_ACT, None),
+            (ANSWERER.LATER_ACT, "two"),
+            (ANSWERER.LATER_ACT, ""),
+            (ANSWERER.CHECKS, "a`b"),
+            (ANSWERER.CHECKS, None),
+            (ANSWERER.BROAD_RUN, "1"),
+            (ANSWERER.BEFORE, "x"),
+            ("a person", None),
+        ],
+    )
+    def test_refuses_a_coordinate_the_hole_cannot_hold_or_an_opening_that_is_none(
+        self, opening, coordinate
+    ):
+        with pytest.raises(ValueError):
+            ANSWERER.spelt(opening, coordinate)
+
+
 class Test_module:
     def test_the_refusal_names_each_opening(self):
         """S1: the sentence the arm refuses an unspelt cell with names each
