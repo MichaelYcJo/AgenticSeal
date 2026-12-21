@@ -55,3 +55,4 @@ Read on 2026-12-21: #2069's frame, committed on its branch, with `git show` of i
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-21 | What did the reading of the frame against #2082 propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject | the frame at `a0c3e4775` | `skills/implement/frame-reading.md` *The frame is read against the issue at the spawn* |
