@@ -94,8 +94,9 @@ class TestTemplate:
         assert hits == [], hits
 
     def test_the_template_carries_the_tables_sections_and_verdict_block(self):
-        """#1198, *Scope* item 3: the claims and the records read stand under
-        the two headings, and the template's one verdict block
+        """#1198, *Scope* item 3, and #2066's H2: the claims re-run, the
+        change against the issue and the notes stand under three headings,
+        and the template's one verdict block
         holds `target:`, the `original:` line, the `confirms:` line (#1725)
         and `Verdict:`, in that order.
         The columns of the tables for people are the proofer's to read. The

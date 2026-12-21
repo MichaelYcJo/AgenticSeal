@@ -497,8 +497,8 @@ class Test_inspector_case:
         # A row of `## Notes` may name the sentence: the rule opening **A
         # withhold names the change, and a record of the run is a note** of
         # `agents/inspector.md` *Rules* makes such a sentence a row of
-        # `## Notes` and the verdict not depend on it, so the grader that
-        # reads a `withheld` reason refuses a row there.
+        # `## Notes` and the verdict not depend on it, so the grader, which
+        # reads the verdict line alone, does not match a row there.
         assert not found.search(
             "## Notes\n\n| Record | What HEAD gives |\n|---|---|\n"
             "| `trail/phases/phase-1.md` | names `whisper`, which HEAD lacks |\n"
