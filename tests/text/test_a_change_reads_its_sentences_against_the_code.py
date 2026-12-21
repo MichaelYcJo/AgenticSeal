@@ -130,8 +130,7 @@ def test_the_account_of_the_search_has_one_form_and_a_home():
         (
             "`trail/phases/phase-N.md` under `## What this phase found`",
             "the search commands as typed in one fenced block",
-            "one line for each place the search printed that the build leaves "
-            "standing",
+            "one line for each place the search printed that the build leaves standing",
         ),
         "*Each fact the change removed or changed*",
     )
