@@ -723,6 +723,11 @@ def assert_the_row_carries_the_citation(sentence, where, column, cites, reader):
     assert reader in sentence[names:], (
         f"{where} no longer says whom the row's citation is for"
     )
+    # #2066: the inspector reads no memo row, so it is no reader of the
+    # citation.
+    assert "the inspector that reads" not in sentence, (
+        f"{where} still names the inspector as a reader of the row"
+    )
     # The clause that attached the section to the writer's own act, which a
     # crafter read as a section to open.
     for clause in (f"as {RUNS_CITATION} states", f"where {RUNS_CITATION} places it"):
