@@ -94,8 +94,9 @@ row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is
 not licence to skip a party* gives it to a round, the runs on the real
 path, the broad run again, and the inspector again, which follows the
 preflight as the paragraph opening **Every spawn of the inspector follows the
-preflight** below states. Nothing else is built for it. The pull request stays open through that repair, and no run of
-`agentic pr-body` on its body file comes before the repair's inspection.
+preflight** below states. Nothing else is built for it. The pull request
+stays open through that repair, and no run of `agentic pr-body` on its body
+file comes before the repair's inspection.
 Whenever the inspector's next `cleared` verdict is committed while the pull
 request is open, after this repair, a merge from the base or any other
 repair, and after a merge from the base that owes no inspector
