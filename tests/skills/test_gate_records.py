@@ -734,7 +734,10 @@ class Test_frames:
             ({"frame/design.md": "# Design\n"}, [PLAN]),
             ({"frame/plan.md": ONE_PHASE}, [DESIGN]),
             (
-                {"frame/design.md": "# Design\n", "frame/plan.md": plan_of("## Scope\n")},
+                {
+                    "frame/design.md": "# Design\n",
+                    "frame/plan.md": plan_of("## Scope\n"),
+                },
                 [PHASES],
             ),
             (
@@ -1022,7 +1025,9 @@ def _judged_template(tmp_path_factory):
             {
                 f"{ITEM}/routing.md": routing("feature"),
                 f"{ITEM}/frame/design.md": "# Design: a fixture\n",
-                f"{ITEM}/frame/plan.md": plan_of(HEADER + "| 1 | nothing | a | b | |\n"),
+                f"{ITEM}/frame/plan.md": plan_of(
+                    HEADER + "| 1 | nothing | a | b | |\n"
+                ),
                 f"{OTHER}/routing.md": routing("elsewhere", "the session"),
             },
         ),

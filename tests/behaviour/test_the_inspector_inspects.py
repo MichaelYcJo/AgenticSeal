@@ -1716,7 +1716,9 @@ GATE_TO_PR = ROOT / "skills" / "code-review" / "gate-to-pull-request.md"
 MERGE_OF_THE_BASE = ROOT / "skills" / "code-review" / "merge-of-the-base.md"
 # The lead of the one paragraph that states the preflight before each spawn
 # (#2066, H3), and the words each other paragraph cites it by.
-PREFLIGHT_LEAD = "**Every spawn of the inspector follows the preflight at the commit it audits.**"
+PREFLIGHT_LEAD = (
+    "**Every spawn of the inspector follows the preflight at the commit it audits.**"
+)
 PREFLIGHT_CITED = "**Every spawn of the inspector follows the preflight**"
 # A paragraph that spawns the inspector: a spawn verb whose object is the
 # inspector, or the inspector's spawn.
@@ -1764,7 +1766,9 @@ class TestPreflightBeforeEachSpawn:
                 if paragraph.startswith(PREFLIGHT_LEAD):
                     continue
                 if SPAWNS_THE_INSPECTOR.search(paragraph):
-                    found.append((path.name, paragraph[:60], PREFLIGHT_CITED in paragraph))
+                    found.append(
+                        (path.name, paragraph[:60], PREFLIGHT_CITED in paragraph)
+                    )
         assert len(found) >= 4, found
         assert all(cited for _name, _head, cited in found), found
         assert {name for name, _head, _cited in found} == {
