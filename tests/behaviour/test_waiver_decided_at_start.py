@@ -894,8 +894,8 @@ def test_under_agentic_names_what_no_route_drops():
     assert "taken on its issue #1922" in kept
     assert "after the benchmark runs again" not in kept
     assert (
-        "owes the broad run and the inspector's cleared inspection when its pull "
-        "request opens" in kept
+        "owes the broad run, or the check `Test runner` names, and the inspector's "
+        "cleared inspection when its pull request opens" in kept
     )
     assert "Every work item takes" not in kept
     assert "no orchestrator decides it for an item" in kept

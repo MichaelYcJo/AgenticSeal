@@ -212,20 +212,21 @@ def test_the_key_template_states_the_exception_to_the_red_session_rule():
 
 
 def test_the_core_row_asks_for_a_recorded_run_and_not_a_passed_command():
-    """S19. The row's second cell reads `recorded at HEAD`; its held-by cell
-    is as it was."""
+    """S19, and #2067 *Scope* item 8. The row *No merge without the broad
+    gate* keeps the recorded run for a tree whose key names no check: its
+    second cell reads `recorded at HEAD`, and its held-by cell names step 5
+    and the broad gate arm beside `agentic pr-wait`."""
     row = next(
         line
         for line in read(os.path.join(ROOT, "skills", "core", "SKILL.md")).split("\n")
-        if line.startswith("| No inspection without the broad run |")
+        if line.startswith("| No merge without the broad gate |")
     )
     assert (
-        "the inspector clears a tree with a `Broad gate` run of "
-        "`agentory/config.json` recorded at HEAD, or at a commit that only the "
-        "work item's records follow, which the inspector reads at HEAD itself"
+        "or the inspector cleared a run recorded at HEAD, or at a commit only the "
+        "work item's records follow"
     ) in row
     assert (
-        "`agents/inspector.md` step 5 and the same check's broad gate arm; after a "
-        "merge of the base, the orchestrator's broad run or `agentic pr-wait`"
+        "else `agents/inspector.md` step 5, the same check's broad gate arm and, "
+        "after a merge of the base, the broad run or `agentic pr-wait`"
     ) in row
     assert CORE

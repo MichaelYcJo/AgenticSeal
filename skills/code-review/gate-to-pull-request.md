@@ -48,7 +48,7 @@ reads the pull request's state alone, waits on nothing, and exits 0, 4 or
 | Exit | When | What the orchestrator does |
 |---|---|---|
 | 0 | every check on HEAD passed or was skipped; under `--once`, the pull request is open | treats the pull request as checked at HEAD, except after a merge whose broad run the pull request's checks stood in for, where it first takes the conditions `skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the base into the branch* gives that stand-in; under `--once`, pushes |
-| 1 | a check on HEAD failed or was cancelled, and the output names each such check | reads the named checks' logs and repairs the work, except where the check failed only in a test file the newest run block of `trail/gate.md` names on its `on-base:` or `on-base-by-hand:` line, where it repairs nothing, says in its report the file and the check, does not treat the pull request as checked, asks the person nothing and leaves the pull request open for the person; for a check whose line says that no runner took its job, which names no defect of the work, reads no log, runs the wait once more, and at a second exit 1 that names the same check says so in its report and does not treat the pull request as checked |
+| 1 | a check on HEAD failed or was cancelled, or, where `agentory/config.json` names a check in `Test runner`, that check is skipped or not listed, and the output names each such check | reads the named checks' logs and repairs the work, except where the check failed only in a test file the newest run block of `trail/gate.md` names on its `on-base:` or `on-base-by-hand:` line, where a gate record stands and it repairs nothing, says in its report the file and the check, does not treat the pull request as checked, asks the person nothing and leaves the pull request open for the person; for the check `Test runner` names, where its logs show a failure in a file the diff does not reach, reruns the failed jobs once with `gh run rerun <run> --failed` and waits again, and at a second failure, or at a failure the diff reaches, returns the work to the implement and review loop, which `skills/verify/orchestration.md` *The broad gate*'s *Three returns and stop* counts; for a check whose line says that no runner took its job, which names no defect of the work, reads no log, runs the wait once more, and at a second exit 1 that names the same check says so in its report and does not treat the pull request as checked |
 | 2 | the command could not ask `gh` or `git`, or could not read the answer, and the output names the command and what it printed | reads the output, and takes nothing about the pull request as known |
 | 3 | within the limit on the start, the pull request's head never became HEAD, GitHub never said whether the pull request is mergeable, or no check of a `pull_request` run was listed on HEAD; or, after the start, the head left HEAD. The output names the one cause that held and the commits it concerns | says in its report the cause the output names about those commits, waits no longer, and does not treat the pull request as checked |
 | 4 | `state` is `MERGED` | pushes nothing more to the branch, and puts the repair on a new branch cut from the base, which holds the work |
@@ -116,7 +116,8 @@ on had lapsed, and only a run after the verdict can write the mark the
 record is still owed then. No pull request marked ready is exempt,
 whatever its base.
 
-**`trail/gate.md` and `inspection.md` are read at the pull request**, so five
+**Where `agentory/config.json` holds `Test runner` at `local` or no such
+key, `trail/gate.md` and `inspection.md` are read at the pull request**, so five
 more steps come before it opens: the preflight, the check of the records the
 body is composed from, the broad run and the inspector's spawn, which start
 together, and the pull request body, written once the inspector has cleared
@@ -143,7 +144,7 @@ opening is, the broad run's row, spelt `the broad run`, and the pull
 request's checks row, spelt `` the pull request checks, `<path>` ``, among
 them. The broad gate of contract rule 2 runs after the preflight, so the
 broad run's row stays open through the inspection, whose step 5 reads the
-gate's record that answers it. The pull request's checks row, which
+gate's record that answers it where a gate ran. The pull request's checks row, which
 gives a platform's cases to the checks of this work item's own pull
 request, stays open through the inspection and the pull request, and
 `agentic pr-wait` reads its answer once the pull request opens, unless
@@ -213,6 +214,21 @@ spawn it again at the audited commit naming no PID, and its step 5 reads
 the record at once. Each spawn of this paragraph follows the preflight, as
 the paragraph opening **Every spawn of the inspector follows the preflight**
 below states.
+
+**Where `agentory/config.json` names a check in `Test runner`, no broad run is
+a step of the order above, and the inspector is spawned with no PID.** The
+orchestrator takes the same steps with no `agentic gate --record` and no
+`gate.pid`, `gate.exit` or `gate.log`: after the preflight's exit 0 it spawns
+`inspector` at the audited commit, which reads no gate record
+(`agents/inspector.md` step 5), and no `trail/gate.md` is committed, since none
+is written. The `--base` of `agentic pr-body` is the ref
+`skills/verify/scripts/gate_base.py#resolve_base` gives for the base, where
+no report of a gate names it. The broad run's row of the closing memo, spelt
+`the broad run`, stays open into the pull request, where `agentic pr-wait <N>`
+reads the check's result and the orchestrator closes the row on it. The
+paragraph opening **On the broad run's exit 1 spawn nothing more.** reads where
+a gate runs, and a failure of the declared check is the exit 1 row of the
+table above.
 
 **`agentic pr-body <item> --records` runs before the preflight's commit and
 before the gate and the inspector start, so a record the body would refuse is

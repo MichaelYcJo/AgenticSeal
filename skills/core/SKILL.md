@@ -31,7 +31,7 @@ with a marker: that is the directory named `agentory`.
 
 **AICD exists for efficient development through a process of agents,
 and two things make it: judgment where judgment is needed, and the source
-documents a judgment is made against.** Neither does it alone. An agent that
+documents a judgment is made against.** An agent that
 judges everything spends more tokens than the work is worth and drifts from
 what the source documents decided; one that only runs scripts and sequences
 adds nothing a script would not. Verification through the AICD
@@ -94,21 +94,21 @@ none.
 **Asking a person is the most expensive step.** Between two designs that
 catch the same defect, the one that stops to ask a person costs more, and
 the design that asks argues why its question is worth that cost. Whatever
-needs a person is asked once, together, before the first edit of the
-person's request, for every issue it names, as
+needs a person is asked once, together, before the first edit, for every
+issue the request names, as
 `skills/implement/orchestration.md` *Orchestrator: what needs a person is
-asked in one batch, before the first edit* states with its reasoning.
+asked in one batch, before the first edit* states.
 
 **Judgment is not licence to skip a party.** A few invariants hold the chain
 and are not open to judgment. Each names what it protects and is held by a
-mechanism, as the table gives them; a rule that only orders acts, without
-one of those protections, is guidance.
+mechanism; a rule that only orders acts, without one of those
+protections, is guidance.
 
 | Invariant | What it protects | Held by |
 |---|---|---|
 | No review without a build | a round reads a committed tree and its record names the commit | `skills/code-review/scripts/chain_check.py`'s records arm: every record carries one `target:` line, and HEAD descends from the last record's commit and from every `fixed` commit |
 | No fix that no round reads | every change after the last round is read by a round, or by the inspector where it touched the work item's records alone, each finding it closed located there on its own `location:` line, or is small by count and each close is confirmed; a closing record committed after the verdict is excepted, which the row *No pull request without a cleared inspection* names and no party reads | the same check's records arm, as `skills/code-review/scripts/chain_check.py#records` states |
-| No inspection without the broad run | the inspector clears a tree with a `Broad gate` run of `agentory/config.json` recorded at HEAD, or at a commit that only the work item's records follow, which the inspector reads at HEAD itself | `agents/inspector.md` step 5 and the same check's broad gate arm; after a merge of the base, the orchestrator's broad run or `agentic pr-wait` |
+| No merge without the broad gate | the tree that merges passed the `Broad gate` command: the check `Test runner` names passed on the pull request's head, or the inspector cleared a run recorded at HEAD, or at a commit only the work item's records follow | `agentic pr-wait`, `agentic pr-merge` and the ruleset where the key names a check; else `agents/inspector.md` step 5, the same check's broad gate arm and, after a merge of the base, the broad run or `agentic pr-wait` |
 | No pull request without a cleared inspection | nothing reaches the base that the last independent party did not clear, the closing records committed after the verdict excepted: the broad run's record of a merge after it, and the body's first part, a report the orchestrator writes after the verdict and no party clears | the same check's inspection arm: a ready pull request fails without `Verdict: cleared` at HEAD or at a commit that only `trail/gate.md`, `inspection.md`, `pr.md` and each `pr.<lang>.md` follow; and its body arm: a ready pull request fails where its body is not what `agentic pr-body` composes at HEAD, the inspection mark among it |
 
 ## The rule a mechanism is kept against

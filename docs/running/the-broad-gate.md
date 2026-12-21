@@ -7,6 +7,20 @@ rounds have ended, at the place `skills/implement/orchestration.md`
 request opens. This document says who takes it, what it runs, and what it is
 allowed to say.
 
+**Where `agentory/config.json` names a check in `Test runner`, a CI check takes the
+broad gate, and the orchestrator takes no broad run.** The key names a check of the
+repository's pull request workflow that runs what the `Broad gate` key's command runs,
+and that check passing on the pull request's head is the broad gate's evidence. `agentic
+pr-wait` and `agentic pr-merge` read it there, and the base branch's ruleset holds a
+person's merge where it requires the check. So no `trail/gate.md` is written, the pull
+request check's broad gate arm asks for none, the inspector reads none, and a merge of
+the base owes no broad run, since the check runs again at the merge's push. A local run
+that records its timing beside a CI run of the same suite cost 17 of the inspector's 88
+withhold grounds from `v0.60.0` to 2026-12-19 (#2064). A repository whose key reads
+`local`, which an absent key reads as, keeps the recorded run the rest of this document
+states. `templates/setup/config.md` *Test runner* gives the key's form.
+check: tests/skills/test_chain_check.py tests/skills/test_pr_wait.py
+
 ## One act, one owner, and the owner is the orchestrator
 
 **A prohibition needs a holder, and the holder is the orchestrator.** No

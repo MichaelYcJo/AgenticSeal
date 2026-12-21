@@ -17,7 +17,9 @@ its suites, and each promise by a run on the real path* states, and each
 run a phase or a fix pass handed back `unverified`, the broad gate of
 contract rule 2 excepted: its row, spelt `the broad run`, stays open
 through the inspection, which reads the gate's record at step 5 of
-`agents/inspector.md` *Order of work*, and so does a run on a platform this
+`agents/inspector.md` *Order of work*, or, where `agentory/config.json`
+names a check in `Test runner`, into the pull request, where `agentic
+pr-wait` reads the check's result, and so does a run on a platform this
 machine lacks that the checks of the work item's own pull request take,
 its row spelt `` the pull request checks, `<path>` ``, which `agentic
 pr-wait` reads once the pull request opens, unless a dispatched run of

@@ -98,7 +98,9 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    orchestrator starts `agentic gate --record`
    and spawns the inspector at the same commit, with no body file in its
    spawn (`skills/code-review/gate-to-pull-request.md` *Orchestrator: from
-   the preflight to the open pull request*). Once `inspection.md` reading
+   the preflight to the open pull request*), where `agentory/config.json`
+   names a check in `Test runner` it starts no gate and spawns the inspector
+   with no PID. Once `inspection.md` reading
    `cleared` is committed, the
    orchestrator opens `skills/code-review/pr-first-part.md` *Orchestrator:
    the pull request body's first part* and writes the work item's `pr.md`,
@@ -480,8 +482,8 @@ because `main` is the branch where the entries are due; the contribution
 guide names the command.
 
 **The declaration moves the check and waives nothing**:
-`straight to the PR` turns off the reviewer, and the broad run is owed just
-the same
+`straight to the PR` turns off the reviewer, and the broad run, or the check
+`Test runner` names, is owed just the same
 (`docs/running/the-review-and-parity-arms.md` *There is no standing waiver*).
 
 **A work item that commits in more than one repository** asks the routing

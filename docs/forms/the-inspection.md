@@ -7,12 +7,16 @@ check read it.
 
 **The inspector is the final, independent party to judge the work**, and what it verifies
 against is `agents/inspector.md` *Job*'s. It is spawned once the changelog fragment is
-written, beside the orchestrator's broad run, on both routing answers, and before the pull
-request body is written; before its verdict it waits for that run to end and reads the
-record the run writes to `trail/gate.md`, it runs nothing broad, and its order of work is
-`agents/inspector.md`'s. Where that run ends with no run recorded at the audited commit,
-the inspector writes no verdict: the gate's exit code has told the orchestrator, which
-answers the failure and spawns the inspector again beside the next run.
+written, on both routing answers, and before the pull request body is written, it runs
+nothing broad, and its order of work is `agents/inspector.md`'s. Where
+`agentory/config.json` holds `Test runner` at `local`, or holds no such key, it is
+spawned beside the orchestrator's broad run, and before its verdict it waits for that
+run to end and reads the record the run writes to `trail/gate.md`. Where that run ends
+with no run recorded at the audited commit, the inspector writes no verdict: the gate's
+exit code has told the orchestrator, which answers the failure and spawns the inspector
+again beside the next run. Where the key names a check, no run stands beside it and it
+reads no gate record, since the check the key names runs on the pull request's head
+after the verdict.
 check: tests/behaviour/test_the_inspector_inspects.py
 
 **It checks a claim against the fact, and the change against the issue and

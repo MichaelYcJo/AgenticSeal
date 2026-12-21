@@ -2,9 +2,9 @@
 
 This file is the orchestrator's: the session that spawns the crafter, the
 proofer and the inspector, and that takes the one broad run after the last
-review round, beside the inspector's spawn.
-It holds the two acts of the verify protocol that no agent takes: the broad
-gate, and the measurement of each run posted on its pull request.
+review round, beside the inspector's spawn, where `Test runner` reads `local`
+or is absent. It holds the two acts of the verify protocol that no agent takes:
+the broad gate, and the measurement of each run posted on its pull request.
 
 `skills/verify/SKILL.md` is the other half: the four conditions every claim
 meets, the hand-back's labels, the scope rule and the counterfeits. The
@@ -35,6 +35,14 @@ ended" names no clock time and no particular record: a work item has build
 phases with a progression of their own and may have a review chain with its
 own, so a reader who reaches for a moment has to guess, and one who reaches
 for the record does not.
+
+**Where `agentory/config.json` names a check in `Test runner`, no broad run is
+taken.** The check passing on the pull request's head is the broad gate's
+evidence, `agentic gate --record` is not run, and the inspector is spawned with
+no PID (`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+preflight to the open pull request*). The rest of this section describes the
+recorded run, which stands where the key reads `local` or is absent, and
+*Three returns and stop* below counts the declared check's failure as well.
 
 **It belongs to the orchestrator.** No agent runs it:
 `agentic gate --base <base> --record <item>` is the command the orchestrator
@@ -172,7 +180,10 @@ author cannot act on and is not allowed to fix.
 
 **Three returns and stop.** This counts the returns the broad gate's
 reading sends to the implement and review loop, not the review chain's
-rounds. A `new` file of a failed gate run is a return, and so is the
+rounds. A `new` file of a failed gate run is a return, a failure of the check
+`Test runner` names that sends the work back to the loop, as
+`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+preflight to the open pull request* gives, is one too, and so is the
 inspector's `withheld` over a file a gate run read `failing in
 one run of two`, where the diff reaches that file or the code its tests
 exercise (`skills/verify/one-run-of-two.md`). Before it reads

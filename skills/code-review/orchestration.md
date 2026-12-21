@@ -513,7 +513,7 @@ request's state. The rows below are those of the table of
 the pull request, the gate's run refuses on *No review without a build*
 and on *No fix that no round reads*, apart from a confirmation owed to the
 inspector, which it prints. It prints and does not refuse on *No
-inspection without the broad run* and on *No pull request without a
+merge without the broad gate* and on *No pull request without a
 cleared inspection*. Until the pull request, what the run only prints is
 held by the inspector, at steps 1 and 4 of `agents/inspector.md` *Order of
 work*, and by the orchestrator following this section. In local mode,
@@ -532,7 +532,11 @@ conflict with the base is integrated, and what the merge owes a round, the
 broad run and the inspector.
 
 **A commit after the newest broad run that changes only files under
-`agentory/threads/<work-item-id>/` owes no broad run.** Where such a commit
+`agentory/threads/<work-item-id>/` owes no broad run.** Where
+`agentory/config.json` names a check in `Test runner`, no broad run is
+taken and no commit owes one, since the check runs again at each push and
+`agentic pr-wait` reads it at HEAD, and the sentences below on the broad run
+read where the key reads `local` or is absent. Where such a commit
 changes a record other than `trail/gate.md`, `inspection.md`, `pr.md` and
 `pr.<lang>.md` after the inspector has written its verdict, it owes the
 inspector again and then the body's write

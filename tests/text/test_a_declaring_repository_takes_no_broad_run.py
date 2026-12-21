@@ -1,0 +1,255 @@
+"""#2067, phase 2: where `agentory/config.json` names a check in `Test runner`,
+the texts the parties act on say that a CI check holds the broad gate.
+
+The key's reader and the scripts that read it have their own cases
+(`tests/lib/test_broad_gate_check.py`, `tests/skills/test_pr_wait.py` and
+the files of the gate scripts). What stands here is the sentence of each
+document that tells a reader what a declaring repository does, and the
+sentence that keeps the recorded run for a repository whose key reads
+`local` or is absent. Each case pins the sentence a reader acts on, so a
+later edit that takes it back is red.
+"""
+
+import json
+
+from conftest import flat, read
+from workflows import load
+
+# No TARGET: its cases read the core, the inspector's definition, the orchestrator's texts, the policy documents, both READMEs, the setup text and this repository's own declaration.
+
+
+def _row(name):
+    core = read("skills", "core", "SKILL.md")
+    found = [line for line in core.splitlines() if line.startswith(f"| {name} |")]
+    assert len(found) == 1, f"the core holds {len(found)} rows named {name}"
+    return [cell.strip() for cell in found[0].strip().strip("|").split(" | ")]
+
+
+def _has(text, *facts):
+    for fact in facts:
+        assert fact in text, f"the text no longer says {fact!r}"
+
+
+def test_the_core_row_names_the_declared_check_and_its_holders():
+    """Scenario 13 of #2067. The row *No merge without the broad gate* says
+    what the tree that merges passed where `Test runner` names a check and
+    where it does not, and names `agentic pr-wait`, `agentic pr-merge` and
+    the ruleset as the holders of the first. Seen red with the declared half
+    of each cell taken out."""
+    _name, protects, held_by = _row("No merge without the broad gate")
+    _has(
+        protects,
+        "the check `Test runner` names passed on the pull request's head",
+    )
+    _has(
+        held_by,
+        "`agentic pr-wait`, `agentic pr-merge` and the ruleset where the key "
+        "names a check",
+    )
+
+
+def test_this_repository_names_the_job_that_runs_the_broad_gate():
+    """Scenario 13 and *Scope* item 13 of #2067. `agentory/config.json` holds
+    `Test runner` at the name the job of `.github/workflows/test.yml` reports,
+    which carries no matrix value, and the key reads as one string, so the
+    wait that reads it lists a check this repository's pull requests report.
+    Seen red with the key set to `local`."""
+    config = json.loads(read("agentory", "config.json"))
+    jobs = load(".github/workflows/test.yml")["jobs"]
+    names = [job.get("name") for job in jobs.values()]
+    assert config["Test runner"] in names, (config["Test runner"], names)
+    assert config["Test runner"] == "broad gate"
+
+
+def test_the_inspector_reads_no_gate_record_where_a_check_is_named():
+    """Scenario 9 of #2067. Step 5 opens no `trail/gate.md` and names no PID
+    where the key names a check, step 3 re-runs nothing of the suite that
+    check holds, and the description and *Job* say no run stands beside the
+    spawn. The lead of step 5 stays, since the core's row and the READMEs cite
+    it. Seen red with the declared sentence of step 5 taken out."""
+    text = flat("agents", "inspector.md")
+    _has(
+        text,
+        "with no run beside it where the key names a check",
+        "there no run is started and no `trail/gate.md` stands",
+        "5. **Read the gate's record.** Where `agentory/config.json` at the "
+        "audited commit names a check in `Test runner`, a string other than "
+        "`local`, no gate runs beside your spawn and your prompt names no PID: "
+        "open no `trail/gate.md`, read no record here, and go on to the "
+        "writing of `inspection.md` below.",
+        "such a claim's row names that check, which `agentic pr-wait` reads on "
+        "the pull request after your verdict, as what holds it, and you re-run "
+        "nothing of that suite",
+        "where `Test runner` names a check, that step reads no record and the "
+        "rest holds",
+    )
+
+
+def test_the_orchestrator_takes_no_broad_run_where_a_check_is_named():
+    """Scenario 10 of #2067. The broad gate section of the verify skill says
+    no broad run is taken, and its *Three returns and stop* counts the
+    declared check's failure; the order of the implement skill starts no gate
+    and spawns the inspector with no PID; a commit after the newest broad run
+    owes none. Seen red with each sentence taken out."""
+    verify = flat("skills", "verify", "orchestration.md")
+    _has(
+        verify,
+        "**Where `agentory/config.json` names a check in `Test runner`, no broad "
+        "run is taken.**",
+        "`agentic gate --record` is not run, and the inspector is spawned with no PID",
+        "a failure of the check `Test runner` names that sends the work back to "
+        "the loop",
+    )
+    order = flat("skills", "implement", "orchestration.md")
+    _has(
+        order,
+        "where `agentory/config.json` names a check in `Test runner` it starts "
+        "no gate and spawns the inspector with no PID",
+        "the broad run, or the check `Test runner` names, is owed just the same",
+    )
+    review = flat("skills", "code-review", "orchestration.md")
+    _has(
+        review,
+        "Where `agentory/config.json` names a check in `Test runner`, no broad "
+        "run is taken and no commit owes one, since the check runs again at "
+        "each push and `agentic pr-wait` reads it at HEAD",
+        "*No merge without the broad gate*",
+    )
+
+
+def test_the_pull_request_steps_read_a_declared_check_and_rerun_it_once():
+    """Scenario 10 of #2067. The order from the preflight to the pull request
+    says no `agentic gate --record` and no PID stand where a check is named,
+    that the base of `agentic pr-body` is the ref `resolve_base` gives, and
+    that the broad run's row stays open into the pull request. The exit 1 row
+    of `agentic pr-wait` has the orchestrator rerun the failed jobs of a check
+    that failed in a file the diff does not reach once, and return the work to
+    the loop at a second failure or a failure the diff reaches. Seen red with
+    the rerun taken out."""
+    text = flat("skills", "code-review", "gate-to-pull-request.md")
+    _has(
+        text,
+        "**Where `agentory/config.json` names a check in `Test runner`, no broad "
+        "run is a step of the order above, and the inspector is spawned with no "
+        "PID.**",
+        "`skills/verify/scripts/gate_base.py#resolve_base` gives for the base",
+        "The broad run's row of the closing memo, spelt `the broad run`, stays "
+        "open into the pull request, where `agentic pr-wait <N>` reads the "
+        "check's result",
+        "reruns the failed jobs once with `gh run rerun <run> --failed` and "
+        "waits again, and at a second failure, or at a failure the diff reaches, "
+        "returns the work to the implement and review loop",
+        "or, where `agentory/config.json` names a check in `Test runner`, that "
+        "check is skipped or not listed",
+    )
+
+
+def test_a_merge_of_the_base_owes_a_declaring_repository_no_broad_run():
+    """Scenario 10 of #2067. A merge owes no broad run and no stand-in where a
+    check is named, since the check runs again at the merge's push, and the
+    sentence that had the inspector read a merge's row is gone, so no section
+    names a reader the inspector no longer is. Seen red with the paragraph
+    taken out."""
+    text = flat("skills", "code-review", "merge-of-the-base.md")
+    _has(
+        text,
+        "**Where `agentory/config.json` names a check in `Test runner`, a merge "
+        "owes no broad run and no stand-in.** The check runs again at the "
+        "merge's push, and `agentic pr-wait <N>` reads it at HEAD",
+        "with the grounds of that judgment. Each spawn of the inspector in this "
+        "paragraph follows the preflight",
+    )
+
+
+def test_the_closing_memo_and_the_route_name_the_declared_check():
+    """Scenario 10 of #2067. The `broad-run` kind of the closing memo is
+    answered by the declared check where a key names one, its row staying open
+    into the pull request; and the combination the route does not allow reads
+    the check beside the broad run. Seen red with each phrase taken out."""
+    memo = flat("skills", "implement", "SKILL.md")
+    _has(
+        memo,
+        "or, where `agentory/config.json` names a check in `Test runner`, that "
+        "check on the pull request's head, which `agentic pr-wait` reads",
+    )
+    before = flat("skills", "implement", "before-the-preflight.md")
+    _has(
+        before,
+        "or, where `agentory/config.json` names a check in `Test runner`, into "
+        "the pull request, where `agentic pr-wait` reads the check's result",
+    )
+    route = flat("skills", "implement", "agentic-route.md")
+    _has(
+        route,
+        "a work item whose pull request opens without the broad run, or the "
+        "check `Test runner` names, or without a cleared inspection",
+    )
+
+
+def test_the_policy_documents_say_what_a_declaring_repository_does():
+    """*Rule changes* of #2067's phase 2. The broad gate document opens with
+    the declared case and says `local` keeps the recorded run as an absent key
+    does; the inspection document, the arms document, the release document
+    and the method document each carry their half. Seen red with each
+    sentence taken out."""
+    gate = flat("docs", "running", "the-broad-gate.md")
+    _has(
+        gate,
+        "**Where `agentory/config.json` names a check in `Test runner`, a CI "
+        "check takes the broad gate, and the orchestrator takes no broad run.**",
+        "A repository whose key reads `local`, which an absent key reads as, "
+        "keeps the recorded run the rest of this document states",
+    )
+    _has(
+        flat("docs", "forms", "the-inspection.md"),
+        "Where the key names a check, no run stands beside it and it reads no "
+        "gate record",
+    )
+    _has(
+        flat("docs", "running", "the-review-and-parity-arms.md"),
+        "or, where a `Test runner` is declared, the check CI runs on the pull "
+        "request's head",
+    )
+    release = flat("docs", "releasing", "branch-and-release.md")
+    _has(
+        release,
+        "**Both rulesets require the `lint` and `broad gate` jobs of "
+        "`.github/workflows/test.yml`",
+        "no broad run, since the `broad gate` check runs again at the merge's push",
+    )
+    _has(
+        flat("docs", "method", "aicd.md"),
+        "or, where the repository declares a CI check that runs it, reads that "
+        "check on the pull request",
+    )
+
+
+def test_the_setup_writes_local_and_names_no_check():
+    """*Scope* item 13 of #2067. The bootstrap writes `"Test runner": "local"`
+    beside the `Broad gate` key, asks whether a check of the pull-request
+    workflow runs the command, and proposes no check's name. Seen red with the
+    paragraph taken out."""
+    boot = flat("skills", "implement", "bootstrap.md")
+    _has(
+        boot,
+        '`"Test runner": "local"`',
+        "the same question asks whether a check of the pull-request workflow "
+        "runs it, and names none",
+        "The orchestrator proposes no check's name and reads none off a "
+        "workflow file, since only a person writes it",
+    )
+
+
+def test_both_readmes_say_where_the_broad_gate_runs_in_a_declaring_repository():
+    """*Scope* item 12 of #2067. The README and its Korean edition each say
+    the `Test runner` key moves the broad gate to a CI check, in the account
+    of a run and in the inspector's row. Seen red with each mention taken out."""
+    english = read("README.md")
+    korean = read("README.ko.md")
+    assert english.count("`Test runner`") >= 3, english.count("`Test runner`")
+    assert korean.count("`Test runner`") >= 3, korean.count("`Test runner`")
+    _has(
+        flat("README.md"),
+        "no session runs the broad gate: that check passing on the pull "
+        "request's head is the evidence, the inspector reads no gate record",
+    )
