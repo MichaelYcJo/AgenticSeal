@@ -31,6 +31,11 @@ In frame/design.md ## Rule changes, set each `to` to the text its document holds
 The repair holds once the records arm of `agentic gate --preflight --base 952dcb9ba` names no line of frame/design.md.
 ```
 
+```aicd
+verdict: fixed 6ea886f12
+answer: Each of the eight `to` lines of `## Rule changes` is now the text its document holds, copied whole and re-wrapped to one line, as the record gives it: the two `to` of `docs/checks/the-pull-request-check.md`, the one of `docs/running/what-a-script-gates.md` the preflight named, `docs/running/the-broad-gate.md`, `docs/forms/the-inspection.md`, the two table cells and the lead of `docs/running/the-review-and-parity-arms.md`. The class is every `to` of the section, and the preflight at the pull request's base now names no line of `frame/design.md`.
+```
+
 ### 2. Two memo rows open `before the preflight` for runs the order takes only after it, so the preflight refuses them
 
 ```aicd
@@ -46,6 +51,12 @@ Why it matters: row 9 is `agentic pr-wait` on this work item's own pull request,
 frame/plan.md :45, phase 1's Verified by cell: replace "and takes `agentic pr-wait` on this work item's own pull request once it opens, which no other open pull request can stand in for (G10)" with "and `agentic pr-wait` reads `broad gate` on this work item's own pull request once it opens, which no other open pull request can stand in for (G10), as phase 2's row `the broad run` of gaps.md names".
 frame/plan.md :46, phase 2's cell: replace "so the orchestrator takes it: the run is this work item's own inspection" with "and the run is the inspection the order spawns after the preflight, this work item's own".
 gaps.md :9 and :13: the orchestrator closes each on the rewritten cell, in the form skills/implement/decisions-after-the-frame.md gives a decision made after the frame; `agentic close-row <item> --row <text> --record frame/plan.md` is the form the preflight's own message gives for a run the plan places elsewhere.
+```
+
+```aicd
+verdict: fixed 6ea886f12
+answer: Phase 1's cell now says `agentic pr-wait` reads `broad gate` on the pull request, as phase 2's row `the broad run` names, and phase 2's cell says the run is the inspection the order spawns after the preflight. The pr-wait row of `gaps.md` is now of the kind `the broad run`, which `agentic pr-wait` answers once the pull request opens, and the inspection row is of the kind `a later act, phase 2`, which the orchestrator closes from `inspection.md` after the preflight. The preflight no longer refuses either. Its one remaining refusal of `gaps.md` is the row of the workflow's dispatched run, which the orchestrator takes before the preflight and which this finding leaves as it stands.
+location: `agentory/threads/1797828518-ci-is-the-broad-runs-evidence/frame/plan.md:45`, `agentory/threads/1797828518-ci-is-the-broad-runs-evidence/frame/plan.md:46`
 ```
 
 ### 3. The declared-check paragraph has the orchestrator close the broad run's row after the verdict, a commit that lapses the inspection
@@ -64,6 +75,12 @@ Why it matters: closing the row edits `gaps.md`. The inspection arm passes only 
 reads the check's result, as the pull request's checks row stays open. The
 ```
 
+```aicd
+verdict: fixed fde8d59a0
+answer: The sentence now ends "as the pull request's checks row stays open" and has the orchestrator close nothing after the verdict, and a case pins it. The evidence's command, `git grep -n "closes the row" -- skills agents docs`, still prints eight lines, none of which has the orchestrator close a row of the declared check after the pull request opens; they state who closes a row on the run it takes, before the preflight.
+location: `tests/text/test_a_declaring_repository_takes_no_broad_run.py`
+```
+
 ### 4. Step 5 says the preflight refuses a `Test runner` that will not read, and the preflight prints it and passes
 
 ```aicd
@@ -79,6 +96,12 @@ Why it matters: the preflight runs the chain arm under `--inspecting`, and that 
    step does, and a key that will not read is refused by `agentic pr-body
    <item> --records`, which the orchestrator runs before the preflight's
    commit. Where your prompt names the gate's PID,
+```
+
+```aicd
+verdict: fixed 3fab82a61
+answer: The paste-ready fix names `agentic pr-body`, which the inspector's definition holds nowhere because the inspector reads no body (`tests/behaviour/test_the_inspector_inspects.py`, the case on the body), so the fix is written in other words: a key that will not read is refused before the preflight's commit, by the orchestrator's run over the records, and not by the preflight. A case pins the sentence.
+location: `tests/text/test_a_declaring_repository_takes_no_broad_run.py`
 ```
 
 ### 5. Two cases of the new text file pin wording in place of a fact: a removed sentence's absence, and a count of mentions
@@ -122,6 +145,11 @@ def test_both_readmes_say_where_the_broad_gate_runs_in_a_declaring_repository():
     )
 ```
 
+```aicd
+verdict: fixed fde8d59a0
+answer: The merge case pins the paragraph's sentence alone and the README case pins one sentence of each edition, as the record gives them. The class is the cases of the file that pin a count or an absence, and the others pin a presence.
+```
+
 ### 6. The inspection arm tells a declaring repository the inspector is spawned beside the broad run, which it no longer takes
 
 ```aicd
@@ -137,6 +165,11 @@ Why it matters: the message is what the pull request's check tells the person or
                 f"{NOT_CLEARED}: git carries no inspection file; the inspector "
                 "writes it from `templates/records/sdd-inspection.md`, spawned "
                 "after the preflight",
+```
+
+```aicd
+verdict: fixed fde8d59a0
+answer: The message reads "spawned after the preflight" in `skills/code-review/scripts/chain_check.py`, and the case of `tests/skills/test_chain_check.py` pins it. Seen red with the old words put back, where `agentic mutate` over the message ended `1 failed, 385 deselected`.
 ```
 
 ## Confirmations
