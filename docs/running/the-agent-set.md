@@ -340,9 +340,9 @@ statement of
 the frame its answer changes, and its hand-back names each by
 coordinate (`skills/implement/fold-and-reframe.md`).
 
-**A round reads the change against the issue and the code before it
-opens the work item's frame, and it aims its breakage at the seams the
-diff touches.** In the measurement of 2026-12-10
+**A finding round reads the change against the issue and the code before it
+opens the work item's frame, and every round aims its breakage at the seams
+its diff touches.** In the measurement of 2026-12-10
 (`docs/experiments/2026-12-10-iadd-against-vanilla.md`), a round that
 held a build to its frame cleared a build that had removed the cases of
 a module's wiring, because the frame had sorted those cases as cut, and

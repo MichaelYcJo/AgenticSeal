@@ -2,7 +2,7 @@
 
 The proofer opens this file from the rule on a verifying round in
 `agents/proofer.md` *Rules*, where the range of the round holds a merge of
-the base, before it reviews, and not otherwise. The orchestrator spawns
+the base, before it reviews, and not otherwise. The orchestrator starts
 such a round as `skills/code-review/merge-of-the-base.md` *Orchestrator: a
 merge of the base into the branch* states.
 

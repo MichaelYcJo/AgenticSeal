@@ -5,14 +5,16 @@ one key per item, each value a string in the grammar
 `templates/setup/config.md` gives that key, but `File length`'s and `Small
 change`'s, each an object whose grammar and reader are `lib/file_length.py`
 and `lib/small_change.py`, which read it from the members `config_pairs`
-parses. Every absent key but four has a
+parses. Every absent key but five has a
 default, which is what every repository got before that key existed. An
 absent `Broad gate` is one exception: `agentic gate` names the key and exits 2
 with nothing run. `Commit and pull request language` and `Record language`
 are two more: `agentic pr-body` refuses to compose a pull request body without
-either, and a commit is never refused for them.
+either, and a commit is never refused for them. `Pact signers` is a fourth
+in the pact's own repository alone: `agentic pact` refuses the pact at exit 2
+without it.
 
-`Mode` is the fourth, and it is why this module exists. What every
+`Mode` is the fifth, and it is why this module exists. What every
 repository got before that key was *the folder decides*, which is not a
 value, so an absent one has no default at all -- it is filled in from where
 the folder actually is, by `agentic mode`. Until somebody runs that command, a

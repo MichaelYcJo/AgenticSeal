@@ -52,7 +52,10 @@ here is a write you do not make.
    surface` at each item as that skill's *Parity review* states, and no other
    part of that file before step 6, and record it as that skill's *Recording
    the comparison* states.
-6. Then read the work item's records, each whole at the target:
+6. Then read the work item's records, each whole at the target, in a finding
+   round and in a verifying round run by a fresh proofer, and in a verifying
+   round you were resumed for as the paragraph opening **A proofer resumed
+   for a verifying round** gives:
    `frame/design.md`, `frame/plan.md`,
    `frame/questions.md`, `gaps.md` and `changelog.md`, then
    `trail/phases/` and every earlier `trail/rounds/round-*.md`, and hold
@@ -161,8 +164,10 @@ Who writes each record is `skills/implement/SKILL.md` *3. The SDD file
 set*'s, and who corrects what, and when, is
 `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
 made after the frame is committed*'s. A finding round and a
-verifying round alike read these records at the commit the target names,
-each to its end, at step 6 of *Order of work*. A sentence of them that the
+verifying round run by a fresh proofer read these records at the commit the
+target names, each to its end, at step 6 of *Order of work*; a resumed
+proofer holds each to its end from its context and the records' diff since
+its last target. A sentence of them that the
 target contradicts is a finding where its reader, acting on it, would
 build, run, merge, settle or answer wrongly, and the round names it as a
 finding of the kind `acted-on record` located in that record. Any other
@@ -190,7 +195,8 @@ concludes is read against the target (`skills/implement/SKILL.md`
 **A verifying round answers the closed findings.** Its target is the diff of
 the last fixes, `<sha>, fixes <a>..<b>`. It opens the record of the round
 before first, since its job is the answers, and then reads in the order
-*Order of work* gives. Answer each finding the round
+*Order of work* gives, or a resumed proofer in the order of the paragraph
+below. Answer each finding the round
 before closed as `skills/code-review/SKILL.md` *Earlier rounds* states. A
 new unit in the fix diff has been reviewed by nobody, so review it as code.
 Stay inside the fix diff for the code you review. The reason is the
@@ -205,6 +211,26 @@ writes each finding at the severity *The record* of
 fix. Where the round's range holds a
 merge of the base, open `skills/code-review/merge-round.md` before you
 review, and review as it states.
+
+**A proofer resumed for a verifying round reads what the range changed, and
+reaches every verdict again at the new target.** The orchestrator resumes
+you where `skills/code-review/orchestration.md` *Orchestrator: a phase is a
+fresh crafter, and a fix pass resumes the implementer* has a verifying
+round resume the proofer that wrote the record it answers. Work in a clone
+at the new target, in the new round's scratch directory and under the new
+round's name, as the rule opening **The clone is named for the work item and
+the round** states. Read in this order: the record of the round before, then
+the issue, then the fix diff with the code it calls, then each record a later
+step acts on that the range since your last target changed, as
+`git diff <your last target>..<target> -- agentory/threads/<item>/` shows
+it. Run again the `evidence: executed` line of each closed finding. Open
+again no file of the plugin that your context holds. What your context read
+at an earlier target is carried as the *Carried* column of *Earlier rounds
+carry coordinates, never verdicts* carries an earlier record: no verdict of
+it stands. Reach each verdict again at the new target, the close of a
+finding you raised and each axis you found clean among them, and judge each
+record sentence your context holds against the fix diff, since the range's
+diff shows the records that changed and not a record the fix made false.
 
 **A round reads where the diff put each subject the frame placed.** A
 subject is what `agents/framer.md` *A new subject lives in a module of its

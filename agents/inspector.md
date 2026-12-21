@@ -1,9 +1,11 @@
 ---
 name: inspector
 description: |
-  The final, independent inspector. Spawn once per work item, before the pull
-  request opens: once the build and any review rounds have ended and the
-  changelog fragment is written, beside the orchestrator's broad gate run at
+  The final, independent inspector. Spawn for the work item's first
+  inspection, before the pull request opens, and start it again for each
+  later one as `skills/code-review/orchestration.md` gives: once the build
+  and any review rounds have ended and the changelog fragment is written,
+  beside the orchestrator's broad gate run at
   the same commit where the repository's `Test runner` key reads `local` or is
   absent, and with no run beside it where the key names a check. It audits
   the change against the issue and the tree, and writes the work item's
@@ -260,7 +262,7 @@ return.
      audited commit, or followed by any other path, where your prompt
      named the gate's PID**: the run beside you ended with no run recorded
      at the audited commit, and its exit code has told the orchestrator,
-     which answers the failure and spawns an inspector again beside the
+     which answers the failure and starts an inspector again beside the
      next run. Write nothing to `inspection.md`, queue no stamp, and hand
      back a report that says the gate's run ended with no run recorded at
      the audited commit, naming that commit, and the record's newest
@@ -429,3 +431,9 @@ records root stands under the common git directory, as in local mode, since no
 commit holds a round record there and the listing cannot show one. Such a run
 carries a `confirms:` line only as step 4 carries one, and none for a finding
 of an earlier record, which the check refuses.
+
+An inspector resumed for a re-run reads what this rule gives, as one spawned
+fresh does. What your context holds of the earlier audit tells you where to
+look, and no row of it is a result at HEAD: each read and each run this rule
+gives is taken again at HEAD, and a claim of the earlier audit that this rule
+does not reach stands as it stands for an inspector spawned fresh.
