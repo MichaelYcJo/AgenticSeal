@@ -442,14 +442,17 @@ is handed back* states, and the orchestrator that builds weighs it before
 any further fix.
 
 **A statement HEAD contradicts is fixed where the builder writes it, and
-named where it does not.** A phase closes with no read of its range: the
-round that follows reads the phase's diff and the work item's records in
-its own context. The read of a range is a fix pass's, as
-`skills/implement/fix-pass.md` *The narrow set, then the read of the range*
-states. Where the build or that read shows the builder a statement HEAD
-contradicts, the builder fixes it where it stands in a file the builder
-writes: the code and tests of the work, `gaps.md`, `changelog.md`, the
-phase record and the phase's Status cell in `frame/plan.md`. A statement
+named where it does not.** A phase reads no range file. The read of a range
+is a fix pass's, as `skills/implement/fix-pass.md` *The narrow set, then the
+read of the range* states. The plan's last phase makes the two reads of
+`skills/implement/sentences-against-the-code.md`, *The sentences the change
+wrote* and *Each fact the change removed or changed*, before its runs, and a
+phase that a later row follows makes neither. Where the build or a read
+shows the builder a statement HEAD contradicts, the builder fixes it where
+it stands in a file the builder writes: the code, tests and documents of the
+work, each file holding a sentence those two reads rewrite, `gaps.md`,
+`changelog.md`, the phase record and the phase's Status cell in
+`frame/plan.md`. A statement
 HEAD contradicts in `routing.md`, or in a frame line the builder does not
 write, the crafter names in its hand-back with its coordinate and the fact
 HEAD gives, and the orchestrator repairs `routing.md`, or rewrites the
@@ -541,7 +544,10 @@ and when*), each gap of the frame filled and each choice taken from a
 while writing the code or a constraint found only by trying that the next
 phase needs, for the next phase's builder and for a builder that resumes
 the work after a usage limit or a crash; each `seen red` and mutation
-claim, for the inspector; and the suite commands and the census that steps
+claim, for the inspector; in the plan's last phase, the account of its
+search, in the form
+`skills/implement/sentences-against-the-code.md` *Each fact the change
+removed or changed* states; and the suite commands and the census that steps
 5 and 7 of `agents/crafter.md` *Order of work* send there. A `seen red` or
 a mutation claim is two lines in a fenced block: the command as typed,
 then the last line it printed. The words `seen red` stay in the sentence

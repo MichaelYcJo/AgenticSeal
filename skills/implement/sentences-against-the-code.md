@@ -1,0 +1,91 @@
+# implement, the sentences read against the code
+
+The builder opens this file at two steps: at the close of the plan's last
+phase (`agents/crafter.md` *Order of work*, step 6, and
+`skills/implement/SKILL.md` *2. Implement test-first, and let each rule name
+its test*), and in each fix pass (`skills/implement/fix-pass.md` *The narrow
+set, then the read of the range*). The orchestrator opens it at step 2 of
+`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket*, where it reads `changelog.md`, and where it repairs a `withheld`
+reason (`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+preflight to the open pull request*).
+
+The plan's last phase is the phase of the last row of `frame/plan.md`
+*Phases* when the builder is spawned for it. Its two reads cover the work
+item's own commits, every phase's, against the code at HEAD. The builder
+makes them before the phase's runs and commits each correction, so that the
+runs and the command of the `Fast checks` key read the corrections. It makes
+them so whether the spawn is the phase's first or resumes a phase that
+stopped before its close. A phase that a later row follows makes neither
+read, and a phase that closed with no such reads owes none afterwards: each
+later fix pass makes both reads over its range.
+
+`git log --first-parent --no-merges -p <start>..HEAD` prints the work item's
+own commits and no merge of the base, `<start>` being the parent of the work
+item's first commit on its branch.
+
+## The sentences the change wrote
+
+**The builder reads each sentence its change added or rewrote against what
+the sentence describes at HEAD.** The sentences are those outside the work
+item's directory, in a document, a definition, a docstring, a comment, a
+message or a test's name, and each sentence of the work item's
+`changelog.md`. In a fix pass they are the sentences the hunks of its range
+add or rewrite. What a sentence describes is the code of each path it
+describes, and the text that states a rule it restates. A sentence that
+states a universal, such as one saying only, each, every, any or none, or
+that states a count, is read against every path or member it covers. A
+sentence HEAD contradicts is rewritten where the builder writes it, and
+named where it does not, as `skills/implement/SKILL.md` *A statement HEAD
+contradicts is fixed where the builder writes it, and named where it does
+not* states.
+check: tests/text/test_a_change_reads_its_sentences_against_the_code.py
+
+## Each fact the change removed or changed
+
+**The builder searches the tree for each fact its change removed or
+changed, and rewrites each sentence that still states the old fact.** A fact
+is such as a count, a name, a path, a value, a heading, a section, a
+behaviour or a rule. The builder lists the facts from its diff and from the
+frame's `## Removes`, `## Rule changes` and *Scope*, and which facts the list
+holds is the builder's reading. In a fix pass the facts are those its range
+removed or changed.
+
+For each fact the builder runs the search of contract rule 19 on each name
+and word the fact carries, from the repository's top. The name of what the
+fact is about is among them, such as the party, the file, the key or the
+command, and so are the words of a rule's `check:` target. The search prints
+the paths first, and the builder reads every line of the list, as contract
+rule 24 keeps such a list whole. The list is a sample (contract rule 12),
+since a sentence that states the fact in none of its names or words is
+printed by no search.
+
+Each sentence the search prints that still states the old fact is rewritten
+in the same change, by where it stands:
+
+- in a file the builder writes, the builder rewrites it there;
+- in a frame line or `routing.md` that the builder does not write, it is
+  named, as `skills/implement/SKILL.md` *A statement HEAD contradicts is
+  fixed where the builder writes it, and named where it does not* states;
+- in a document of the policy root that no row of the frame's
+  `## Rule changes` names, it is a gap of the frame, filled and written as
+  `skills/implement/SKILL.md` *The frame is judged before it is built to*
+  states.
+
+A sentence that states a named moment, such as another work item's records
+or a dated document, stays, as contract rule 19 states. A change that
+removed or changed no fact runs no search, and its account says in one
+sentence that the change removed or changed no fact.
+
+**The account of the search stands where the next party reads it.** In the
+plan's last phase it stands in `trail/phases/phase-N.md` under
+`## What this phase found`. For each fact the builder searched for, it holds
+the search commands as typed in one fenced block, then one line for each
+place the search printed that the build leaves standing, naming the place's
+path and the reason it stands. A place the build rewrote is not named, since
+the phase's commits show it. The round reads the account as a claim, and the
+inspector samples a search claim in it (`agents/inspector.md` step 3). A fix
+pass writes it into the account of its read of the range
+(`skills/implement/fix-pass.md` *The narrow set, then the read of the
+range*).
+check: tests/text/test_a_change_reads_its_sentences_against_the_code.py

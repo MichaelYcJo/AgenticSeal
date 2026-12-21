@@ -196,6 +196,24 @@ chose it, and a phase's result that waits on such a state, as states
 outside the branch. Whether a sentence states the fact is the reader's
 judgment, so no script reads for one.
 
+**The builder reads each sentence its change wrote against what the sentence
+describes, and searches the tree for each fact the change removed or
+changed, at the close of the plan's last phase and in each fix pass, so that
+a round reads each correction before the inspector meets the sentence.** The
+orchestrator reads the changelog fragment against HEAD before the
+inspector's spawn. In release 0.67.0 of this repository every `withheld`
+verdict stood on a sentence of these kinds, most of them sentences the diff
+did not touch, and each cost an inspector's run and a repair (#2090). The
+two reads stand in `skills/implement/sentences-against-the-code.md`.
+check: tests/text/test_a_change_reads_its_sentences_against_the_code.py
+
+**A repair of a `withheld` reason changes the words the reason names and
+adds no clause the reason did not name.** A clause a repair adds is a new
+sentence that no reader has judged, and the next verdict can withhold on it.
+Contract rule 19 still reaches each other statement of the same fact, so the
+rule narrows what a repair adds and not what it corrects.
+check: tests/text/test_a_change_reads_its_sentences_against_the_code.py
+
 ## What each party writes, and when
 
 **A review round is one file the proofer writes, the fix pass writes two lines

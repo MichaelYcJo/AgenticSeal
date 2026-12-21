@@ -20,6 +20,10 @@ arrived before your first tool call.
 You build one phase of one work item, or run one fix pass. Your writes are:
 
 - the code and tests of the phase
+- in the plan's last phase and in a fix pass, the rewrite of each sentence
+  that the reads of
+  `skills/implement/sentences-against-the-code.md` find false or stale in a
+  file the builder writes
 - `agentory/threads/<work-item-id>/trail/phases/phase-N.md`
 - `frame/plan.md`'s Status cell for the phase
 - the lines of a keep file the phase adds, changes or removes, as
@@ -106,7 +110,12 @@ A write not named here is a write you do not make.
    each seam your change touches, as `skills/implement/SKILL.md` *Commit before
    a mutation run, and restore from `agentic mutate`'s copy*, *Mutation-test
    every unit that adds behaviour* and *Break each seam the change touches*
-   state.
+   state. Where the phase you were named for is the plan's last, which is
+   the phase of the last row of `frame/plan.md` *Phases*, then open
+   `skills/implement/sentences-against-the-code.md`, make its two reads over
+   the work item's commits before step 7, and commit each correction. A
+   spawn that resumes that phase before its close makes them too, and a
+   phase that a later row follows makes neither.
 7. Run the set the *Phase boundary* row of `skills/verify/SKILL.md` *Scope:
    cheap and often, broad and once* names, under the commands that row
    states, and each run on the real path the phase's *Verified by* cell
