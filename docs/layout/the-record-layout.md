@@ -202,7 +202,9 @@ the rows of its table and for *Why this way* where the orchestrator chose them.
 The frame's files and the keep files are read by the builder, the round,
 `agentic pr-body`, `agentic path` and the settle, for the sections
 that `agents/proofer.md` lists in the rule opening **A round reads the records a
-later step acts on**; the framer that answers a later decision reads the rest.
+later step acts on**, and the inspector opens `## Removes` of `frame/design.md`
+only for the removals it confirms; the framer that answers a later decision
+reads the rest.
 `trail/phases/phase-N.md` is read by the next phase's builder, a session that
 resumes the run and the round, for each departure from the frame, each choice
 taken from a `left to the build` row, what the next phase needs and each claim

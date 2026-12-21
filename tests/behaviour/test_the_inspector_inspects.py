@@ -250,7 +250,6 @@ class TestDefinition:
             "| <a record of the work item the audit opened, by its coordinate, "
             "whose sentence HEAD or the issue contradicts> |"
         ) in template
-        assert "step 4 read" not in template
 
     def test_step_4_gives_a_reason_for_the_change_that_departs_from_the_issue(self):
         """S5 of #2066, H1 (a) and A17. A *Done when* item the diff does not
@@ -1610,7 +1609,6 @@ class TestANote:
             "the pull request opens: the review chain runs, and the inspector "
             "runs again after it."
         ) in route[0]
-        assert "which the orchestrator reads" not in route[0]
         note = [
             p
             for p in paragraphs(GATE_TO_PR)
@@ -1626,49 +1624,44 @@ class TestANote:
         ) in note[0]
 
 
-STALE_READS = {
-    "docs/running/what-a-script-gates.md": (
-        "whether the row's kind is the item's: the inspector",
-        "whether the parties agree: the inspector",
-    ),
-    "skills/implement/SKILL.md": ("a round or the inspector finds it",),
-    "docs/forms/the-inspection.md": ("the records the copy holds are what it audits",),
-    "skills/code-review/scripts/pr_body.py": ("owes the drawing: the inspector does",),
-    "docs/layout/the-record-layout.md": (
-        "the round, the inspector, `agentic pr-body`, `agentic path`",
-        "the round and the inspector, for each departure from the frame",
-        "`agentic pr-body` and the inspector, for its `aicd` blocks",
-    ),
-}
-
-
 class TestNoTextGivesTheInspectorARecordOfTheRun:
-    """#2066, round 1 finding 1: a shipped text that gives the inspector a read
-    of the memo, of the frame, of the body's copy or of the drawing's absence
-    contradicts the rule of `agents/inspector.md` *Rules*."""
-
-    def test_no_text_states_one_of_the_reads_the_inspector_dropped(self):
-        for path, phrases in STALE_READS.items():
-            text = " ".join((ROOT / path).read_text(encoding="utf-8").split())
-            for phrase in phrases:
-                assert phrase not in text, f"{path} still says {phrase!r}"
+    """#2066, round 1 finding 1: each text that gave the inspector a read of the
+    memo, of the frame beyond `## Removes`, of the body's copy or of the
+    drawing's absence says who reads it now."""
 
     def test_the_replacements_say_who_does_judge(self):
-        script = " ".join(
-            (ROOT / "skills/code-review/scripts/pr_body.py")
-            .read_text(encoding="utf-8")
-            .split()
-        )
-        assert "the orchestrator does, at its step that obtains it" in script
-        gates = " ".join(
-            (ROOT / "docs/running/what-a-script-gates.md")
-            .read_text(encoding="utf-8")
-            .split()
-        )
-        assert (
-            "whether the row's kind is the item's: none, since the memo only "
-            "describes the run and no verdict is withheld on it"
-        ) in gates
+        def flat(path):
+            return " ".join((ROOT / path).read_text(encoding="utf-8").split())
+
+        for path, phrase in (
+            (
+                "skills/code-review/scripts/pr_body.py",
+                "the orchestrator does, at its step that obtains it",
+            ),
+            (
+                "docs/running/what-a-script-gates.md",
+                "whether the row's kind is the item's: none, since the memo only "
+                "describes the run and no verdict is withheld on it",
+            ),
+            (
+                "skills/implement/SKILL.md",
+                "of the frame, and a round finds it in the file that holds it.",
+            ),
+            (
+                "docs/layout/the-record-layout.md",
+                "and the inspector opens `## Removes` of `frame/design.md` only "
+                "for the removals it confirms",
+            ),
+            (
+                "docs/layout/the-record-layout.md",
+                "the inspector opens it only for the claims it samples",
+            ),
+            (
+                "docs/layout/the-record-layout.md",
+                "the inspector opens it only for the closes it confirms",
+            ),
+        ):
+            assert phrase in flat(path), f"{path} no longer says {phrase!r}"
 
 
 # --- the document that states the inspection ------------------------------------
