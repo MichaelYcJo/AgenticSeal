@@ -224,6 +224,19 @@ def test_reference_specs_keeps_its_grammar_in_its_section():
     assert choices_row("Reference specs").endswith("*Reference specs*")
 
 
+def test_the_head_sends_an_absent_key_to_its_row_and_claims_no_one_effect():
+    """The head of `templates/setup/config.md` sends every key but the four
+    to its row's default, and says of `none` only that the row says what the
+    absent key then does: `Pact signers`' row says the pact is refused, not
+    that a feature is off, so the head claims no one effect for `none`."""
+    head = " ".join(read(*TEMPLATE).split("## Each key's choices")[0].split())
+    assert (
+        "Every other item reads as the default its row in *Each key's choices* gives, "
+        "a value or `none` with what the absent key then does" in head
+    )
+    assert "leaves the item's feature off" not in head
+
+
 def test_the_table_and_the_keys_the_code_names_differ_in_no_name():
     """Done when 2 of #2073, H1: a key `lib/config.py#KEYS` names has a row in
     `templates/setup/config.md` *Each key's choices*, and a row names a key
