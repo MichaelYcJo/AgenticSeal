@@ -1659,10 +1659,46 @@ class Test_compose:
         text = PR.compose(NAME, RECORDS, drawing=[(line, None) for line in other])
         assert unsourced(text, RECORDS) == other
 
+    def test_names_the_declared_check_in_place_of_the_run_blocks(self, tmp_path):
+        """H6, scenario 7: where a check is declared, `## Broad gate` holds
+        its heading and the one fixed line, never folded, and no block and no
+        file line of `trail/gate.md`, whatever that file holds, nor the
+        section of the files the run failed in. Seen red with the declared
+        check left out of `_unfolded`, which copied the run's block."""
+        texts = PR.read_item(str(item_of(tmp_path, RECORDS)))
+        text = compose(NAME, texts, check="broad gate")
+        said = PR.CHECK_SAYS.format(check="broad gate")
+        lines = text.split("\n")
+        at = lines.index("## Broad gate")
+        assert lines[at : at + 3] == ["## Broad gate", "", said]
+        assert "From `trail/gate.md`." not in lines
+        assert "run: 2222222 against 4444444" not in text
+        # The one line no record holds and `FIXED` does not list: it names a key.
+        assert unsourced(text, texts) == [said]
+
+    def test_names_the_declared_check_whatever_the_gate_record_holds(self, tmp_path):
+        """H6: an absent record, one with no run block and one with a failing
+        file named in `on-base:` give the same section."""
+        said = PR.CHECK_SAYS.format(check="broad gate")
+        for n, gate in enumerate((None, "# a gate record\n", ON_BASE_GATE)):
+            records = {k: v for k, v in RECORDS.items() if k != "trail/gate.md"}
+            if gate is not None:
+                records["trail/gate.md"] = gate
+            texts = PR.read_item(str(item_of(tmp_path / str(n), records)))
+            text = compose(NAME, texts, check="broad gate")
+            assert said in text.split("\n")
+            assert "## Failing at the base" not in text
+
+    def test_composes_as_before_where_no_check_is_declared(self, tmp_path):
+        texts = PR.read_item(str(item_of(tmp_path, RECORDS)))
+        assert compose(NAME, texts, check=None) == EXPECTED
+
 
 # #1730: the links of a work item's screenshots, as `lib/screenshots.py#links`
 # gives them, and the lines of the section `agentic pr-body` writes for them.
 SHA = "a" * 40
+
+ON_BASE_GATE = "# gate\n\n```iadd\nrun: 3333333 against 4444444\non-base: `a.py`\n```\n"
 
 
 def links_of(count, folder="agentory/threads/x/screenshots"):
@@ -2223,6 +2259,58 @@ def filled_flow():
 
 
 class Test_main:
+    def declared(self, tmp_path, value):
+        rows = [*LANGUAGES, ("Broad gate check", value)]
+        return item_of(tmp_path, RECORDS, rows=rows)
+
+    def test_writes_the_declared_check_and_checks_it_through_the_command(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """H6 through the command: the body holds the fixed line for the
+        key's value and `--check` matches it, and the release note of the
+        gate record is not printed."""
+        item = self.declared(tmp_path, "broad gate")
+        monkeypatch.chdir(tmp_path)
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        text = body.read_text(encoding="utf-8")
+        assert PR.CHECK_SAYS.format(check="broad gate") in text
+        assert "run: 2222222 against 4444444" not in text
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 0
+        assert "differs" not in capsys.readouterr().err
+
+    def test_writes_the_run_blocks_where_the_key_is_written_off(
+        self, tmp_path, monkeypatch
+    ):
+        """H2, H6: `none` composes the body of an absent key."""
+        item = self.declared(tmp_path, "none")
+        monkeypatch.chdir(tmp_path)
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        assert "run: 2222222 against 4444444" in body.read_text(encoding="utf-8")
+
+    @pytest.mark.parametrize("form", ["write", "check", "records"])
+    def test_refuses_a_key_that_will_not_read_at_the_config(
+        self, tmp_path, monkeypatch, capsys, form
+    ):
+        """H6: each form exits 1 with one `refused:` line naming
+        `agentory/config.json`, in the reader's words."""
+        item = self.declared(tmp_path, " broad gate")
+        monkeypatch.chdir(tmp_path)
+        body = tmp_path / "pr-body.md"
+        body.write_bytes((OWN + EXPECTED).encode("utf-8"))
+        argv = {
+            "write": [str(item), "--body", str(body)],
+            "check": [str(item), "--body", str(body), "--check"],
+            "records": [str(item), "--records"],
+        }[form]
+        capsys.readouterr()
+        assert PR.main(argv) == 1
+        [line] = capsys.readouterr().out.splitlines()
+        assert line.startswith(
+            "refused: agentory/config.json: `Broad gate check` is ' broad gate'"
+        ), line
+
     def test_a_script_copied_alone_exits_2_and_names_what_it_misses(self, tmp_path):
         """S4 of #1482. A copy of this script taken without its siblings
         exits 2, with the loader's one sentence naming the absent

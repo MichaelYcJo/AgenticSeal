@@ -94,6 +94,11 @@ stderr says so. Its broad gate arm, asked where `trail/gate.md` holds a run
 block, draws a run of the gate
 numbered after the last run block where it says the newest run is behind
 HEAD; where it cannot be asked, it draws no step and nothing is written.
+Where `agentory/config.json` declares `Broad gate check`
+(`lib/broad_gate_check.py`), no run of the gate is to come, and a run block
+that stands is drawn as it is without the key: the check the key names runs
+beside the pull request, and no record of it is written. A key that will not
+read is named on stderr, and the drawing is the one with no key.
 A run of the gate is also to come where `trail/gate.md` holds no run block,
 and an inspection where `inspection.md` holds no verdict block, its newest
 reads `withheld`, or its newest reads `cleared` and has lapsed, numbered after
@@ -728,17 +733,31 @@ def _closing(kind, number, ended, **fields):
     return _step(f"{kind} {number}", ended, kind=kind, record=record, **fields)
 
 
-def _gates(item, notes):
+def _declared_check(item, notes):
+    """The check `Broad gate check` declares in the root ITEM stands in, the
+    work item's directory two levels under the root, None where it declares
+    nothing or will not read, which NOTES then names, so the drawing is the
+    one with no key."""
+    home = os.path.dirname(os.path.dirname(os.path.abspath(item)))
+    check, refusal = CHAIN.BROAD_CHECK.declared(home)
+    if refusal is not None:
+        prefix = os.path.join(home, "config.json") + " "
+        said = refusal[len(prefix) :] if refusal.startswith(prefix) else refusal
+        notes.append(f"{OPTIN.HOME}/config.json: {_said(said)}")
+    return check
+
+
+def _gates(item, notes, owed=True):
     """The `gate <n>` steps, one for each run block of `trail/gate.md`, the
     `n`th block's at the commit its `run:` line names; one to come where the
-    file holds none, and one not read where its reader refuses it, each
-    numbered after the last block the file holds."""
+    file holds none unless OWED is false, and one not read where its reader
+    refuses it, each numbered after the last block the file holds."""
     rel = OPTIN.GATE
     text, why = _text_of(os.path.join(item, rel))
     if text is None:
         if why:
             notes.append(f"{rel}: {why}")
-        return [_closing(GATE, 1, False, read=why is None)]
+        return [_closing(GATE, 1, False, read=why is None)] if owed or why else []
     found = FIELDS.read(text, FIELDS.GATE)
     if found.refusals:
         line, sentence = found.refusals[0]
@@ -749,7 +768,7 @@ def _gates(item, notes):
         _closing(GATE, n, True, target=run["commit"], base=run["base"])
         for n, run in enumerate(runs, 1)
     ]
-    return steps or [_closing(GATE, 1, False)]
+    return steps or ([_closing(GATE, 1, False)] if owed else [])
 
 
 def _inspections(item, notes):
@@ -1164,7 +1183,8 @@ def flow(item, closing=True):
     if not rounds and review == ROUTING.CHAIN and built and all(p.ended for p in built):
         steps.append(_step("round 1", False, round_number=1))
     if closing:
-        gates = _gates(item, notes)
+        declared = _declared_check(item, notes) is not None
+        gates = _gates(item, notes, owed=not declared)
         inspections = _inspections(item, notes)
         # The last inspection is one to come or one not read where
         # `inspection.md` holds no verdict block read or its newest reads
@@ -1189,7 +1209,7 @@ def flow(item, closing=True):
                     number = last_round.round_number + 1
                     steps.append(_step(f"round {number}", False, round_number=number))
             ran = [step for step in gates if step.ended]
-            if ran and _gate_owed(item, base or ran[-1].base):
+            if ran and not declared and _gate_owed(item, base or ran[-1].base):
                 gates.append(_closing(GATE, len(ran) + 1, False))
         steps += gates + inspections
     placed, questions, judgments = _placed(

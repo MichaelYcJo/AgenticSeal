@@ -5,13 +5,22 @@ the records a run leaves, and read what the command draws from them. Git is
 the real one: a change of the frame is a commit.
 """
 
+import json
 import os
 import re
 import subprocess
 import sys
 
 import pytest
-from conftest import ROOT, census_case, git, git_repo, load_module, write
+from conftest import (
+    ROOT,
+    census_case,
+    git,
+    git_repo,
+    load_module,
+    mark_root,
+    write,
+)
 
 TARGET = "skills/code-review/scripts/run_path.py"
 
@@ -639,6 +648,55 @@ class Test_flow:
         inspections = [d for d in decisions if d[1] == "cleared?"]
         assert [d[2] for d in inspections] == ["no", "yes"]
         assert not [n for _i, n in steps if n.endswith("now")]
+
+    def declare(self, repo, value):
+        """The repository's root marked and its `config.json` holding the
+        `Broad gate check` key as VALUE."""
+        mark_root(repo / "agentory")
+        write(repo / "agentory", "config.json", json.dumps({"Broad gate check": value}))
+
+    def test_draws_no_run_of_the_gate_to_come_where_the_check_is_declared(self, repo):
+        """H7, scenario 8: where the root declares a check no run of the gate
+        is to come, whether the record is absent or holds no run block, and
+        the inspection is the step in progress. With no key the gate is
+        drawn, as the case after this one holds. Seen red with the key's
+        read taken out of `flow`."""
+        self.declare(repo, "broad gate")
+        item = build(repo, phases=[1], rounds={1: round_record()})
+        names = [n for _i, n in labels(item)]
+        assert names[-2:] == ["round 1", "inspection 1 now"], names
+        assert not [n for n in names if n.startswith("gate")], names
+        assert not [n for n in notes_of(item) if "Broad gate check" in n]
+
+    def test_draws_a_run_of_the_gate_that_stands_where_the_check_is_declared(
+        self, repo
+    ):
+        """H7: a run block that stands is drawn as it is without the key."""
+        self.declare(repo, "broad gate")
+        item = build(
+            repo,
+            phases=[1],
+            rounds={1: round_record()},
+            gate=run_block(),
+            inspection=verdict(),
+        )
+        assert labels(item)[-2:] == [(None, "gate 1"), (None, "inspection 1")]
+
+    def test_draws_the_gate_to_come_where_the_key_is_written_off(self, repo):
+        """H2, H7: `none` reads as an absent key."""
+        self.declare(repo, "none")
+        item = build(repo, phases=[1], rounds={1: round_record()})
+        assert (None, "gate 1 now") in labels(item)
+
+    def test_names_a_key_that_will_not_read_and_draws_the_drawing_with_no_key(
+        self, repo
+    ):
+        """H7: the note names the key, and the gate to come is drawn."""
+        self.declare(repo, " broad gate")
+        item = build(repo, phases=[1], rounds={1: round_record()})
+        assert (None, "gate 1 now") in labels(item)
+        [note] = [n for n in notes_of(item) if "Broad gate check" in n]
+        assert note.startswith("agentory/config.json: `Broad gate check` is "), note
 
     def test_accepts_a_gate_step_for_each_run_block(self, repo):
         """S10, H1: a `trail/gate.md` that holds two run blocks draws two

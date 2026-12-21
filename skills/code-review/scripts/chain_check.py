@@ -103,7 +103,15 @@ judged (`carried_by`). The arms:
                 through `lib/fields.py`, is HEAD, or every commit after
                 it touches only the work item's own directory; a record with
                 no run block, or with a line the reader refuses, fails, and
-                so does a git command of that reading that exits non-zero
+                so does a git command of that reading that exits non-zero.
+                Where `agentory/config.json` declares `Broad gate check`
+                (`lib/broad_gate_check.py`), the arm opens no `trail/gate.md`
+                and refuses none, whatever it holds, and prints one notice
+                naming the key and the check, under `--inspecting` too: the
+                check runs the broad gate on the pull request's head beside
+                this one, so this check cannot read its result, and
+                `agentic pr-wait` and `agentic pr-merge` read it. A key that
+                will not read is refused at `agentory/config.json`
   inspection     the last verdict block of `inspection.md`, the newest run of
                 the inspector, read through `lib/fields.py`, names HEAD,
                 or every commit after it touches only the closing records
@@ -243,6 +251,9 @@ RULE_CHANGES_READER = "skills/settle/scripts/rule_changes.py"
 # `lib/file_length.py`, the one reader of the `File length` key and of the
 # line counts of the files it names, which the file-length arm prints.
 FILE_LENGTH_READER = "lib/file_length.py"
+# `lib/broad_gate_check.py`, the one reader of the `Broad gate check` key,
+# which the broad gate arm asks before it asks for a gate record.
+BROAD_GATE_CHECK_READER = "lib/broad_gate_check.py"
 # `lib/small_change.py`, the one reader of the `Small change` key and of the
 # count of the commits after the last round record, which the records arm
 # judges a last pass by.
@@ -372,6 +383,8 @@ try:
     BLOCKS = sibling.load("lib/blocks.py")
     # `lib/fields.py`, the one reader of a record's `aicd` blocks.
     FIELDS = sibling.load(FIELDS_READER)
+    # `lib/broad_gate_check.py`, the one reader of the `Broad gate check` key.
+    BROAD_CHECK = sibling.load(BROAD_GATE_CHECK_READER)
     # `lib/gitcmd.py`, which starts every git and `gh` command this check
     # runs and spells a path as git does.
     GITCMD = sibling.load("lib/gitcmd.py")
@@ -2054,10 +2067,46 @@ def blocks_of(rel, text, kinds, notices=None):
 NEWEST_RUN = "the newest gate run"
 
 
+# What the broad gate arm says where the root declares a check: the arm asks
+# no gate record, and the check is read where it can be, after this one.
+CHECK_DECLARED_SAYS = (
+    "`{key}` names `{check}`, the check that runs the broad gate on the pull "
+    "request's head, so this check reads no `{gate}` and refuses none, and "
+    "`agentic pr-wait` and `agentic pr-merge` read that check"
+)
+
+
 def broad_gate(root, item, base, notices=None):
     """[(path, line, problem)] for the work item's `trail/gate.md`: absent,
     a line `lib/fields.py` refuses, no run block, or a newest run, the
-    last block, behind HEAD. A fence named as not read goes to NOTICES."""
+    last block, behind HEAD. A fence named as not read goes to NOTICES.
+
+    Where the root's `config.json` declares `Broad gate check`
+    (`lib/broad_gate_check.py`) the arm opens no gate record: it answers no
+    problem, and adds one notice naming the key and the check to NOTICES. A
+    key that will not read is the one problem, at the config, since a key
+    read as absent would ask for a record the repository no longer writes."""
+    home = OPTIN.home_at(root, OPTIN.git_common_dir(root))
+    check, refusal = BROAD_CHECK.declared(home)
+    if refusal is not None:
+        where = config_at(root, home)
+        # A file that will not read is named once, by the path the problem
+        # stands at, not by this machine's.
+        prefix = os.path.join(home, "config.json") + " "
+        return [
+            (
+                where,
+                0,
+                refusal[len(prefix) :] if refusal.startswith(prefix) else refusal,
+            )
+        ]
+    if check is not None:
+        if notices is not None:
+            said = CHECK_DECLARED_SAYS.format(
+                key=BROAD_CHECK.KEY, check=check, gate=OPTIN.GATE
+            )
+            notices.append((config_at(root, home), 0, said))
+        return []
     rel = f"{item}/{OPTIN.GATE}"
     text = read_record(root, rel)
     if text is None:

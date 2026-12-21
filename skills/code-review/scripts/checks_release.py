@@ -17,7 +17,14 @@ records root at HEAD, through `lib/routing.py`; the work item that names
 the branch, and its `trail/gate.md`; in that file the last fence whose
 opener is the `aicd` block's, its first line, which opens with `run:`; and
 in that block the one line `plugin: <version>` (`lib/fields.py#PLUGIN`).
-It reads no other line of the block, so a key a later release adds to the
+A work item of a repository whose `agentory/config.json` declares `Broad gate
+check` holds no `trail/gate.md`, since no run is recorded there
+(`lib/broad_gate_check.py`), so the state below where no record names a
+release applies to it and its checks run from the pin. The repository
+writes the workflow again with `agentic pr-checks remove` and then
+`agentic pr-checks install` after a plugin update where its check reads
+what the records' release wrote (`templates/setup/config.md` *Broad gate
+check*). It reads no other line of the block, so a key a later release adds to the
 run block is no refusal here: the check of that release judges it. A
 `plugin:` line of another shape, or a second one, is named as not read, at
 its line, and decides nothing. What a later release keeps readable is

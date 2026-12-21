@@ -90,7 +90,7 @@ licence to skip a party* cites. A last record whose findings all read
 `deferred <home>` or a `fixed` that passes, or that holds none, passes.
 check: last-record-at-head
 
-**The broad run has one home, `trail/gate.md`, on either routing answer.**
+**Where `agentory/config.json` declares no `Broad gate check`, the broad run has one home, `trail/gate.md`, on either routing answer.**
 `agentic gate --record <item>` appends there, on a run that passed and on
 a run that failed only in test files that fail at the base's code, below
 the block of every earlier run, an `aicd` block holding
@@ -121,6 +121,9 @@ on it; the `plugin:` line is read by the workflow's step before the check
 (below). At a ready pull request its newest run, the last block, is HEAD,
 or only the work item's records follow it.
 check: tests/skills/test_gate_file.py tests/skills/test_chain_check.py
+
+**Where `agentory/config.json` declares `Broad gate check`, the broad gate arm reads no `trail/gate.md`.** The check the key names runs the broad gate on the pull request's head, in the same workflow run as this check or in a run beside it, so this check cannot read its result: `agentic pr-wait` and `agentic pr-merge` read it, and the base branch's ruleset holds a person's merge where it requires the check. The arm opens no gate record, refuses none that is absent or behind HEAD, and prints one notice naming the key and the check. A key that will not read is refused at `agentory/config.json`, since a key read as absent would ask a record the repository no longer writes. The value `none` is the key written off and reads as an absent key does. `lib/broad_gate_check.py` is the key's one reader.
+check: tests/skills/test_chain_check.py
 
 **The check reads no record of the old table's shape.** It opens the
 records of the work items this pull request's own commits declare or change

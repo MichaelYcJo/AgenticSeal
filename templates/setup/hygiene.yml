@@ -33,6 +33,11 @@
 # then `agentic pr-checks install`:
 # a check from an earlier release reads no limit, and refuses a
 # `trail/gate.md` whose run block holds a `grew:` line.
+# A repository that declares the `Broad gate check` key records no run, so
+# its work items hold no `trail/gate.md` and name no release: its checks run
+# from this pin, and the workflow is written again with the same two
+# commands after a plugin update where its check reads what the records'
+# release wrote (`templates/setup/config.md` *Broad gate check*).
 #
 # Why it refuses in local mode: the checks read committed files
 # (`chain_check.py` lists `agentory/threads/` with `git ls-tree HEAD`), and local

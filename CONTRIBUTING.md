@@ -160,6 +160,11 @@ pull request into a release branch, so a contribution's pull request skips
 it and the release pull request into `main` runs it; `durations`, which
 unions what the Windows shards measured, on every run whose `pytest` job ran,
 and, on a run that is no pull request's, saves the union to the cache;
+`broad gate`, one check of one name with no matrix value that passes where
+lint and every leg that ran passed, a version move's skipped legs among
+them, and fails on a leg that failed, timed out or was cancelled, on every
+run, a cancelled one among them; it is the check this repository's
+`Broad gate check` key names and the rulesets require;
 `release-report`, which on a pull request into `main` only prints the
 release table against the last release tag, with each preload's and each
 document's change since an older release tag beside it, and fails nothing;

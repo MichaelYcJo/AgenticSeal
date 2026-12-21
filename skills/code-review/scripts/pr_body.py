@@ -184,6 +184,15 @@ A value other than `yes`, an inspection that checkout cannot read, and
 a manifest the address cannot be built from are named on one line opening
 `agentic pr-body:` and change no exit code.
 
+Where `agentory/config.json` declares `Broad gate check`
+(`lib/broad_gate_check.py`), the section `BROAD` holds one fixed line
+(`CHECK_SAYS`) naming that check as the broad gate's evidence on the pull
+request's head, and no block and no line of `trail/gate.md` stands in the
+body, whatever that file holds: the section of the files the newest run
+failed in (`AT_BASE`) and the release note below are left out with it. A key
+that will not read is a `refused:` line at `agentory/config.json`, since a
+key read as absent would copy a record the repository no longer writes.
+
 Where the last run block of `trail/gate.md` names a release in its
 `plugin:` line (`lib/fields.py#PLUGIN`) and the plugin whose manifest this
 command reads names another, the write form prints one line opening
@@ -368,6 +377,7 @@ except ImportError:
 # `lib/routing.py`, whose `round_number` is the one ordering rule of
 # round records and whose `optin` names a work item's files,
 # `lib/config.py`, the one reader of an `agentory/config.json` key,
+# `lib/broad_gate_check.py`, the one reader of the `Broad gate check` key,
 # `lib/closing.py`, whose `misread` is the one reader of a closing
 # keyword, a `details` tag and a comment that hides the lines after it on
 # a copied line, `lib/questions.py`, the one reader of which lines of
@@ -384,6 +394,7 @@ try:
     GAPS = sibling.load("lib/gaps.py")
     ROUTING = sibling.load("lib/routing.py")
     CONFIG = sibling.load("lib/config.py")
+    BROAD_CHECK = sibling.load("lib/broad_gate_check.py")
     CLOSER = sibling.load("lib/closing.py")
     QUESTIONS_READER = sibling.load("lib/questions.py")
     BODY_QUOTES = sibling.load("lib/body_quotes.py")
@@ -545,6 +556,13 @@ NO_PLAN_PHASES = f"`{PLAN}` has no `{PHASES}` section."
 NO_REMOVES = f"`{DESIGN}` has no `{REMOVES}` section."
 NO_OPERATIONAL = f"`{PLAN}` has no `{OPERATIONAL}` section."
 NO_GATE_BLOCK = f"`{GATE}` holds no run block."
+# The one line of `BROAD` where the root declares a `Broad gate check`: the
+# check is the broad gate's evidence, and no record of the run is copied.
+CHECK_SAYS = (
+    "The broad gate's evidence is the check `{check}` on the pull request's "
+    "head, which `agentic pr-wait` reads; this work item copies no run of "
+    "the gate."
+)
 NO_NOT_VERIFIED = f"`{GAPS}` has no `{NOT_VERIFIED}` section."
 NO_NOT_DONE = f"`{GAPS}` has no `{NOT_DONE}` section."
 NO_QUESTION_TABLE = f"`{QUESTIONS}` holds no table line."
@@ -932,6 +950,22 @@ def _languages(root):
         if cause not in causes:
             causes.append(cause)
     return values, causes
+
+
+def declared_check(root):
+    """`(check, causes)` for the `Broad gate check` key of the root's
+    `config.json` in the repository at ROOT, through
+    `lib/broad_gate_check.py`: the check's name, None where none is
+    declared, and CAUSES, one `(ROOT_CONFIG, 0, why)` where the key or the
+    file will not read, a file's own sentence without this machine's path."""
+    home = OPTIN.home_at(root)
+    check, refused = BROAD_CHECK.declared(home)
+    if refused is None:
+        return check, []
+    path = CONFIG.config_path(home) + " "
+    return None, [
+        (ROOT_CONFIG, 0, refused[len(path) :] if refused.startswith(path) else refused)
+    ]
 
 
 def first_part(item, root):
@@ -1509,7 +1543,7 @@ def _listed(phrases):
     return ", ".join(phrases[:-1]) + " and " + phrases[-1]
 
 
-def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
+def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=(), check=None):
     """`(top, sections, opener)` for the generated part below `HEADING`, that
     line left out, before any section is folded. TOP is `[(line, source)]`: a
     blank line, the line MARK and a blank line where it is given, the quotes'
@@ -1517,6 +1551,9 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
     followed by a blank line, outside any fold so the reader meets them
     before the fold. OPENER is `FOLD`, the summary naming the
     copy under HOME, the root's name, `lib/optin.py#HOME`, and a blank line.
+    CHECK is the `Broad gate check` the root declares, None for none: the
+    broad gate's section is then `CHECK_SAYS` and never folded, and the
+    section of the files the newest run failed in is left out.
     SECTIONS holds one `(heading, whole, folded, outside)` per row of
     `SECTIONS`, in body order, and a last one for the path's section where
     DRAWING, `run_path.py#section`'s `(line, record)` pairs, is given:
@@ -1553,6 +1590,10 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
     closing keyword would close an issue."""
     sections = []
     for build, paths, outside in SECTIONS:
+        if check and build is _gate:
+            blocks = [_fixed(BROAD), _fixed(CHECK_SAYS.format(check=check))]
+            sections.append((BROAD, _laid(blocks), _laid(blocks), outside))
+            continue
         blocks = build(texts)
         folded = [blocks[0], *(_fixed(FOLDED.format(path=path)) for path in paths)]
         sections.append((blocks[0][0][0], _laid(blocks), _laid(folded), outside))
@@ -1566,7 +1607,8 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
     top = [("", None)]
     if mark:
         top += [(mark, None), ("", None)]
-    top += _laid(_quoted(texts)) + _laid(_changed(texts)) + _laid(_at_base(texts))
+    at_base = [] if check else _at_base(texts)
+    top += _laid(_quoted(texts)) + _laid(_changed(texts)) + _laid(at_base)
     opener = [(FOLD, None), (SUMMARY.format(home=home, name=name), None), ("", None)]
     copied = top + [
         pair for _heading, whole, _folded, _out in sections for pair in whole
@@ -1780,7 +1822,9 @@ def _joined(below):
     return "\n".join(line for line, _source in below) + "\n"
 
 
-def compose(name, texts, mark=None, home=OPTIN.HOME, parts=(), links=(), drawing=()):
+def compose(
+    name, texts, mark=None, home=OPTIN.HOME, parts=(), links=(), drawing=(), check=None
+):
     """The generated part of the body for the work item called NAME, from
     `read_item`'s mapping TEXTS: `HEADING`, then the part `_folded` lays
     out, the inspection mark MARK first where `inspection_mark` gave one, the
@@ -1792,7 +1836,7 @@ def compose(name, texts, mark=None, home=OPTIN.HOME, parts=(), links=(), drawing
     caller writes in front of the text: the fold measures the body they
     and the text make, and the plugin's own `MANIFEST` gives the mark's
     room."""
-    top, sections, opener = _unfolded(name, texts, mark, home, drawing)
+    top, sections, opener = _unfolded(name, texts, mark, home, drawing, check)
     below, _headings = _folded(top, sections, opener, parts, texts, _room(mark), links)
     return HEADING + "\n" + _joined(below)
 
@@ -1971,9 +2015,12 @@ def compared(item, body, root, manifest=None, base=None):
     name = os.path.basename(os.path.normpath(os.path.abspath(item)))
     headings, parts, texts = [], [], {}
     try:
+        check, causes = declared_check(root)
+        if causes:
+            raise Refused(causes)
         texts = read_item(item)
         top, sections, opener = _unfolded(
-            name, texts, mark, OPTIN.HOME, RUN_PATH.section(item)
+            name, texts, mark, OPTIN.HOME, RUN_PATH.section(item), check
         )
         parts = first_part(item, root)
         below, headings = _folded(
@@ -2047,10 +2094,12 @@ def _records(item, name, root, home):
     leaks, unread = _leaks(item, root)
     why = "; ".join(said for said in (why, unread) if said) or None
     texts, headings = {}, []
+    check, declared = declared_check(root)
+    causes += [cause for cause in declared if cause not in causes]
     try:
         texts = read_item(item)
         top, sections, opener = _unfolded(
-            name, texts, None, home, RUN_PATH.section(item)
+            name, texts, None, home, RUN_PATH.section(item), check
         )
         _below, headings = _folded(top, sections, opener, (), texts, _room(None), links)
     except Refused as refused:
@@ -2141,10 +2190,13 @@ def main(argv=None):
     mark, links, note = _leads(args.item, root, base=base)
     leaks, unread = _leaks(args.item, root)
     note = "; ".join(said for said in (note, unread) if said) or None
+    check, declared = declared_check(root)
     try:
+        if declared:
+            raise Refused(declared)
         texts = read_item(args.item)
         top, sections, opener = _unfolded(
-            name, texts, mark, home, RUN_PATH.section(args.item)
+            name, texts, mark, home, RUN_PATH.section(args.item), check
         )
         parts = first_part(args.item, root)
         below, headings = _folded(
@@ -2174,7 +2226,7 @@ def main(argv=None):
         f"{said}wrote: {args.body} from {args.item}'s {_names(parts)} "
         f"and records{shots}"
     )
-    differs = release_note(texts)
+    differs = None if check else release_note(texts)
     if differs:
         print(f"agentic pr-body: {differs}", file=sys.stderr)
     return 0

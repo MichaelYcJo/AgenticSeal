@@ -958,3 +958,66 @@ and `agentic pr-merge` at exit 2 with nothing read of the pull request,
 naming the key or printing the refusal of the file. `agentic pr-wait <N>
 --once` reads no key. A build released before this key reads a
 `config.json` that holds it as one that does not.
+
+## Broad gate check
+
+Which check of the repository's pull request workflow runs what the `Broad
+gate` command runs, so that check passing on the pull request's head is the
+broad gate's evidence and no party takes a broad run of its own.
+
+```json
+"Broad gate check": "none"
+```
+
+`none` is the key written off, and an absent key reads the same: the
+orchestrator takes the broad run, `trail/gate.md` records it, and the
+inspector and the pull request's check read that record, as *Broad gate*
+above states. Any other value names the check, exactly as `gh pr checks <N>
+--json name` lists it, which carries no matrix value: a string of one line
+with no blank at either end, as `"broad gate"` is. A value that is a JSON
+boolean, a number or a list is no string and is refused, so the off state is
+written `"none"` and not `false`. A check named `none` cannot be declared.
+An empty value, no `config.json` and no records root declare nothing, as
+`none` does.
+
+**Only a person writes the key, after confirming that the check it names runs
+what the `Broad gate` command runs.** No party of a run writes it or
+proposes it: this plugin reads no workflow file and no ruleset, so it cannot
+tell whether a CI that reports a check of that name runs the whole suite,
+and a wrong name lets a pull request merge with no broad run anywhere. The
+default is `none`, and the recorded run stands until a person changes it.
+
+**What the key changes where it names a check.** `agentic pr-wait <N>` and
+`agentic pr-merge` require the deciding read to list at least one check of
+that name and each of them passed; a skipped check, a failed or cancelled
+one and a read that lists none end the wait at exit 1 naming the check. The
+pull request's check asks no `trail/gate.md`, refuses none that is absent
+or behind HEAD, and prints one notice naming the key and the check.
+`agentic pr-body` writes one fixed line under `## Broad gate` and copies no
+run block, and `agentic path` draws no run of the gate to come. A key that
+will not read, as the paragraph *A key written twice has no value, and a
+file that will not read is refused rather than read as absent* above says,
+ends `agentic pr-wait <N>` and `agentic pr-merge` at exit 2 with nothing
+read of the pull request, is refused at `agentory/config.json` by the pull
+request's check and by `agentic pr-body`, and is named on stderr by `agentic
+path`. `agentic pr-wait <N> --once` reads no key.
+
+**The check must report on every pull request, and the repository's ruleset
+is what holds a person's merge.** A check the workflow reports only on some
+events, such as one skipped on a pull request into the default branch,
+waits at exit 1 there. A person's merge is held only where the base
+branch's ruleset requires the check; the key holds the orchestrator's merge
+through the wait and nothing else. A check of a matrix carries its matrix
+values in its name and a version move skips it, so declare a job of one
+name that needs the legs, as this repository's `broad gate` job does
+(`.github/workflows/test.yml`).
+
+**A repository whose pull request workflow runs from a pinned release pays
+one of two costs.** A workflow pinned to a release that reads no key runs a
+check that refuses the work item's absent `trail/gate.md`, so such a
+repository writes the workflow again with `agentic pr-checks remove` and
+then `agentic pr-checks install` at a release that reads the key. A
+workflow pinned to a release that reads it runs its checks from that pin,
+since no gate record names a release, so after each plugin update the
+repository writes the workflow again for its check to read what the
+records' release wrote.

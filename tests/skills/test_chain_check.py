@@ -4014,6 +4014,80 @@ class Test_broad_gate:
         root, _sha = _item_template
         assert chain.broad_gate(str(root), ITEM, "main") == []
 
+    def declared(self, root, value, text=None):
+        """The cleared branch's root marked and its `config.json` holding
+        `Broad gate check` as VALUE, or TEXT as it is."""
+        conftest.mark_root(root / "agentory")
+        write(
+            root,
+            "agentory/config.json",
+            text if text is not None else json.dumps({"Broad gate check": value}),
+        )
+
+    def test_asks_no_gate_record_where_the_check_is_declared(self, item):
+        """H5, scenario 6: the work item's `trail/gate.md` is absent, which
+        the arm refuses without the key, and the arm answers no problem and
+        prints one notice naming the key and the check. Seen red with the
+        key's read taken out of `broad_gate`."""
+        root, _sha = item
+        git(root, "rm", "-q", f"{ITEM}/trail/gate.md")
+        commit(root, "drop the gate record")
+        assert chain.broad_gate(str(root), ITEM, "main") != []
+        self.declared(root, "broad gate")
+        notices = []
+        assert chain.broad_gate(str(root), ITEM, "main", notices) == []
+        assert notices == [
+            (
+                "agentory/config.json",
+                0,
+                "`Broad gate check` names `broad gate`, the check that runs the "
+                "broad gate on the pull request's head, so this check reads no "
+                "`trail/gate.md` and refuses none, and `agentic pr-wait` and "
+                "`agentic pr-merge` read that check",
+            )
+        ]
+
+    def test_reads_no_gate_record_that_stands_beside_the_declared_check(self, item):
+        """H5: a record behind HEAD is not read, so it is refused by nothing
+        and no run block of it is named."""
+        root, _sha = item
+        write(root, "f.txt", "three\n")
+        commit(root, "a code change after the gate")
+        assert chain.broad_gate(str(root), ITEM, "main") != []
+        self.declared(root, "broad gate")
+        assert chain.broad_gate(str(root), ITEM, "main") == []
+
+    def test_refuses_a_key_that_will_not_read_at_the_config(self, item):
+        """H5: a key read as absent would ask for a record the repository no
+        longer writes, so it is refused at the config, in the reader's
+        words."""
+        root, _sha = item
+        self.declared(root, " broad gate")
+        [(path, line, why)] = chain.broad_gate(str(root), ITEM, "main")
+        assert (path, line) == ("agentory/config.json", 0)
+        assert why.startswith("`Broad gate check` is ' broad gate', and its value")
+
+    def test_refuses_a_config_that_will_not_parse_without_this_machines_path(
+        self, item
+    ):
+        root, _sha = item
+        self.declared(root, "", text="{not json")
+        [(path, _line, why)] = chain.broad_gate(str(root), ITEM, "main")
+        assert path == "agentory/config.json"
+        assert "does not parse as JSON" in why and str(root) not in why, why
+
+    def test_asks_the_record_where_the_root_holds_no_key(self, item):
+        """H5: a root with a `config.json` that declares no check reads as it
+        did before the key."""
+        root, _sha = item
+        self.declared(root, "", text="{}")
+        notices = []
+        assert chain.broad_gate(str(root), ITEM, "main", notices) == []
+        assert notices == []
+        git(root, "rm", "-q", f"{ITEM}/trail/gate.md")
+        commit(root, "drop the gate record")
+        assert chain.broad_gate(str(root), ITEM, "main") != []
+
     def test_accepts_the_last_run_block_as_the_newest(
         self, _item_template, monkeypatch
     ):
