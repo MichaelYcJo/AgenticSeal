@@ -93,7 +93,7 @@ agentory/
 ├── follow-up.md         schedulable items in a repository with no tracker
 └── threads/<work-item-id>/  one work item, whole
     ├── routing.md         which way it was routed, written before the first edit
-    ├── frame/design.md, frame/plan.md, frame/questions.md
+    ├── frame/design.md, frame/grounding.md, frame/plan.md, frame/questions.md
     ├── frame/keep-N.txt, frame/keep-N-paths.txt   the lines and paths
     │                      phase N's search is to print at that phase's close,
     │                      compared by diff
@@ -115,5 +115,16 @@ is where the work records how far it got, in a Status column whose closed value
 is the commit that closed the phase: a past state someone can open, rather
 than a tick anyone can type.
 
-Reports meant for humans go to PR comments; this directory is for the **next
-session**. The two audiences never share a file.
+## What a record holds
+
+**A record under `agentory/threads/` is written for the parties that read it,
+in the form their definitions agree on, and holds no field, label, citation or
+formatting that no later step acts on.** A person reads `docs/`, the pull
+request body and the release note, and those are where what the records decided
+is put into a form a person reads well; no part of a record under
+`agentory/threads/` is written for a person. `pr.md`, each `pr.<lang>.md`,
+`changelog.md` and `user-flow.md` are where that conversion is written, so
+they keep the form a person reads. `skills/agent-contract/SKILL.md` rule 6
+states the rule, and `docs/layout/the-record-layout.md` *Each file is
+read in a context other than its writer's* lists each record's readers and the
+part each acts on.

@@ -123,8 +123,9 @@ file answers.
 | File | The question it answers |
 |---|---|
 | `routing.md` | who frames, builds and reviews this work, where it ends, and whether the orchestrator may merge it into the release branch — answered before the first edit |
-| `frame/design.md` | what is built, its scenarios, and the decisions with their grounds |
-| `frame/plan.md` | in which phases it is built, how each is shown, which approach was chosen over which, and the judgments the orchestrator made in the run, each with its grounds and the document it stands on |
+| `frame/design.md` | what is built, its scenarios, and the decisions, with the commit the framer read |
+| `frame/grounding.md` | the grounds of the frame: the policy clauses it stands on, the facts it stands on with the runs that gave them, and the alternatives dropped |
+| `frame/plan.md` | in which phases it is built, how each is shown, which decisions were taken and which choices were left to the build, and the judgments the orchestrator made in the run, each with its grounds and the document it stands on |
 | `frame/questions.md` | which questions the tree and a probe could not settle and what was left for a person to do, who answers each, and how each was answered |
 | `gaps.md` | what was not verified and who answers it, and what its `## Not done` section holds, which `skills/implement/SKILL.md` *4. The closing memo holds only what the diff cannot show* defines |
 | `trail/phases/phase-N.md` | what building one phase found, each departure from the frame among it |
@@ -140,7 +141,7 @@ file answers.
 | `screenshots/` | which screenshots the work item committed, where the repository's own policy asks for them; `agentic pr-body` shows each file git carries there at HEAD as an image in the pull request body |
 
 **The files keep these paths until the settle after their release, and
-leave together.** `routing.md`, the frame (`frame/design.md`, `frame/plan.md`, `frame/questions.md`, and each keep file `frame/keep-<N>.txt` and `frame/keep-<N>-paths.txt`), the trail (`trail/rounds/`,
+leave together.** `routing.md`, the frame (`frame/design.md`, `frame/grounding.md`, `frame/plan.md`, `frame/questions.md`, and each keep file `frame/keep-<N>.txt` and `frame/keep-<N>-paths.txt`), the trail (`trail/rounds/`,
 `trail/phases/`, `trail/gate.md`), the files at the thread's top
 (`gaps.md`, `changelog.md`, `inspection.md`, `user-flow.md` where the frame owes it, `pr.md`, and `pr.<lang>.md`
 where the two language keys differ) and `screenshots/`, where the work item
@@ -173,7 +174,7 @@ pull request of a work item framed before its template lost its comments,
 so that reader keeps the comment walk of `lib/blocks.py`.
 check: record-comment-line-refused
 
-**A fact of a work item has one record, and every other record cites it by path and heading.** What changed, for a user, is `changelog.md`'s. What is built, its grounds, its rule changes and its removals are `frame/design.md`'s. In which phases, by which approach and with which commit each closed is `frame/plan.md`'s. The lines and paths the search of phase N is to print at that phase's close are phase N's keep files'. What the tree and a probe could not settle, what was left for a person to do, and what was assumed in the place of each, is `frame/questions.md`'s. What building one phase found, each departure from the frame among it, is that phase's `trail/phases/phase-N.md`. What one round found is its `trail/rounds/round-N.md`. The one broad run is `trail/gate.md`. What went out unproved is `gaps.md`, and so is what its `## Not done` section holds, which `skills/implement/SKILL.md` *4. The closing memo holds only what the diff cannot show* defines. The inspector's audit is `inspection.md`. A record cites another's fact by its path and heading and does not restate it, so a template holds no section or cell that could hold only a copy. `pr.md` and `pr.<lang>.md` are the one exception, because the pull request's reader meets them before the fold: what each holds is stated in `skills/code-review/pr-first-part.md` *Orchestrator: the pull request body's first part*, and neither holds a fact of its own. `changelog.md` is no part of the exception, because `agentic pr-body` writes it before the fold whole.
+**A fact of a work item has one record, and every other record cites it by path and heading.** What changed, for a user, is `changelog.md`'s. What is built, its rule changes and its removals are `frame/design.md`'s, and the grounds of what is built, `frame/grounding.md`'s. In which phases, by which approach and with which commit each closed is `frame/plan.md`'s. The lines and paths the search of phase N is to print at that phase's close are phase N's keep files'. What the tree and a probe could not settle, what was left for a person to do, and what was assumed in the place of each, is `frame/questions.md`'s. What building one phase found, each departure from the frame among it, is that phase's `trail/phases/phase-N.md`. What one round found is its `trail/rounds/round-N.md`. The one broad run is `trail/gate.md`. What went out unproved is `gaps.md`, and so is what its `## Not done` section holds, which `skills/implement/SKILL.md` *4. The closing memo holds only what the diff cannot show* defines. The inspector's audit is `inspection.md`. A record cites another's fact by its path and heading and does not restate it, so a template holds no section or cell that could hold only a copy. `pr.md` and `pr.<lang>.md` are the one exception, because the pull request's reader meets them before the fold: what each holds is stated in `skills/code-review/pr-first-part.md` *Orchestrator: the pull request body's first part*, and neither holds a fact of its own. `changelog.md` is no part of the exception, because `agentic pr-body` writes it before the fold whole.
 check: tests/behaviour/test_a_phase_hands_the_next_one_a_record.py tests/behaviour/test_unverified_rows_close.py
 
 **A cited commit is one that `main` or a release branch reaches: a
@@ -199,12 +200,18 @@ check: tests/text/test_a_cited_commit_outlives_the_squash.py
 on a part of it.** `routing.md` is read by every agent the run spawns, by
 `lib/routing.py` at the pull request and by a session that resumes the run, for
 the rows of its table and for *Why this way* where the orchestrator chose them.
-The frame's files and the keep files are read by the builder, the round,
-`agentic pr-body`, `agentic path` and the settle, for the sections
-that `agents/proofer.md` lists in the rule opening **A round reads the records a
-later step acts on**, and the inspector opens `## Removes` of `frame/design.md`
-only for the removals it confirms; the framer that answers a later decision
-reads the rest.
+The frame's files other than `frame/grounding.md`, and the keep files, are
+read by the builder, the round, `agentic pr-body`, `agentic path` and the
+settle, for the sections that `agents/proofer.md` lists in the rule opening
+**A round reads the records a later step acts on**, and the inspector opens
+`## Removes` of `frame/design.md` only for the removals it confirms; the framer
+that answers a later decision reads the rest. `frame/grounding.md` is read by
+the orchestrator in its reading of the frame, by the framer that answers a
+later decision, and by a round only before a finding that disputes a fact or a
+decision the frame states, and no builder and no inspector opens it, since a
+party pays for each byte of each file it opens (`skills/core/SKILL.md` *The
+first value: efficient development through the AICD process*). `agentic path`
+reads it for the commits that changed it.
 `trail/phases/phase-N.md` is read by the next phase's builder, a session that
 resumes the run and the round, for each departure from the frame, each choice
 taken from a `left to the build` row, what the next phase needs and each claim

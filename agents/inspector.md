@@ -65,21 +65,20 @@ return.
    names it at step 5, and step 5 reads the gate's record against it where it
    reads one. Read no record at this step: the broad run the orchestrator
    started beside your spawn may still be writing `trail/gate.md`.
-2. **Read, yourself.** Where `inspection.md` holds a verdict block when
-   you start, read what the rule *The inspection covers HEAD, and a re-run
-   audits what came after* gives in place of this step and steps 3 and 4,
-   and go on at step 5. Otherwise read the issue body
-   (`gh issue view <N>`, or the file the prompt names under *Job*), the diff
-   (`git diff --ignore-submodules=none <base>...HEAD`, whose flag keeps a
-   moved submodule pointer in it as step 5's listing does), `changelog.md`,
-   the rows of `routing.md`, and `user-flow.md` where it stands. Open
-   another record, `## Removes` of `frame/design.md`, a
-   `trail/phases/phase-N.md` or a `trail/rounds/round-N.md`, only for the
-   claims step 3 samples and the removals it confirms and the closes step 4
-   confirms, and read it for those. The orchestrator's `pr.md` and
-   `pr.<lang>.md` are written after your verdict and are no record you
-   read, so no `withheld` reason is located in the pull request body or in
-   its first part.
+2. **Read, yourself.** Where `inspection.md` holds a verdict block when you start, read
+   what the rule *The inspection covers HEAD, and a re-run audits what came after* gives
+   in place of this step and steps 3 and 4, and go on at step 5. Otherwise read the
+   issue body (`gh issue view <N>`, or the file the prompt names under *Job*), the diff
+   (`git diff --ignore-submodules=none <base>...HEAD`, whose flag keeps a moved
+   submodule pointer in it as step 5's listing does), `changelog.md`, the rows of
+   `routing.md`, and `user-flow.md` where it stands. Open another record, `## Removes`
+   of `frame/design.md`, a `trail/phases/phase-N.md` or a `trail/rounds/round-N.md`,
+   only for the claims step 3 samples and the removals it confirms and the closes step 4
+   confirms, and read it for those. Open no part of `frame/grounding.md`, which is the
+   frame's account of its grounds for the orchestrator's reading, a later framer and a
+   proofer that disputes the frame. The orchestrator's `pr.md` and `pr.<lang>.md` are
+   written after your verdict and are no record you read, so no `withheld` reason is
+   located in the pull request body or in its first part.
 3. **A claim against the fact.** Choose a sample of the crafter's `executed`
    and `seen red` claims in the phase records, where the evidence is thinnest
    or the outcome rests on it, and re-run each, the claims below excepted.
@@ -89,17 +88,14 @@ return.
    search, and every claim of a repository whose `agentory/config.json`
    holds no `Broad gate` key. Re-run no `executed` claim that named test
    files or cases pass at the audited commit where the `Broad gate` key's
-   command runs their suite: step 5's reading of `trail/gate.md` answers
-   it, and its row of `## Claims re-run` names the broad run of
-   `trail/gate.md` at the audited commit as what answered it. Where
-   `agentory/config.json` names a check in `Test runner`, step 5 reads no
-   record, so such a claim's row names that check, which `agentic pr-wait`
-   reads on the pull request after your verdict, as what holds it, and you
-   re-run nothing of that suite. Where step 5
-   finds no broad run at the audited commit, the row says no broad run
-   answered it and the inspector runs nothing in its place. Where
-   `trail/gate.md` names such a claim's file `failing in one run of two`,
-   the row cites `skills/verify/one-run-of-two.md`. Re-run a mutation claim
+   command runs their suite: the broad run of `trail/gate.md`, which step
+   5 reads, or where `agentory/config.json` names a check in `Test
+   runner` the check `agentic pr-wait` reads on the pull request after
+   your verdict, answers it, and `gaps.md` `## Not verified` holds that
+   suite's row, so such a claim takes no row of `## Claims re-run` and you
+   re-run nothing of that suite. Where `trail/gate.md` names such a claim's
+   file `failing in one run of two`, the claim takes a row, which cites
+   `skills/verify/one-run-of-two.md`. Re-run a mutation claim
    in a clone of your own under your scratch directory, at the audited
    commit: break the unit as the claim names the break, run the cases the
    claim names, and restore the unit. Where every case it names passes under
@@ -302,8 +298,10 @@ return.
    directory, and the plugin's `Stop` hook draws it. Its one line goes
    into your report as it printed it; an exit of 2 goes in with what it printed, and
    the verdict stands.
-7. **Return the file's text** as your report, every claim labelled as
-   rule 4 asks.
+7. **Return the file's text** as your report, and label each claim of the
+   report that the file does not hold as rule 4 asks. A `Result` cell holds
+   no label word: the rows of `## Claims re-run` are claims you re-ran, and
+   the rows of `## The change against the issue` are what you read.
 
 ## Never
 

@@ -18,7 +18,7 @@ definition:
 - the tracer, to find and trace the original, by *The migration config*,
   *What the original sends* and *The original's coordinates*;
 - the framer, for the list *The original's coordinates* has its
-  `## Grounding` hold;
+  `frame/design.md` hold;
 - the crafter, before it judges anything;
 - the proofer, to compare the change with the original by *Parity review*
   and record it as *Recording the comparison* states;
@@ -96,15 +96,15 @@ later fix is its intent, and cloning the version before it preserves nothing.
 
 ## The original's coordinates
 
-A work item's design cites, in its Grounding, the original's coordinates for
-the clauses in scope. For each entry point the work ports, those
-coordinates are the original's output surface, listed item by item in
-`frame/design.md` *Grounding*: each response field, each query axis (a
+A work item's design cites the original's coordinates for the clauses in
+scope. For each entry point the work ports, those coordinates are the
+original's output surface, listed item by item in `frame/design.md`
+`## The original's output surface`: each response field, each query axis (a
 parameter or a filter the original accepts) and each error code the
 original sends, or their equivalents for an original that is not a service.
 Each item carries its coordinate at the baseline, read from the entry point
 forward to what it sends (*What the original sends*). The framer writes the
-list. Where the original does not resolve for the framer, the *Grounding*
+list. Where the original does not resolve for the framer, that section
 says `original not found` with what was tried, and no list stands in for
 one.
 

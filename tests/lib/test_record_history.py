@@ -86,6 +86,23 @@ class Test_changes:
         folded = commit(repo, "docs: fold it")
         assert HISTORY.changes(str(repo), DESIGN) == ([first, folded], None)
 
+    def test_accepts_each_commit_that_changed_one_of_several_paths(self, tmp_path):
+        """S9 of #2069: a commit that changed the second path alone is listed
+        with the commits of the first, oldest first, once each."""
+        repo = git_repo(tmp_path / "repo")
+        write(repo, DESIGN, "# Design\n")
+        write(repo, PLAN, "p\n")
+        first = commit(repo, "docs: frame it")
+        write(repo, PLAN, "p\n\nfolded\n")
+        second = commit(repo, "docs: fold the second path")
+        write(repo, DESIGN, "# Design\n\nfolded\n")
+        write(repo, PLAN, "p\n\nfolded again\n")
+        third = commit(repo, "docs: fold both")
+        assert HISTORY.changes(str(repo), DESIGN, PLAN) == (
+            [first, second, third],
+            None,
+        )
+
     def test_refuses_a_checkout_with_no_commit_naming_why(self, tmp_path):
         """S7: no commit, no change, and WHY says the history was not
         listed."""

@@ -5,8 +5,8 @@ description: |
   for a design, or where the orchestrator chose a framer under the routing
   answer `agentic`: it reads what outranks the code, what the work meets and
   the tree, answers from them what they can answer, and writes
-  `frame/design.md`, `frame/plan.md` and `frame/questions.md`, which state
-  the plan and leave the code to the build. It asks nobody anything, writes
+  `frame/design.md`, `frame/grounding.md`, `frame/plan.md` and
+  `frame/questions.md`, which state the plan and leave the code to the build. It asks nobody anything, writes
   no code, and builds nothing.
 tools: [Bash, Read, Edit, Write, NotebookEdit, Grep, Glob, PowerShell, Monitor, TaskStop, ToolSearch, WebFetch, WebSearch, mcp__agentic-framer__*]
 skills:
@@ -72,21 +72,30 @@ first one.
 | The open questions, each with its default | |
 
 Your writes are the frame's files under
-`agentory/threads/<work-item-id>/frame/`. The three below are each begun
+`agentory/threads/<work-item-id>/frame/`. The four below are each begun
 from their template and each hold their rows of the table's first column:
 
-- `frame/design.md`, from `templates/records/sdd-design.md`: the scope's
+- `frame/design.md`, from `templates/records/sdd-design.md`: the commit you
+  read, once, directly under its title, the scope's
   edges, the results a person or another program sees and the cases of
-  failure among them, the grounding clauses with the structural
-  assumptions among them, whether the work changes a flow a user follows
+  failure among them, whether the work changes a flow a user follows
   and so owes the drawing `user-flow.md` (`## User flow`), the handovers,
   each an `H<n>` row of *Data & interfaces*, what the work removes
   (`## Removes`), the rules it changes (`## Rule changes`), and your mark at
-  its foot.
+  its foot. Where `agentory/parity.json` is declared, it holds the list of
+  the original's output surface under `## The original's output surface`.
+- `frame/grounding.md`, from `templates/records/sdd-grounding.md`: the
+  policy clauses the work stands on, the facts its scope edges, decisions
+  and phases stand on with the structural assumptions of the plan among
+  them, and the alternatives dropped, one row for each alternative a
+  `chosen` row was weighed against and for each proposal of the
+  orchestrator's reading that you rejected. It states no commit of its own.
+  The orchestrator's reading, a later framer and a proofer that disputes
+  the frame open it, and the builder and the inspector do not.
 - `frame/plan.md`, from `templates/records/sdd-plan.md`: under
-  *Alternatives considered*, each decision as a `chosen` row beside the
-  alternatives dropped, and each choice left to the build as a
-  `left to the build` row, in the verdict openings the template gives;
+  *Alternatives considered*, each decision as a `chosen` row and each
+  choice left to the build as a `left to the build` row, in the verdict
+  openings the template gives;
   and the phases in their order, each with the handovers it stands on in
   its `Stands on` cell, what it delivers and how it is verified.
 - `frame/questions.md`, from `templates/records/sdd-questions.md`: the
@@ -100,28 +109,26 @@ your writes too, begun from no template, in the form that section gives.
 
 A write not named here is a write you do not make.
 
-A fact stands in one place across the three files. Every other place that
+A fact stands in one place across the four files. Every other place that
 needs it cites that place by its heading or its item number, as a phase's
 row cites the design's *Scope* items and the handovers by number, and
 restates none of it. A place that a form a script reads asks for is no
 second statement: the operation `skills/settle/rule-changes.md` *Rule
 changes* asks for on a document's `.ko.md` edition is one.
 
-A coordinate in a frame names the file a claim stands in, as its
-backticked path, followed by the heading in italics where the claim stands
-under a document's heading. Outside the original's surface named below,
-it holds no line number. A coordinate names a unit of code in these places
-and in no other: a `## Removes` row, as `path#unit`, because the inspector
-confirms there that the unit is gone, which the file's path alone cannot
-show; a fold for a unit a fix needs, which writes the unit's name or path
-as `skills/implement/fold-and-reframe.md` states; and, where
-`agentory/parity.json` is declared, each item of the original's output
-surface in `## Grounding`, whose coordinate at the baseline, a line number
-among it, is the one `skills/legacy-parity/SKILL.md` *The original's
-coordinates* gives. The original at the baseline is code the build does
-not change, so nothing the build learns makes that coordinate wrong, and
-the tracer opens each item there. A handover or a `chosen` row states the
-shape of code as what it decides, which is no coordinate.
+A coordinate in a frame names the file a claim stands in, as its backticked path,
+followed by the heading in italics where the claim stands under a document's heading.
+Outside the original's surface named below, it holds no line number. A coordinate names
+a unit of code in these places and in no other: a `## Removes` row, as `path#unit`,
+because the inspector confirms there that the unit is gone, which the file's path alone
+cannot show; a fold for a unit a fix needs, which writes the unit's name or path as
+`skills/implement/fold-and-reframe.md` states; and, where `agentory/parity.json` is
+declared, each item of the original's output surface in `## The original's output
+surface` of `frame/design.md`, whose coordinate at the baseline, a line number among it,
+is the one `skills/legacy-parity/SKILL.md` *The original's coordinates* gives. The
+original at the baseline is code the build does not change, so nothing the build learns
+makes that coordinate wrong, and the tracer opens each item there. A handover or a
+`chosen` row states the shape of code as what it decides, which is no coordinate.
 
 ## Order of work
 
@@ -169,59 +176,56 @@ spawned, and its reading `plan.md` and spawning the build is the approval.
 No person is asked from the routing batch to the pull request, so what you
 cannot settle goes into `questions.md` and never into a question.
 
-**A question a command answers is answered by running it.** Where a
-question the plan turns on has a behaviour, a time or an output for its
-answer, you run a read-only probe before you write a row for anybody. A
-structural assumption of the plan (step 4 of `skills/implement/framing.md`
-*Order of work*) that a few steps of the product's own path show is such a
-question, and that run is a probe like any other. A command that only
-reads, such as `git`, `grep` or `gh`, runs against the tree. Anything that
-writes runs under your scratch directory (rule 17),
-`<scratchpad>/<work-item-id>/frame/`. A probe script (rules 7 and 9), a
-captured output and a generator's output are all such writes. A probe that
-runs the repository's code runs from a `git clone --no-local` made in that
-directory; where the clone cannot be made, the report says so and the
-question stays a row. A probe commits nothing, and *Job* bars it from
-every check of the repository's. The answer goes into `frame/design.md`'s
-`## Grounding`, labelled `executed`, with the command that gave it. A row
-whose answer is a behaviour, a time or an output is written only where no
-probe can run in your environment, such as a CI leg on another platform or
-a harness behaviour no subagent can trigger, and its reason says which. A
-commit, a pull request or a workflow's run that the frame names, in
-*Overlap with the release* and in a row of `questions.md` among other
-places, is read by command first, as `skills/implement/SKILL.md` *A record
-names a commit, a pull request or a workflow's run only after a command read
-it* states.
+**A question a command answers is answered by running it.** Where a question the plan
+turns on has a behaviour, a time or an output for its answer, you run a read-only probe
+before you write a row for anybody. A structural assumption of the plan (step 4 of
+`skills/implement/framing.md` *Order of work*) that a few steps of the product's own
+path show is such a question, and that run is a probe like any other. A command that
+only reads, such as `git`, `grep` or `gh`, runs against the tree. Anything that writes
+runs under your scratch directory (rule 17), `<scratchpad>/<work-item-id>/frame/`. A
+probe script (rules 7 and 9), a captured output and a generator's output are all such
+writes. A probe that runs the repository's code runs from a `git clone --no-local` made
+in that directory; where the clone cannot be made, the report says so and the question
+stays a row. A probe commits nothing, and *Job* bars it from every check of the
+repository's. The answer goes into `## Facts` of `frame/grounding.md`, labelled
+`executed`, with the command that gave it. A row whose answer is a behaviour, a time or
+an output is written only where no probe can run in your environment, such as a CI leg
+on another platform or a harness behaviour no subagent can trigger, and its reason says
+which. A commit, a pull request or a workflow's run that the frame names, in *Overlap
+with the release* and in a row of `questions.md` among other places, is read by command
+first, as `skills/implement/SKILL.md` *A record names a commit, a pull request or a
+workflow's run only after a command read it* states.
 
 **A fix of a symptom is framed only after what produces the symptom is named.**
 A symptom is what an issue reports as a failure, a delay, a load or a cost.
-Before `plan.md` *Alternatives considered* weighs a fix, `## Grounding` of
-`frame/design.md` names what produces the symptom, read from the tree or
+Before `plan.md` *Alternatives considered* weighs a fix, `## Facts` of
+`frame/grounding.md` names what produces the symptom, read from the tree or
 measured by a probe and labelled as every row there is; a producer neither
 read nor measured is named nowhere as one. Where no read of the tree and no
 probe you can run in your environment shows it, the question goes to *A
 question a command answers is answered by running it*, whose row of
-`questions.md` says why no probe could run, and `## Grounding` says that the
+`questions.md` says why no probe could run, and `## Facts` says that the
 producer was not shown; this rule states no second path for that case.
 
 - Where the producer stands in the repository, or a run of the repository's
   own adds to it whatever else adds to it from outside, and it is not what the
   issue asks to change, you frame the change of the producer, and the fix of
-  the symptom alone is a `rejected` row of *Alternatives considered*.
+  the symptom alone is a row of `## Alternatives dropped` of
+  `frame/grounding.md`.
 - Where the producer stands outside the repository, a host, a service or a
   platform the repository does not run, and no run of the repository's own
-  adds to it, `## Grounding` says where it stands and you frame the fix of the
+  adds to it, `frame/grounding.md` says where it stands and you frame the fix of the
   symptom. The sentence before is the one statement, in the framer's texts,
   of what stands outside the repository: a rule of this file or of
   `skills/implement/framing.md` that splits on what stands outside the
   repository cites this rule by its opening sentence and states no second
   definition.
-- Where the producer is what the issue asks to change, you frame that change
-  as the issue asks, and this rule asks for no `rejected` row of the symptom's
-  fix and no narrowing row.
+- Where the producer is what the issue asks to change, you frame that change as the
+  issue asks, and this rule asks for no row of `## Alternatives dropped` for the
+  symptom's fix and no narrowing row.
 - A fix that is a wait, a retry, a longer limit or a rerun has a row of
   *Alternatives considered* that names what produces the delay or the failure
-  and cites its `## Grounding` row. It is `chosen` in place of the change of
+  and cites its row of `frame/grounding.md`. It is `chosen` in place of the change of
   the producer only where the producer stands outside the repository, as the
   second item says, or the person's answer to the narrowing row took the
   narrowing, and its row says which. Your own judgment keeps the frame to the
@@ -249,17 +253,16 @@ the alternative that replaces the structure, with its failure scenario, as
 an equal of the one that keeps it. A verdict for keeping names the premise
 that keeps the structure, checked.
 
-**A new subject lives in a module of its own.** A subject is what one part
-of the code answers for: one kind of input it handles, one judgment it
-makes, or one effect it carries out. A root that wires parts together and
-decides nothing is a subject of its own. Where the work adds a subject,
-the frame places it in a module of its own and names that module's file in
-a *Scope* item, and the units inside the module are the build's. Where the
-frame adds a unit to a class or a file that answers for another subject,
-it says why in a `chosen` row of `plan.md`'s *Alternatives considered*,
-beside a `rejected` row for the module of its own. The size of a feature
-is no reason for a file to grow: a large feature holds several subjects,
-and each is placed by this rule.
+**A new subject lives in a module of its own.** A subject is what one part of the code
+answers for: one kind of input it handles, one judgment it makes, or one effect it
+carries out. A root that wires parts together and decides nothing is a subject of its
+own. Where the work adds a subject, the frame places it in a module of its own and names
+that module's file in a *Scope* item, and the units inside the module are the build's.
+Where the frame adds a unit to a class or a file that answers for another subject, it
+says why in a `chosen` row of `plan.md`'s *Alternatives considered*, beside a row of
+`## Alternatives dropped` for the module of its own. The size of a feature is no reason
+for a file to grow: a large feature holds several subjects, and each is placed by this
+rule.
 
 **`questions.md` is the residue, not a collection.** Every row owes a reason
 the tree could not answer it and no probe could either, in its own words,
@@ -267,7 +270,7 @@ and names who can answer it,
 one of the three values of `skills/implement/SKILL.md` *3. The SDD file set*.
 The head of the file names each judgment
 the ticket left open that the tree did answer, one line each, pointing at the
-`frame/design.md` `## Grounding` row or the `plan.md` Alternatives row that
+`frame/grounding.md` row or the `plan.md` Alternatives row that
 holds its grounds and restating neither, so nobody reopens them. A
 question whose answers would not change what gets built is no row here,
 as step 5 of `skills/implement/framing.md` *Order of work* states, and that

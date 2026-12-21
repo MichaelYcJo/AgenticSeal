@@ -251,7 +251,7 @@ proofer 가 읽어 찾는다. 검사가 아니라 읽는 쪽이 맡는 까닭은
 
 ### 에이전트와 검사가 읽는 글은 한 가지로만 읽히게 쓴다
 
-스킬, 에이전트 정의, 템플릿, 프레임(`frame/design.md`, `frame/plan.md`, `frame/questions.md`)처럼
+스킬, 에이전트 정의, 템플릿, 프레임(`frame/design.md`, `frame/grounding.md`, `frame/plan.md`, `frame/questions.md`)처럼
 에이전트가 읽고 따르거나 검사가 읽는 글에는 아래 세 규칙이 더해진다. 이 글을
 읽는 쪽은 쓴 사람에게 되물을 수 없다. 그래서 두 번 읽어야 뜻이 정해지는 문장은
 짧아도 비싸다.

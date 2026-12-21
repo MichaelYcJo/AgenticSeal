@@ -120,8 +120,8 @@ the directory's path under that root.
 
 **The framer writes each keep file before the build, and the builder keeps
 it in step with the kinds the design keeps.** The framer writes it from
-the commands' output at the commit `frame/design.md` `## Grounding`
-names. Where a phase rewrites a kept line, as a rewrap does, or writes a
+the commands' output at the commit `frame/design.md` names under its
+title. Where a phase rewrites a kept line, as a rewrap does, or writes a
 line that holds a kept kind, the builder writes the line, in the same
 commit, into each keep file of its own phase or a later one that holds the
 line by the statement of what a keep file holds, above. A kept line the

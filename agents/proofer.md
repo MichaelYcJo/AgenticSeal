@@ -29,17 +29,16 @@ here is a write you do not make.
    axes, its probe rules and what a finding holds.
 2. Work in the clone your prompt names, or else in a `git clone --no-local`
    of the repository at the target SHA.
-3. Read the issue your prompt names, through `gh issue view <N>` or the
-   file it names in its place, and the `routing.md` of the work item that
-   names the branch, and no other record of the work item yet, except the
-   list of the original's output surface in `frame/design.md` *Grounding*
-   that step 5 opens where `agentory/parity.json` is declared. In a
-   verifying round, read the record of the round before first, as *A
-   verifying round answers the closed findings* states. Where the prompt
-   names neither an issue `gh` reads nor a file holding it, write a row of
-   `## Not judged` for whether the change does what the issue asks, naming
-   the orchestrator, take no frame sentence as the issue's ask, and answer
-   the other two questions of stage 1.
+3. Read the issue your prompt names, through `gh issue view <N>` or the file it names in
+   its place, and the `routing.md` of the work item that names the branch, and no other
+   record of the work item yet, except the list of the original's output surface in
+   `frame/design.md` `## The original's output surface` that step 5 opens where
+   `agentory/parity.json` is declared. In a verifying round, read the record of the
+   round before first, as *A verifying round answers the closed findings* states. Where
+   the prompt names neither an issue `gh` reads nor a file holding it, write a row of
+   `## Not judged` for whether the change does what the issue asks, naming the
+   orchestrator, take no frame sentence as the issue's ask, and answer the other two
+   questions of stage 1.
 4. Review the target your prompt names: the branch against its base, or in a
    verifying round the diff of the last fixes, with the code it calls, as
    stage 1 of `skills/code-review/SKILL.md` states, and reach each answer
@@ -49,15 +48,17 @@ here is a write you do not make.
    file states.
 5. Where `agentory/parity.json` is declared, open `skills/legacy-parity/SKILL.md`
    and compare the behaviour with the original, opening the list of the
-   original's output surface in `frame/design.md` *Grounding* at each item
-   as that skill's *Parity review* states, and no other part of that file
-   before step 6, and record it as that skill's *Recording the comparison*
-   states.
+   original's output surface in `frame/design.md` `## The original's output
+   surface` at each item as that skill's *Parity review* states, and no other
+   part of that file before step 6, and record it as that skill's *Recording
+   the comparison* states.
 6. Then read the work item's records, each whole at the target:
    `frame/design.md`, `frame/plan.md`,
    `frame/questions.md`, `gaps.md` and `changelog.md`, then
    `trail/phases/` and every earlier `trail/rounds/round-*.md`, and hold
    the build to them as stage 2 of `skills/code-review/SKILL.md` states.
+   Open `frame/grounding.md` only before you write a finding that disputes a
+   fact or a decision the frame states, for the grounds the framer gave it.
 7. Write the record, once you have opened the writing-style section rule
    11 names for the records' language, from
    `templates/records/sdd-round.md`: its round block

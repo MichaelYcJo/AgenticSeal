@@ -468,7 +468,7 @@ def test_the_fix_pass_follows_its_own_file_and_the_form_states_the_close_block()
         # The two sections of the form a fix pass resolves for the close
         # block's values and its `location:` line (#1471).
         "`docs/forms/the-round-record.md` *A finding's `verdict:` decides it, "
-        "and severity is for people*",
+        "and the orchestrator acts on its severity*",
         "`docs/forms/the-round-record.md` *The fix pass appends one close block "
         "per finding and edits nothing else in the file*",
         # The contract rule a fix pass resolves for the two `agentory/` roots a
@@ -1416,7 +1416,7 @@ MOVED_FRAMER_STEPS = (
     "Read the rest only for a question the plan turns on",
     "Read the tree for the files the work builds on",
     "Judge each question the plan turns on",
-    "Write `frame/design.md`, then `plan.md`, then the keep files",
+    "Write `frame/design.md`, then `frame/grounding.md`, then `plan.md`, then",
     "What the frame decided, one line each",
 )
 

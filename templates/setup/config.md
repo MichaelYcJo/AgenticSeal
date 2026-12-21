@@ -105,8 +105,8 @@ opening *An absent language key* at the head of this file.
 ## Record language
 
 The language the **prose** in the work-item records is written in:
-`frame/design.md`, `frame/plan.md`, `gaps.md`, `frame/questions.md`,
-`changelog.md`, `trail/phases/phase-N.md`, and in
+`frame/design.md`, `frame/grounding.md`, `frame/plan.md`, `gaps.md`,
+`frame/questions.md`, `changelog.md`, `trail/phases/phase-N.md`, and in
 `trail/rounds/round-N.md` each finding's heading and
 account, the value of its close block's `answer:` line, the prose after each
 confirmation block, and the cells of its tables.
@@ -116,10 +116,11 @@ not carry the other: a key that silently inherited another's value would
 declare a language nobody chose. Someone who set the commits to Korean and
 left this one alone did not ask for Korean records, so both are asked.
 
-The records have a human audience too, and its size differs by repository.
-Where the whole team reads them, English is a tax on every reader; where the
-repository is aimed outward, English is the point. That is a fact about the
-people rather than about the file, which is why it is a key and not a rule.
+The pull request body copies the records, so a person reads them there, and
+the size of that audience differs by repository. Where the whole team reads the
+body, English is a tax on every reader; where the repository is aimed outward,
+English is the point. That is a fact about the people rather than about the
+file, which is why it is a key and not a rule.
 
 **The review splits across the two keys on purpose.** The report posted to a
 pull request is prose for whoever opens it, and follows the key above.

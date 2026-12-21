@@ -304,7 +304,7 @@ its closes file and runs it again, or, where the refusal is the command's
 error, names it in its hand-back as contract rule 18 asks. Two paragraphs of
 the form state what the block holds, and the fix pass reads both before it
 writes the first block: `docs/forms/the-round-record.md` *A
-finding's `verdict:` decides it, and severity is for people* gives the
+finding's `verdict:` decides it, and the orchestrator acts on its severity* gives the
 values its `verdict:` takes, and `docs/forms/the-round-record.md` *The fix
 pass appends one close block per finding and edits nothing else in the
 file* gives when the block carries a `location:` line of its own. Its

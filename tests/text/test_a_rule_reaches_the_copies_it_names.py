@@ -111,7 +111,8 @@ def test_a_framers_answer_writes_its_rows_and_rewrites_the_frame_in_place():
     rule = _fold_rule()
     for said in (
         "as rows you add",
-        "a `chosen` row beside the `rejected` rows",
+        "a `chosen` row of `plan.md`'s *Alternatives considered*, a row of "
+        "`frame/grounding.md` `## Alternatives dropped`",
         "a handover where your answer leaves one",
         # The lead's first clause, which cites the paragraph without
         # copying a run of the lead's words into a second file.

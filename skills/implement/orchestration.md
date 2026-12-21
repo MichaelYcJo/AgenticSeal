@@ -46,8 +46,9 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    branch is never rewritten, and a correction is a new commit*. The text
    the orchestrator's commits write, its record edits, its rewrites
    of what a crafter names, `pr.md`, the rows of *Judgments of the run* and a merge's
-   resolution among them, follows contract rule 19. By contract rule 4 and
-   contract rule 5, a fact that text states of a commit, a pull request or
+   resolution among them, follows contract rule 19, and what a record holds
+   and how it labels a claim follows contract rule 6. By contract rule 4
+   and contract rule 5, a fact that text states of a commit, a pull request or
    a workflow's run is one that a command the orchestrator ran read, as
    `skills/implement/SKILL.md` *A record names a commit, a pull request or
    a workflow's run only after a command read it* states, and any other
@@ -58,7 +59,8 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    names the builder and each rule of the contract binds it, as
    `skills/implement/SKILL.md` *The builder is the party that builds a phase
    or makes a fix pass* states.
-2. The framer writes `frame/design.md`, `plan.md` and `questions.md`. The orchestrator
+2. The framer writes `frame/design.md`, `frame/grounding.md`, `plan.md` and
+   `questions.md`. The orchestrator
    reads the frame against the issue, settles what it finds with the framer
    and spawns the crafter, or builds itself where `routing.md` answers
    `Implementation` with `the session`. It opens

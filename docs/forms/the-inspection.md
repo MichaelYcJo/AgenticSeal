@@ -58,7 +58,7 @@ check: tests/skills/test_pr_body.py tests/behaviour/test_the_inspector_inspects.
 
 **Its verdict is `inspection.md`, from `templates/records/sdd-inspection.md`**:
 the claims re-run, the change read against the issue and the notes,
-in tables for people,
+in tables the orchestrator and an inspector that runs again read,
 and one `aicd` block per run of the inspector, appended below the blocks of
 earlier runs and never edited after its run. A verdict block holds
 `target: <sha> against <base>`, each one word, the `original:` line where
@@ -147,7 +147,7 @@ item took and lists what each step did, because `agentic pr-body` composes
 both from the reading `agentic path` prints, and each step carries the
 number `agentic path` gives it.** The steps are the routing, the frame,
 each question of `frame/questions.md` with its answer, each commit after
-the first that changed `frame/design.md`, each judgment of the run, each
+the first that changed `frame/design.md` or `frame/grounding.md`, each judgment of the run, each
 phase, each round with the decision whether it found anything, and each
 fix, with one edge back for each `regression:`, `reopens:` and `recurs:`
 line. The flowchart draws the steps in lanes, one for each kind of party

@@ -24,10 +24,10 @@ person's row is read in `frame/questions.md` on the branch handed back.
 `pr.md` holds these lines and no other quote:
 
 - the `Closes` and `Part of` lines;
-- for each row of `frame/plan.md` *Alternatives considered* that holds a
+- for each row of `frame/grounding.md` `## Alternatives dropped` that holds a
   judgment of the framer left standing against the orchestrator, after the
   exchange at the spawn or after a decision the framer rejected: the
-  `Approach` cell, then the `Verdict` cell;
+  `Approach` cell, then the `Why dropped` cell;
 - where the orchestrator wrote the two language keys as a default, the
   sentence of `routing.md` *Why this way* that says so;
 - the attribution line.

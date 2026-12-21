@@ -153,15 +153,19 @@ def test_the_spec_template_numbers_the_handovers_and_grounds_each_assumption():
     """#1712, design *Scope* items 3, 5 and 7, *Data & interfaces* H2. A
     phase stood on another with no stated handover, and a plan rested on a
     structure nobody read. *Data & interfaces* holds the handovers as
-    numbered rows a phase cites, *Grounding* asks for each structural
-    assumption as a row of its own, and *Scope* cites the guide for what is
-    the build's in place of a second list of it. What else each placeholder
-    asks is the proofer's to read."""
+    numbered rows a phase cites, `frame/grounding.md` *Facts* asks for each
+    structural assumption as a row of its own (#2069 moved the section out of
+    the design), and *Scope* cites the guide for what is the build's in place
+    of a second list of it. What else each placeholder asks is the proofer's
+    to read."""
     raw = read(SPEC_TEMPLATE)
     flat = {
         heading: " ".join(section(raw, heading).split())
-        for heading in ("## Grounding", "## Scope", "## Data & interfaces")
+        for heading in ("## Scope", "## Data & interfaces")
     }
+    flat["## Facts"] = " ".join(
+        section(read("templates", "records", "sdd-grounding.md"), "## Facts").split()
+    )
     missing = [
         f"{heading}: {fact!r}"
         for heading, fact in (
@@ -170,7 +174,7 @@ def test_the_spec_template_numbers_the_handovers_and_grounds_each_assumption():
             ("## Data & interfaces", "| H1 |"),
             ("## Data & interfaces", "| Read by |"),
             # Each assumption the plan stands on, as a row of its own.
-            ("## Grounding", "structural assumption"),
+            ("## Facts", "structural assumption"),
         )
         if fact not in flat[heading]
     ]

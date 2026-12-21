@@ -32,7 +32,7 @@ other party acts from it, so it addresses the framer as you.
    - `agentory/parity.json` where it is declared, which puts the original
      between the ticket and the code, and with it
      `skills/legacy-parity/SKILL.md` *The original's coordinates*, whose
-     list of the original's output surface your `## Grounding` holds;
+     list of the original's output surface your `frame/design.md` holds;
    - each other open work item of the release that your spawn prompt names
      or the issue orders this work against, for `frame/plan.md` *Overlap
      with the release*: each one's issue, and its frame where it stands,
@@ -73,27 +73,30 @@ other party acts from it, so it addresses the framer as you.
    issue reports, a bug's failure among them, what produces it, as
    `agents/framer.md` *A fix of a symptom is framed only after what produces
    the symptom is named* has you name it. Each structural assumption is a
-   row of its own in `## Grounding`, naming the file and what holds there
-   with the read, or the run `agents/framer.md` *A question a command
-   answers is answered by running it* has you take, that showed it, and
-   naming no unit of code. How a dependency behaves is the build's, except
+   row of its own in `## Facts` of `frame/grounding.md`, naming the file
+   and what holds there with the run `agents/framer.md` *A question a
+   command answers is answered by running it* has you take, where one
+   showed it, and naming no unit of code. A fact a command gave is
+   labelled `executed` with the command, a fact nobody opened is labelled
+   `unverified` with who answers it, and a fact read at the coordinate it
+   names carries no label. How a dependency behaves is the build's, except
    where a result the frame promises or a choice between two approaches
    turns on it, which makes it a question of step 5. What steps 2 to 4 read
-   goes into `## Grounding` only where a *Scope* edge, a decision or a
-   phase's order stands on it. A source that gave the frame
-   none of these, and a clause every work item is held to whatever its
-   subject, such as a contract rule, is named in your report's line on
-   what you read (step 7) and in no file of the frame.
+   goes into `frame/grounding.md` only where a *Scope* edge, a decision or a
+   phase's order stands on it. A source that gave the frame none of these,
+   and a clause every work item is held to whatever its subject, such as a
+   contract rule, is named in your report's line on what you read (step 7)
+   and in no file of the frame.
 5. Judge each question the plan turns on: answer it from a document, from
    the tree, or by a probe where the answer is a behaviour, a time or an
    output (`agents/framer.md` *A question a command answers is answered by
    running it*), and make it a row of `frame/questions.md` only where none of
    the three answers it. A question a document could have answered was
    never a question. You write the grounds of each judgment you make where
-   a reviewer can open them, in `frame/design.md` or in `plan.md`'s
+   a reviewer can open them, in `frame/grounding.md` or in `plan.md`'s
    Alternatives table, so that the next party can overturn it by opening
    what you opened. A fact that reaches you in prose is opened as
-   rule 5 asks, or carried into `frame/design.md` labelled as nobody's
+   rule 5 asks, or carried into `frame/grounding.md` labelled as nobody's
    finding with its answerer named. A question whose answers would not
    change what gets built, such as one whose answers differ only in how the
    code is written, is the build's, and gets no probe and no row of
@@ -104,8 +107,8 @@ other party acts from it, so it addresses the framer as you.
    fact of the checklist that the work meets is judged here too, and is
    stated or left by a row as *Each fact of the checklist is stated, or
    left to the build in so many words* states.
-6. Write `frame/design.md`, then `plan.md`, then the keep files a phase's
-   search needs, then `questions.md`.
+6. Write `frame/design.md`, then `frame/grounding.md`, then `plan.md`, then
+   the keep files a phase's search needs, then `questions.md`.
 7. A first frame's report, which you hand back at step 5 of
    `agents/framer.md` *Order of work*, holds this list.
    The report stands without a file opened beside it:
@@ -132,13 +135,13 @@ A search cell is written for an absence the work promises over the tree,
 such as an old spelling a rename leaves nowhere, in a *Verified by* cell of
 `plan.md` or a *Verifiable how* cell of `frame/design.md`. Before you write
 the cell, you run the search from the repository's top level at the commit
-`## Grounding` names, and you account for each line it prints: a line the
+`frame/design.md` names, and you account for each line it prints: a line the
 build removes, or changes so that the search no longer matches it, is named
 by a *Scope* item or a `## Removes` row, and a line the design keeps is a
 line of a keep file. The search's form, what a keep file holds and whether
 the search can fail are stated in `skills/verify/SKILL.md` *An absence
 claim is only as good as the search behind it*. The run goes into
-`## Grounding`, labelled `executed`, with its command and commit.
+`## Facts` of `frame/grounding.md`, labelled `executed`, with its command.
 
 **A phase is verified by its suites, and each promise by a run on the real
 path.** A phase's *Verified by* cell names the command of each suite the
@@ -226,10 +229,10 @@ leaves a design choice open.
 - **Another place that states, cites or reads what the work changes.** Met
   where the work changes, moves or removes a rule's sentence, a name, a
   path, or a unit that another file imports or cites. Search the tree for
-  the fact's words at the commit `## Grounding` names, and name each place
+  the fact's words at the commit `frame/design.md` names, and name each place
   the search prints, a document, a docstring, a comment, a message, a test
   or an import among them, in a *Scope* item, a `## Removes` row or a
-  `## Rule changes` operation, or say in `## Grounding` why the place holds
+  `## Rule changes` operation, or say in `frame/grounding.md` why the place holds
   as it stands. The search is a sample, so the frame cannot name each further
   place before the build, and one `left to the build` row that names a
   reader leaves each further place outside the policy root. A
@@ -247,8 +250,8 @@ leaves a design choice open.
   and found by reading the checks that read the whole tree, as the
   contribution guide, the CI workflows, the runners' configuration and
   `agentory/config.json` name them. A limit on a file or an output the work
-  grows goes into `## Grounding` with its check and the measure at the
-  commit read, and where the build can pass the limit, a *Scope* item names
+  grows goes into `frame/grounding.md` with its check and the measure at
+  the commit read, and where the build can pass the limit, a *Scope* item names
   where the content past it goes, or a `left to the build` row leaves the
   cut. A check can refuse a phase's commit while a later phase's part is
   missing, such as a citation of a section a later phase writes: the earlier
@@ -259,7 +262,7 @@ leaves a design choice open.
   of shards, a count of parallel jobs or a timeout, and found by reading
   each number the frame states, in *Scope*, a handover, a row of
   *Alternatives considered* and a cell of *Phases* among other places, and
-  asking what it was set from. `## Grounding` names each limit outside the
+  asking what it was set from. `frame/grounding.md` names each limit outside the
   repository that bounds the number, such as a hosted runner's jobs at once
   or a service's quota, with the read that gave the limit, or labels the
   limit `unverified` and names who answers it. What stands outside the
@@ -274,7 +277,7 @@ leaves a design choice open.
   hand the frame back. Where no such ref holds it, the frame states what its
   reader needs, with the date of the read, or cites the issue that holds
   it, and names no commit. The sentence leaves the work item's own commits
-  as they stand: `## Grounding` names the commit the tree was read at, and
+  as they stand: `frame/design.md` names the commit the tree was read at, and
   a Status cell names a phase's commit.
 - **A test the work removes, moves or narrows.** Met where the work deletes
   an existing case, moves it to another file or another level, or narrows
@@ -300,5 +303,5 @@ Before the first build spawn the orchestrator may send you its reading of
 the frame against the issue, each point a proposal with grounds and
 coordinates. Answer each with agree, agree with a change, or reject with
 grounds; fold what you agreed into the frame's files; write each rejected
-proposal as one row of `plan.md`'s *Alternatives considered*. The exchange
+proposal as one row of `frame/grounding.md` `## Alternatives dropped`. The exchange
 is one message each way, and what is left after it stands as your judgment.

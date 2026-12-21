@@ -59,7 +59,8 @@ def step(rel, n):
 
 def test_the_list_of_the_originals_surface_has_one_home_and_one_writer():
     """#15, the scenario *The frame lists the surface*: in a migration the
-    design's *Grounding* lists the original's output surface, and the
+    design's `## The original's output surface` lists the original's output
+    surface, and the
     framer writes it.
 
     The comparison started at the coordinates the design cited, so an item
@@ -69,7 +70,7 @@ def test_the_list_of_the_originals_surface_has_one_home_and_one_writer():
     body = prose(PARITY, "## The original's coordinates")
     # The path and the heading of the list's home, which the framer writes
     # and the tracer and the proofer open.
-    assert "`frame/design.md` *Grounding*" in body, (
+    assert "`frame/design.md` `## The original's output surface`" in body, (
         f"{PARITY} *The original's coordinates* names no home for the list"
     )
     # The party that writes the list, and the act. The section names the
@@ -905,7 +906,8 @@ PLACEMENT = f"`{PROOFER}` *{PLACEMENT_LEAD[:-1]}*"
 # S12: the one part of `frame/design.md` a round opens in stage 1, where
 # `agentory/parity.json` is declared.
 ORIGINAL_LIST = (
-    "the list of the original's output surface in `frame/design.md` *Grounding*"
+    "the list of the original's output surface in `frame/design.md` "
+    "`## The original's output surface`"
 )
 
 
@@ -1189,7 +1191,8 @@ def test_a_difference_in_the_records_alone_is_a_nit():
 def test_a_migration_opens_the_original_list_in_stage_one():
     """#1924, S12, *Scope* items 1 and 5, and H4: where
     `agentory/parity.json` is declared, a round opens the list of the
-    original's output surface in `frame/design.md` *Grounding* in stage 1,
+    original's output surface in `frame/design.md`
+    `## The original's output surface` in stage 1,
     the one part of the frame it opens before stage 1 is answered. The
     proofer's step that reads the issue excepts the list beside
     `routing.md`, the step that compares with the original opens it, and

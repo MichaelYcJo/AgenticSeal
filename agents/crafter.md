@@ -68,7 +68,10 @@ A write not named here is a write you do not make.
 2. Read the work item: `routing.md`,
    `frame/design.md`, `frame/plan.md`, `frame/questions.md`, the earlier
    `trail/phases/`, `agentory/follow-up.md`, and every coordinate the
-   handoff names. Where a row of `frame/questions.md` gives its question to
+   handoff names. Open no part of `frame/grounding.md`: it holds the
+   framer's grounds for the orchestrator's reading and a later framer, and a
+   builder that finds a frame statement false of the tree names it, as step 3
+   states. Where a row of `frame/questions.md` gives its question to
    `the work`, open the paragraph `skills/implement/SKILL.md` *A row's `Who
    can answer` cell takes one of three values*, which says what the phase
    does with it. Where `agentory/parity.json` is declared, open

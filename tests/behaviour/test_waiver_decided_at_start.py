@@ -1134,7 +1134,8 @@ def test_both_halves_of_the_frame_reading_cite_the_alternatives_table():
     """#1148, `frame/design.md` *Scope* item 12. The orchestrator reads the
     frame against the issue before the first build spawn and the framer
     answers in one exchange. Both halves send a rejected proposal to the
-    plan's *Alternatives considered*. The answers, the bound and the check
+    `frame/grounding.md` `## Alternatives dropped` (#2069 moved the rows out of
+    the plan). The answers, the bound and the check
     line are the proofer's to read. The framer's half stands in
     `skills/implement/framing.md` since #1772, which a framer reads before
     the first build spawn."""
@@ -1144,11 +1145,11 @@ def test_both_halves_of_the_frame_reading_cite_the_alternatives_table():
     paragraph = raw[raw.index(lead) :].split("\n\n", 1)[0]
     reading = reading_section()
     for half, text in (("framer", flattened(paragraph)), ("orchestration", reading)):
-        # The heading *Alternatives considered*, which the framer resolves in
-        # `frame/plan.md` to write a rejected proposal as a row.
-        assert "*Alternatives considered*" in text, (
-            f"the {half} half no longer sends a rejection to the plan's "
-            "Alternatives table"
+        # The heading `## Alternatives dropped`, which the framer resolves in
+        # `frame/grounding.md` to write a rejected proposal as a row.
+        assert "`frame/grounding.md` `## Alternatives dropped`" in text, (
+            f"the {half} half no longer sends a rejection to the grounding's "
+            "Alternatives dropped table"
         )
 
 

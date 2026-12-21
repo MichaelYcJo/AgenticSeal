@@ -273,7 +273,7 @@ check: tests/text/test_a_parallel_agent_names_its_scratch_after_the_work_item.py
 
 **A judgment is written where its party writes, with its grounds and the document it
 stands on, and the orchestrator's go to `frame/plan.md` *Judgments of the run*.** The
-framer's stand in `frame/design.md` *Grounding* and `frame/plan.md` *Alternatives
+framer's stand in `frame/grounding.md` and `frame/plan.md` *Alternatives
 considered*; the crafter's in the phase record's *What this phase found*, each decision
 with its grounds and the document; the proofer's as a finding's grounds and `evidence:`
 line; the inspector's in `inspection.md` *The change against the issue*. The

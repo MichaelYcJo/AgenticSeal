@@ -77,6 +77,18 @@ whose meaning the record states, or as a path from the repository's root.
 `agentic pr-body` refuses a record of the work item that names this
 machine's home directory or the path of a worktree of the repository, and
 it reads no other path, so the rule covers what the refusal does not. A
+record under `agentory/threads/` holds what a later step acts on, and a
+word, a label, a citation or a form that no later step acts on is not
+written: `docs/layout/the-record-layout.md` *Each file is read in a context
+other than its writer's* lists each record's readers and the part each
+acts on. Outside a line or a cell that a script reads, which keeps its
+grammar, a record writes a path whole at its first mention and names the
+file plainly after, labels a claim `unverified` with who answers it,
+labels a claim `executed` with its command where a later step re-runs or
+samples the claim, and writes no label for what was read; a report's
+labels are rule 4's. `pr.md`, each `pr.<lang>.md`, `changelog.md` and
+`user-flow.md` are where what the records decided is put into the pull
+request body and the release note, and keep the form a person reads. A
 commit you make on the work item's branch is a new
 commit and rewrites none of the branch, as `skills/implement/SKILL.md` *A
 work item's branch is never rewritten, and a correction is a new commit*
