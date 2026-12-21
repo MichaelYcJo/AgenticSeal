@@ -91,7 +91,7 @@ from their template and each hold their rows of the table's first column:
   `chosen` row was weighed against and for each proposal of the
   orchestrator's reading that you rejected. It states no commit of its own.
   The orchestrator's reading, a later framer and a proofer that disputes
-  the frame open it, and the builder and the inspector do not.
+  the frame open it, and the crafter and the inspector do not.
 - `frame/plan.md`, from `templates/records/sdd-plan.md`: under
   *Alternatives considered*, each decision as a `chosen` row and each
   choice left to the build as a `left to the build` row, in the verdict

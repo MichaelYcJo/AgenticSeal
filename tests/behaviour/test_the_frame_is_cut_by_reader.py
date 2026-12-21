@@ -174,7 +174,7 @@ def test_the_layout_lists_the_grounding_and_its_readers():
     layout = read("docs", "layout", "the-record-layout.md")
     assert "| `frame/grounding.md` |" in layout
     said = " ".join(layout.split())
-    assert "no builder and no inspector opens it" in said
+    assert "no crafter and no inspector opens it" in said
     assert "`frame/design.md`, `frame/grounding.md`, `frame/plan.md`" in said
     assert os.path.exists(os.path.join(ROOT, *GROUNDING))
 

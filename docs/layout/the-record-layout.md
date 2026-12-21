@@ -207,7 +207,7 @@ settle, for the sections that `agents/proofer.md` lists in the rule opening
 that answers a later decision reads the rest. `frame/grounding.md` is read by
 the orchestrator in its reading of the frame, by the framer that answers a
 later decision, and by a round only before a finding that disputes a fact or a
-decision the frame states, and no builder and no inspector opens it, since a
+decision the frame states, and no crafter and no inspector opens it, since a
 party pays for each byte of each file it opens (`skills/core/SKILL.md` *The
 first value: efficient development through the AICD process*). `agentic path`
 reads it for the commits that changed it.

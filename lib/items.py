@@ -101,9 +101,9 @@ def nothing_block(body):
     not open with the no-change block; else its errors, `[(line number,
     reason)]`, empty where the block reads. The block is read in its one
     spelling, and a line that opens like it is passed on (`unread_block`).
-    Its field `why` is optional and its value is returned to nobody: the
-    readers use only that the section holds no row or no operation, and the
-    reason is the agents' to read."""
+    Its field `why` is optional and its value is returned to nobody: its one
+    caller, `lib/gaps.py`, reads only that the section opens with the block,
+    and the reason is the agents' to read."""
     if not opens_the_block(body[0][1]):
         return None
     found, error = items(body)
