@@ -300,14 +300,25 @@ class Test_main:
         assert "the work item holds no `frame/plan.md`" in err
 
     @pytest.mark.parametrize(
-        "row", ["on the real path", "S1", "the real"], ids=["whole", "head", "middle"]
+        "row",
+        [
+            "on the real path",
+            "S1",
+            "the real",
+            "S1 on the real path",
+            "S1 on the real path, again",
+        ],
+        ids=["tail", "head", "middle", "the whole item", "a text that holds the item"],
     )
-    def test_refuses_a_text_an_open_row_holds(self, repo, capsys, row):
+    def test_refuses_a_text_an_open_row_holds_or_that_holds_one(
+        self, repo, capsys, row
+    ):
         """S10: `agentic close-row` finds a row by a text its Item cell
-        holds, so a text an open row holds would find two."""
+        holds, so a text an open row holds would find two, and a text that
+        holds an open row's item leaves that row no text of its own."""
         code, memo, _out, err = run(repo, capsys, "--row", row, "--answer", "broad-run")
         assert (code, memo) == (1, MEMO)
-        assert "already holds" in err and "at line 7" in err
+        assert "hold one the other" in err and "at line 7" in err
 
     @pytest.mark.parametrize(
         "argv, said",
