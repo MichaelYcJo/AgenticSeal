@@ -195,13 +195,16 @@ def test_the_table_and_the_keys_the_code_names_differ_in_no_name():
     assert not set(keys) - names, f"`KEYS` does not name {sorted(set(keys) - names)}"
 
 
-def test_a_read_of_a_key_the_code_does_not_name_raises_naming_it():
+def test_a_read_of_a_key_the_code_does_not_name_raises_naming_it(tmp_path):
     """Done when 2 of #2073: every read of a `config.json` member by its key
     passes `lib/config.py#check_key`, which raises under the suite's
     variable for a key `KEYS` does not name, whichever reader asks, and
     names the key. Seen red against the tree before the check."""
     pairs = [("Mode", "shared")]
+    (tmp_path / "config.json").write_text("{", encoding="utf-8")
     for read_it in (
+        # A file that will not read refuses before any key is looked at.
+        lambda: CONFIG.declared_value(str(tmp_path), "No such key"),
         lambda: CONFIG.config_value(pairs, "No such key"),
         lambda: CONFIG.config_value(None, "No such key"),
         lambda: CONFIG.member_values(pairs, "No such key"),

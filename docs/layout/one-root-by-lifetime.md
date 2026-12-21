@@ -225,7 +225,13 @@ whoever reads the code.
 reachable from a command that shows the whole file and routes a change,
 because first setup asks its questions in one batch and never asks again,
 and the keys that arrive after it would otherwise be found only by reading
-a template a person has no reason to open. The routing layer holds no logic
+a template a person has no reason to open. The command shows each key with
+the values it takes, its default and what each value does, read from one
+table at the head of `templates/setup/config.md`, which is the one home of
+the choices. Nothing of the table is copied into a repository, since a copy
+written at setup says something false at the plugin's next release, and a
+case fails where the table and the keys `lib/config.py` answers differ. The
+routing layer holds no logic
 of its own: a key with a side effect routes to the script that performs it,
 and a key that is only a key is written directly. Logic inside a skill cannot be
 mutation-tested the way a script can, and that is what decides where the line
