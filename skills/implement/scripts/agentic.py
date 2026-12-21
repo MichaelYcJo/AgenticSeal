@@ -208,6 +208,11 @@ TOOLS = {
         "print a fix pass's range, its hunks with their paragraphs and units "
         "up to a bound, and the work item's records the fix pass writes whole",
     ),
+    "section": (
+        "skills/implement/scripts/section_read.py",
+        "print a Markdown file's named section, or its headings, reading no line "
+        "of a fenced block as a heading",
+    ),
 }
 
 # `lib/sibling.py` loads every module this command reads from `lib/`. Where
