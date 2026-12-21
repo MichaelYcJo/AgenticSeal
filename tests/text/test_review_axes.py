@@ -711,6 +711,10 @@ def test_a_should_is_deferred_unless_its_fix_is_small():
         "on which `agents/inspector.md` withholds as ground (a) whatever the "
         "severity" in record
     )
+    assert (
+        "Unless it leaves the issue unmet as above, a wrong sentence an agent "
+        "reads and acts on is `should`" in record
+    )
     routes = led(ORCH, "The orchestrator routes a regression before it obtains")
     assert "A `should` is deferred unless its fix is small" in routes
     ends = next(

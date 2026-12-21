@@ -377,8 +377,8 @@ round writes, are among what stays English.
   something wrong; whether its fix is made in the run is the
   orchestrator's, as `skills/code-review/orchestration.md` *Orchestrator: the
   run ends with a verifying round* states in the paragraph opening **A
-  `should` is deferred unless its fix is small**. A wrong sentence an agent reads
-  and acts on is `should`, as is a sentence of a record a later step acts
+  `should` is deferred unless its fix is small**. Unless it leaves the issue
+  unmet as above, a wrong sentence an agent reads and acts on is `should`, as is a sentence of a record a later step acts
   on whose reader, acting on it, would do something wrong; a sentence that
   only reads badly is no finding.
 - A case that holds no fact the frame states is weighed by what the release
