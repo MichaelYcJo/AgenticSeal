@@ -66,21 +66,59 @@ def block(first, last):
     return "".join(line + "\n" for line in FENCED[FENCED.index(first) : end])
 
 
+class Test_headings:
+    def test_accepts_each_heading_outside_a_fence_and_a_comment(self):
+        found = SECTION.headings(FENCED)
+        assert [line for _i, line in found] == [
+            "# Title",
+            "## A",
+            "### B",
+            "## C",
+            "### D",
+        ]
+
+    def test_refuses_a_fenced_and_a_commented_heading_line(self):
+        lines = [line for _i, line in SECTION.headings(FENCED)]
+        for quoted in ("## Example", "### Deeper example", "## Commented"):
+            assert quoted not in lines
+
+
 class Test_spans:
-    def test_a_section_runs_past_a_fenced_and_a_commented_heading_line(
+    def test_accepts_a_section_past_a_fenced_and_a_commented_heading_line(self):
+        assert SECTION.spans(FENCED, "## A") == [
+            (FENCED.index("## A"), FENCED.index("## C"))
+        ]
+
+    def test_accepts_a_lower_level_to_the_next_of_its_level_or_higher(self):
+        assert SECTION.spans(FENCED, "### B") == [
+            (FENCED.index("### B"), FENCED.index("## C"))
+        ]
+        assert SECTION.spans(FENCED, "### D") == [(FENCED.index("### D"), len(FENCED))]
+
+    def test_refuses_a_line_that_opens_with_other_words(self):
+        assert SECTION.spans(FENCED, "## Nowhere") == []
+
+
+class Test_asked:
+    def test_accepts_a_run_of_hashes_a_space_and_words(self):
+        for heading in ("# A", "## What is wrong", "###### F"):
+            assert SECTION.asked(heading), heading
+
+    def test_refuses_any_other_argument(self):
+        for heading in ("A", "##A", "## ", "####### A", "## A\n## C", "  # A"):
+            assert not SECTION.asked(heading), heading
+        assert not SECTION.asked("##\tA")
+
+
+class Test_main:
+    def test_accepts_a_section_and_writes_every_line_of_it(
         self, capsysbinary, document
     ):
         code, out, err = ran(capsysbinary, document, "## A")
         assert (code, out, err) == (0, block("## A", "## C"), "")
+        assert "### B\n" in out
 
-    def test_a_lower_level_ends_at_the_next_heading_of_its_level_or_higher(
-        self, capsysbinary, document
-    ):
-        assert ran(capsysbinary, document, "### B")[:2] == (0, block("### B", "## C"))
-        assert ran(capsysbinary, document, "### D")[:2] == (0, block("### D", None))
-        assert "### B\n" in ran(capsysbinary, document, "## A")[1]
-
-    def test_each_heading_opening_with_the_words_prints(self, capsysbinary, tmp_path):
+    def test_accepts_each_heading_opening_with_the_words(self, capsysbinary, tmp_path):
         path = tmp_path / "two.md"
         path.write_text(
             "## Fix one\nfirst\n## Other\nnot asked\n  ## Fix two\nsecond\n",
@@ -91,11 +129,14 @@ class Test_spans:
             "## Fix one\nfirst\n  ## Fix two\nsecond\n",
         )
 
-
-class Test_headings:
-    def test_the_listing_leaves_out_fenced_and_commented_lines(
-        self, capsysbinary, document
+    def test_accepts_the_files_line_ends_and_a_byte_order_mark(
+        self, capsysbinary, tmp_path
     ):
+        path = tmp_path / "crlf.md"
+        path.write_bytes(b"\xef\xbb\xbf## A\r\none\r\ntwo")
+        assert ran(capsysbinary, str(path), "## A")[:2] == (0, "## A\r\none\r\ntwo")
+
+    def test_accepts_no_heading_and_lists_line_numbers(self, capsysbinary, document):
         code, out, _err = ran(capsysbinary, document)
         assert code == 0
         expected = [
@@ -104,36 +145,24 @@ class Test_headings:
         ]
         assert out.splitlines() == expected
 
-
-class Test_main:
-    def test_line_ends_are_the_files_and_a_byte_order_mark_is_no_part(
-        self, capsysbinary, tmp_path
-    ):
-        path = tmp_path / "crlf.md"
-        path.write_bytes(b"\xef\xbb\xbf## A\r\none\r\ntwo")
-        assert ran(capsysbinary, str(path), "## A")[:2] == (0, "## A\r\none\r\ntwo")
-
     @pytest.mark.parametrize(
         "asked", ["## Example", "## Commented", "## Nowhere", "# A"]
     )
-    def test_a_heading_not_found_is_named_and_exits_1(
-        self, capsysbinary, document, asked
-    ):
+    def test_refuses_a_heading_not_found_at_exit_1(self, capsysbinary, document, asked):
         code, out, err = ran(capsysbinary, document, asked)
         assert (code, out) == (1, "")
         assert asked in err and err.count("\n") == 1
 
-    @pytest.mark.parametrize(
-        "asked", ["A", "##A", "## ", "####### A", "## A\n## C", "  # A", "##\tA"]
-    )
-    def test_an_argument_that_is_no_heading_line_exits_2(
-        self, capsysbinary, document, asked
+    def test_refuses_an_argument_that_is_no_heading_line_at_exit_2(
+        self, capsysbinary, document
     ):
-        code, out, err = ran(capsysbinary, document, asked)
+        code, out, err = ran(capsysbinary, document, "##A")
         assert (code, out) == (2, "")
         assert "is not one to six" in err and err.count("\n") == 1
 
-    def test_a_file_that_cannot_be_read_as_utf_8_exits_2(self, capsysbinary, tmp_path):
+    def test_refuses_a_file_that_cannot_be_read_as_utf_8_at_exit_2(
+        self, capsysbinary, tmp_path
+    ):
         latin = tmp_path / "latin.md"
         latin.write_bytes(b"## A\n\xff\n")
         for path in (str(latin), str(tmp_path / "absent.md")):
@@ -141,7 +170,7 @@ class Test_main:
             assert (code, out) == (2, "")
             assert "could not be read as UTF-8" in err and err.count("\n") == 1
 
-    def test_agentic_section_runs_the_command(self, document):
+    def test_accepts_the_command_through_agentic(self, document):
         agentic = os.path.join(ROOT, "skills", "implement", "scripts", "agentic.py")
         done = subprocess.run(
             [sys.executable, agentic, "section", document, "## A"],
