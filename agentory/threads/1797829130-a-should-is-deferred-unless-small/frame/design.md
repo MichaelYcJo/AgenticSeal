@@ -130,6 +130,16 @@ The work changes no flow a user follows: the person answers the batch and reads 
 - change
   file: docs/running/the-run.md
   section: The run
+  from: rows below; the cheapest home that reaches a party who agreed to act is the one to take, and a new issue is not the default.
+  to: rows below; the cheapest home that fits is the one to take, and a new issue is taken only where no open issue owns the ground.
+- change
+  file: docs/running/the-run.md
+  section: The run
+  from: | 3 | the finding names a party who agreed to act on it |
+  to: | 3 | no open issue owns the ground |
+- change
+  file: docs/running/the-run.md
+  section: The run
   from: The decisions this section leaves to the orchestrator, to go on past the third round or to stop and a regression's route, are judgments and not sequences, and `skills/core/SKILL.md` *A judgment stands on a source document, and is written down with both* asks that each be written where the next session reads it.
   to: The decision this section leaves to the orchestrator, a regression's
     route, is a judgment and not a sequence, and `skills/core/SKILL.md` *A
