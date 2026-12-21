@@ -98,7 +98,7 @@ PARTIES = (
         ("skills", "code-review", "SKILL.md"),
         "**A promise is read four ways.**",
         "**A handover and a fixed decision",
-        (ANSWERER.BEFORE, ANSWERER.PERSON, ANSWERER.LATER_ACT),
+        (ANSWERER.BEFORE, ANSWERER.LATER_ACT),
     ),
 )
 

@@ -332,8 +332,8 @@ def test_the_review_skill_reads_a_promise_four_ways():
     """#1703, S6 and *Scope* item 2: a promise is read for the code that
     keeps it, the test that holds it, whether that test can fail, and the
     run on the real path its phase's *Verified by* cell names, and an open
-    `## Not verified` row of a run the orchestrator or a person takes is no
-    finding. What each reading asks is the proofer's to read."""
+    `## Not verified` row of a run the orchestrator takes, and a person's row
+    of `frame/questions.md`, are no finding. What each reading asks is the proofer's to read."""
     rule = led(REVIEW, "A promise is read four ways.")
     for reading in (
         # The four readings, each as the sentence that lists them says it;

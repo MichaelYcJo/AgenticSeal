@@ -461,8 +461,8 @@ class TestDefinition:
         step = between(INSPECTOR, STEP_4, "5. **")
         for fact in (
             # The row's kind, beside the two the step already names.
-            "except four kinds",
-            "The third is the broad run's row",
+            "except three kinds",
+            "The second is the broad run's row",
             # The gate the row's Item cell gives, and to whom.
             "the broad gate of contract rule 2",
             "to the orchestrator's broad run",
@@ -522,12 +522,12 @@ class TestDefinition:
             # H1: the sentence reaches every open row.
             "whether or not it holds a promise's run on the real path",
             "nobody took, or names an answerer that cannot take it",
-            # H2: the person's row. A row naming a person with no row of
-            # `frame/questions.md` is the records arm's since #2050, whose
-            # cases of S3 in `tests/skills/test_gate_records.py` hold it.
+            # H2: the person's item stands in `frame/questions.md` alone
+            # (#2065), and the arm refuses a memo row that names a person
+            # (S8, `tests/skills/test_gate_records.py`).
             "a question whose default the build took",
             # H3: the kind, its conditions, its answer and its limits.
-            "The fourth is the pull request's checks row",
+            "The third is the pull request's checks row",
             "gives that run to the checks of the work item's own pull request",
             "A workflow of the repository at HEAD runs those cases on that platform",
             "`agentic pr-wait <N>`'s reading of those checks",
@@ -602,8 +602,8 @@ class TestDefinition:
         its cell spells, cites the form's home for the openings, names each
         kind by its opening as `lib/answerer.py` spells it, takes from the
         arm the facts it reads, and holds none of the sentences
-        `frame/design.md` `## Removes` names: the read of a person's row with
-        no row of `frame/questions.md`, and the words that let the broad
+        `frame/design.md` `## Removes` names: the read of a person's row of
+        the memo, and the words that let the broad
         run's row and the checks row be given in any words. Whether a row is
         truly of its kind stays the inspector's, and the proofer's to read."""
         step = " ".join(between(INSPECTOR, STEP_4, "5. **").split())
@@ -611,6 +611,11 @@ class TestDefinition:
             span = f"`` {opening} ``" if "`" in opening else f"`{opening}`"
             assert span in step, f"step 4 does not spell the opening {span}"
         for fact in (
+            # A person's item is no row of the memo (#2065, H2).
+            "is no row of the memo: it stands in the row of `frame/questions.md` "
+            "whose `Who can answer` cell reads `a person`",
+            "A promise whose run is a person's and that no such row holds is a "
+            "`withheld` reason naming the promise",
             # The rows are read by their openings, at the form's home.
             "An open row is read under the kind its `Who must answer` cell spells",
             ANSWERER.SECTION,
