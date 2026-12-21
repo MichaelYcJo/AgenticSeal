@@ -29,6 +29,12 @@ skills/code-review/SKILL.md:380-383:
   only reads badly is no finding.
 ```
 
+```aicd
+verdict: fixed 467720029
+answer: By the rule this work item sets, a `should` with no `must` open whose fix is small is the orchestrator's after the round: one counted path, `skills/code-review/SKILL.md`, the record's paste-ready text. `tests/text/test_review_axes.py::test_a_should_is_deferred_unless_its_fix_is_small` pins the sentence; shown red with `agentic red --from d0b4b0035 --tests "bin/test tests/text/test_review_axes.py -q -k a_should_is_deferred_unless" skills/code-review/SKILL.md`, 1 failed at d0b4b0035's text and exit 0 at HEAD.
+location: `skills/code-review/SKILL.md`, `tests/text/test_review_axes.py`
+```
+
 ## Confirmations
 
 ```aicd
