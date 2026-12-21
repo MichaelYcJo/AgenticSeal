@@ -232,6 +232,8 @@ def test_the_proofers_every_round_sentences_name_the_resumed_one_apart():
         "The order binds a finding round, which holds a build to its frame. A verifying round reviews the fix diff against the findings it answers, and one run by a resumed proofer reads that diff with the frame in context"
         in stages
     )
-    assert "in the cases `skills/code-review/orchestration.md` gives" in flat("README.md")
+    assert "in the cases `skills/code-review/orchestration.md` gives" in flat(
+        "README.md"
+    )
     assert "가 정한 경우에 이어 받아" in flat("README.ko.md")
     assert "while that agent's context is small" not in flat("README.md")
