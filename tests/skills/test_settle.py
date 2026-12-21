@@ -57,6 +57,7 @@ from conftest import (
     config_json,
     git_out,
     line_of,
+    load_lib_module,
     load_module,
     mark_root,
     op,
@@ -72,6 +73,7 @@ TARGET = "skills/settle/scripts/settle.py"
 SCRIPT = os.path.join(ROOT, "skills", "settle", "scripts", "settle.py")
 
 settle = load_module(SCRIPT, "settle")
+GAPS_READER = load_lib_module("gaps.py", "gaps_for_the_settle")
 sections = load_module(
     os.path.join(ROOT, "skills", "settle", "scripts", "changed_sections.py"),
     "agentic_changed_sections",
@@ -2666,6 +2668,17 @@ def records_in_place(tmp_path, name):
     for rel in ("gaps.md", "frame/design.md", "frame/plan.md"):
         write(top, rel, "# x\n")
     return top
+
+
+class Test_closed_rows:
+    def test_accepts_the_closed_row_of_a_memo(self, tmp_path):
+        write(tmp_path / "item", "gaps.md", OVERVIEW_CLOSED)
+        found = settle.closed_rows(str(tmp_path), "item", GAPS_READER)
+        assert found == [("a claim", "run on 2026-01-01")]
+
+    def test_refuses_an_open_row(self, tmp_path):
+        write(tmp_path / "item", "gaps.md", OVERVIEW_OPEN)
+        assert settle.closed_rows(str(tmp_path), "item", GAPS_READER) == []
 
 
 class Test_misplaced:

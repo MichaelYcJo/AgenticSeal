@@ -535,5 +535,20 @@ class Test_reads_back:
         said = OPEN.reads_back(MEMO, after, (1, "S2", "the broad run"))
         assert said.startswith("; the reader says at line ") and "id 1" in said
 
+    def test_refuses_a_memo_that_reads_as_rows_after_the_none_block(self):
+        assert OPEN.reads_back(None, MEMO, None) == ""
+
+    def test_refuses_to_write_a_memo_that_does_not_read_back(
+        self, repo, capsys, monkeypatch
+    ):
+        """The row the composed text does not hold is refused, and nothing is
+        written."""
+        monkeypatch.setattr(OPEN, "composed", lambda memo, title, block: (memo, ""))
+        code, memo, _out, err = run(
+            repo, capsys, "--row", "S9", "--answer", "broad-run"
+        )
+        assert code == 1 and "does not return the new block" in err, (code, err)
+        assert memo == MEMO
+
 
 test_census = census_case(TARGET)

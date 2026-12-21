@@ -966,6 +966,18 @@ class Test_main:
             records.READ.format(item=OTHER),
         ]
 
+    def test_accepts_a_fence_like_a_block_and_prints_it_beside_each_item(
+        self, judged_repo, capsys
+    ):
+        """A5: the fence is printed at its line, and the run still passes."""
+        fence = block_of(2, "| b | the broad run |").replace("```aicd", "```AICD")
+        body = table("| a | the broad run |") + "\n" + fence
+        write(judged_repo / ITEM, "gaps.md", memo_of(body))
+        code = records.main(["--base", "base", "--root", str(judged_repo)])
+        out = capsys.readouterr().out
+        assert code == 0, out
+        assert f"{ITEM}/gaps.md:" in out and "not read: " in out, out
+
     def test_refuses_each_record_of_each_judged_item_and_exits_1(
         self, judged_repo, capsys
     ):

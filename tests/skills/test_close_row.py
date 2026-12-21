@@ -655,6 +655,26 @@ class Test_reads_back:
         said = CLOSE.reads_back(MEMO, refused, self.row(), cell)
         assert said.startswith("; the reader says at line ") and "id 1" in said
 
+    def test_refuses_to_write_a_memo_that_does_not_read_back(self, monkeypatch):
+        """A closed text the reader does not give as written is refused, and
+        no text is returned."""
+        monkeypatch.setattr(CLOSE, "closed_text", lambda text, row, second: text)
+        refusals, after = CLOSE.closing(conftest.ROOT, MEMO, self.row(), self.CELL)
+        assert after is None
+        assert "does not return" in refusals[0], refusals
+
+
+class Test_row_refusals:
+    def test_accepts_the_one_open_row_that_holds_the_text(self):
+        refusals, rows = CLOSE.row_refusals(MEMO, "gaps.md", "S1 on")
+        assert refusals == [] and [row.id for row in rows] == [1]
+
+    def test_refuses_a_memo_the_reader_refuses_at_its_line(self):
+        text = MEMO.replace("state: open", "state: Open", 1)
+        refusals, _rows = CLOSE.row_refusals(text, "gaps.md", "S2 on")
+        line, why = CLOSE.GAPS.check_text(text).errors[0]
+        assert refusals == [CLOSE.MEMO.format(memo="gaps.md", line=line, why=why)]
+
 
 class Test_closed_text:
     def test_accepts_the_state_replaced_and_the_closure_added_after_it(self):
