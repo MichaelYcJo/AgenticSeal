@@ -34,7 +34,9 @@ def test_the_rule_names_who_is_resumed_and_under_which_threshold():
         "resumes the agent only while that context is below the threshold",
     ):
         assert fact in rule, f"{ORCH} *{RULE}* lost {fact!r}"
-    assert "806,241" not in rule, "the threshold stands in the fix pass's paragraph alone"
+    assert "806,241" not in rule, (
+        "the threshold stands in the fix pass's paragraph alone"
+    )
 
 
 def test_the_rule_names_each_fresh_spawn():
@@ -56,10 +58,14 @@ def test_the_steps_that_start_the_acts_cite_the_rule():
     """S3: the verifying round's spawn sentence and the inspector's
     preflight paragraph cite the rule's paragraph."""
     cite = f"the paragraph opening **{RULE}**"
-    ending = flattened(section(read(ORCH), "## Orchestrator: the run ends with a verifying round"))
+    ending = flattened(
+        section(read(ORCH), "## Orchestrator: the run ends with a verifying round")
+    )
     assert cite in ending, f"{ORCH}: the verifying round's spawn cites no rule"
     spawn = led(GATE, "Every spawn of the inspector follows the preflight")
-    assert cite in spawn, f"{GATE}: the inspector's spawns cite no rule"
+    assert "the paragraph opening **A verifying round and an inspection**" in spawn, (
+        f"{GATE}: the inspector's spawns cite no rule"
+    )
     assert "`skills/code-review/merge-of-the-base.md`" in spawn
 
 
@@ -98,8 +104,14 @@ def test_the_cost_statements_name_the_proofer_that_runs_the_round():
     round, in both sentences, and the policy root names all three resumes."""
     target = flat(ORCH)
     assert "a verifying round run by a fresh proofer pays the frame" in target
-    assert "so it runs close to a finding round, and one run by a resumed proofer pays its held context instead" in target
-    assert "a verifying round run by a fresh proofer costs close to a finding round" in flat(ROUTE)
+    assert (
+        "so it runs close to a finding round, and one run by a resumed proofer pays its held context instead"
+        in target
+    )
+    assert (
+        "a verifying round run by a fresh proofer costs close to a finding round"
+        in flat(ROUTE)
+    )
     assert (
         "a proofer for a verifying round or an inspector for an inspection after the work item's first"
         in flat(MEASURING)

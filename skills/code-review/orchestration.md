@@ -96,6 +96,7 @@ threshold. A fresh spawn is owed in these cases, and in no other:
 
 A new phase stays a fresh crafter, as the first paragraph of this section
 states.
+check: tests/text/test_a_later_round_resumes_its_agent.py
 
 **Where `routing.md` answers `Implementation` with `the session`, the
 orchestrator makes each fix pass itself, by
