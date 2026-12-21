@@ -57,7 +57,10 @@ AFTER = "2026-12-22T12:00:00+09:00"
 THREADS = "agentory/threads"
 
 
-def git(repo, *args, when=None):
+def git_env(when=None):
+    """The environment of every git call the cases make: no global or system
+    config, and an identity of its own, since a runner with no identity
+    aborts a merge before it writes the merge's message."""
     env = {
         **os.environ,
         "GIT_CONFIG_GLOBAL": os.devnull,
@@ -69,11 +72,15 @@ def git(repo, *args, when=None):
     }
     if when:
         env["GIT_AUTHOR_DATE"] = env["GIT_COMMITTER_DATE"] = when
+    return env
+
+
+def git(repo, *args, when=None):
     done = subprocess.run(
         ["git", "-C", str(repo), *args],
         capture_output=True,
         encoding="utf-8",
-        env=env,
+        env=git_env(when),
     )
     assert done.returncode == 0, (args, done.stderr)
     return done.stdout.strip()
@@ -152,9 +159,10 @@ def merged_with_conflict(repo, when):
         ["git", "-C", str(repo), "merge", "-q", "main"],
         capture_output=True,
         encoding="utf-8",
-        env={**os.environ, "GIT_CONFIG_GLOBAL": os.devnull},
+        env=git_env(when),
     )
     assert done.returncode != 0
+    assert "CONFLICT" in done.stdout, done.stdout + done.stderr
     with open(os.path.join(str(repo), "shared.txt"), "w", encoding="utf-8") as handle:
         handle.write("both\n")
     git(repo, "add", "shared.txt")
