@@ -87,14 +87,14 @@ The work changes no flow a user follows: which agent runs a later round or inspe
 
 ## Data & interfaces
 
-The work has no handover. It is one phase, and its texts are read by the parties of the run as the results of *User scenarios & acceptance*.
+The work has no handover. It is two phases, the second approved by the owner after round 3 (*Scope* item 8), and their texts are read by the parties of the run as the results of *User scenarios & acceptance*.
 
 ## Rule changes
 
 | Rule | Document |
 |---|---|
 | The orchestrator reads an agent's segments before it resumes an implementer for a fix pass, a proofer for a verifying round or an inspector for an inspection after the work item's first | `docs/running/measuring-a-run.md`, the heading *The unit is a segment, and a segment has its own transcript* |
-| After a failed broad run, and after the two blocks of a records-only repair, the orchestrator starts the inspector again, by resume or a fresh spawn as the rule gives | `docs/forms/the-inspection.md`, the heading *The inspection* |
+| After a failed broad run, and where a run block of `trail/gate.md` appended after the verdict names a file the block the inspector read does not, the orchestrator starts the inspector again, by resume or a fresh spawn as the rule gives | `docs/forms/the-inspection.md`, the heading *The inspection* |
 | A sentence of the plugin that calls a verifying round, a fix pass or an inspection after the work item's first spawned, and neither calls it fresh nor sets it against a resume, means the start the rule gives, a resume or a fresh spawn | `docs/running/the-run.md`, the heading *The run* |
 
 ## Removes
