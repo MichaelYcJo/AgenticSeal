@@ -1100,6 +1100,56 @@ def test_a_decision_after_the_frame_is_written_into_the_frame_in_place():
     assert "Which prefix the pull request's title takes" in judgments
 
 
+def test_no_agent_definition_reads_a_correction_row_and_a_plan_of_an_earlier_release_is_rewritten():
+    """#2065, design S3 and S5. No definition of an agent names a correction
+    row or the opening that made a row one, and the rule says what the
+    orchestrator of this release does with a plan of an earlier release that
+    still holds such rows: it rewrites in place each statement a row corrects
+    before its next spawn and leaves the rows. Shown red against the
+    definitions and the rule before #2065."""
+    agents = os.path.join(ROOT, "agents")
+    for name in sorted(os.listdir(agents)):
+        if not name.endswith(".md"):
+            continue
+        text = flat("agents", name)
+        for gone in ("correction row", "Which frame statement this corrects"):
+            assert gone not in text, f"agents/{name} still names {gone!r}"
+    decisions = the_decisions()
+    for fact in (
+        "**A plan written under an earlier release keeps its correction rows.**",
+        "rewrites in place each statement such a row corrects before its next "
+        "spawn, and leaves the rows",
+    ):
+        assert fact in decisions, f"the rules on a decision no longer say {fact!r}"
+
+
+def test_a_leftovers_home_and_an_answer_after_the_batch_take_no_row_of_the_plan():
+    """#2065, design H2, S6 and S7. A finding moved out of the run has its
+    home on its close block's `verdict:` line and its party on its `answer:`
+    line, and no other record restates either; a question that arises after
+    the batch is one row of `frame/questions.md` and no row of *Judgments of
+    the run*; and the plan template's *Judgments of the run* names neither
+    a leftover's home nor an answer after the batch. Shown red against the
+    three texts before #2065."""
+    run = flat("docs", "running", "the-run.md")
+    assert (
+        "The finding's close block names the home on its `verdict:` line and "
+        "the party on its `answer:` line, and no other record of the work "
+        "item restates either" in run
+    )
+    assert "names the home and the party" not in run
+    route = flat("skills", "implement", "agentic-route.md")
+    for fact in (
+        "The orchestrator writes each such answer as the one row of "
+        "`frame/questions.md`",
+        "and no row of `frame/plan.md` *Judgments of the run* states it again",
+    ):
+        assert fact in route, f"*Under agentic* no longer says {fact!r}"
+    judgments = flattened(section(read(*PLAN_TEMPLATE), "## Judgments of the run"))
+    for gone in ("a leftover's home", "the orchestrator's answer to a question"):
+        assert gone not in judgments, f"the plan template still names {gone!r}"
+
+
 def test_the_crafter_reads_the_frame_as_head_holds_it():
     """#2065, design H1 and S3. The crafter's step 1 opens the paragraph that
     says how the frame is read, step 2 names no row of the plan to read
