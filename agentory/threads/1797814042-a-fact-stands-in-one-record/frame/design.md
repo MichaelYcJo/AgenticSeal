@@ -127,9 +127,12 @@ The tree as read at `7616bad68`.
    `skills/code-review/orchestration.md`,
    `skills/code-review/gate-to-pull-request.md`, `agents/crafter.md`,
    `agents/inspector.md` step 4, `templates/setup/config.md` *What no key
-   governs*, the cases of `tests/lib/test_answerer.py` and
-   `tests/skills/test_gate_records.py`, and the policy documents through
-   operations 13 to 15.
+   governs*, the cases of `tests/lib/test_answerer.py`,
+   `tests/skills/test_gate_records.py`,
+   `tests/behaviour/test_the_inspector_inspects.py`,
+   `tests/text/test_the_memo_form_gives_the_answerer_openings.py` and a
+   docstring of `tests/text/test_review_axes.py`, and the policy documents
+   through operations 13 to 15.
 8. **A run only a person can take, and a question whose default the build
    took, stand as a row of `frame/questions.md` alone**:
    `skills/implement/framing.md`, `skills/implement/before-the-preflight.md`
