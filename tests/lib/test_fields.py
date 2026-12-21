@@ -27,11 +27,8 @@ SHA = "abc1234"
 BASE = "def5678"
 
 
-def verdict(target=SHA, said="cleared", original=None):
-    lines = [f"target: {target} against main"]
-    if original:
-        lines.append(f"original: {original}")
-    return block(*lines, f"Verdict: {said}")
+def verdict(target=SHA, said="cleared"):
+    return block(f"target: {target} against main", f"Verdict: {said}")
 
 
 def inspection_record(*blocks_):
@@ -63,7 +60,7 @@ class Test_read:
         newest; each field's value, line and named parts come back."""
         text = inspection_record(
             verdict("aaa1111", "withheld reason: the gate failed"),
-            verdict(SHA, "cleared", original=BASE),
+            verdict(SHA, "cleared"),
         )
         found = fields.read(text, fields.INSPECTION)
         assert (found.refusals, found.notices) == ([], [])
@@ -75,15 +72,14 @@ class Test_read:
         assert (target.match["commit"], target.match["base"]) == (SHA, "main")
         assert target.line == line_of(text, f"target: {SHA} against main")
         assert newest.line == target.line - 1
-        assert newest.end == target.line + 3
-        assert newest.fields[fields.ORIGINAL].match["commit"] == BASE
+        assert newest.end == target.line + 2
 
     def test_accepts_every_kind_of_a_round_record(self):
         """Table F's four kinds of a round record, each with every key its
         kind takes, read through the shapes the grammar table held."""
         text = "\n".join(
             [
-                block(f"target: {SHA} against main", f"original: {BASE}"),
+                block(f"target: {SHA} against main"),
                 "## Findings\n\n### 1. a symptom\n",
                 block(
                     "severity: must",
@@ -642,20 +638,30 @@ class Test_read:
             "Verdict : cleared",
             "**Verdict:** cleared",
             "Verdict:cleared",
+            "original: def5678",
         ],
     )
     def test_refuses_a_line_that_is_no_field_of_its_kind(self, line):
         """A key is spelt as the module spells it; a line that is not a field
         of its kind is refused at its line with the keys the kind takes, and
-        the block is read no further."""
+        the block is read no further. The last line is the one a record
+        written before #2076 holds, refused in a verdict block and in a
+        round block."""
         text = inspection_record(block(f"target: {SHA} against main", line))
         found = fields.read(text, fields.INSPECTION)
         said = fields.NOT_A_FIELD.format(
             line=line,
             kind="verdict",
-            keys="`target:`, `original:`, `confirms:` and `Verdict:`",
+            keys="`target:`, `confirms:` and `Verdict:`",
         )
         assert (found.blocks, found.refusals) == ([], [(line_of(text, line), said)])
+        round_text = block(f"target: {SHA} against main", line)
+        found = fields.read(round_text, fields.ROUND_RECORD)
+        said = fields.NOT_A_FIELD.format(line=line, kind="round", keys="`target:`")
+        assert (found.blocks, found.refusals) == (
+            [],
+            [(line_of(round_text, line), said)],
+        )
 
     def test_refuses_a_key_over_its_count_and_a_second_of_one_of_two(self):
         text = inspection_record(
@@ -676,17 +682,16 @@ class Test_read:
         found = fields.read(finding, fields.ROUND_RECORD)
         assert (found.blocks, found.refusals) == ([], [(6, said)])
 
-    def test_accepts_confirms_lines_between_the_original_and_the_verdict(self):
+    def test_accepts_confirms_lines_between_the_target_and_the_verdict(self):
         """#1725, H7 of its work item's design: a verdict block holds any
         number of `confirms:` lines, none among them, after its `target:`
-        and `original:` lines and before its `Verdict:` line, whatever the
+        line and before its `Verdict:` line, whatever the
         verdict reads, and each comes back with its line and the finding it
         names. A block with none holds no such key. Seen red against the
         reader before the line, which refused it as no field of a verdict
         block."""
         lines = (
             f"target: {SHA} against main",
-            f"original: {BASE}",
             "confirms: round-3#1",
             "confirms: round-3#4",
         )
@@ -722,18 +727,7 @@ class Test_read:
                     line="confirms: round-3#1",
                     other="Verdict:",
                     kind="verdict",
-                    order="`target:`, `original:`, `confirms:` and `Verdict:`",
-                ),
-            ),
-            # The original after a line.
-            (
-                ("confirms: round-3#1", f"original: {BASE}", "Verdict: cleared"),
-                1,
-                fields.PLACE.format(
-                    line=f"original: {BASE}",
-                    other="confirms:",
-                    kind="verdict",
-                    order="`target:`, `original:`, `confirms:` and `Verdict:`",
+                    order="`target:`, `confirms:` and `Verdict:`",
                 ),
             ),
         ],
@@ -741,9 +735,8 @@ class Test_read:
     def test_refuses_a_confirms_line_twice_or_out_of_its_place(self, lines, at, said):
         """#1725, H7: two `confirms:` lines of one block that name one
         finding are refused at the second, and a line standing after the
-        `Verdict:` line, or before the `original:` line, at whichever of
-        the two stands second. The block is read no further. Seen red
-        against the reader before the line."""
+        `Verdict:` line at its own line. The block is read no further. Seen
+        red against the reader before the line."""
         text = inspection_record(block(f"target: {SHA} against main", *lines))
         found = fields.read(text, fields.INSPECTION)
         assert (found.blocks, found.refusals) == (
@@ -757,7 +750,6 @@ class Test_read:
             ("Verdict: Cleared", "Verdict:"),
             ("Verdict: withheld", "Verdict:"),
             ("Verdict: cleared ", "Verdict:"),
-            ("original: main", "original:"),
             # #1725, H7: a confirmation names one finding of one round.
             ("confirms: round-3", "confirms:"),
         ],

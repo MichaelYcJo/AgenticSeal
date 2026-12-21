@@ -1555,7 +1555,6 @@ def test_the_framer_reads_the_bounded_sources_for_every_work_item_and_the_rest_f
         # The paths the framer opens for every work item.
         "`agentory/follow-up.md`",
         "`<policy root>/README.md`",
-        "`agentory/parity.json`",
         # The work items read beside those the spawn names.
         "the issue orders this work against",
     ):

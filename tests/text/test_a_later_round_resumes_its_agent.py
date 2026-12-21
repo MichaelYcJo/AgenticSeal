@@ -216,7 +216,7 @@ def test_the_readme_says_a_verifying_round_resumes_its_proofer():
 
 
 def test_the_proofers_every_round_sentences_name_the_resumed_one_apart():
-    """Round 6: the definition's step 6 and two rules say each record is read
+    """Round 6: the definition's step 5 and two rules say each record is read
     whole of a finding round and a fresh verifying round, and the resumed
     proofer's paragraph gives its own reading; the two stages' order binds a
     finding round; the READMEs cite the rule's cases for the resume."""

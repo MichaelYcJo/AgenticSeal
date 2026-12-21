@@ -87,7 +87,6 @@ ONE, AT_MOST_ONE, ANY = "one", "at most one", "any number"
 
 # The keys, each spelt as a line opens with it.
 TARGET = "target:"
-ORIGINAL = "original:"
 SEVERITY = "severity:"
 KIND = "kind:"
 LOCATION = "location:"
@@ -165,11 +164,6 @@ class Kind:
 # be left out, since a finding in a unit no earlier finding named holds none,
 # and may stand beside either reference of the pair: it names no close
 # (`skills/code-review/scripts/chain_check.py#channel`).
-ORIGINAL_SPEC = Spec(
-    rf"(?P<commit>{COMMIT})",
-    AT_MOST_ONE,
-    "it names the migration config's baseline commit, as 7 to 40 hex digits",
-)
 ROUND_BLOCK = Kind(
     "round",
     {
@@ -179,7 +173,6 @@ ROUND_BLOCK = Kind(
             "it names the reviewed commit as `<sha> against <base>`, or `<sha>, "
             "fixes <a>..<b>` for a verifying round",
         ),
-        ORIGINAL: ORIGINAL_SPEC,
     },
 )
 FINDING_BLOCK = Kind(
@@ -267,7 +260,7 @@ CONFIRMATION_BLOCK = Kind(
 )
 # A verdict block's `confirms:` lines name each finding of the last round
 # record whose close the inspector read in place of a verifying round, and
-# held: any number of them, none among them, between the `original:` line
+# held: any number of them, none among them, between the `target:` line
 # and the `Verdict:` line, whatever the verdict reads, each naming one
 # finding once. `chain_check.py#records` reads them.
 VERDICT_BLOCK = Kind(
@@ -278,7 +271,6 @@ VERDICT_BLOCK = Kind(
             ONE,
             "it names the audited commit as `<sha> against <base>`, each one word",
         ),
-        ORIGINAL: ORIGINAL_SPEC,
         CONFIRMS: Spec(
             r"round-(?P<round>[1-9][0-9]*)#(?P<finding>[1-9][0-9]*)",
             ANY,

@@ -61,9 +61,8 @@ the claims re-run, the change read against the issue and the notes,
 in tables the orchestrator and an inspector that runs again read,
 and one `aicd` block per run of the inspector, appended below the blocks of
 earlier runs and never edited after its run. A verdict block holds
-`target: <sha> against <base>`, each one word, the `original:` line where
-`docs/checks/the-pull-request-check.md` *What the check reads at the pull
-request* owes one, one `confirms: round-<N>#<n>` line for each `fixed`
+`target: <sha> against <base>`, each one word, one
+`confirms: round-<N>#<n>` line for each `fixed`
 finding of the last round record whose close the inspector confirmed in
 place of a verifying round, each naming one finding once, and one
 `Verdict:` line, `cleared`,

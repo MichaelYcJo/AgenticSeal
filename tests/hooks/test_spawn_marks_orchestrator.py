@@ -56,9 +56,7 @@ def opted_in(where):
     return repo
 
 
-@pytest.mark.parametrize(
-    "agent", ["crafter", "framer", "proofer", "inspector", "tracer"]
-)
+@pytest.mark.parametrize("agent", ["crafter", "framer", "proofer", "inspector"])
 def test_a_spawn_of_each_definition_marks_its_session(tmp_path, agent):
     """S9. The names of the definitions under `agents/` are the ones the
     hook accepts, whichever one is spawned."""

@@ -28,7 +28,7 @@ A fix pass starts at `agentory/threads/<work-item-id>/trail/rounds/`,
 A finding is a claim too, and it arrives from someone who did not write the
 code. The fix pass opens the coordinate and judges it itself: it fixes what
 holds, and where it does not, answers it in `round-N.md` with the grounds:
-the policy clause, the original's behavior, the constraint that makes the
+the policy clause, the constraint that makes the
 state unreachable. What is not allowed is the third path, changing the code
 to quiet a finding the pass does not believe. A review the implementer
 cannot argue with is not a review, it is a handoff of judgment.

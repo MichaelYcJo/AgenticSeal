@@ -44,7 +44,7 @@ WRITES = [
 READS = [
     "docs/checks/the-pull-request-check.md",
     "docs/checks/the-routing-check.md",
-    "docs/running/the-review-and-parity-arms.md",
+    "docs/running/the-routing-declaration.md",
     "docs/running/what-a-script-gates.md",
     "skills/settle/SKILL.md",
     "skills/settle/scripts/no_item_commits.py",

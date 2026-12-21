@@ -279,63 +279,6 @@ def test_bin_wrapper_resolves_the_checker_from_any_cwd():
     assert "usage: agentic fold" in r.stdout
 
 
-def test_parity_declaration_is_bootstrappable_not_hand_written():
-    # The migration config is the one declaration a user cannot derive, so the
-    # blank-page problem is real: without a template and a place that asks,
-    # migration mode is a feature nobody can reach.
-    tpl = os.path.join(ROOT, "templates", "setup", "parity.json")
-    assert os.path.isfile(tpl), "templates/setup/parity.json missing"
-    with open(tpl, encoding="utf-8") as handle:
-        members = json.load(handle, object_pairs_hook=list)
-    # The keys of the declaration, which the person declaring parity fills
-    # in, `chain_check.py` reads `Baseline commit` of, and agents read the
-    # rest of, in `agentory/parity.json`. Where the original's local path goes
-    # is `skills/legacy-parity/SKILL.md` *The migration config*'s, held by
-    # `tests/text/test_review_axes.py`.
-    assert [key for key, _value in members] == [
-        "Original repo",
-        "Module",
-        "Baseline commit",
-        "Policy root",
-        "Coordinate-trust exceptions",
-        "Scope notes",
-    ], members
-
-    # The bootstrap is the orchestrator's since #292, in a file of its own
-    # since #1046. Its yes to the parity question follows the parity-setup
-    # procedure, which is the one statement of the four fields, so the
-    # bootstrap points at the procedure and the procedure points at the
-    # template. Read from the Bootstrap section alone, so a sentence the
-    # file's opening paragraph gains cannot stand in for step 3.
-    implement = open(
-        os.path.join(ROOT, "skills", "implement", "bootstrap.md"),
-        encoding="utf-8",
-    ).read()
-    bootstrap = section(implement, "## Orchestrator: Bootstrap")
-    # The procedure's path, which the orchestrator opens on the bootstrap's yes.
-    assert "skills/parity-setup/SKILL.md" in bootstrap, (
-        "the bootstrap's yes never reaches the parity-setup procedure"
-    )
-    # The path of the root's README, which the orchestrator writes there.
-    assert "agentory/README.md" in bootstrap
-
-    setup = os.path.join(ROOT, "skills", "parity-setup", "SKILL.md")
-    assert os.path.isfile(setup), "no command for declaring parity later"
-    # The template's path, which the procedure copies the declaration from.
-    assert "templates/setup/parity.json" in open(setup, encoding="utf-8").read(), (
-        "the parity-setup procedure never points at the template"
-    )
-    head = open(setup, encoding="utf-8").read().split("\n---\n", 1)[0]
-    # The frontmatter key the harness reads to keep the skill from firing on
-    # its own.
-    assert "disable-model-invocation: true" in head, (
-        "parity-setup writes a declaration; it must not fire on its own"
-    )
-    # Which mode commits the declaration, and what refuses a round record
-    # without an `original:` line in each, is the proofer's to read in the
-    # procedure (#1046).
-
-
 def test_the_review_skill_names_the_built_in_command_a_person_types():
     """Contract rule 14, for #1376 phase 3. The review-skill gate asked the
     person which review a plain request meant, and it went with the hooks the

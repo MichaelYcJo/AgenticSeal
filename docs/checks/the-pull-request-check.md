@@ -11,8 +11,7 @@ event payload holds it, the `IADD-Routing` and `AICD-Routing` trailers of the pu
 own commits, the line counts of the commits after the last round record
 with `agentory/config.json`'s `Small change` key, on every pull request
 `agentory/config.json`'s `File length` key with the line counts of the
-files its `paths` name, where `agentory/parity.json` is declared the
-migration config's `Baseline commit`; of a round record it reads nothing else.** It judges the
+files its `paths` name; of a round record it reads nothing else.** It judges the
 `routing.md` naming the pull request's branch and every one its own commits
 add or change. A ready pull request fails on any refusal, each named
 `path:line  why`; a draft, or a run that observed no pull request,
@@ -21,7 +20,7 @@ prints the same lines and exits 0. The run of `agentic gate` under
 pull request's state and judges as at a ready pull request, so a
 refusal the pull request would meet arrives before it opens. The arms
 that read what is written after that run, `trail/gate.md`,
-`inspection.md` with its `original:` and `confirms:` lines, and the body the
+`inspection.md` with its `confirms:` lines, and the body the
 inspection mark stands in, print there and do not fail.
 check: tests/skills/test_chain_check.py
 
@@ -142,34 +141,6 @@ bytes unchanged is neither judged nor missed, because the pull request that
 only moved it did not make it.
 check: tests/skills/test_chain_check.py
 
-**Where `agentory/parity.json` is declared and the change reaches outside
-`docs/` and `agentory/`, every round record of a work item declaring `through the review chain` carries one `original:` line in its round block naming the migration config's baseline.** The check reads `agentory/parity.json` at HEAD
-and the paths the pull request changes against its base, through the
-parity arm's own rule for a change confined to the document roots. A
-diff it cannot read ends the check with exit 2 before any record is
-judged. A ready pull request fails while a round record holds no
-`original:` line, or holds one whose commit and the
-`Baseline commit` key's SHA are not one a prefix of the other, and a
-migration config whose `Baseline commit` holds no SHA fails it too. Each refusal names the record,
-or the config, and both commits where two are compared. The proofer writes the line in the round where it compared that
-round's target with the original through `legacy-parity`. A round that
-could not resolve the original writes no line and raises an `unread`
-finding, so the refusal stands until a round compares. What the check
-cannot read is whether the comparison was a good one, which is the
-proofer's.
-check: parity-at-the-pull-request
-
-**Where `agentory/parity.json` is declared and the change reaches outside
-`docs/` and `agentory/`, the `inspection.md` of a work item declaring
-`straight to the PR` carries one `original:` line in its newest verdict block naming the migration config's baseline.** The inspector writes it after comparing the audited
-commit with the original through `legacy-parity`, and the check reads it by
-the rule a round record's line is read by: a ready pull request fails while
-the inspection holds no such line, or one whose commit and the
-`Baseline commit` key's SHA are not one a prefix of the other. What the
-check cannot read is whether the comparison was a good one, which is the
-inspector's.
-check: parity-in-the-inspection
-
 **On every pull request, the check reads the `IADD-Routing` or `AICD-Routing` trailer of
 each of its own commits, as `docs/checks/the-routing-check.md` *At the pull
 request* states.**
@@ -279,12 +250,11 @@ no `ref:` takes the merge GitHub prepares, whose tree holds every change
 the base gained since the branch forked, as the base stood when the run
 started, and GitHub does not run the check again when the base moves.
 The arms that read only commits read no commit of the base at that
-merge. Four readings take files of that tree outside the work item's
+merge. Three readings take files of that tree outside the work item's
 records, though: the file length arm counts every file of the tree, the body arm
 composes the body with the language keys and the inspection mark key of
-the root's `config.json`, the parity arm reads the root's `parity.json`,
-and the records arm's count of a small change reads the `Small change`
-key. So at the merge a file of the base past the limit or a key the
+the root's `config.json`, and the records arm's count of a small change reads
+the `Small change` key. So at the merge a file of the base past the limit or a key the
 base changed refused a branch for what only the base
 changed (#2013). The tree that lands is read at the head once the head
 holds the base's tip, which the orchestrator reads before it hands the

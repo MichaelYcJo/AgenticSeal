@@ -105,7 +105,6 @@ def test_the_framer_writes_the_grounding_from_its_template():
     design."""
     framer = flat("agents", "framer.md")
     assert "`frame/grounding.md`, from `templates/records/sdd-grounding.md`" in framer
-    assert "`## The original's output surface`" in framer
     framing = flat("skills", "implement", "framing.md")
     assert (
         "Write `frame/design.md`, then `frame/grounding.md`, then `plan.md`" in framing

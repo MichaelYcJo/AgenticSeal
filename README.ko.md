@@ -307,9 +307,8 @@ pull request 의 검사로 돕니다.
 | **framer** (서브에이전트) | `core`, `agent-contract` | 아무도 만들기 전에 작업 항목의 설계, 계획, 질문을 쓰고, 코드는 쓰지 않는다 ([`agents/framer.md`](agents/framer.md)) |
 | **crafter** (서브에이전트) | `core`, `agent-contract` | 프레임에 맞춰 단계 하나를 만들거나, 리뷰 회차 하나를 놓고 fix pass 를 한 번 돈다 ([`agents/crafter.md`](agents/crafter.md)) |
 | **proofer** (서브에이전트) | `core`, `agent-contract` | 커밋된 diff 를 리뷰한다. 이슈와 코드에 비추어 먼저 보고 프레임에 비추어 그다음에 보며, 회차마다 회차 기록을 쓴다 ([`agents/proofer.md`](agents/proofer.md)) |
-| **tracer** (서브에이전트) | `core`, `agent-contract` | `agentory/parity.json` 을 선언한 저장소에서, 원본 코드가 하는 일을 판정 없이 좌표가 붙은 사실로 기록한다 ([`agents/tracer.md`](agents/tracer.md)) |
 | **inspector** (서브에이전트, Opus) | `core`, `agent-contract` | broad gate 와 함께 돌며 변경을 이슈와 트리에 견주어 읽고, 판정 전에 gate 의 기록을 읽은 뒤(`Test runner` 가 CI 검사를 가리키면 옆에서 도는 gate 도 기록도 없다), 판정인 `inspection.md` 를 쓴다 ([`agents/inspector.md`](agents/inspector.md)) |
-| 스킬 | — | 에이전트가 첫 호출부터 갖는 스킬은 왼쪽 열에 있다. `code-review`, `commit-pr-convention`, `implement`, `legacy-parity`, `settle`, `verify`, `writing-style` 은 작업이 요구할 때 세션이 알아서 로드하고, 에이전트는 각 스킬을 그것을 가리키는 단계에서 연다. 나머지는 사용자가 이름을 불러 실행하며, 아래 *명령* 에 있다 |
+| 스킬 | — | 에이전트가 첫 호출부터 갖는 스킬은 왼쪽 열에 있다. `code-review`, `commit-pr-convention`, `implement`, `settle`, `verify`, `writing-style` 은 작업이 요구할 때 세션이 알아서 로드하고, 에이전트는 각 스킬을 그것을 가리키는 단계에서 연다. 나머지는 사용자가 이름을 불러 실행하며, 아래 *명령* 에 있다 |
 | 코어 | — | `skills/core/SKILL.md` 다. 모든 에이전트가 미리 받고, `agentory/` 루트가 있는 저장소의 세션마다 플러그인의 `SessionStart` 훅이 출력한다. 다만 환경에 Owlery 의 `OWLERY_CHAIN` 이 있는 세션은 뺀다. 그래서 사용자의 `CLAUDE.md` 에는 아무것도 쓰지 않는다. 응답 언어는 정하지 않는다 |
 
 ### 에이전트가 가진 도구
@@ -328,7 +327,7 @@ pull request 의 검사로 돕니다.
 
 MCP 서버 하나를 에이전트 하나에만 열려면 그 서버를 `agentic-<name>` 이라는
 이름으로 등록합니다. `<name>` 은 `crafter`, `framer`, `proofer`,
-`inspector`, `tracer` 가운데 하나입니다. 세션이 불러오는 MCP 설정이면
+`inspector` 가운데 하나입니다. 세션이 불러오는 MCP 설정이면
 어디든 됩니다. 저장소의 `.mcp.json`, `--scope project`, `--scope local`,
 `--scope user` 를 붙인 `claude mcp add`, `--mcp-config` 가 그렇습니다. 정의
 파일마다 목록이 `mcp__agentic-<name>__*` 항목으로 끝나므로, 그 에이전트는
@@ -394,19 +393,6 @@ pull request 에서 끝나고, 머지는 그 뒤에 옵니다. 머지는 사용�
 정책서가 적은 규칙은 그 규칙을 지키는 테스트를 가리키는 `check:` 줄로
 끝납니다. `agentic rules --check` 는 없는 대상을 가리키는 줄이 있으면 0 이 아닌
 값으로 끝납니다.
-
-### 마이그레이션
-
-기존 코드베이스의 동작을 옮겨 오는 저장소는 `agentory/parity.json` 에 원본과 기준
-커밋을 적어 선언합니다. 그러면 판단할 때마다 정책서와 원본, 새 코드를 나란히
-놓고 보며, 정책서가 말하지 않는 곳에서는 원본의 동작을 지킵니다. 원본의 사실은
-tracer 가 가져옵니다. 프레임은 옮기는 진입점마다 원본이 내보내는 것을 하나씩
-적고, 리뷰는 원본에서 출발해 새 코드 쪽으로 따라가며 읽습니다. 그래서 원본은
-내보내는데 새 코드가 빠뜨린 항목은 설계가 이름을 적지 않았어도 지적이
-됩니다. 세션이 저장소를 처음 설정할 때 한 번 물어보고, 나중에
-정하려면 `/agentic:parity-setup` 을 실행합니다. 원본을 체크아웃한 경로는
-커밋되는 파일에 들어가지 않고 `~/.claude/agentic/parity-paths.json` 에
-저장됩니다. 방법은 `skills/legacy-parity/SKILL.md` 에 있습니다.
 
 ## 내 컴퓨터에서 도는 것
 
@@ -539,7 +525,6 @@ pull request 의 글을 올립니다. 그 일을 하려고 있는 단계입니�
 | `agentic pact [ROOT]` | pact, 곧 여러 저장소가 함께 지키는 계약을 가진 저장소에서, 그 pact 에 서명한 저장소가 모두 아직 그것과 맞는지 확인한다 (`docs/layout/the-pact.md`) |
 | `agentic payload [--json] [--agent <name>] [--root <dir>]` | 세션과 에이전트마다 시작 컨텍스트가 무엇으로 이루어졌는지를 바이트로 재고, 토큰은 그 바이트에서 추정한다 (`skills/verify/scripts/payload_meter.py`) |
 | `agentic path [--mermaid] [<item>]` | 작업 항목의 실행이 지나온 길을 기록에서 그려, 세션에 묻지 않고도 어디까지 왔고 어떤 질문이 나왔고 무엇을 골랐고 각 단계가 무엇을 했는지 읽게 한다. 라우팅, 프레임, 단계, 라운드, 수정, gate 의 실행, 검수마다 한 단계를 그려 그 기록이 적은 커밋의 순서대로 세우고, `frame/questions.md` 의 질문, 실행의 판단, `frame/design.md` 나 `frame/grounding.md` 를 바꾼 커밋마다 한 단계를 더해 작업 항목의 git 이력에서 그 커밋이 뒤따른 단계 바로 뒤에 세운다. 그래서 검수가 요청한 수리는 그 검수 뒤에 선다. gate 의 실행과 검수는 `gate 1`, `inspection 2` 처럼 제 번호를 달고, 나머지 단계는 그림의 순서대로 1 부터 번호를 받는다. 그래서 pull request 본문의 그림에 있는 단계는 이 명령이 준 번호를 단다. 흐름도에는 각 단계의 번호와 종류만 담고, 그 아래 목록에 단계마다 한 줄만 담는다. 그 줄은 기록의 작성자가 쓴 짧은 형태에서 가져오며, 긴 글을 잘라 만들지 않는다. 라우팅의 답은 한 줄로 이어 붙이고, 설계의 제목, 질문은 `Summary` 칸과 `Status` 칸이 굵게 적은 선택지의 이름이나 `open`, 판단, 단계마다 `Delivers` 칸, 라운드는 심각도마다 지적의 개수, 수정은 닫기의 낱말마다 지적의 번호와 미룬 곳, 보류한 검수의 이유, 그리고 `frame/design.md` 를 바꾼 커밋마다 그 커밋의 제목 대신 프레임 파일에서 커밋이 빈 줄이 아닌 줄을 바꾼 곳의 level-2 제목이 그것이다. 커밋 해시와 개수는 그림에 넣지 않고, 수정 패스가 커밋을 적는 닫기의 `answer:` 줄은 옮기지 않는다. 작성자가 다른 옮긴 글에 적은 해시는 그 글과 함께 남는다. 흐름도에는 라운드와 검수가 낸 답과 `regression:`, `reopens:`, `recurs:` 줄마다 거슬러 가는 선을 더한다. 체크아웃한 이력이 그 작업 항목의 것이 아니면, 이를테면 squash 병합을 담은 브랜치에서는, 단계를 종류의 순서대로 세우고, 질문과 판단을 단계들 뒤에 늘어놓고 stderr 에 그렇다고 적는다. `--mermaid` 는 글 대신 Mermaid 블록으로 흐름도를 찍되 사람과 오케스트레이터, 짓는 쪽, 검사하는 쪽의 갈래로 나누고, 단계가 하나도 없는 갈래는 그리지 않으며, 결정의 통과와 거절을 두 색으로 칠하며, 질문의 번호와 선의 이름에서 글자, 숫자, 빈칸이 아닌 문자는 엔티티 코드로 쓰며, 그 아래에 같은 목록을 둔다. 아무것도 쓰지 않고, 무엇을 읽었든 0 으로 끝난다. 글로만 남은 결정은 그리지 않는다. `regression:` 이 어느 쪽에 맡겨졌는지, 라운드가 끝났는지, `frame/design.md` 나 `frame/grounding.md` 의 줄을 바꾸지 않는 접기, 판단의 근거가 그런 것이다 (`skills/code-review/scripts/run_path.py`) |
-| `/agentic:parity-setup` | 이 저장소가 다른 코드베이스를 옮겨 온다고 선언한다 (`skills/parity-setup/SKILL.md`) |
 | `/agentic:config` | 이 저장소가 스스로 정한 것, 이를테면 두 언어, 기록이 사는 자리, broad gate 가 돌릴 명령을 담은 `agentory/config.json` 의 키를 모두 보여 주고, 무엇이든 바꾼다 (`skills/config/SKILL.md`) |
 | `/agentic:update` | 최신 릴리스를 받고 무엇이 들어 있는지 알려 준다 (`skills/update/SKILL.md`) |
 
@@ -566,9 +551,6 @@ pull request 의 글을 올립니다. 그 일을 하려고 있는 단계입니�
   장치가 아닙니다.** 회차 도중에 세션이 전체 스위트를 돌려도 막는 것은
   없습니다. 되풀이한 실행은 `trail/gate.md` 에 드러나고, proofer 가 crafter 의
   라벨을 확인합니다.
-- **`original:` 줄은 누군가 대조했다는 뜻이지, 잘 대조했다는 뜻이 아닙니다.**
-  pull request 검사는 대조가 기록되었는지만 읽으므로, 아무도 대조하지 않은
-  곳에 적은 줄도 똑같이 읽힙니다.
 - **Windows 는 실제 기계에서 한 번 돌았습니다.** 한국어 cp949 콘솔을 쓰는
   네이티브 Windows 11 트리에서 `PYTHONUTF8=1` 없이 스위트가 통과했습니다.
   플러그인의 훅과 그 `py -3` 폴백은 Windows 에서 돈 적이 없습니다.

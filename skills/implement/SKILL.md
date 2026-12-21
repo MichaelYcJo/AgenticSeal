@@ -172,10 +172,7 @@ step of its own procedure that acts on that hand-back.
 
 Judgment precedence: **policy (the policy root, `docs/` unless
 `agentory/config.json`'s `Policy root` names another) > SDD
-(`agentory/threads/`) > the ticket > existing code**. Where the repository
-declares a migration config, the original sits between the ticket and the
-existing code, because policy being silent is what makes the original
-decide (see `legacy-parity`).
+(`agentory/threads/`) > the ticket > existing code**.
 
 A work item's design that contradicts policy gets fixed, not followed. **A ticket is a
 request, not an authority**: it says what someone wants, which is why it ranks

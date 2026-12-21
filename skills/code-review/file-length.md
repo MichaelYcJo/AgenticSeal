@@ -1,6 +1,6 @@
 # code-review, the lines the run prints for the `File length` key
 
-The proofer opens this file at step 7 of `agents/proofer.md` *Order of
+The proofer opens this file at step 6 of `agents/proofer.md` *Order of
 work*, where the run of the pull request's check prints a line for the
 `File length` key of `agentory/config.json`, or where the diff the round
 reviews changes that key, and not otherwise.
