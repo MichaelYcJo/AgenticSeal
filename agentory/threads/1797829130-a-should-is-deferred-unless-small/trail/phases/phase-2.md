@@ -16,3 +16,16 @@ Seen red, by `agentic mutate` over the probe, six mutants; five went red and a s
 agentic mutate docs/experiments/2026-12-21-were-the-should-rounds-worth-their-cost/probe.py --replace 'after = [r for r in mine if r[3] != "first"]' 'after = mine' --tests "bin/test tests/docs/test_2026_12_21_were_the_should_rounds_worth_their_cost_probe.py -x -p no:xdist" --out <scratch>/m6
 ======================== 1 failed, 12 passed in 15.79s =========================
 ```
+
+## What the repair of the withheld inspection found
+
+The repair of the inspection at `cb83dd366`, which asks no close block, deleted the sentence naming a verifying round as the run's last from the paragraph opening **Where the signal is one mechanism**. It restated the rule in `docs/running/the-run.md`, in operation 2's `to` of `frame/design.md`, and in both READMEs, and added the bullet **A finding that shows the issue or the frame unmet** to the paragraph of the rule, judged against `agents/inspector.md`'s ground (a). `README.md` states it in other words than `docs/running/the-run.md`, because `tests/text/test_no_passage_is_pasted_into_a_second_file.py` refused a copy of 37 words. The case `test_a_should_is_deferred_unless_its_fix_is_small` pins the bullet and the three restated sentences by presence.
+
+Seen red, by `agentic mutate` with four mutants of the bullet and the default's first sentence, then one each of `docs/running/the-run.md`, `README.md` and `README.ko.md`:
+
+```
+agentic mutate skills/code-review/orchestration.md --replace "is not deferred, since the inspector" "is deferred, since the inspector" --replace ... --tests "bin/test tests/text/test_review_axes.py -x -k should_is_deferred -p no:xdist" --out <scratch>/m7
+agentic mutate: 4 mutants, 3 red, 1 SURVIVED, 0 with no verdict (0.9s)
+```
+
+The survivor changes the bullet's bold label, which no fact depends on. The three mutants of the restated sentence each ended `1 failed, 39 deselected`.
