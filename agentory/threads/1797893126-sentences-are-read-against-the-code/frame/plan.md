@@ -47,4 +47,5 @@ code changes.
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-22 | What did the reading of the frame against #2090 propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject. | The orchestrator read the frame at `db0617dea`, *Scope*, *User scenarios & acceptance* and *Out*, against the issue's three changes and the owner's widening of 2026-12-22: *Scope* items 2 and 3 put both reads in the last phase and each fix pass, item 4 the fragment read before the body's run, item 5 the repair's words, and A5 weighs the hundreds of lines a subject's search prints (F7) against an inspector's run (F8). No step reads less than it acts on. | `skills/implement/frame-reading.md` *The frame is read against the issue at the spawn* |
 | | | | |
