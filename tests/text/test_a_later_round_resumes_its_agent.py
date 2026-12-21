@@ -155,3 +155,22 @@ def test_each_sentence_that_starts_a_later_round_starts_it_by_the_rule():
         "it starts the round again on the new HEAD, as the paragraph opening **A verifying round and an inspection after the work item's first each resume one agent** gives",
     ):
         assert fact in orch, f"{ORCH} lost {fact!r}"
+
+
+def test_the_word_spawn_of_another_text_means_the_rule():
+    """Round 2: where a text names the start of a verifying round, a fix
+    pass or a later inspection a spawn, the rule's paragraph says the start
+    is a resume or a fresh spawn as it gives, once. And the fold's return
+    to a fix pass names the paragraphs that give a fresh spawn, not the
+    threshold alone. Seen red with each sentence put back."""
+    rule = led(ORCH, RULE)
+    assert (
+        "Where a text of the plugin names the start of a verifying round, of a fix pass or of an inspection after the work item's first a spawn, that start is a resume or a fresh spawn as this paragraph and the fix pass's give"
+        in rule
+    ), f"{ORCH} *{RULE}* lost the meaning of the word spawn"
+    orch = flat(ORCH)
+    assert (
+        "spawns it fresh where the paragraphs opening **A fix pass resumes the implementer** and **A fix pass also takes a fresh spawn** above give a fresh spawn"
+        in orch
+    )
+    assert "spawns it fresh by the threshold above" not in orch

@@ -97,7 +97,9 @@ threshold. A fresh spawn is owed in these cases, and in no other:
   file the release posts.
 
 A new phase stays a fresh crafter, as the first paragraph of this section
-states.
+states. Where a text of the plugin names the start of a verifying round, of a
+fix pass or of an inspection after the work item's first a spawn, that start
+is a resume or a fresh spawn as this paragraph and the fix pass's give.
 check: tests/text/test_a_later_round_resumes_its_agent.py
 
 **Where `routing.md` answers `Implementation` with `the session`, the
@@ -228,7 +230,9 @@ hand-back that leaves a finding open for the fold, as
 name waits for the fold* has it, ends no pass: the orchestrator sends the
 finding to the framer, commits the fold, or the
 row that records the framer's rejection, and resumes the fix pass, or
-spawns it fresh by the threshold above. **On the hand-back that leaves no
+spawns it fresh where the paragraphs opening **A fix pass resumes the
+implementer** and **A fix pass also takes a fresh spawn** above give a fresh
+spawn. **On the hand-back that leaves no
 finding open for a fold, and at the end of its own pass where it leaves
 none open, the orchestrator reads whether a round
 follows the pass on the working tree, and changes none of the round record's
