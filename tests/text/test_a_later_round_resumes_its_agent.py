@@ -48,10 +48,21 @@ def test_the_rule_names_each_fresh_spawn():
         "A finding round is a fresh proofer: the work item's first round, and the first round that reviews a new design",
         "An agent whose largest context is at the threshold or above it",
         "An agent the harness can no longer resume, on a new day or another machine",
-        "An act of any of the three after the work item's cost reading has been posted",
+        "A fix pass, a verifying round or an inspection after the work item's cost reading has been posted",
         "A new phase stays a fresh crafter",
     ):
         assert fact in rule, f"{ORCH} *{RULE}* lost {fact!r}"
+    # The fix pass's own paragraph names the same case, so the two give one
+    # answer for a fix pass after the cost reading is posted.
+    fix_pass = flattened(
+        section(
+            read(ORCH),
+            "## Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer",
+        )
+    )
+    assert "and where the work item's cost reading has been posted" in fix_pass, (
+        f"{ORCH}: the fix pass's fresh spawns leave out the posted cost reading"
+    )
 
 
 def test_the_steps_that_start_the_acts_cite_the_rule():

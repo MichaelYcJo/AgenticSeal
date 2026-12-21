@@ -63,9 +63,11 @@ orchestrator then spawns fresh where a resume was possible, which costs
 calls and never a wrong tree.
 
 A fix pass also takes a fresh spawn where the implementer's session no
-longer exists, on a new day or another machine, and the orchestrator hands it
-the same records. An orchestrator in a new session reads the routing from
-the work item's `routing.md` and asks nothing again before the spawn.
+longer exists, on a new day or another machine, and where the work item's
+cost reading has been posted, by the last case of the paragraph below. The
+orchestrator hands it the same records. An orchestrator in a new session
+reads the routing from the work item's `routing.md` and asks nothing again
+before the spawn.
 
 **A verifying round and an inspection after the work item's first each
 resume one agent, under the fix pass's threshold.** The threshold and the
@@ -87,8 +89,8 @@ threshold. A fresh spawn is owed in these cases, and in no other:
 - An agent whose largest context is at the threshold or above it.
 - An agent the harness can no longer resume, on a new day or another
   machine.
-- An act of any of the three after the work item's cost reading has been
-  posted. The posting names each transcript by its file and the release
+- A fix pass, a verifying round or an inspection after the work item's cost
+  reading has been posted. The posting names each transcript by its file and the release
   posts a segment that ran after the comment (`skills/verify/orchestration.md`
   *Measure the run, and feed the flow log*), so a slice run in a file the
   comment already names is posted by neither, and a fresh spawn writes a
