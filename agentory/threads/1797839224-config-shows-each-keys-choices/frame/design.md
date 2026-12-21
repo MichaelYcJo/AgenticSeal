@@ -92,12 +92,12 @@ The work changes the flow a person follows to find and change a setting: the set
   file: docs/layout/one-root-by-lifetime.md
   section: What the repository decides for itself, and how it is read
   from: Every key is reachable from a command that shows the whole file and routes a change, because first setup asks its questions in one batch and never asks again, and the keys that arrive after it would otherwise be found only by reading a template a person has no reason to open.
-  to: Every key is reachable from a command that shows the whole file and routes a change, because first setup asks its questions in one batch and never asks again, and the keys that arrive after it would otherwise be found only by reading a template a person has no reason to open. The command shows each key with the values it takes, its default and what each value does, read from one table at the head of `templates/setup/config.md`, which is the one home of the choices. Nothing of the table is copied into a repository, since a copy written at setup says something false at the plugin's next release, and a case fails where the table and the keys `lib/config.py` answers differ.
+  to: Every key is reachable from a command that shows the whole file and routes a change, because first setup asks its questions in one batch and never asks again, and the keys that arrive after it would otherwise be found only by reading a template a person has no reason to open. The command shows each key with its current value, the values it takes and its default, read from one table at the head of `templates/setup/config.md`, which also says what each value does and is the one home of the choices. Nothing of the table is copied into a repository, since a copy written at setup says something false at the plugin's next release, and a case fails where the table and the keys `lib/config.py` answers differ.
 - change
   file: docs/layout/one-root-by-lifetime.ko.md
   section: 저장소가 스스로 정하는 것, 그리고 그것을 읽는 방법
   from: 처음 설정은 질문을 한 번에 묻고 다시 묻지 않으므로, 그 뒤에 생긴 키는 사람이 열어 볼 이유가 없는 템플릿을 읽어야만 찾을 수 있었을 것이기 때문입니다.
-  to: 처음 설정은 질문을 한 번에 묻고 다시 묻지 않으므로, 그 뒤에 생긴 키는 사람이 열어 볼 이유가 없는 템플릿을 읽어야만 찾을 수 있었을 것이기 때문입니다. 그 명령은 키마다 받는 값, 기본값, 값마다 하는 일을 `templates/setup/config.md` 맨 앞의 표 하나에서 읽어 보여 주며, 그 표가 선택지를 적는 유일한 자리입니다. 표는 저장소에 복사하지 않습니다. 설정 때 적은 사본은 플러그인의 다음 릴리스에서 틀린 말을 하기 때문입니다. 표와 `lib/config.py` 가 답하는 키가 다르면 실패하는 케이스가 있습니다.
+  to: 처음 설정은 질문을 한 번에 묻고 다시 묻지 않으므로, 그 뒤에 생긴 키는 사람이 열어 볼 이유가 없는 템플릿을 읽어야만 찾을 수 있었을 것이기 때문입니다. 그 명령은 키마다 지금 값, 받는 값, 기본값을 `templates/setup/config.md` 맨 앞의 표 하나에서 읽어 보여 주며, 값마다 하는 일도 적는 그 표가 선택지를 적는 유일한 자리입니다. 표는 저장소에 복사하지 않습니다. 설정 때 적은 사본은 플러그인의 다음 릴리스에서 틀린 말을 하기 때문입니다. 표와 `lib/config.py` 가 답하는 키가 다르면 실패하는 케이스가 있습니다.
 
 ## Removes
 

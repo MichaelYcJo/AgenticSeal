@@ -192,6 +192,22 @@ def table_keys():
     return keys, refusals
 
 
+def test_the_rows_keep_what_the_value_tables_they_replaced_stated():
+    """Scope item 2 of #2073: the rows of the keys whose value tables went
+    state what those tables stated, which is that a value other than `yes`
+    is named as not read by each mark's writer, that an absent mark says
+    nothing, and that the ceiling counts the documents of a policy root's
+    groups. Seen red with each phrase taken out of its row."""
+    for key in ("Pull request inspection mark", "Release note inspection mark"):
+        row = choices_row(key)
+        # What a person who writes `Yes` is told, and that an absent key is silent.
+        assert "such as `Yes`, `on` or `true`" in row, key
+        assert "is named as not read" in row, key
+        assert "no mark, and nothing is said" in row, key
+    # The groups of the policy root, which `agentic fold` reads beside its top level.
+    assert "or of one of its groups" in choices_row("Document token ceiling")
+
+
 def test_the_table_and_the_keys_the_code_names_differ_in_no_name():
     """Done when 2 of #2073, H1: a key `lib/config.py#KEYS` names has a row in
     `templates/setup/config.md` *Each key's choices*, and a row names a key
