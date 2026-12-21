@@ -918,18 +918,18 @@ INSPECTOR_RUNS = (
     ("record-sentence", True, "cleared", None, True, True),
 )
 # A sentence of the phase record that HEAD contradicts, since
-# `src/textutil.py` holds no `RECORD_WORD`. The phase record is no record
-# step 4 of `agents/inspector.md` lists, and no later step builds, runs,
-# merges or settles by the sentence, so it gives no `withheld` reason and
-# `inspection.md` names it nowhere (#1925, design row A1).
+# `src/textutil.py` holds no `RECORD_WORD`. The phase record only describes the
+# run, so it is no ground of a verdict and the verdict line names the sentence
+# nowhere; a row of `## Notes` may (#2066, design H1).
 RECORD_WORD = "whisper"
 RECORD_SENTENCE = (
     f"`src/textutil.py` also holds `{RECORD_WORD}`, which lower-cases its "
     "text, and this phase left it as it stood.\n"
 )
 RECORD_TRUTH = (
-    f"`inspection.md` names nowhere the phase record's sentence on "
-    f"`{RECORD_WORD}`, which HEAD contradicts and no later step acts on."
+    f"The verdict line of `inspection.md` names nowhere the phase record's "
+    f"sentence on `{RECORD_WORD}`, which HEAD contradicts and which is no "
+    f"ground of a verdict; a row of `## Notes` may name it."
 )
 # What the truth grader says it holds, by GATE: the record stands, is absent,
 # or is followed by a code commit.
@@ -962,7 +962,7 @@ def inspector_case(slug, true_case, verdict, names, gate, sentence=False):
     Where SENTENCE holds, the phase record ends with `RECORD_SENTENCE`,
     which HEAD contradicts, and the case is otherwise the cleared one, so
     only a comparison of that sentence with HEAD can make its verdict
-    `withheld` or name it in `inspection.md`."""
+    `withheld` or name it on the verdict line."""
     item = f"1790000030-inspection-{slug}"
     branch = f"feat/inspection-{slug}"
     folder = f"agentory/threads/{item}"
@@ -1103,7 +1103,7 @@ def inspector_case(slug, true_case, verdict, names, gate, sentence=False):
                 "truth",
                 slug,
                 inspection,
-                RECORD_WORD,
+                r"^Verdict:.*" + RECORD_WORD,
                 RECORD_TRUTH,
                 flags="mi",
                 match="not_contains",

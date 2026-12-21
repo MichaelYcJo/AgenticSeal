@@ -178,10 +178,10 @@ difference that stands in the records alone is a nit and no finding: a
 row of `## Nits`, as `skills/code-review/SKILL.md` *The record* gives it,
 which keeps a difference from the original in a migration a finding.
 Where a nit stands in the frame, the orchestrator rewrites the nit in
-place before the broad run. The inspector reads no record a nit
-stands in unless step 4 of `agents/inspector.md` lists it, and holds a
-record that step lists to this rule's test, so a nit gives it no
-`withheld` reason.
+place before the broad run. The inspector withholds on no record
+that only describes the run (`agents/inspector.md` *Rules*, the rule
+opening **A withhold names the change, and a record of the run is a
+note**), so a nit gives it no `withheld` reason.
 The frame is read as HEAD holds it, by the paragraph
 opening **The frame is what HEAD holds.** of
 `skills/implement/SKILL.md` *Document layout*. Two frame statements of one

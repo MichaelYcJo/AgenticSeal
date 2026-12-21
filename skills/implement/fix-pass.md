@@ -205,8 +205,8 @@ pass writes with `agentic open-row` in the kinds `skills/implement/SKILL.md`
 `--words` being the cell's: `--answer before-preflight`, the orchestrator,
 followed by the citation of
 `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
-real path*, which tells the orchestrator that closes the row and the
-inspector that reads it where the run is taken. Where a row of
+real path*, which tells the orchestrator that closes the row where the run is
+taken. Where a row of
 `frame/questions.md` names a person for the run, that row holds it, and the
 pass writes no row of `gaps.md` beside it. A run the cell
 gives to a later act is the orchestrator's no more than the build's, and
@@ -246,8 +246,8 @@ printed whole, so the builder reads each of those by the hunks its range
 holds in it. A statement of `routing.md` or of a frame file that stands
 farther from every hunk than the bound is read whole after the pass by the
 round that follows it (`agents/proofer.md` *Order of work*). Where no round
-follows it, the inspector reads against HEAD only the parts of those files
-that step 4 of `agents/inspector.md` *Order of work* lists. The builder
+follows it, the inspector reads against HEAD no part of those files, which only
+describe the run (`agents/inspector.md` *Rules*). The builder
 fixes or names each statement the read shows HEAD contradicts, as
 `skills/implement/SKILL.md` *A statement HEAD contradicts is fixed where
 the builder writes it, and named where it does not* states. The

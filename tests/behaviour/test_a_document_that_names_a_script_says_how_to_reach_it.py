@@ -107,10 +107,9 @@ NO_SUBCOMMAND = {
         "An arm of `agentic gate`, which `broad_gate.py` starts as a process "
         "in the preflight and the broad run with the base it resolved: "
         "`docs/running/the-broad-gate.md` and "
-        "`skills/code-review/gate-to-pull-request.md` name it as the arm; "
-        "`agents/inspector.md` step 4 shows it as a command with its path "
-        "from the plugin's root, as the inspector runs it at the commit it "
-        "audits."
+        "`skills/code-review/gate-to-pull-request.md` name it as the arm, and "
+        "no shipped document shows the file with a flag, since the inspector "
+        "runs no arm (#2066)."
     ),
     "gate_report.py": (
         "A module `broad_gate.py` loads through `lib/sibling.py`, with no "

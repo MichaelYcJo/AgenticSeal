@@ -373,8 +373,7 @@ that reads the facts back and writes the code still answers `the session`;
 `skills/implement/agentic-route.md` *Under agentic*. `routing.md` ends with
 `## Why this way`: one or two sentences where the person chose the rows,
 and where the orchestrator chose them under `agentic`, the grounds that
-section asks for, which the inspector reads
-against the diff (`agents/inspector.md` step 4).
+section asks for.
 
 **While the `Automation` row does not read `no`, the plugin's `PreToolUse`
 hook puts the rule for the run in front of the orchestrator at each

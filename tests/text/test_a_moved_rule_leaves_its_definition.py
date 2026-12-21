@@ -306,7 +306,7 @@ def test_the_builder_reads_its_range_and_the_records_whole_before_it_closes():
         # The parties that read whole, after the pass, a frame or
         # `routing.md` statement no hunk of its range reaches.
         "`agents/proofer.md` *Order of work*",
-        "`agents/inspector.md` *Order of work*",
+        "`agents/inspector.md` *Rules*",
         # The builder's rule the pass resolves for what it does with a
         # statement HEAD contradicts.
         f"`skills/implement/SKILL.md` *{CONTRADICTED[:-1]}*",
@@ -723,6 +723,11 @@ def assert_the_row_carries_the_citation(sentence, where, column, cites, reader):
     assert reader in sentence[names:], (
         f"{where} no longer says whom the row's citation is for"
     )
+    # #2066: the inspector reads no memo row, so it is no reader of the
+    # citation.
+    assert "the inspector that reads" not in sentence, (
+        f"{where} still names the inspector as a reader of the row"
+    )
     # The clause that attached the section to the writer's own act, which a
     # crafter read as a section to open.
     for clause in (f"as {RUNS_CITATION} states", f"where {RUNS_CITATION} places it"):
@@ -736,13 +741,13 @@ def test_step_7_writes_the_order_citation_into_the_row_it_hands_the_orchestrator
     "as" the order's section "states", and a crafter spawned from it opened
     `skills/implement/orchestration.md` to learn how. The step gives the
     citation as words of the row's cell, for the orchestrator that closes
-    the row and the inspector that reads it."""
+    the row, whom #2066 left as its one reader."""
     assert_the_row_carries_the_citation(
         crafter_step(7),
         "step 7",
         column="whose `Who must answer` cell names who takes the run",
         cites=f"the cell names the orchestrator and cites {RUNS_CITATION}",
-        reader="for the orchestrator and for the inspector that reads the row",
+        reader="the section where the orchestrator takes the run and closes the row",
     )
 
 
@@ -760,7 +765,7 @@ def test_the_fix_pass_writes_the_order_citation_into_the_row_it_hands_the_orches
         "the fix pass's sentence",
         column="whose `Who must answer` cell names the party that takes the run",
         cites=f"the orchestrator, followed by the citation of {RUNS_CITATION}",
-        reader="which tells the orchestrator that closes the row and the inspector that reads it",
+        reader="which tells the orchestrator that closes the row",
     )
 
 
@@ -1298,9 +1303,9 @@ def test_each_reader_of_a_window_case_names_the_file_and_the_condition():
     order = section(read(INSPECTOR), "## Order of work")
     step_4 = flat(
         order[
-            order.index(
-                "4. **The outgoing records against the tree and the issue.**"
-            ) : order.index("5. **Read the gate's record.**")
+            order.index("4. **The change against the issue.**") : order.index(
+                "5. **Read the gate's record.**"
+            )
         ]
     )
     assert f"`{WHEN_A_CASE_ACTS_CITED}`" in step_4, (

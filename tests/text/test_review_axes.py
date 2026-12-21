@@ -1197,24 +1197,31 @@ def test_the_orchestrator_corrects_a_nit_with_no_round():
         assert fact in rule, f"{ORCH} *{NIT_LEAD}* lost {fact!r}"
 
 
-def test_a_nit_gives_the_inspector_no_reason_because_it_reads_only_its_list():
-    """#1925, design *Scope* item 1 and H1: the proofer's rule on the
-    records a later step acts on says that the inspector reads no record a
-    nit stands in unless step 4 of its definition lists it, in place of its
-    sentence that the inspector withholds on a frame sentence a round
-    writes as a nit, which `## Removes` takes out. The orchestrator's nit
-    rule says the same by citing that rule, its home. Seen red against
-    both files before #1925. How each words it is the proofer's to read."""
-    said = "reads no record a nit stands in unless step 4 of `agents/inspector.md`"
+def test_a_nit_gives_the_inspector_no_reason_because_a_record_of_the_run_is_a_note():
+    """#1925, design *Scope* item 1 and H1, rewritten by #2066's H1: the
+    proofer's rule on the records a later step acts on says that the
+    inspector withholds on no record that only describes the run, so a nit
+    gives it no `withheld` reason, in place of its sentence that the
+    inspector reads only the records step 4 of its definition lists. The
+    orchestrator's nit rule says the same by citing the inspector's rule.
+    Seen red against both files before #2066. How each words it is the
+    proofer's to read."""
+    said = (
+        "The inspector withholds on no record that only describes the run "
+        "(`agents/inspector.md` *Rules*, the rule opening **A withhold names the "
+        "change, and a record of the run is a note**), so a nit gives it no "
+        "`withheld` reason."
+    )
     assert said in led(PROOFER, RECORDS_LEAD), (
-        f"{PROOFER} *{RECORDS_LEAD}* does not say what the inspector reads"
+        f"{PROOFER} *{RECORDS_LEAD}* does not say what the inspector withholds on"
     )
     rule = led(ORCH, NIT_LEAD)
     for fact in (
-        "reads only the records step 4 of `agents/inspector.md` lists",
-        f"`{PROOFER}` *{RECORDS_LEAD[:-1]}* states",
+        "a record that only describes the run is a note there, by "
+        "`agents/inspector.md` *Rules*",
     ):
         assert fact in rule, f"{ORCH} *{NIT_LEAD}* lost {fact!r}"
+    assert "reads only the records step 4" not in rule, rule
 
 
 def test_each_round_is_handed_the_issue():

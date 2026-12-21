@@ -207,7 +207,7 @@ orchestrator 는 코어를 읽고, 사람이 정해야 할 것을 묻고, 에이
 지적을 고치는 회차에서 지적마다 답합니다. 회차가 끝나면 세션이 broad gate 를
 한 번 돌리기 시작하고, 그 옆에서 검수자를 띄웁니다. broad gate 는 전체 스위트,
 lint, 타입 검사를 한꺼번에 돌리는 실행입니다. 검수자는 주장을 다시 돌려 보고,
-작업 항목 밖으로 나가는 기록을 이슈와 트리에 견주어 읽고, 판정 직전에 broad
+변경을 이슈와 트리에 견주어 읽고, 판정 직전에 broad
 gate 의 기록을 읽습니다. 그다음 pull request 가 열립니다.
 
 검수자의 판정이 합격(`cleared`)이면 검수자가 도장을 쌓아 두고, 세션의 턴이 끝날
@@ -304,7 +304,7 @@ pull request 의 검사로 돕니다.
 | **crafter** (서브에이전트) | `core`, `agent-contract` | 프레임에 맞춰 단계 하나를 만들거나, 리뷰 회차 하나를 놓고 fix pass 를 한 번 돈다 ([`agents/crafter.md`](agents/crafter.md)) |
 | **proofer** (서브에이전트) | `core`, `agent-contract` | 커밋된 diff 를 리뷰한다. 이슈와 코드에 비추어 먼저 보고 프레임에 비추어 그다음에 보며, 회차마다 회차 기록을 쓴다 ([`agents/proofer.md`](agents/proofer.md)) |
 | **tracer** (서브에이전트) | `core`, `agent-contract` | `agentory/parity.json` 을 선언한 저장소에서, 원본 코드가 하는 일을 판정 없이 좌표가 붙은 사실로 기록한다 ([`agents/tracer.md`](agents/tracer.md)) |
-| **inspector** (서브에이전트, Opus) | `core`, `agent-contract` | broad gate 와 함께 돌며 모든 참여자의 기록을 이슈와 트리에 견주어 읽고, 판정 전에 gate 의 기록을 읽은 뒤, 판정인 `inspection.md` 를 쓴다 ([`agents/inspector.md`](agents/inspector.md)) |
+| **inspector** (서브에이전트, Opus) | `core`, `agent-contract` | broad gate 와 함께 돌며 변경을 이슈와 트리에 견주어 읽고, 판정 전에 gate 의 기록을 읽은 뒤, 판정인 `inspection.md` 를 쓴다 ([`agents/inspector.md`](agents/inspector.md)) |
 | 스킬 | — | 에이전트가 첫 호출부터 갖는 스킬은 왼쪽 열에 있다. `code-review`, `commit-pr-convention`, `implement`, `legacy-parity`, `settle`, `verify`, `writing-style` 은 작업이 요구할 때 세션이 알아서 로드하고, 에이전트는 각 스킬을 그것을 가리키는 단계에서 연다. 나머지는 사용자가 이름을 불러 실행하며, 아래 *명령* 에 있다 |
 | 코어 | — | `skills/core/SKILL.md` 다. 모든 에이전트가 미리 받고, `agentory/` 루트가 있는 저장소의 세션마다 플러그인의 `SessionStart` 훅이 출력한다. 다만 환경에 Owlery 의 `OWLERY_CHAIN` 이 있는 세션은 뺀다. 그래서 사용자의 `CLAUDE.md` 에는 아무것도 쓰지 않는다. 응답 언어는 정하지 않는다 |
 
@@ -353,7 +353,7 @@ verifying round*). 세션은 회차가 끝날 때마다 한 회차를 더 돌릴
 기록만 이어지는 커밋에서 broad gate 를 한 번 돌립니다. 에이전트는 이것을
 돌리지 않습니다. 리뷰 도중에 돌린 전체 실행은
 다음 수정이 들어오면 쓸모가 없어지기 때문입니다(`docs/running/the-broad-gate.md`).
-검수자는 broad gate 의 기록과 다른 참여자의 기록을 모두 읽고 판정을 씁니다.
+검수자는 broad gate 의 기록을 읽고 변경을 이슈에 견주어 읽은 뒤 판정을 씁니다.
 판정은 `cleared`, 트리와 어긋난 곳을 짚은 `withheld`, 사용자에게 묻는 질문을
 단 `undecided` 가운데 하나입니다. pull
 request 는 작업 항목이 `cleared` 를 받은 뒤에 열립니다. 본문은 그 판정이 난 뒤

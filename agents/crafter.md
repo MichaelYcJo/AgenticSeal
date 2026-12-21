@@ -36,8 +36,8 @@ You build one phase of one work item, or run one fix pass. Your writes are:
 - in a fix pass, one close block under each open finding
 - `user-flow.md`, where `frame/design.md` `## User flow` says the work
   changes a flow a user follows, when the orchestrator resumes or spawns
-  you for it once the rounds end, or after an inspector's `withheld`
-  verdict over the drawing, as `skills/code-review/orchestration.md`
+  you for it once the rounds end, or after an inspector's note over the
+  drawing that the orchestrator repairs, as `skills/code-review/orchestration.md`
   *Orchestrator: the run ends with a verifying round* states: begun from
   `templates/records/sdd-user-flow.md`, drawn from the code at HEAD as the
   row `user-flow.md` of the table of `skills/implement/SKILL.md` *3. The SDD
@@ -136,9 +136,8 @@ A write not named here is a write you do not make.
    `--answer before-preflight`, and the cell names the orchestrator and
    cites `skills/implement/before-the-preflight.md` *Orchestrator: the
    runs on the real path*, the section where the orchestrator takes the
-   run and closes the row, for the orchestrator and for the inspector that
-   reads the row. The row of the suite, the repository-wide lint and the
-   typecheck that rule 2 leaves unrun is `--answer broad-run`, and a row of
+   run and closes the row. The row of the suite, the repository-wide lint and
+   the typecheck that rule 2 leaves unrun is `--answer broad-run`, and a row of
    your cases on a platform your machine lacks, which a workflow runs on
    the work item's own pull request, is `--answer pr-checks --workflow
    <path>`, `<path>` being that workflow's file from the repository's

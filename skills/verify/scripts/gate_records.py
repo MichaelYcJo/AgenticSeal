@@ -8,9 +8,9 @@ or where they state a fact the tree does not hold.
 `skills/verify/scripts/broad_gate.py` runs it as an arm of the preflight and
 of the broad run, with the base the gate resolved, so the orchestrator meets a
 refusal before it spawns the inspector and the broad run asks again. The
-inspector runs it too, at the commit it audits (`agents/inspector.md` *Order of
-work*, step 4), since a repair of the records after the gate's run reaches the
-inspector with no gate before it. It writes nothing. The reads, each through the reader named:
+orchestrator runs the preflight at the commit each spawn of the inspector
+audits, so the inspector runs no arm itself. It writes nothing. The reads, each
+through the reader named:
 
   memo          `gaps.md`'s `## Not verified`, through `lib/gaps.py#check_text`,
                 the reader of `agentic unverified` and `agentic settle`: each
@@ -50,6 +50,13 @@ inspector with no gate before it. It writes nothing. The reads, each through the
                 reads one (`run_path.py#COMMIT_CELL`), while no
                 `trail/phases/phase-N.md` stands. A `Status` cell of any other
                 shape, `deferred #N` among them, decides nothing
+  frame         where `routing.md`'s `Implementation` row reads `crafter`, a
+                work item where `frame/design.md` or `frame/plan.md` does not
+                stand, the plan holds no `## Phases` section, or its table
+                holds no phase row, as `run_path.py#_plan` reads the table:
+                one line at `routing.md` naming the row and what is missing.
+                Any other `Implementation` answer, or none, decides nothing,
+                and a table that reader refuses is `phases`' refusal
   rule changes  each operation of `frame/design.md`'s `## Rule changes`,
                 parsed by `skills/settle/scripts/rule_changes.py#parse`, read
                 against its document in the working tree by
@@ -64,7 +71,8 @@ inspector with no gate before it. It writes nothing. The reads, each through the
 
 A work item with no `gaps.md`, no `frame/plan.md` or no `## Phases` section in
 it, or no `frame/design.md` or no `## Rule changes` section in it, is not read
-for that part. The work items are the ones `chain_check.py` judges, found by
+for that part, except that `frame` reads the absence of the frame under a
+`crafter` route. The work items are the ones `chain_check.py` judges, found by
 its own units: the one whose `routing.md` names the branch checked out, and
 each whose `routing.md` the branch's own commits since `--base` add or change
 and no other pull request's squash carried (`judged`). A declaration git does
@@ -155,7 +163,13 @@ PHASE_NAMES = (
     "promise's run to a later act"
 )
 NO_PLAN = "the work item holds no `{plan}`"
+NO_DESIGN = "the work item holds no `{design}`"
 NO_PHASES = "`{plan}` holds no `## Phases` section"
+NO_ROWS = "the `## Phases` table of `{plan}` holds no phase row"
+NO_FRAME = (
+    "the `Implementation` row reads `{answer}` and the work item holds no "
+    "frame: {missing}"
+)
 PHASES_REFUSED = "the `## Phases` table of `{plan}` is not read: {why}"
 NO_PHASE = "the `## Phases` table of `{plan}` holds no phase {number}"
 CHECKS_NAMES = "the workflow file, from the repository's top, that runs the row's cases"
@@ -506,6 +520,44 @@ def phases(r, item, rel):
     return out
 
 
+def frames(r, item, rel):
+    """`[(path, 0, sentence)]` for the work item at ITEM, `/`-joined REL,
+    whose `routing.md`'s `Implementation` row reads `crafter` as
+    `lib/routing.py#parse` reads it and which holds no frame: one line, at the
+    work item's `routing.md`, naming the row and each thing that is missing:
+    `frame/design.md`, `frame/plan.md`, the plan's `## Phases` section, or a
+    phase row in its table, as `run_path.py#_plan` reads the table. [] for
+    any other answer, or none, for a `routing.md` or a plan that is no UTF-8
+    text, and for a table that reader refuses: `phases` names each of those."""
+    text, why = _text(os.path.join(item, r.routing.FILENAME))
+    declared = r.routing.parse(text) if text is not None and not why else None
+    if not declared or declared["implementation"] != r.routing.BY_CRAFTER:
+        return []
+    missing = []
+    design = r.optin.DESIGN
+    if not os.path.isfile(os.path.join(item, *design.split("/"))):
+        missing.append(NO_DESIGN.format(design=design))
+    plan = r.optin.PLAN
+    plan_text, why = _text(os.path.join(item, *plan.split("/")))
+    if why:
+        return []
+    if plan_text is None:
+        missing.append(NO_PLAN.format(plan=plan))
+    else:
+        found, _judgments = r.path._plan(item, [])
+        if found is None:
+            return []
+        path = r.path
+        if not path.READER.sections(path.READER.readable(plan_text), path.PLAN_PHASES):
+            missing.append(NO_PHASES.format(plan=plan))
+        elif not found:
+            missing.append(NO_ROWS.format(plan=plan))
+    if not missing:
+        return []
+    said = NO_FRAME.format(answer=r.routing.BY_CRAFTER, missing="; ".join(missing))
+    return [(f"{rel}/{r.routing.FILENAME}", 0, said)]
+
+
 def rule_changes(r, root, item, rel):
     """`[(path, line, sentence)]` for the `## Rule changes` operations of the
     work item at ITEM, `/`-joined REL, under ROOT, that `agentic settle`'s dry
@@ -591,6 +643,7 @@ def main(argv=None):
                 found += answerers(r, root, item, rel)
                 found += closings(r, root, item, rel)
                 found += phases(r, item, rel)
+                found += frames(r, item, rel)
                 found += rule_changes(r, root, item, rel)
                 refused += found
                 if not found:

@@ -16,11 +16,11 @@ by* cell gives it, as `skills/implement/framing.md` *A phase is verified by
 its suites, and each promise by a run on the real path* states, and each
 run a phase or a fix pass handed back `unverified`, the broad gate of
 contract rule 2 excepted: its row, spelt `the broad run`, stays open
-through the inspection (`agents/inspector.md` *Order of work*, step 4),
-and so does a run on a platform this machine lacks that the checks of the
-work item's own pull request take, its row spelt
-`` the pull request checks, `<path>` ``, which `agentic pr-wait` reads once
-the pull request opens, unless a dispatched run of
+through the inspection, which reads the gate's record at step 5 of
+`agents/inspector.md` *Order of work*, and so does a run on a platform this
+machine lacks that the checks of the work item's own pull request take,
+its row spelt `` the pull request checks, `<path>` ``, which `agentic
+pr-wait` reads once the pull request opens, unless a dispatched run of
 `skills/code-review/orchestration.md` before the broad run answered it and
 closed its row. A promise whose cell gives its run to a later act has no
 run here: the orchestrator closes none of its row, spelt
@@ -93,8 +93,8 @@ machine lacks too is a person's: the frame holds it as a row of
 it. A run of
 the work's cases or of the suite on such a platform, which holds no
 promise's run, is no person's row where the checks of the work item's own
-pull request take it: it is the pull request's checks row of
-`agents/inspector.md` step 4, spelt `` the pull request checks, `<path>` ``.
+pull request take it: it is the pull request's checks row, spelt
+`` the pull request checks, `<path>` ``.
 
 ## Orchestrator: drain the rows before the broad run, and keep the records
 

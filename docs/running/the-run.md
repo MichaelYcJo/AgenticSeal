@@ -55,7 +55,7 @@ in the work item's `frame/questions.md` first. Where neither answers it,
 the orchestrator proceeds on the default the question states, and where
 the decision is costly to undo, on the choice easiest to undo. It writes that default as one row of `frame/questions.md` whose `Who can answer` cell reads `a person`, and `agentic pr-body` quotes that row in the pull request body, above the changelog, where the owner can overturn it.
 A default that leaves the issue's decisions or its *Done when* is no
-default the run goes on: the inspector withholds on a frame that departs
+default the run goes on: the inspector withholds on a change that departs
 from the issue (`agents/inspector.md` step 4), so no verdict clears it.
 Such a question is one only a person answers, and it stops its one work
 item as `skills/implement/agentic-route.md` *Under agentic* states

@@ -139,10 +139,8 @@ made after the frame is committed*, the paragraph opening **A decision made
 after the frame is committed**). A nit on a handover or a `chosen` row that leaves a
 design choice open goes to a framer with the round's decisions, by the
 paragraph of the same section that opens **A framer answers a decision**.
-No nit gives the inspector a `withheld` reason: it reads only the records
-step 4 of `agents/inspector.md` lists, as `agents/proofer.md` *A round
-reads the records a later step acts on, for what their reader will do
-with them* states.
+No nit gives the inspector a `withheld` reason: a record that only
+describes the run is a note there, by `agents/inspector.md` *Rules*.
 
 **The crafter's fix pass appends one close block to each open finding of
 `trail/rounds/round-N.md`, and it edits nothing else in the record**
@@ -293,9 +291,11 @@ spawns one, handing it the phase records. Where `routing.md` answers
 `Implementation` with `the session`, the orchestrator draws it itself. The
 builder writes `user-flow.md` from `templates/records/sdd-user-flow.md` and
 commits it in a commit that changes no other path, so no round is owed for
-it, and the inspector reads it at step 4 of `agents/inspector.md`. Where an
-inspector's `withheld` verdict names `user-flow.md`, the orchestrator
-obtains the repair the same way, and the inspector runs again. For any
+it, and the inspector reads it at step 4 of `agents/inspector.md` and names a
+step HEAD contradicts as a note, which is no ground. Where the inspector
+names the drawing as a note and the orchestrator judges that the person
+who reads it in the body would act on it wrongly, the orchestrator obtains
+the repair the same way, and the inspector runs again. For any
 other design the orchestrator asks for no drawing. A drawing committed
 after a `cleared` verdict lapses the inspection, since `user-flow.md` is no
 closing record (`docs/forms/the-inspection.md` *The inspection*).

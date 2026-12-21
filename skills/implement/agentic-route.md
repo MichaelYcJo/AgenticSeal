@@ -143,7 +143,7 @@ a rule to split.
 | Combination | Why it does not stand |
 |---|---|
 | a work item whose pull request opens without the broad run or without a cleared inspection | `skills/core/SKILL.md` *Judgment is not licence to skip a party*; only `direct`, which opens no work item, goes without both |
-| `crafter` building with no frame | the crafter builds a phase of `frame/plan.md` and fills its Status cell (`agents/crafter.md` *Order of work*), so an issue that fixes the change stands as no frame: the orchestrator draws the frame of `frame/design.md` and `frame/plan.md` itself before the spawn and writes `Planning` `the session`, unless the **Planning** bullet calls for a framer. The plan it draws holds a `## Phases` table with at least one phase row, as `agents/crafter.md` *Order of work* step 4 reads a frame, and the inspector withholds on a crafter's work item that holds no such frame (`agents/inspector.md` step 4) |
+| `crafter` building with no frame | the crafter builds a phase of `frame/plan.md` and fills its Status cell (`agents/crafter.md` *Order of work*), so an issue that fixes the change stands as no frame: the orchestrator draws the frame of `frame/design.md` and `frame/plan.md` itself before the spawn and writes `Planning` `the session`, unless the **Planning** bullet calls for a framer. The plan it draws holds a `## Phases` table with at least one phase row, as `agents/crafter.md` *Order of work* step 4 reads a frame, and the records arm of the preflight refuses a crafter's work item that holds no such frame (`skills/verify/scripts/gate_records.py`) |
 | `framer` recorded where `frame/design.md`'s mark names anyone else | `chain_check.py` refuses it |
 
 **No route drops the inspection, the broad run or the records the checks
@@ -169,8 +169,11 @@ above the trailer.
 trailer, and the pull request's check prints them rather than refusing
 them (`docs/checks/the-routing-check.md` *At the pull request*). A work
 item routed `straight to the PR` takes the review chain where its diff
-reaches what its grounds did not name, or where its inspector withholds on
-that. `Implementation` `the session` takes `crafter` where the frame, once
+reaches what its grounds did not name. An inspector that sees the diff
+outgrow the route names it as a note, and the orchestrator that reads the
+note raises the route before the pull request opens: the review chain
+runs, and the inspector runs again after it.
+`Implementation` `the session` takes `crafter` where the frame, once
 drawn, holds a plan of more than one phase that the orchestrator judges more
 than it can hold beside the run, as the **Implementation** bullet weighs it.
 An item given one review takes the default of three where its diff

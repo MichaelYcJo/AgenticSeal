@@ -703,6 +703,116 @@ class Test_phases:
         assert "cannot be read as UTF-8 text" in found[0][2]
 
 
+ONE_PHASE = plan_of(HEADER + "| 1 | nothing | a | b | |\n")
+
+
+def no_frame(missing):
+    """The one line the arm gives a `crafter` work item that holds no frame,
+    MISSING naming each thing that is missing, as the arm words each."""
+    return [
+        (
+            f"{ITEM}/routing.md",
+            0,
+            records.NO_FRAME.format(answer="crafter", missing="; ".join(missing)),
+        )
+    ]
+
+
+class Test_frames:
+    """Each case hands `frames` a work item whose `routing.md` and frame
+    differ, and reads the line it returns (S4, H4)."""
+
+    DESIGN = records.NO_DESIGN.format(design="frame/design.md")
+    PLAN = records.NO_PLAN.format(plan="frame/plan.md")
+    PHASES = records.NO_PHASES.format(plan="frame/plan.md")
+    ROWS = records.NO_ROWS.format(plan="frame/plan.md")
+
+    @pytest.mark.parametrize(
+        ("files", "missing"),
+        [
+            ({}, [DESIGN, PLAN]),
+            ({"frame/design.md": "# Design\n"}, [PLAN]),
+            ({"frame/plan.md": ONE_PHASE}, [DESIGN]),
+            (
+                {
+                    "frame/design.md": "# Design\n",
+                    "frame/plan.md": plan_of("## Scope\n"),
+                },
+                [PHASES],
+            ),
+            (
+                {"frame/design.md": "# Design\n", "frame/plan.md": plan_of(HEADER)},
+                [ROWS],
+            ),
+        ],
+        ids=["no frame", "no plan", "no design", "no phases section", "no phase row"],
+    )
+    def test_refuses_a_crafter_route_with_no_frame_in_one_line_naming_what_is_missing(
+        self, tmp_path, files, missing
+    ):
+        """S4: the line is at `routing.md`, names the row's answer, and lists
+        each part of the frame that is missing."""
+        item, rel = item_at(tmp_path, {"routing.md": routing("b"), **files})
+        assert records.frames(R, item, rel) == no_frame(missing)
+
+    def test_accepts_a_crafter_route_with_a_frame_of_one_phase_row(self, tmp_path):
+        """S4: a frame whose table holds one phase row, whatever its Status
+        cell holds, is no refusal."""
+        item, rel = item_at(
+            tmp_path,
+            {
+                "routing.md": routing("b"),
+                "frame/design.md": "# Design\n",
+                "frame/plan.md": ONE_PHASE,
+            },
+        )
+        assert records.frames(R, item, rel) == []
+
+    @pytest.mark.parametrize(
+        "implementation", ["the session", "framer", "", "crafter or the session"]
+    )
+    def test_accepts_every_other_answer_with_no_frame(self, tmp_path, implementation):
+        """S4: `the session` and an answer `lib/routing.py` reads as none
+        decide nothing."""
+        item, rel = item_at(tmp_path, {"routing.md": routing("b", implementation)})
+        assert records.frames(R, item, rel) == []
+
+    def test_accepts_a_work_item_with_no_implementation_row_or_no_routing(
+        self, tmp_path
+    ):
+        """S4: no `Implementation` row, an absent `routing.md` and one that is
+        no declaration decide nothing."""
+        item, rel = item_at(tmp_path, {})
+        assert records.frames(R, item, rel) == []
+        write(tmp_path / ITEM, "routing.md", "| Review | straight to the PR |\n")
+        assert records.frames(R, item, rel) == []
+        write(tmp_path / ITEM, "routing.md", "not a declaration\n")
+        assert records.frames(R, item, rel) == []
+
+    def test_leaves_a_table_its_reader_refuses_to_the_phases_read(self, tmp_path):
+        """S4: a plan whose table `run_path.py#_plan` refuses, and one that is
+        no UTF-8 text, give no second line here: `phases` names each."""
+        item, rel = item_at(
+            tmp_path,
+            {
+                "routing.md": routing("b"),
+                "frame/design.md": "# Design\n",
+                "frame/plan.md": plan_of(HEADER + "| 1 | x |\n"),
+            },
+        )
+        assert records.frames(R, item, rel) == []
+        assert len(records.phases(R, item, rel)) == 1
+        (tmp_path / ITEM / "frame" / "plan.md").write_bytes(b"## Phases\n\xff\n")
+        assert records.frames(R, item, rel) == []
+
+    def test_refuses_a_routing_md_that_is_no_utf8_text_in_no_line_here(self, tmp_path):
+        """S4: `phases` refuses such a `routing.md`; `frames` reads it as no
+        answer, and so adds no line."""
+        item, rel = item_at(tmp_path, {})
+        (tmp_path / ITEM / "routing.md").write_bytes(b"| Implementation | \xff |\n")
+        assert records.frames(R, item, rel) == []
+
+
 def design_of(rule_changes):
     return f"# Design: a fixture\n\n{rule_changes}"
 
@@ -914,6 +1024,10 @@ def _judged_template(tmp_path_factory):
             "base",
             {
                 f"{ITEM}/routing.md": routing("feature"),
+                f"{ITEM}/frame/design.md": "# Design: a fixture\n",
+                f"{ITEM}/frame/plan.md": plan_of(
+                    HEADER + "| 1 | nothing | a | b | |\n"
+                ),
                 f"{OTHER}/routing.md": routing("elsewhere", "the session"),
             },
         ),
@@ -1060,6 +1174,30 @@ class Test_main:
         assert (code, out) == (
             0,
             [records.READ.format(item=ITEM), records.READ.format(item=OTHER)],
+        )
+
+    def test_refuses_a_crafter_route_with_no_frame_at_its_routing_md_and_exits_1(
+        self, judged_repo, capsys
+    ):
+        """S4, H4: the judged item's `crafter` route and no frame is one line
+        at its `routing.md`, beside the line the other item's read gives, and
+        the arm exits 1; with the frame back it passes."""
+        for rel in ("frame/design.md", "frame/plan.md"):
+            (judged_repo / ITEM / rel).unlink()
+        code = records.main(["--base", "base", "--root", str(judged_repo)])
+        out = capsys.readouterr().out.splitlines()
+        said = records.NO_FRAME.format(
+            answer="crafter",
+            missing="; ".join(
+                [
+                    records.NO_DESIGN.format(design="frame/design.md"),
+                    records.NO_PLAN.format(plan="frame/plan.md"),
+                ]
+            ),
+        )
+        assert (code, out) == (
+            1,
+            [records.READ.format(item=OTHER), f"{ITEM}/routing.md: {said}"],
         )
 
     def test_accepts_a_branch_with_no_judged_item(self, judged_repo, capsys):
