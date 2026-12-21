@@ -5,7 +5,7 @@
 | Item | Who must answer |
 |---|---|
 | the full suite, the repository-wide lint and format, and the typecheck, over the tree this phase leaves | the broad run: the CI check named by the Test runner key on the pull request's head, which agentic pr-wait reads |
-| Done when 1: /agentic:config run in a headless claude -p session in a scratch repository whose config.json holds two keys, read for every row of Each key's choices and the two keys' current values | before the preflight: the orchestrator takes the run on the real path, as skills/implement/before-the-preflight.md *Orchestrator: the runs on the real path* states, since the run starts a Claude session that contract rule 6 withholds from an agent |
+| closed Done when 1: /agentic:config run in a headless claude -p session in a scratch repository whose config.json holds two keys, read for every row of Each key's choices and the two keys' current values | ran `claude -p /agentic:config --model sonnet --plugin-dir . --settings '<scratch>/settings.json' --output-format stream-json --verbose --max-turns 12` at `2f0298a5d`: a headless claude -p session on sonnet, with this worktree as the plugin and the installed agentic disabled, ran /agentic:config in a scratch repository whose config.json held the two language keys; it printed all sixteen keys with each current value or not carried, the values each takes and each default, Test runner with local as its default and a check name as its other value |
 
 ## Not done
 
