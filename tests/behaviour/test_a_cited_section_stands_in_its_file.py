@@ -80,29 +80,25 @@ from conftest import (
     ROOT,
     archived,
     build_tracked_tree,
-    config_json,
     load_lib_module,
     load_module,
     on_disk,
-    op,
     read,
-    spec,
 )
 from test_the_agent_contract_holds_the_universal_rules import CONTRACT, spans
 
 # No TARGET: its cases read every tracked file's citations and the archive git builds of the tree.
 
-rules = load_module(
-    os.path.join(ROOT, "skills", "settle", "scripts", "rule_changes.py"),
-    "agentic_rule_changes_for_citations",
-)
-config = load_lib_module("config.py", "agentic_config_for_citations")
+headings = load_module(
+    os.path.join(ROOT, "skills", "settle", "scripts", "changed_sections.py"),
+    "agentic_changed_sections_for_citations",
+).headings
+reader = load_lib_module("lines.py", "agentic_lines_for_citations")
 
-# `read` is how many citations of a repository file were read, `dangling` is
-# `[(citing file, line, cited file, cited text)]`, the cited text being the
-# `*section*` or the `path#name` token, and `excused` is the same with the
-# work item directory whose pending rule change corrects it.
-Found = collections.namedtuple("Found", "read dangling excused")
+# `read` is how many citations of a repository file were read, and `dangling`
+# is `[(citing file, line, cited file, cited text)]`, the cited text being the
+# `*section*` or the `path#name` token.
+Found = collections.namedtuple("Found", "read dangling")
 
 
 # A citation by path: the backticked path alone, then an optional
@@ -170,10 +166,9 @@ def sections(text):
     lead's whitespace collapsed."""
     if text is None:
         return []
-    r = rules.reader()
-    lines = r.gfm_lines(text)
-    found = [t for _, _, t in rules.headings(lines)]
-    live = [flag for _, flag in r.live_lines(lines)]
+    lines = reader.gfm_lines(text)
+    found = [t for _, _, t in headings(lines)]
+    live = [flag for _, flag in reader.live_lines(lines)]
     for n, line in enumerate(lines):
         body = line.lstrip()
         marker = LIST_MARK.match(body)
@@ -197,40 +192,6 @@ def resolves(said, targets):
         t == said or (t.startswith(said) and not t[len(said)].isalnum())
         for t in targets
     )
-
-
-def corrections(root):
-    """`[(rule_changes.Op, work item directory)]` for every item of a pending
-    `## Rule changes`, as `rule_changes.pending` reads them against the
-    policy root `lib/config.py#policy_root` names."""
-    home = os.path.join(root, "agentory")
-    return rules.pending(home, config.policy_root(home))
-
-
-def holds(field, cited):
-    """FIELD, an item's `from` or `to`, holds the citation CITED whole, its
-    whitespace collapsed: a `*section*` as written, which its asterisks
-    bound, or a `path#name` token as `NAME_TOKEN` reads one, so neither
-    `manual/b.py#gone_all` nor `moved/manual/b.py#gone` holds
-    `manual/b.py#gone`."""
-    flat = " ".join((field or "").split())
-    if cited.startswith("*"):
-        return cited in flat
-    return cited in {m.group(0) for m in NAME_TOKEN.finditer(flat)}
-
-
-def excuser(rel, line, cited, text, pending):
-    """The work item directory of the PENDING item that corrects the citation
-    CITED, as written, at LINE of REL, whose text is TEXT, or None. An item
-    whose `from` holds the citation whole (`holds`) and whose `to` does not
-    corrects it, and so does a `remove` with no `from` whose section holds
-    the line (`rule_changes.removed_by`). `parse` reads an item's `file` only
-    as a file of the policy root or of one of its groups."""
-    for o, item in pending:
-        if o.file == rel and o.old is not None:
-            if holds(o.old, cited) and not holds(o.new, cited):
-                return item
-    return rules.removed_by(pending, rel, text, line)
 
 
 def corpus(root, archive=False):
@@ -260,8 +221,7 @@ def citations(root, archive=False):
     tracked, files = corpus(root, archive)
     top = {rel.split("/")[0] for rel in tracked}
     skills = {m.group(1) for m in map(SKILL_FILE.fullmatch, tracked) if m}
-    pending = corrections(root)
-    held, read, dangling, excused = {}, 0, [], []
+    held, read, dangling = {}, 0, []
     for rel, text in files:
         for line, target, said in cited_in(rel, text, skills):
             if target.split("/")[0] not in top:
@@ -272,13 +232,8 @@ def citations(root, archive=False):
                 held[target] = sections(text_of(where) if target in tracked else None)
             if resolves(said, held[target]):
                 continue
-            cited = f"*{said}*"
-            item = excuser(rel, line, cited, text, pending)
-            if item:
-                excused.append((rel, line, target, cited, item))
-            else:
-                dangling.append((rel, line, target, cited))
-    return Found(read, dangling, excused)
+            dangling.append((rel, line, target, f"*{said}*"))
+    return Found(read, dangling)
 
 
 # A citation of a name: a path ending in `.py`, then `#` and the name. A
@@ -356,8 +311,7 @@ def names(root, archive=False):
     tracked, files = corpus(root, archive)
     top = {rel.split("/")[0] for rel in tracked}
     listed = set(tracked)
-    pending = corrections(root)
-    held, read, dangling, excused = {}, 0, [], []
+    held, read, dangling = {}, 0, []
     for rel, text in files:
         for line, target, name, token in named_in(rel, text):
             if target.split("/")[0] not in top:
@@ -370,11 +324,7 @@ def names(root, archive=False):
             read += 1
             if name in held[target]:
                 continue
-            item = excuser(rel, line, token, text, pending)
-            if item:
-                excused.append((rel, line, target, token, item))
-            else:
-                dangling.append((rel, line, target, token))
+            dangling.append((rel, line, target, token))
     for target in sorted(t for t, held_names in held.items() if held_names is None):
         warnings.warn(
             f"`{target}` is cited by name and was not read: it is not on disk, "
@@ -382,7 +332,7 @@ def names(root, archive=False):
             "decide nothing",
             stacklevel=2,
         )
-    return Found(read, dangling, excused)
+    return Found(read, dangling)
 
 
 def shown(target, cited):
@@ -392,16 +342,9 @@ def shown(target, cited):
 
 
 def assert_resolved(root, reader=citations):
-    """Warn once for each citation under ROOT that READER excuses, fail on
-    any dangling one, and return the `Found`."""
+    """Fail on any dangling citation READER finds under ROOT, and return the
+    `Found`."""
     found = reader(root)
-    for rel, line, target, cited, item in found.excused:
-        warnings.warn(
-            f"{rel}:{line} cites {shown(target, cited)}, which a pending rule "
-            f"change in {item} corrects; it stands until the settle writes "
-            "that correction",
-            stacklevel=2,
-        )
     assert not found.dangling, "a citation names what its file lacks:\n" + (
         "\n".join(
             f"{rel}:{line} cites {shown(target, cited)}"
@@ -416,8 +359,8 @@ def assert_resolved(root, reader=citations):
 
 def test_every_cited_section_stands_in_its_file():
     """S1: every citation in this repository names a heading or a bold rule
-    lead its file has, or one a pending rule change corrects (S9). The floor
-    keeps a reader that stops matching from passing on nothing read."""
+    lead its file has. The floor keeps a reader that stops matching from
+    passing on nothing read."""
     found = assert_resolved(ROOT)
     assert found.read >= 100, (
         f"only {found.read} citations recognised, so a pass means nothing"
@@ -425,9 +368,8 @@ def test_every_cited_section_stands_in_its_file():
 
 
 def test_every_cited_name_stands_in_its_file():
-    """N1: every `path#name` in this repository names a name its file binds,
-    or one a pending rule change corrects (S9). The floor keeps a reader that
-    stops matching from passing on nothing read."""
+    """N1: every `path#name` in this repository names a name its file binds.
+    The floor keeps a reader that stops matching from passing on nothing read."""
     found = assert_resolved(ROOT, names)
     assert found.read >= 100, (
         f"only {found.read} names recognised, so a pass means nothing"
@@ -473,7 +415,7 @@ def test_a_renamed_heading_leaves_its_citation_dangling(tmp_path):
             "manual/b.md": "# B\n\n## Old name\n\nText.\n",
         },
     )
-    assert citations(root) == Found(1, [], [])
+    assert citations(root) == Found(1, [])
     pathlib.Path(root, "manual", "b.md").write_text(
         "# B\n\n## New name\n\nText.\n", encoding="utf-8"
     )
@@ -665,7 +607,6 @@ def test_a_path_outside_the_repository_is_not_read_and_a_missing_file_is(
             ("a.md", 9, "manual/none.md", "*Anything*"),
             ("a.md", 11, "manual/loose.md", "*Here*"),
         ],
-        [],
     )
 
 
@@ -729,7 +670,7 @@ def test_a_renamed_name_leaves_its_citation_dangling(tmp_path):
     the definition is renamed."""
     cites = "".join(f"See `manual/b.py#{n}`.\n" for n in RESOLVING)
     root = repo(tmp_path, {"a.md": cites, "manual/b.py": BINDS})
-    assert names(root) == Found(len(RESOLVING), [], [])
+    assert names(root) == Found(len(RESOLVING), [])
     pathlib.Path(root, "manual", "b.py").write_text(
         BINDS.replace("def helper", "def renamed"), encoding="utf-8"
     )
@@ -742,9 +683,7 @@ def test_a_name_bound_only_in_a_function_does_not_resolve(tmp_path):
     """N3: a local variable is not a unit a reader can open, so a citation
     of one does not resolve, though the file binds the name."""
     root = repo(tmp_path, {"a.md": "`manual/b.py#local`\n", "manual/b.py": BINDS})
-    assert names(root) == Found(
-        1, [("a.md", 1, "manual/b.py", "manual/b.py#local")], []
-    )
+    assert names(root) == Found(1, [("a.md", 1, "manual/b.py", "manual/b.py#local")])
 
 
 def test_a_cited_path_no_tracked_file_has_is_dangling(tmp_path):
@@ -783,7 +722,7 @@ def test_a_name_outside_the_repository_or_at_a_commit_is_not_read(tmp_path):
         encoding="utf-8",
     )
     subprocess.run(["git", "-C", root, "add", "a.md"], check=True)
-    assert names(root) == Found(1, [], [])
+    assert names(root) == Found(1, [])
 
 
 def test_a_cited_file_that_does_not_parse_is_named_and_decides_nothing(tmp_path):
@@ -801,7 +740,7 @@ def test_a_cited_file_that_does_not_parse_is_named_and_decides_nothing(tmp_path)
     pathlib.Path(root, "manual", "latin.py").write_bytes(b"NAME = '\xe9'\n")
     subprocess.run(["git", "-C", root, "add", "manual/latin.py"], check=True)
     with pytest.warns(UserWarning) as caught:
-        assert names(root) == Found(0, [], [])
+        assert names(root) == Found(0, [])
     assert [str(w.message) for w in caught] == [
         f"`{rel}` is cited by name and was not read: it is not on disk, does "
         "not decode as UTF-8 or does not parse, so its citations decide nothing"
@@ -827,8 +766,8 @@ def test_a_cited_file_marked_export_ignore_dangles_in_the_archive(tmp_path):
     `.gitattributes` drops its target from the archive, though the tree
     holds the target and the tree reading passes it."""
     root = repo(tmp_path, {**MARKED, ".gitattributes": DROPS_B})
-    assert citations(root) == Found(1, [], [])
-    assert names(root) == Found(1, [], [])
+    assert citations(root) == Found(1, [])
+    assert names(root) == Found(1, [])
     assert citations(root, archive=True).dangling == [
         ("manual/a.md", 1, "manual/b.md", "*Here*")
     ]
@@ -844,7 +783,7 @@ def test_the_archive_holds_a_file_staged_and_not_committed(tmp_path):
     root = repo(tmp_path, {"manual/a.md": "`manual/c.md` *Here*\n"})
     pathlib.Path(root, "manual", "c.md").write_text("## Here\n", encoding="utf-8")
     subprocess.run(["git", "-C", root, "add", "manual/c.md"], check=True)
-    assert citations(root, archive=True) == Found(1, [], [])
+    assert citations(root, archive=True) == Found(1, [])
 
 
 def test_the_archive_reads_an_attribute_line_not_yet_committed(tmp_path):
@@ -866,7 +805,7 @@ def test_the_archive_is_read_while_another_process_holds_the_index(tmp_path):
     root = repo(tmp_path, MARKED)
     lock = pathlib.Path(root, ".git", "index.lock")
     lock.write_bytes(b"")
-    assert citations(root, archive=True) == Found(1, [], [])
+    assert citations(root, archive=True) == Found(1, [])
     assert lock.exists()
 
 
@@ -986,197 +925,11 @@ def test_a_record_is_not_read(tmp_path, record):
             "manual/b.py": "here = 1\n",
         },
     )
-    assert names(root) == Found(1, [], [])
-    assert citations(root) == Found(1, [], [])
+    assert names(root) == Found(1, [])
+    assert citations(root) == Found(1, [])
     assert contract_dangling(corpus(root)[1], numbers) == [
         ("a.md:3", f"rule {max(numbers) + 1}")
     ]
-
-
-# --- a pending correction in the policy root (S9) ----------------------------
-
-# A file of the policy root whose citation at line 9 names a section
-# `manual/b.md` no longer has, and whose citation at line 11 names a name
-# `manual/b.py` no longer binds.
-POLICY_CITING = (
-    "# A\n\n## Intro\n\nText.\n\n## Old section\n\nSee `manual/b.md` *Old name*.\n"
-    "\nSee `manual/b.py#gone`.\n"
-)
-OLD = "See `manual/b.md` *Old name*."
-# The same sentence with the cited text wrapped onto a continuation line of
-# the item's field.
-WRAPPED = "See `manual/b.md` *Old\n    name*."
-NEW = "See `manual/b.md` *New name*."
-NAME_OLD = "See `manual/b.py#gone`."
-NAME_NEW = "See `manual/b.py#kept`."
-# Each shape's reader, and the citation it names: its line, its file, its
-# cited text, and the citation as a message names it.
-SHAPES = {
-    "section": (
-        citations,
-        (9, "manual/b.md", "*Old name*"),
-        "`manual/b.md` *Old name*",
-    ),
-    "name": (names, (11, "manual/b.py", "manual/b.py#gone"), "`manual/b.py#gone`"),
-}
-
-
-def pending(tmp_path, changes, citing="docs/a.md", policy=None):
-    """A repository whose CITING file holds `POLICY_CITING` and whose one
-    work item's `## Rule changes` holds CHANGES, or that has no such
-    section where CHANGES is None; `agentory/config.json` names POLICY as the
-    policy root where it is given."""
-    design = spec(changes) if changes is not None else "# a work item\n"
-    files = {
-        citing: POLICY_CITING,
-        "manual/b.md": "## New name\n",
-        "manual/b.py": "kept = 1\n",
-        "agentory/threads/1-x/frame/design.md": design,
-    }
-    if policy:
-        files["agentory/config.json"] = config_json(("Policy root", policy))
-    return repo(tmp_path, files)
-
-
-EXCUSING = {
-    "a change whose from holds it": (
-        "docs/a.md",
-        op("change", "Old section", OLD, NEW),
-        None,
-        "section",
-    ),
-    "a change whose from wraps it": (
-        "docs/a.md",
-        op("change", "Old section", WRAPPED, NEW),
-        None,
-        "section",
-    ),
-    "a removal of its section": (
-        "docs/a.md",
-        op("remove", "Old section"),
-        None,
-        "section",
-    ),
-    "a policy root the config names": (
-        "policy/a.md",
-        op("change", "Old section", OLD, NEW, file="policy/a.md"),
-        "policy",
-        "section",
-    ),
-    "a change whose from holds a name": (
-        "docs/a.md",
-        op("change", "Old section", NAME_OLD, NAME_NEW),
-        None,
-        "name",
-    ),
-    "a change that renames the name to a longer one": (
-        "docs/a.md",
-        op("change", "Old section", NAME_OLD, "See `manual/b.py#gone_all`."),
-        None,
-        "name",
-    ),
-    "a change that moves the name's file under a longer path": (
-        "docs/a.md",
-        op("change", "Old section", NAME_OLD, "See `moved/manual/b.py#gone`."),
-        None,
-        "name",
-    ),
-}
-
-
-@pytest.mark.parametrize(
-    ("citing", "changes", "policy", "shape"), EXCUSING.values(), ids=EXCUSING
-)
-def test_a_pending_correction_excuses_a_policy_citation_and_warns(
-    tmp_path, citing, changes, policy, shape
-):
-    """S9: a citation in a file of the policy root that a pending rule
-    change corrects passes until the settle, and is reported once."""
-    reader, (line, target, cited), message = SHAPES[shape]
-    root = pending(tmp_path, changes, citing, policy)
-    with pytest.warns(UserWarning) as caught:
-        found = assert_resolved(root, reader)
-    assert found.excused == [(citing, line, target, cited, "agentory/threads/1-x/")]
-    assert [str(w.message) for w in caught] == [
-        f"{citing}:{line} cites {message}, which a pending rule change "
-        "in agentory/threads/1-x/ corrects; it stands until the settle writes that "
-        "correction"
-    ]
-
-
-REFUSING = {
-    "no section": ("docs/a.md", None, "section"),
-    "no item": ("docs/a.md", "- nothing\n  why: no rule changes", "section"),
-    "an item naming another file": (
-        "docs/a.md",
-        op("change", "Old section", OLD, NEW, file="docs/other.md"),
-        "section",
-    ),
-    "a change whose from lacks it": (
-        "docs/a.md",
-        op("change", "Intro", "Text.", "Other text."),
-        "section",
-    ),
-    "a to that keeps the citation": (
-        "docs/a.md",
-        op("change", "Old section", OLD, WRAPPED + " Still."),
-        "section",
-    ),
-    "a removal of another section": ("docs/a.md", op("remove", "Intro"), "section"),
-    "a removal of a section the file lacks": (
-        "docs/a.md",
-        op("remove", "No such section"),
-        "section",
-    ),
-    "an addition to its section": (
-        "docs/a.md",
-        op("add", "Old section", new="A sentence added."),
-        "section",
-    ),
-    "a section parse refuses": (
-        "docs/a.md",
-        op("change", "Old section", OLD),
-        "section",
-    ),
-    "a file outside the policy root": (
-        "manual/a.md",
-        op("change", "Old section", OLD, NEW, file="manual/a.md"),
-        "section",
-    ),
-    "a to that keeps the name": (
-        "docs/a.md",
-        op("change", "Old section", NAME_OLD, NAME_OLD + " Still."),
-        "name",
-    ),
-    "a from that holds a longer name": (
-        "docs/a.md",
-        op("change", "Old section", "See `manual/b.py#gone_more`.", NAME_NEW),
-        "name",
-    ),
-    "a from that holds the name under a longer path": (
-        "docs/a.md",
-        op("change", "Old section", "See `moved/manual/b.py#gone`.", NAME_NEW),
-        "name",
-    ),
-}
-
-
-@pytest.mark.parametrize(
-    ("citing", "changes", "shape"), REFUSING.values(), ids=REFUSING
-)
-def test_a_citation_no_pending_correction_excuses_fails(
-    tmp_path, citing, changes, shape
-):
-    """S9: without an item that corrects that file's citation, or with a
-    section `rule_changes.parse` refuses, the citation fails and nothing
-    is reported as excused."""
-    reader, _, message = SHAPES[shape]
-    root = pending(tmp_path, changes, citing)
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        with pytest.raises(AssertionError, match=re.escape(f"cites {message}")):
-            assert_resolved(root, reader)
-    assert caught == []
 
 
 # --- contract rule citations (#957) ------------------------------------------

@@ -24,7 +24,7 @@ its own rule's rewording, so a rule reworded to the same meaning stays
 green. A sentence deleted from inside a rule that keeps its heading is left
 to review.
 
-Four facts are pinned, because a reader depends on their characters: rule
+The facts below are pinned, because a reader depends on their characters: rule
 1's two command forms, which an agent copies into a shell, rule 21's
 command forms, two that Claude Code's parser reads and one it cannot, which
 an agent copies into a shell, and rule 22's command forms that run
@@ -35,9 +35,12 @@ directories, the check of what a directory names, and the two installs that
 name the copy's interpreter, with the spellings it never types (#1868,
 #1883), and rule 23's tool that opens a file outside the three
 directories and the redirect that keeps a long output in the scratch
-directory (#1982). Each of rule 22's forms stands whole on one line of its body, since
-an agent copies a line into a shell and a form wrapped across two lines runs
-as two commands. Each is scoped to its section's BODY, not the
+directory (#1982), and rule 24's forms that print a search's paths or counts
+before its lines and a file's section from its heading, with the listing of
+the headings that `Read` takes its offset and limit from (#2081). Each of the
+forms of rules 22 and 24 stands whole on one line of its body, since an agent
+copies a line into a shell and a form wrapped across two lines runs as two
+commands. Each is scoped to its section's BODY, not the
 file and not the heading: a fact that moves to another section breaks the
 number a round record cited, and a heading that outlives its rule is a
 section that says nothing. Rule 11 spelt the places the `agentory/` root
@@ -118,6 +121,19 @@ FACTS = {
         "the tool that opens a file outside the worktree, the clone and the "
         "scratch directory, and the redirect that keeps a long output there",
         ("the `Read` tool", '`cmd >"<scratch>/out.txt" 2>&1; echo $?`'),
+    ),
+    24: (
+        "the command forms an agent copies into a shell to print a search's "
+        "paths or counts before its lines, and to open a file at a section, "
+        "and the listing of a file's headings that `Read` takes its offset "
+        "and limit from",
+        (
+            "`git grep -l '<words>'`",
+            "`git grep -c '<words>'`",
+            "`sed -n '/^## <heading words>/,/^## /p' <file>`",
+            r"`sed -n '/^### <heading words>/,/^#\{2,3\} /p' <file>`",
+            "`git grep -n -E '^#{2,6} ' <file>`",
+        ),
     ),
 }
 
@@ -273,8 +289,9 @@ def off_one_line(text, number):
     return [s for s in FACTS[number][1] if not any(s in line for line in lines)]
 
 
-def test_each_form_of_rule_22_stands_whole_on_one_line():
-    assert off_one_line(read(CONTRACT), 22) == []
+@pytest.mark.parametrize("number", [22, 24])
+def test_each_form_of_a_command_rule_stands_whole_on_one_line(number):
+    assert off_one_line(read(CONTRACT), number) == []
 
 
 def test_a_form_wrapped_across_two_lines_is_caught():

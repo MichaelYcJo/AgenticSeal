@@ -1,7 +1,7 @@
 """Which parts of a work item's frame files a commit changed, read from git.
 
 `agentic path` draws a step `frame changed` for each commit after the first
-that changed a work item's `frame/design.md`
+that changed a work item's `frame/design.md` or `frame/grounding.md`
 (`skills/code-review/scripts/run_path.py`), and the step says what the
 commit changed in the frame in place of its subject, which tells a person
 nothing of it (#1852). Nothing in a record says what a fold changed, and
@@ -52,7 +52,7 @@ import lines as markdown
 import optin
 
 # The frame files a change names, in the order it names them.
-FILES = (optin.DESIGN, optin.PLAN, optin.QUESTIONS)
+FILES = (optin.DESIGN, optin.GROUNDING, optin.PLAN, optin.QUESTIONS)
 # What opens a level-2 heading's line.
 HEADING = "## "
 # One hunk's header as `git diff-tree -U0` writes it: where the lines start

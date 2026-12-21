@@ -29,9 +29,9 @@ person's.
 **The settling session writes one proposal row per document**, after
 reading the document whole with the code it bears on:
 
-- **The place** is named as an operation of `skills/settle/rule-changes.md`
-  *Rule changes* names one: a `file` picked from the index
-  (`skills/settle/rule-changes.md` *The index*) and a `section`. It names an
+- **The place** is named as a row of `## Rule changes` names its document
+  (`skills/settle/rule-changes.md` *Rule changes*): a document picked from the
+  index (`skills/settle/rule-changes.md` *The index*) and a heading. It names an
   existing heading, or a new section or a new document marked as new. A
   document bearing on several sections names each in its one row. The
   document's own headings decide nothing.
@@ -49,10 +49,9 @@ reading the document whole with the code it bears on:
   the document's last change is a commit that settle's merge commit reaches
   (`git merge-base --is-ancestor <last change> <merge commit>` exits 0). The
   session finds the last settle's pull request from the latest settle's
-  commit among those that changed the policy root, since a work item whose
-  subject is the policy root changes it too (`skills/implement/SKILL.md`
-  *Document layout*). Every other document is
-  new, a document no
+  commit among those that changed the policy root, since a work item's build
+  changes it too (`skills/implement/SKILL.md` *Document layout*). Every other
+  document is new, a document no
   commit adds among them.
 
 **The second question puts the numbered table to the person once**, before
@@ -67,7 +66,7 @@ the numbers of the rows whose mark the person flips, and every answer
 continues. A listing that holds no document asks nothing.
 
 **Only a row the person's answer leaves marked `promote` is written, and it
-is written as a released design's operation is.** It joins the group of the
+is written as a released design's section is.** It joins the group of the
 place it names, and the group is ordered by commits, the listing's beside
 the designs', a document deciding as of its last change. The session writes
 the section as the group's latest decision checked against the code, in its

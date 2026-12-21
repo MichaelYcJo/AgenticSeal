@@ -211,7 +211,6 @@ COVERED = [
     "skills/settle/SKILL.md",
     # Cut from it in #1312, wrapped as it was.
     "skills/settle/rule-changes.md",
-    "skills/settle/draft.md",
     "skills/settle/local-mode.md",
     "skills/settle/named-directories.md",
     # The same, and the tracker's own authority: it was written wrapped, so it

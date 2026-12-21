@@ -176,7 +176,7 @@ def declared(pairs):
     stop."""
     if pairs is None:
         return None, None, []
-    values = [value for name, value in pairs if name == KEY]
+    values = config.member_values(pairs, KEY)
     if not values:
         return None, None, []
     if len(values) > 1:

@@ -13,7 +13,7 @@ nothing broad, and its order of work is `agents/inspector.md`'s. Where
 spawned beside the orchestrator's broad run, and before its verdict it waits for that
 run to end and reads the record the run writes to `trail/gate.md`. Where that run ends
 with no run recorded at the audited commit, the inspector writes no verdict: the gate's
-exit code has told the orchestrator, which answers the failure and spawns the inspector
+exit code has told the orchestrator, which answers the failure and starts the inspector
 again beside the next run. Where the key names a check, no run stands beside it and it
 reads no gate record, since the check the key names runs on the pull request's head
 after the verdict.
@@ -58,7 +58,7 @@ check: tests/skills/test_pr_body.py tests/behaviour/test_the_inspector_inspects.
 
 **Its verdict is `inspection.md`, from `templates/records/sdd-inspection.md`**:
 the claims re-run, the change read against the issue and the notes,
-in tables for people,
+in tables the orchestrator and an inspector that runs again read,
 and one `aicd` block per run of the inspector, appended below the blocks of
 earlier runs and never edited after its run. A verdict block holds
 `target: <sha> against <base>`, each one word, the `original:` line where
@@ -147,7 +147,7 @@ item took and lists what each step did, because `agentic pr-body` composes
 both from the reading `agentic path` prints, and each step carries the
 number `agentic path` gives it.** The steps are the routing, the frame,
 each question of `frame/questions.md` with its answer, each commit after
-the first that changed `frame/design.md`, each judgment of the run, each
+the first that changed `frame/design.md` or `frame/grounding.md`, each judgment of the run, each
 phase, each round with the decision whether it found anything, and each
 fix, with one edge back for each `regression:`, `reopens:` and `recurs:`
 line. The flowchart draws the steps in lanes, one for each kind of party
@@ -242,7 +242,7 @@ the verdict names, since a block that records a run that passed holds nothing
 for the inspector to read. A block that names a file the run failed in does:
 the inspector's reading of that file (`skills/verify/failing-on-base.md`) is
 part of what it clears. No script holds this rule. The orchestrator reads the
-two blocks and spawns the inspector, whose step 5 reads the newest block. A
+two blocks and starts the inspector, whose step 5 reads the newest block. A
 later block whose lines name no file beyond those of the block the inspector
 read owes no inspector.
 check: tests/text/test_a_run_that_failed_only_at_the_base_is_read.py

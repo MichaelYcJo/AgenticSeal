@@ -7,11 +7,10 @@ disable-model-invocation: true
 # /agentic:config, what this repository decided and how to decide otherwise
 
 `agentory/config.json` holds what a repository says about itself, one JSON
-object with one key per item. The table below says what each absent key
-means. A person runs this command to see every key and to change one; the
-session running it follows the procedure below. First setup asks its
-questions once and never again, and this command is how a person answers
-them again later.
+object with one key per item. A person runs this command to see every key
+and to change one; the session running it follows the procedure below. First
+setup asks its questions once and never again, and this command is how a
+person answers them again later.
 
 ## Where the file is
 
@@ -29,39 +28,26 @@ made here without that README would read as the project's own directory.
 
 ## Procedure
 
-**1. Show every key, present or not.** Read the file, and print every key of
-the table below with its current value, including the ones the file does not
-carry, with the default and where it comes from. A key a repository never set
+**1. Show every key, present or not.** Open the plugin's
+`$CLAUDE_PLUGIN_ROOT/templates/setup/config.md` at *Each key's choices*, the
+one table of every key's choices, and read the file. Print every row of the
+table: the key, its current value in the file or that the file does not
+carry it, the values it takes, and its default. A key a repository never set
 is the most likely one somebody wants to change, and showing only what is
-present hides exactly those.
+present hides exactly those. The table is read where the command runs and
+copied nowhere, so what it prints is the installed plugin's.
 
-| Key | Default | What it governs |
-|---|---|---|
-| `Commit and pull request language` | *none, as the paragraph below the table says* | the commit subject and body, the pull request title and body, and a review report posted as a pull-request comment |
-| `Record language` | *none, as the paragraph below the table says* | the prose of the work-item records `templates/setup/config.md` *Record language* lists |
-| `Mode` | *the folder decides* | which of the two places the root should live at |
-| `Broad gate` | *none: `agentic gate` refuses without it* | the one shell command line `agentic gate` runs once the build and any review rounds have ended: the full suite, the repository-wide lint, the typecheck |
-| `Fast checks` | *not declared: a builder runs nothing over the tree at its hand-back* | the one shell command line a builder runs over the tree before a phase's closing commit and before a fix pass hands back: the checks of the broad command that read the whole tree in seconds, as `"uvx ruff check . && uvx ruff format --check ."` |
-| `Document token ceiling` | *not declared: no length is checked* | the estimated tokens past which `agentic fold` reports a document of the policy root or of one of its groups as one to split |
-| `Policy root` | `docs` | the directory of the ratified policy documents; a work item's build and the settle write them |
-| `Reference specs` | *every directory named `specs` outside the root* | the directories this repository kept its own specifications in, which the plugin reads as history and never takes |
-| `Pact` | *none: no pact is held elsewhere* | the origin remote URL of the repository holding a pact this repository signs, several separated by `;` |
-| `Pact signers` | *none: in a repository holding `agentory/pact.md`, `agentic pact` refuses the pact without it* | in the pact's repository, the origin remote URL of every other signer, separated by `;` |
-| `Pull request inspection mark` | *off: no mark* | whether `agentic pr-body` writes the plugin's inspection mark under the pull request body's `## From the records` heading once the work item is cleared at HEAD; `yes` turns it on |
-| `File length` | *not declared: no file is counted* | the line counts this repository holds its files to, as one JSON object: a `guide` the pull request's check names each grown file past, a `limit` it refuses each unlisted file past, the `paths` it counts, and the `exceptions`, each a file with the reason it stays |
-| `Small change` | *not declared: the plugin's bound and globs* | the bound of the counted clause of the test of a small change and the globs of the paths it reads as tests, as one JSON object: the `lines` the commits after the last round record stay under, and the `tests` they leave uncounted |
-| `Rerun wait` | *not declared: the wait ends at a cancelled check as it always did* | the seconds `agentic pr-wait` and `agentic pr-merge` hold a cancelled check whose job no runner took as pending, for a repository that reruns such a job; a string of digits, as `"300"` |
-| `Test runner` | `local`, as an absent key reads: the orchestrator takes the broad run and `trail/gate.md` records it | `local`, or the name of the one CI check of the pull request workflow that runs what the `Broad gate` command runs, as `gh pr checks` lists it, whose passing on the pull request's head is the broad gate's evidence; only a person writes a check's name, after confirming that the check runs that command |
-| `Release note inspection mark` | *off: no image* | whether the release's `mark` job attaches the mark image and shows it beside the results in the release note's header; `yes` turns it on. Read only by this plugin's own release workflow, so a key in any other repository changes nothing |
+A member of the file that no row names as a key is printed as a key no item
+reads, spelt as written, such as `Test Runner` for `Test runner`: the item
+reads as absent, and the row of the correct spelling says so. Where the file
+will not read, read the refusal to the person in plain words, and print each
+row's values and default with no current value.
 
-**The two language keys are required.** The ways a key is absent, and what
-an absent one does, are `templates/setup/config.md` *An absent language key
-is a refusal at the pull request body, and never at a commit*, and the
-orchestrator asks for both in the batch of the next request, before its first
-edit. Show each as absent and say what happens without it. **The `Broad gate` key
-has no default at all**: absent, `agentic gate` names the key and exits 2 with
-nothing run, because what a command nobody chose reports proves nothing.
-Show it as absent and say what happens without it.
+**The two language keys are required**, `Commit and pull request language`
+and `Record language`. Show each as required, and say what happens without
+it, as `templates/setup/config.md` *An absent language key is a refusal at
+the pull request body, and never at a commit* states; the orchestrator asks
+for both in the batch of the next request, before its first edit.
 
 **2. For the mode, show what is true as well as what is written.** That key is
 what the repository *wants*; the folder's location is what it *has*, and the

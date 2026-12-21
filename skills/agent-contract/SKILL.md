@@ -77,6 +77,18 @@ whose meaning the record states, or as a path from the repository's root.
 `agentic pr-body` refuses a record of the work item that names this
 machine's home directory or the path of a worktree of the repository, and
 it reads no other path, so the rule covers what the refusal does not. A
+record under `agentory/threads/` holds what a later step acts on, and a
+word, a label, a citation or a form that no later step acts on is not
+written: `docs/layout/the-record-layout.md` *Each file is read in a context
+other than its writer's* lists each record's readers and the part each
+acts on. Outside a line or a cell that a script reads, which keeps its
+grammar, a record writes a path whole at its first mention and names the
+file plainly after, labels a claim `unverified` with who answers it,
+labels a claim `executed` with its command where a later step re-runs or
+samples the claim, and writes no label for what was read; a report's
+labels are rule 4's. `pr.md`, each `pr.<lang>.md`, `changelog.md` and
+`user-flow.md` are where what the records decided is put into the pull
+request body and the release note, and keep the form a person reads. A
 commit you make on the work item's branch is a new
 commit and rewrites none of the branch, as `skills/implement/SKILL.md` *A
 work item's branch is never rewritten, and a correction is a new commit*
@@ -393,3 +405,34 @@ no working directory, so a read of that file is such a read.
 - **No tool opens a file the harness saved a result to**, the path a result
   names beside its preview. Make the call again with its output in your
   scratch directory, or narrowed so it fits inline.
+
+## 24 Print a search's paths before its lines, open a file at its section
+
+A command's output stays in your context and is paid for on every later turn, and
+it was most of what each role read through its tools. A search over more than one
+file and a file opened at a section take the forms below, each of which names what
+the step reads from it, and you read the whole of what a form prints.
+
+- **A search over more than one file prints its paths first**: `git grep -l '<words>'`,
+  or `git grep -c '<words>'` where the count in each file is what the step reads.
+  A later call prints the matching lines of only the files the step reads next.
+- **A file is opened at the section its step names**, from that heading's line to the
+  next heading of the same or a higher level, found by the heading's words and never
+  by a line range guessed past it. The shell form for a heading of two `#` is
+  `sed -n '/^## <heading words>/,/^## /p' <file>`, and for a heading of three
+  `sed -n '/^### <heading words>/,/^#\{2,3\} /p' <file>`, which a `#` comment
+  inside a fenced block does not end. `Read` takes the section by `offset` and `limit`
+  from the listing `git grep -n -E '^#{2,6} ' <file>`, which leaves out a `#`
+  comment of a fenced block as the shell forms do. A search's context lines
+  (`-A`, `-B`, `-C`) are the search's own output and not a section read. A step
+  that names a file and no section, or a heading that is not found, reads the
+  file whole.
+- **A command whose whole output the step acts on stays whole.** A search whose every
+  matching line the step judges, such as the list of a fact's statements that rules 12
+  and 19 ask for, the absence search of a keep file and a finding's `evidence:`
+  command; a diff a round or an inspection reviews; a probe's figures; and a check's
+  report whose every line is a verdict, such as `agentic mutate`'s line for each
+  mutant, are examples of it, not a list.
+
+A short form's output that still passes what the harness shows inline goes to the
+scratch file rule 23 names.

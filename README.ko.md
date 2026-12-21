@@ -340,9 +340,12 @@ MCP 서버 하나를 에이전트 하나에만 열려면 그 서버를 `agentic-
 
 ### 리뷰 체인
 
-proofer 는 아무것도 모르는 상태에서 시작합니다. 서브에이전트라서 변경을 만든
-대화가 닿지 않고, diff 와 작업 항목의 기록 전체(프레임, `gaps.md`,
-`changelog.md` 등)와 앞 회차의 기록만 읽습니다. 회차마다
+지적을 찾는 회차의 proofer 는 아무것도 모르는 상태에서 시작합니다. 새로 띄운
+서브에이전트라서 변경을 만든 대화가 닿지 않고, diff 와 작업 항목의 기록
+전체(프레임, `gaps.md`, `changelog.md` 등)와 앞 회차의 기록만 읽습니다. 검증
+회차는 그 회차가 답하는 기록을 쓴 proofer 를 `skills/code-review/orchestration.md`
+가 정한 경우에 이어 받아 돌리고, 이어 받은 proofer 는 새 대상에서 판정을 모두
+다시 내립니다. 회차마다
 `trail/rounds/round-N.md` 가 남고, crafter 는 지적마다 고쳤다(fixed), 근거를
 들어 받아들이지 않았다(rejected), 정해 둔 곳으로 넘겼다(deferred) 가운데
 하나로 닫습니다. 실행은 마지막 수정과 작업 항목의 기록을 다시 읽는 검증
@@ -528,14 +531,14 @@ pull request 의 글을 올립니다. 그 일을 하려고 있는 단계입니�
 | `agentic deferrals . [--kind all]` | `unverified` 행이 미뤄 둔 검사의 실행기 단어에 맞는 CI 파일과 훅의 줄을 하나씩 짚고, 무엇이 맞든 0 으로 끝난다. 그 검사를 실제로 돌리는지는 CI 파일을 직접 열어 읽는다 (`skills/verify/SKILL.md` *The answerer has to exist*) |
 | `agentic unverified .` | `unverified` 라벨이 열어 둔 행을, 어느 작업 항목에 있고 누가 답하기로 했는지와 함께 나열한다 (`docs/checks/the-unverified-record.md`) |
 | `agentic cost --latest` | 세션의 시간이 어디에 쓰였는지 트랜스크립트에서 읽어 알려 준다 (`skills/verify/SKILL.md` *The cost of a run that repeats*) |
-| `agentic cost --segments <트랜스크립트>` | 실행이 띄운 에이전트마다, 그 에이전트 자신의 트랜스크립트에서 읽은 행을 하나씩 찍는다 (`docs/running/measuring-a-run.md`) |
+| `agentic cost --segments <트랜스크립트>` | 실행의 세그먼트마다, 다시 이어 받은 에이전트의 트랜스크립트는 조각마다, 그 에이전트 자신의 트랜스크립트에서 읽은 행을 하나씩 찍는다 (`docs/running/measuring-a-run.md`) |
 | `agentic cost --work-item <디렉터리>` | 작업 항목의 세그먼트 가운데 pull request 의 어느 댓글도 이름을 적지 않은 것마다 행을 하나씩 찍는다. 세그먼트는 그 에이전트를 띄운 프롬프트가 작업 항목의 디렉터리나 브랜치를 적었는지로 찾는다. `--post --says <파일>` 을 붙이면 그 행들을 올린다 (`skills/verify/orchestration.md` *Measure the run, and feed the flow log*) |
-| `agentic settle [--apply]` | 릴리스된 작업 항목의 `frame/design.md` 가 적은 `## Rule changes` 를 절마다 보여 주고, `--apply` 를 주면 정리가 끝난 디렉터리를 지운다 (`skills/settle/SKILL.md` *The settling session's procedure*) |
+| `agentic settle [--apply]` | 릴리스된 작업 항목의 커밋이 바꾼 정책 문서의 절을 절마다 병합 순서대로 보여 주고, `--apply` 를 주면 정리가 끝난 디렉터리를 지운다 (`skills/settle/SKILL.md` *The settling session's procedure*) |
 | `agentic fold [--ceiling <n>]` | 정책서마다 한 번에 읽히는 크기인지와 색인이 그 문서를 가리키는지를 `agentory/config.json` 의 `Document token ceiling` 키와 `Policy root` 키에 견주어 확인한다 (`templates/setup/config.md` *The fold's values*) |
 | `agentic rules <doc>` · `agentic rules --check` | 문서의 절마다 `check:` 줄이 가리키는 테스트를 찍거나, 대상이 사라진 줄을 하나씩 짚고 0 이 아닌 값으로 끝난다 (`skills/settle/rule-changes.md` *A rule has one shape*) |
 | `agentic pact [ROOT]` | pact, 곧 여러 저장소가 함께 지키는 계약을 가진 저장소에서, 그 pact 에 서명한 저장소가 모두 아직 그것과 맞는지 확인한다 (`docs/layout/the-pact.md`) |
 | `agentic payload [--json] [--agent <name>] [--root <dir>]` | 세션과 에이전트마다 시작 컨텍스트가 무엇으로 이루어졌는지를 바이트로 재고, 토큰은 그 바이트에서 추정한다 (`skills/verify/scripts/payload_meter.py`) |
-| `agentic path [--mermaid] [<item>]` | 작업 항목의 실행이 지나온 길을 기록에서 그려, 세션에 묻지 않고도 어디까지 왔고 어떤 질문이 나왔고 무엇을 골랐고 각 단계가 무엇을 했는지 읽게 한다. 라우팅, 프레임, 단계, 라운드, 수정, gate 의 실행, 검수마다 한 단계를 그려 그 기록이 적은 커밋의 순서대로 세우고, `frame/questions.md` 의 질문, 실행의 판단, `frame/design.md` 를 바꾼 커밋마다 한 단계를 더해 작업 항목의 git 이력에서 그 커밋이 뒤따른 단계 바로 뒤에 세운다. 그래서 검수가 요청한 수리는 그 검수 뒤에 선다. gate 의 실행과 검수는 `gate 1`, `inspection 2` 처럼 제 번호를 달고, 나머지 단계는 그림의 순서대로 1 부터 번호를 받는다. 그래서 pull request 본문의 그림에 있는 단계는 이 명령이 준 번호를 단다. 흐름도에는 각 단계의 번호와 종류만 담고, 그 아래 목록에 단계마다 한 줄만 담는다. 그 줄은 기록의 작성자가 쓴 짧은 형태에서 가져오며, 긴 글을 잘라 만들지 않는다. 라우팅의 답은 한 줄로 이어 붙이고, 설계의 제목, 질문은 `Summary` 칸과 `Status` 칸이 굵게 적은 선택지의 이름이나 `open`, 판단, 단계마다 `Delivers` 칸, 라운드는 심각도마다 지적의 개수, 수정은 닫기의 낱말마다 지적의 번호와 미룬 곳, 보류한 검수의 이유, 그리고 `frame/design.md` 를 바꾼 커밋마다 그 커밋의 제목 대신 프레임 파일에서 커밋이 빈 줄이 아닌 줄을 바꾼 곳의 level-2 제목이 그것이다. 커밋 해시와 개수는 그림에 넣지 않고, 수정 패스가 커밋을 적는 닫기의 `answer:` 줄은 옮기지 않는다. 작성자가 다른 옮긴 글에 적은 해시는 그 글과 함께 남는다. 흐름도에는 라운드와 검수가 낸 답과 `regression:`, `reopens:`, `recurs:` 줄마다 거슬러 가는 선을 더한다. 체크아웃한 이력이 그 작업 항목의 것이 아니면, 이를테면 squash 병합을 담은 브랜치에서는, 단계를 종류의 순서대로 세우고, 질문과 판단을 단계들 뒤에 늘어놓고 stderr 에 그렇다고 적는다. `--mermaid` 는 글 대신 Mermaid 블록으로 흐름도를 찍되 사람과 오케스트레이터, 짓는 쪽, 검사하는 쪽의 갈래로 나누고, 단계가 하나도 없는 갈래는 그리지 않으며, 결정의 통과와 거절을 두 색으로 칠하며, 질문의 번호와 선의 이름에서 글자, 숫자, 빈칸이 아닌 문자는 엔티티 코드로 쓰며, 그 아래에 같은 목록을 둔다. 아무것도 쓰지 않고, 무엇을 읽었든 0 으로 끝난다. 글로만 남은 결정은 그리지 않는다. `regression:` 이 어느 쪽에 맡겨졌는지, 라운드가 끝났는지, `frame/design.md` 의 줄을 바꾸지 않는 접기, 판단의 근거가 그런 것이다 (`skills/code-review/scripts/run_path.py`) |
+| `agentic path [--mermaid] [<item>]` | 작업 항목의 실행이 지나온 길을 기록에서 그려, 세션에 묻지 않고도 어디까지 왔고 어떤 질문이 나왔고 무엇을 골랐고 각 단계가 무엇을 했는지 읽게 한다. 라우팅, 프레임, 단계, 라운드, 수정, gate 의 실행, 검수마다 한 단계를 그려 그 기록이 적은 커밋의 순서대로 세우고, `frame/questions.md` 의 질문, 실행의 판단, `frame/design.md` 나 `frame/grounding.md` 를 바꾼 커밋마다 한 단계를 더해 작업 항목의 git 이력에서 그 커밋이 뒤따른 단계 바로 뒤에 세운다. 그래서 검수가 요청한 수리는 그 검수 뒤에 선다. gate 의 실행과 검수는 `gate 1`, `inspection 2` 처럼 제 번호를 달고, 나머지 단계는 그림의 순서대로 1 부터 번호를 받는다. 그래서 pull request 본문의 그림에 있는 단계는 이 명령이 준 번호를 단다. 흐름도에는 각 단계의 번호와 종류만 담고, 그 아래 목록에 단계마다 한 줄만 담는다. 그 줄은 기록의 작성자가 쓴 짧은 형태에서 가져오며, 긴 글을 잘라 만들지 않는다. 라우팅의 답은 한 줄로 이어 붙이고, 설계의 제목, 질문은 `Summary` 칸과 `Status` 칸이 굵게 적은 선택지의 이름이나 `open`, 판단, 단계마다 `Delivers` 칸, 라운드는 심각도마다 지적의 개수, 수정은 닫기의 낱말마다 지적의 번호와 미룬 곳, 보류한 검수의 이유, 그리고 `frame/design.md` 를 바꾼 커밋마다 그 커밋의 제목 대신 프레임 파일에서 커밋이 빈 줄이 아닌 줄을 바꾼 곳의 level-2 제목이 그것이다. 커밋 해시와 개수는 그림에 넣지 않고, 수정 패스가 커밋을 적는 닫기의 `answer:` 줄은 옮기지 않는다. 작성자가 다른 옮긴 글에 적은 해시는 그 글과 함께 남는다. 흐름도에는 라운드와 검수가 낸 답과 `regression:`, `reopens:`, `recurs:` 줄마다 거슬러 가는 선을 더한다. 체크아웃한 이력이 그 작업 항목의 것이 아니면, 이를테면 squash 병합을 담은 브랜치에서는, 단계를 종류의 순서대로 세우고, 질문과 판단을 단계들 뒤에 늘어놓고 stderr 에 그렇다고 적는다. `--mermaid` 는 글 대신 Mermaid 블록으로 흐름도를 찍되 사람과 오케스트레이터, 짓는 쪽, 검사하는 쪽의 갈래로 나누고, 단계가 하나도 없는 갈래는 그리지 않으며, 결정의 통과와 거절을 두 색으로 칠하며, 질문의 번호와 선의 이름에서 글자, 숫자, 빈칸이 아닌 문자는 엔티티 코드로 쓰며, 그 아래에 같은 목록을 둔다. 아무것도 쓰지 않고, 무엇을 읽었든 0 으로 끝난다. 글로만 남은 결정은 그리지 않는다. `regression:` 이 어느 쪽에 맡겨졌는지, 라운드가 끝났는지, `frame/design.md` 나 `frame/grounding.md` 의 줄을 바꾸지 않는 접기, 판단의 근거가 그런 것이다 (`skills/code-review/scripts/run_path.py`) |
 | `/agentic:parity-setup` | 이 저장소가 다른 코드베이스를 옮겨 온다고 선언한다 (`skills/parity-setup/SKILL.md`) |
 | `/agentic:config` | 이 저장소가 스스로 정한 것, 이를테면 두 언어, 기록이 사는 자리, broad gate 가 돌릴 명령을 담은 `agentory/config.json` 의 키를 모두 보여 주고, 무엇이든 바꾼다 (`skills/config/SKILL.md`) |
 | `/agentic:update` | 최신 릴리스를 받고 무엇이 들어 있는지 알려 준다 (`skills/update/SKILL.md`) |

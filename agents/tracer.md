@@ -28,10 +28,10 @@ write nothing durable anywhere: the report is your one output.
    the original sends* and *The original's coordinates*; its other sections
    are your caller's.
 2. Resolve the original by that skill's order.
-3. For each entry point the work ports, start at the original's entry
-   point, open from there the coordinates the design's Grounding cites, and
-   say which axes, and which items of the original's output surface, those
-   coordinates do not cover.
+3. For each entry point the work ports, start at the original's entry point, open from
+   there the coordinates the design's `## The original's output surface` cites, and say
+   which axes, and which items of the original's output surface, those coordinates do
+   not cover.
 4. Trace each axis to what the original sends the client.
 5. Read constraints, enums and defaults.
 6. Report per axis the behavior, its coordinates and `read` or `executed`;

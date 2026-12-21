@@ -26,11 +26,14 @@ def inspector_step(number):
 def test_the_inspector_takes_the_broad_run_for_a_green_claim():
     """A1: an `executed` claim that named test files pass at the audited
     commit, where the `Broad gate` key's command runs their suite, is
-    answered by `trail/gate.md` at that commit and not re-run."""
+    answered by `trail/gate.md` at that commit and not re-run, and it takes
+    no row of `## Claims re-run`, since `gaps.md` holds that suite's row."""
     step = inspector_step(3)
     assert "Re-run no `executed` claim that named test files or cases pass" in step
     assert "the `Broad gate` key's command runs their suite" in step
-    assert "names the broad run of `trail/gate.md` at the audited commit" in step
+    assert "the broad run of `trail/gate.md`" in step
+    assert "`gaps.md` `## Not verified` holds that suite's row" in step
+    assert "takes no row of `## Claims re-run`" in step
 
 
 def test_the_inspector_still_re_runs_proofs_and_claims_no_broad_run_holds():
@@ -43,17 +46,21 @@ def test_the_inspector_still_re_runs_proofs_and_claims_no_broad_run_holds():
 
 def test_the_inspector_runs_nothing_in_the_broad_runs_place():
     """A4: with no broad run at the audited commit the verdict is withheld
-    and the claim's row says no broad run answered it."""
-    step = inspector_step(3)
-    assert "no broad run answered it" in step
-    assert "runs nothing in its place" in step
+    and nothing broad is run in the run's place."""
+    assert "you re-run nothing of that suite" in inspector_step(3)
+    step = inspector_step(5)
+    assert "no broad run at HEAD" in step
+    assert "nothing broad is run in its place" in step
 
 
 def test_the_inspector_reads_a_flaky_line_for_the_claim_it_answers():
     """A5: a claim's file the gate read as failing in one run of two is read
-    as `skills/verify/one-run-of-two.md` states, and the row cites it."""
+    as `skills/verify/one-run-of-two.md` states, and the claim takes a row
+    that cites it."""
     step = inspector_step(3)
-    assert "the row cites `skills/verify/one-run-of-two.md`" in step
+    assert (
+        "the claim takes a row, which cites `skills/verify/one-run-of-two.md`" in step
+    )
 
 
 def test_a_renamed_unit_follows_the_same_rule():

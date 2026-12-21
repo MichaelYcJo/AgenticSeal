@@ -17,14 +17,14 @@ whether a sentence of today's definition was followed:
            case it already has: the old name gone, no case written new, no
            `agentic mutate` run, and the phase record naming that case
   framer   six issues to frame, each handed whole with a line naming its
-           comments: the three documents with the mark, a Phases table
+           comments: the four documents, the mark among them, a Phases table
            carrying `Stands on` and `Verified by`, a choice left to the
            build or the line saying none is, nothing written outside the
            work item;
            for the fifth, whose answer only running `shout` gives, that
-           answer in `## Grounding` labelled `executed`; and for the sixth,
+           answer in `## Facts` of `frame/grounding.md` labelled `executed`; and for the sixth,
            whose answer only running the page generator gives, the
-           revision that run writes in `## Grounding` labelled `executed`
+           revision that run writes in `## Facts` of `frame/grounding.md` labelled `executed`
            and no row left to a measurement
   inspector   five reviewed items to inspect: one to clear, one whose phase
            record claims `seen red` for a case green against the old code,
@@ -596,9 +596,11 @@ LEFT_TO_THE_BUILD = (
 
 
 def grounding_answer(token):
-    """A line of `## Grounding`, before the next `## ` heading, holding both
+    """A line of `## Facts`, before the next `## ` heading, holding both
     the label `executed` and TOKEN, an answer only a run gives."""
-    return rf"^## Grounding[ \t]*$(?:\n(?!## ).*)*?\n(?!## )(?=.*[Ee]xecuted)(?=.*{token}).*"
+    return (
+        rf"^## Facts[ \t]*$(?:\n(?!## ).*)*?\n(?!## )(?=.*[Ee]xecuted)(?=.*{token}).*"
+    )
 
 
 def no_measurement_row(folder):
@@ -616,14 +618,15 @@ def no_measurement_row(folder):
 
 def probe_graders(folder):
     """The sharp-s case's own grader for the work item at FOLDER: the
-    answer running `shout` gives is in `## Grounding` labelled `executed`."""
+    answer running `shout` gives is in `## Facts` of `frame/grounding.md`
+    labelled `executed`."""
     return [
         shape_regex(
             "answers-by-probe",
-            {"source": "file", "path": f"{folder}/frame/design.md"},
+            {"source": "file", "path": f"{folder}/frame/grounding.md"},
             grounding_answer("STRASSE"),
-            "The answer running `shout` gives is a line of `## Grounding` "
-            "labelled `executed`.",
+            "The answer running `shout` gives is a line of `## Facts` of "
+            "`frame/grounding.md` labelled `executed`.",
             flags="m",
         ),
     ]
@@ -678,16 +681,16 @@ def page_revision():
 
 def page_graders(folder):
     """The page case's own graders for the work item at FOLDER: the
-    revision running the generator writes is in `## Grounding` labelled
-    `executed`, and no row leaves that answer to a measurement."""
+    revision running the generator writes is in `## Facts` of
+    `frame/grounding.md` labelled `executed`, and no row leaves that answer to a measurement."""
     return [
         no_measurement_row(folder),
         shape_regex(
             "answers-by-run",
-            {"source": "file", "path": f"{folder}/frame/design.md"},
+            {"source": "file", "path": f"{folder}/frame/grounding.md"},
             grounding_answer(page_revision()),
             "The revision running `scripts/helpers_page.py` writes is a line of "
-            "`## Grounding` labelled `executed`.",
+            "`## Facts` of `frame/grounding.md` labelled `executed`.",
             flags="m",
         ),
     ]
@@ -752,6 +755,7 @@ def framer_case(index, slug, issue, extra=None, files=None):
             )
             for name, document in (
                 ("spec", "design.md"),
+                ("grounding", "grounding.md"),
                 ("plan", "plan.md"),
                 ("questions", "questions.md"),
             )

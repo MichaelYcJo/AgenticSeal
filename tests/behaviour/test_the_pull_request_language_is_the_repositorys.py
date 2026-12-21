@@ -917,11 +917,11 @@ def test_an_untracked_file_under_templates_is_not_a_template(repo):
 def test_the_template_names_the_rows_an_absent_one_is_refused_for():
     """The template says what absence means, and which keys have no default.
     #1453 made the two language keys required, so every repository carries
-    the file with those keys, and the template names them among the four
+    the file with those keys, and the template names them among the five
     exceptions. How it says so is the proofer's to read."""
     text = flat(*TEMPLATE)
-    # The two keys besides the language keys whose absence is refused, which
-    # a person writing the file fills in.
+    # Two of the keys besides the language keys whose absence is refused,
+    # which a person writing the file fills in.
     assert "`Mode` and `Broad gate`" in text, (
         "the template does not name the keys an absent one is refused for"
     )
@@ -968,19 +968,17 @@ def _literal_strings():
 
     The settle reads a plan's *Judgments of the run* under its exact heading
     and header, the release note lifts a fragment's process section under
-    the first line of `templates/records/process.md`, and a design's `to`
-    holds `check:` lines that `skills/settle/scripts/rules.py` reads (#1319).
+    the first line of `templates/records/process.md`, and a rule document holds
+    `check:` lines that `skills/settle/scripts/rules.py` reads (#1319).
     """
     unverified = _checker("gaps", "lib", "gaps.py")
     answerer = _checker("answerer", "lib", "answerer.py")
     closed_row = _checker("closed_row", "lib", "closed_row.py")
-    rules = _checker("rule_changes", "skills", "settle", "scripts", "rule_changes.py")
     body = _checker("pr_body", "skills", "code-review", "scripts", "pr_body.py")
     settle = _checker("settle", "skills", "settle", "scripts", "settle.py")
     checks = _checker("rules", "skills", "settle", "scripts", "rules.py")
     process = read("templates", "records", "process.md").splitlines()[0]
     chain = _chain()
-    fields = {f"{f}:" for need, may in rules.GRAMMAR.values() for f in need + may}
     found = {
         f"## {settle.JUDGMENTS}",
         *settle.JUDGMENTS_HEADER,
@@ -996,9 +994,6 @@ def _literal_strings():
         *unverified.HEADER,
         *answerer.OPENINGS,
         *closed_row.OPENINGS,
-        f"## {rules.HEADING}",
-        *rules.GRAMMAR,
-        *fields,
         chain.FIELDS.INFO,
         chain.FINDINGS_HEADING,
     }

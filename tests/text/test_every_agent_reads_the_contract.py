@@ -392,7 +392,7 @@ def test_an_issue_gh_cannot_read_reaches_the_inspector_as_a_file():
     cannot read reaches it only as a file the orchestrator writes and names
     in each spawn (#1918's `frame/design.md` H3 and A9). Each fact is read
     in the sentence that carries it. The gate section names the file and the
-    condition. The sentence that spawns the inspector after a merge of the
+    condition. The sentence that starts the inspector after a merge of the
     base names the condition and cites the gate section; the section's other
     citations of the gate section stand in no sentence that names the
     condition, so they do not stand in for it. The inspector's *Job* reads a
@@ -406,7 +406,7 @@ def test_an_issue_gh_cannot_read_reaches_the_inspector_as_a_file():
         f"{GATE} {GATE_SECTION} names no case where {CANNOT_READ}"
     )
     assert any(
-        "spawns the inspector" in s and GATE in s and CANNOT_READ in s
+        "starts the inspector" in s and GATE in s and CANNOT_READ in s
         for s in sentences_of(MERGE, MERGE_SECTION)
     ), (
         f"{MERGE} {MERGE_SECTION}: the spawn after a merge cites no {GATE} for the issue file"

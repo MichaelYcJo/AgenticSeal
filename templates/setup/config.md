@@ -11,14 +11,16 @@ The root is the first of the places the opening paragraph of the plugin's
 mode, and under the common git directory, never committed, in local mode.
 The file goes wherever that root already is, and `agentic mode` creates it.
 
-**An absent key is not an error, with four exceptions: the two language
-keys, `Mode` and `Broad gate`.** Every other item has a default, and the
-defaults are what every repository got before the key existed. Beyond those
-four keys, a repository writes a key only where its answer is not the
-default; a key that restates a default is a key nobody needs. An item is
-named by its key spelt as this file spells it, case included. A key spelt
-otherwise, such as `Policy Root`, names no item, so the item reads as
-absent.
+**An absent key is not an error, with five exceptions: the two language keys,
+`Mode` and `Broad gate`, and `Pact signers` in the pact's own repository,
+where `agentic pact` refuses the pact at exit 2 (*Pact*).** Every other item
+reads as the default its row in *Each key's choices* gives, a value or `none`
+with what the absent key then does, and the defaults are what every repository
+got before the key existed. Beyond those five, a repository writes a key only
+where its answer is not the default; a key that restates a default is a key
+nobody needs. An item is named by its key spelt as this file spells it, case
+included. A key spelt otherwise, such as `Policy Root`, names no item, so the
+item reads as absent.
 
 **`Mode` has no default.** An absent one is filled in from where the folder
 is, by `agentic mode` (*Mode* below). Nothing else reads the key, so an absent
@@ -78,6 +80,32 @@ correcting the JSON.
 An empty value declares nothing, as an absent key does. `Mode` is empty in
 this example on purpose (*Mode* below).
 
+## Each key's choices
+
+One row for each key, the values it takes, its default, and what each value
+does. A value written as a command, a list or an object is given by its shape,
+and the key's own section gives its grammar. A key a row names is the only
+spelling that item reads.
+
+| Key | Values | Default | What each value does | Section |
+|---|---|---|---|---|
+| `Commit and pull request language` | a language's English name, such as `English`, `Korean` or `Japanese` | none: a commit is written in English, and `agentic pr-body` refuses to compose a pull request body | the language of the commit subject and body, the pull request's title and body and the review report posted as a comment | *Commit and pull request language* |
+| `Record language` | a language's English name, such as `English` or `Korean` | none: `agentic pr-body` refuses to compose a pull request body | the language of the prose in the work item's records | *Record language* |
+| `Mode` | `local`, `shared` | none: `agentic mode` writes the key from where the folder is | `local` keeps the records root under the common git directory, never committed; `shared` keeps it in the tree, committed | *Mode* |
+| `Broad gate` | one shell command line | none: `agentic gate` names the key and exits 2 with nothing run | the command `agentic gate` runs from the repository root as the full suite, the repository-wide lint and the typecheck | *Broad gate* |
+| `Fast checks` | one shell command line that ends in seconds and fixes nothing | none: a builder runs nothing over the tree at its hand-back | the command a builder runs once over the tree at each hand-back | *Fast checks* |
+| `Document token ceiling` | a positive whole number of estimated tokens, written as a string | none: no length is checked | a document of the policy root or of one of its groups past it is reported as one to split | *The fold's values* |
+| `Policy root` | a repository-relative directory | `docs` | the directory of the ratified policy documents, which a build and the settle write and every reader of them reads | *The fold's values* |
+| `Reference specs` | repository-relative directories separated by commas, each with or without a trailing `/`; `none` | every directory named `specs` outside the plugin's root, at any depth | the listed directories and everything under them are reference roots, read as history and never written; `none` names no reference root | *Reference specs* |
+| `Pact` | the origin remote URL of the pact's repository, several separated by `;` | none: no pact is held elsewhere | names the repository that holds the pact this repository signs | *Pact* |
+| `Pact signers` | the origin remote URL of every other signer, separated by `;` | none: in the pact's repository `agentic pact` refuses the pact at exit 2 | lists the signers of the pact this repository holds | *Pact* |
+| `Pull request inspection mark` | `yes`, written exactly so | no mark, and nothing is said | `yes` has `agentic pr-body` write the inspection mark into a cleared work item's pull request body; any other value, such as `Yes`, `on` or `true`, writes none and is named as not read | *The inspection mark* |
+| `Release note inspection mark` | `yes`, written exactly so | no mark, and nothing is said | `yes` has this plugin's own release workflow attach the mark to the release note; any other value, such as `Yes`, `on` or `true`, attaches none and is named as not read | *The inspection mark* |
+| `File length` | a JSON object with the members `guide`, `limit`, `paths` and `exceptions` | none: no file is named or refused for its length | `guide` names each counted file a pull request grew past it, `limit` refuses each counted file past it that `exceptions` does not name, `paths` says which files are counted | *File length* |
+| `Small change` | a JSON object with the members `lines` and `tests` | `lines` 50, and `tests` `**/tests/**`, `**/test/**` and `**/__tests__/**` | `lines` is the count below which the commits after the last round record are a small change, and `tests` names the paths not counted | *Small change* |
+| `Rerun wait` | a whole number of seconds of 1 or more, written as a string | none: the wait ends at a cancelled check as it always did | the seconds `agentic pr-wait` and `agentic pr-merge` hold a check whose job no runner took | *Rerun wait* |
+| `Test runner` | `local`, or a CI check's name exactly as `gh pr checks <N> --json name` lists it; only a person writes a check's name, after confirming that the check runs the `Broad gate` command | `local` | `local` has the orchestrator take the broad run and record it; a check's name makes that check passing on the pull request's head the broad gate's evidence | *Test runner* |
+
 ## Commit and pull request language
 
 The language the **commit subject and body**, the **pull request title and
@@ -105,8 +133,8 @@ opening *An absent language key* at the head of this file.
 ## Record language
 
 The language the **prose** in the work-item records is written in:
-`frame/design.md`, `frame/plan.md`, `gaps.md`, `frame/questions.md`,
-`changelog.md`, `trail/phases/phase-N.md`, and in
+`frame/design.md`, `frame/grounding.md`, `frame/plan.md`, `gaps.md`,
+`frame/questions.md`, `changelog.md`, `trail/phases/phase-N.md`, and in
 `trail/rounds/round-N.md` each finding's heading and
 account, the value of its close block's `answer:` line, the prose after each
 confirmation block, and the cells of its tables.
@@ -116,10 +144,11 @@ not carry the other: a key that silently inherited another's value would
 declare a language nobody chose. Someone who set the commits to Korean and
 left this one alone did not ask for Korean records, so both are asked.
 
-The records have a human audience too, and its size differs by repository.
-Where the whole team reads them, English is a tax on every reader; where the
-repository is aimed outward, English is the point. That is a fact about the
-people rather than about the file, which is why it is a key and not a rule.
+The pull request body copies the records, so a person reads them there, and
+the size of that audience differs by repository. Where the whole team reads the
+body, English is a tax on every reader; where the repository is aimed outward,
+English is the point. That is a fact about the people rather than about the
+file, which is why it is a key and not a rule.
 
 **The review splits across the two keys on purpose.** The report posted to a
 pull request is prose for whoever opens it, and follows the key above.
@@ -148,11 +177,8 @@ every repository, whatever either key says:
   `why:`, and its `## Not done` heading; a `frame/plan.md`'s `## Phases`
   and `## Operational impact` headings and a `frame/design.md`'s
   `## Removes` heading, which `agentic pr-body` copies a section under, as
-  it does those two of `gaps.md`; a `frame/design.md`'s `## Rule changes` heading, the
-  items `add`, `change`, `remove` and `nothing` and the fields `file:`,
-  `section:`, `from:`, `to:` and `why:`, which
-  `skills/settle/scripts/rule_changes.py` reads, and the label `check:` of
-  a check line inside a `to`, which `skills/settle/scripts/rules.py` reads; a
+  it does those two of `gaps.md`; the label `check:` of a check line in a rule
+  document, which `skills/settle/scripts/rules.py` reads; a
   `frame/plan.md`'s `## Judgments of the run` heading with its `Date`,
   `Judgment`, `Grounds` and `Judged against` columns, which `agentic settle`
   groups the run's judgments by; and a `changelog.md`'s
@@ -609,11 +635,12 @@ reference root.
 "Reference specs": "specs/, docs/adr/"
 ```
 
-| Value | Means |
-|---|---|
-| one or more repository-relative directories, separated by commas, each with or without a trailing `/` | those directories and everything under them |
-| `none` | no reference root |
-| absent or empty, or no `agentory/` root at either place | every directory named `specs` outside the plugin's root, at any depth |
+**The value** is one or more repository-relative directories, separated by
+commas, each with or without a trailing `/`; those directories and everything
+under them are reference roots. `none` names no reference root.
+
+An absent or empty key, and no records root at either place, read the
+default of the key's row in *Each key's choices*.
 
 **What it governs.** The checks that would read a record leave a reference
 root out: `agentic unverified` prunes it from a directory walk while still
@@ -678,12 +705,6 @@ request, as any other differing line does.
 "Release note inspection mark": "yes"
 ```
 
-| Value | Means |
-|---|---|
-| `yes`, written exactly so | the surface carries the mark |
-| absent or empty | no mark, and nothing is said |
-| any other value, such as `Yes`, `on` or `true` | no mark, and the command that writes the surface names the key and its value as not read |
-
 **`Pull request inspection mark`** is read by `agentic pr-body`
 (`skills/code-review/scripts/pr_body.py#inspection_mark`). Under `yes` it writes
 one line, the plugin's icon at the default branch of the plugin's
@@ -719,11 +740,6 @@ plugin sets no value; these keys are where a repository states its own.
 "Document token ceiling": "25000",
 "Policy root": "docs"
 ```
-
-| Key | Value | Absent |
-|---|---|---|
-| `Document token ceiling` | a positive whole number of estimated tokens, written as a string. A document of the policy root or of one of its groups past it is reported as one to split | no length is checked |
-| `Policy root` | the repository-relative directory of the ratified policy documents, which a work item's build and the settle write and every reader of them reads | `docs` |
 
 **The estimate is a document's UTF-8 bytes halved, rounded up.** Measured
 English ran 2.85 bytes a token and mixed Korean 2.15, so halving

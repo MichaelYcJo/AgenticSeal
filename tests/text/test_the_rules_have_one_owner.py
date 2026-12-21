@@ -422,7 +422,7 @@ RULES = {
             # proofer reads against the diff.
             "`## Removes`",
             # The block a work item removing nothing writes in its place.
-            "`skills/settle/rule-changes.md` *Rule changes*",
+            "`skills/settle/rule-changes.md` *The no-change block*",
         ),
         {},
     ),
@@ -581,7 +581,6 @@ RULES = {
             "or a count of what the build produced",
             # The coordinates a later step reads by their value, which a fold
             # still answers.
-            "the `file:`, `section:` and `from:` of a `## Rule changes` operation",
             "the coordinate of a `## Removes` row",
             "a command of a *Verified by* cell",
             # The words the crafter's hand-back names such a difference by.
@@ -1360,7 +1359,7 @@ def test_the_steps_from_the_preflight_on_wait_for_the_runs_on_the_real_path():
     # its own lead first.
     start = text.index("Where the core's row gives it to a round")
     start = text.index("once that round leaves no finding open", start)
-    repair = text[start : text.index("spawn the inspector", start)]
+    repair = text[start : text.index("start the inspector", start)]
     assert "runs on the real path" in repair, (
         "the repair a round reads no longer takes the runs on the real path"
     )
@@ -1414,8 +1413,8 @@ def test_the_framer_folds_a_decision_it_is_sent():
     rule = text[start : text.index("check:", start)]
     for fact in (
         # What every framer spawned for a fold reads (#1786).
-        "Spawned for a fold, you read `frame/design.md`, `frame/plan.md` and "
-        "`frame/questions.md`",
+        "Spawned for a fold, you read `frame/design.md`, `frame/grounding.md`, "
+        "`frame/plan.md` and `frame/questions.md`",
         # The section the framer resolves for how it answers a decision.
         "`skills/implement/framing.md` *An orchestrator's reading of the "
         "frame is answered in one exchange*",
@@ -1467,7 +1466,7 @@ def test_a_fold_is_a_fresh_framer_spawn():
             "into every call of the fold",
             "at the price of a cache write",
             # Where what a fresh fold gives up stands.
-            "`frame/design.md` *Grounding*",
+            "`frame/grounding.md`",
             "`frame/plan.md` *Alternatives considered*",
             "a gap of the frame",
             # The reading at the spawn is no fold.
@@ -1581,21 +1580,24 @@ def test_grounding_holds_only_what_the_plan_stands_on():
     """#1702, design *Scope* item 18, round 1's finding 12. A measured
     *Grounding* held a policy table and facts that no edge, decision or
     order of its frame stood on. The reading's last step says what goes
-    into *Grounding* and where a source that gave nothing is named, and the
-    design template asks the same of a session framing from it alone.
+    into `frame/grounding.md` and where a source that gave nothing is named,
+    and the grounding template asks the same of a session framing from it
+    alone (#2069 moved the section out of the design).
     Whether a row stands on the plan is the proofer's to read. The tree's
     reading is step 4 of `skills/implement/framing.md` since #1772, and the
     report's list its step 7."""
     tree = framing_step(4)
     # The section the reading lands in, and the condition it lands under.
     assert (
-        "into `## Grounding` only where a *Scope* edge, a decision or a "
+        "into `frame/grounding.md` only where a *Scope* edge, a decision or a "
         "phase's order stands on it"
     ) in tree, tree
     # The step whose report line names a source that gave nothing.
     assert "(step 7)" in tree, tree
     # The same condition, in the placeholder a framer and a session fill.
-    grounding = flattened(section(read(*DESIGN_TEMPLATE), "## Grounding"))
+    grounding = flattened(
+        section(read("templates", "records", "sdd-grounding.md"), "## Facts")
+    )
     assert "a *Scope* edge, a decision or a phase's order stands on" in grounding, (
         grounding
     )
@@ -1695,7 +1697,8 @@ def test_the_framer_places_each_new_subject_in_a_module_of_its_own():
     framer's rule says what a subject is, places each new one in a module
     of its own named by its file in a *Scope* item, has a frame that adds
     a unit to another subject's class or file say why in a `chosen` row
-    beside a `rejected` row for the module of its own, and says a feature's
+    beside a row of `## Alternatives dropped` for the module of its own, and
+    says a feature's
     size is no reason for a file to grow; the guide's table names where
     each new subject lives among what a frame states. Seen red against the
     definition before the rule was written, and by `agentic mutate` with
@@ -1718,7 +1721,7 @@ def test_the_framer_places_each_new_subject_in_a_module_of_its_own():
             # subject's class or file, which a round holds word for word.
             "a class or a file that answers for another subject",
             "`chosen` row",
-            "`rejected` row for the module of its own",
+            "row of `## Alternatives dropped` for the module of its own",
             # The reason the rule takes away.
             "The size of a feature is no reason for a file to grow",
         )
@@ -1735,7 +1738,7 @@ def test_the_framer_places_each_new_subject_in_a_module_of_its_own():
 
 def test_the_framer_reads_each_assumption_and_reports_what_it_leaves():
     """#1712, design *Scope* items 5 and 6. The tree's reading step reads
-    each structural assumption into its own *Grounding* row; a structural
+    each structural assumption into its own row of `frame/grounding.md` `## Facts`; a structural
     assumption a few steps of the product's path show is run as every
     probe is; and the report names the handovers and the choices left.
     That the units inside the files are the build's outside a handover and
@@ -1783,8 +1786,9 @@ def test_the_plan_template_asks_for_the_verdicts_the_handovers_and_the_grounding
     and H3. The plan template's placeholders ask a framer, or a session
     framing alone, for the three verdict openings and the line under the
     table where nothing is left, for what each of the two citing cells of
-    a phase holds, and for the *Grounding* row of each assumption. What
-    else each placeholder asks is the proofer's to read."""
+    a phase holds. The plan holds no `rejected` row and no *Technical
+    context*, which `frame/grounding.md` took (#2069). What else each
+    placeholder asks is the proofer's to read."""
     raw = read(*PLAN_TEMPLATE)
     missing = [
         f"{heading}: {fact!r}"
@@ -1792,7 +1796,6 @@ def test_the_plan_template_asks_for_the_verdicts_the_handovers_and_the_grounding
             # The three openings of a *Verdict* cell (H3), and the line a
             # frame that leaves nothing writes under the table.
             ("## Alternatives considered", "`chosen`"),
-            ("## Alternatives considered", "`rejected`"),
             ("## Alternatives considered", "`left to the build`"),
             ("## Alternatives considered", "in lower case"),
             ("## Alternatives considered", "`No choice is left to the build.`"),
@@ -1803,12 +1806,18 @@ def test_the_plan_template_asks_for_the_verdicts_the_handovers_and_the_grounding
             # #1842 *Scope* item 8: the cell opens in a reader's words, since
             # `agentic path` and the pull request body copy it.
             ("## Phases", "in words a person who has not opened the design reads"),
-            # The rows *Technical context* cites and restates none of.
-            ("## Technical context", "*Grounding* row"),
         )
         if fact not in flattened(section(raw, heading))
     ]
     assert not missing, f"the plan template no longer says {missing}"
+    assert "`rejected`" not in flattened(section(raw, "## Alternatives considered"))
+    assert [line for line in raw.split("\n") if line.startswith("## ")] == [
+        "## Alternatives considered",
+        "## Phases",
+        "## Overlap with the release",
+        "## Operational impact",
+        "## Judgments of the run",
+    ]
 
 
 def test_the_framers_fold_answers_a_gap_and_a_handover_the_build_could_not_keep():
@@ -2474,9 +2483,9 @@ def test_the_owner_lists_the_lines_pr_md_holds_and_no_other_quote():
         "`Question` cell",
         "`Default until answered`",
         "`Status` cell",
-        "`frame/plan.md` *Alternatives considered*",
+        "`frame/grounding.md` `## Alternatives dropped`",
         "`Approach` cell",
-        "`Verdict` cell",
+        "`Why dropped` cell",
         "`routing.md` *Why this way*",
         "the attribution line",
         "no other quote",

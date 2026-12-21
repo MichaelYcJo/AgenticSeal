@@ -7,6 +7,7 @@ description: |
   repository's own history.
   Use when: writing a commit message, opening a pull request, naming a
   branch, or titling either.
+user-invocable: false
 ---
 
 # commit-pr-convention, the format of commits, pull requests and branches

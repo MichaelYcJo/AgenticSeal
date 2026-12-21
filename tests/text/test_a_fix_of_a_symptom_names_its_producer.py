@@ -58,9 +58,9 @@ def _step_4():
 # `frame/design.md` it pins.
 RULE_SENTENCES = {
     "S2 the producer is named first, read or measured": (
-        "Before `plan.md` *Alternatives considered* weighs a fix, `## Grounding` "
-        "of `frame/design.md` names what produces the symptom, read from the tree "
-        "or measured by a probe and labelled as every row there is"
+        "Before `plan.md` *Alternatives considered* weighs a fix, `## Facts` "
+        "of `frame/grounding.md` names what produces the symptom, read from the "
+        "tree or measured by a probe and labelled as every row there is"
     ),
     "S2 a producer neither read nor measured is named as none": (
         "a producer neither read nor measured is named nowhere as one"
@@ -72,11 +72,12 @@ RULE_SENTENCES = {
         "producer"
     ),
     "S3 the fix of the symptom alone is rejected": (
-        "the fix of the symptom alone is a `rejected` row of *Alternatives considered*"
+        "the fix of the symptom alone is a row of `## Alternatives dropped` of "
+        "`frame/grounding.md`"
     ),
     "S4 a producer outside the repository is placed and the symptom fixed": (
-        "no run of the repository's own adds to it, `## Grounding` says where it "
-        "stands and you frame the fix of the symptom"
+        "no run of the repository's own adds to it, `frame/grounding.md` says "
+        "where it stands and you frame the fix of the symptom"
     ),
     "H2 what stands outside the repository is stated here once": (
         "a host, a service or a platform the repository does not run"
@@ -92,14 +93,14 @@ RULE_SENTENCES = {
     ),
     "S5 the issue asks to change the producer": (
         "Where the producer is what the issue asks to change, you frame that "
-        "change as the issue asks, and this rule asks for no `rejected` row of "
-        "the symptom's fix and no narrowing row"
+        "change as the issue asks, and this rule asks for no row of "
+        "`## Alternatives dropped` for the symptom's fix and no narrowing row"
     ),
     "S6 no read and no probe shows the producer": (
         "Where no read of the tree and no probe you can run in your environment "
         "shows it, the question goes to *A question a command answers is "
         "answered by running it*, whose row of `questions.md` says why no probe "
-        "could run, and `## Grounding` says that the producer was not shown"
+        "could run, and `## Facts` says that the producer was not shown"
     ),
     "S6 the rule states no second path": (
         "this rule states no second path for that case"
@@ -107,7 +108,7 @@ RULE_SENTENCES = {
     "S7 a wait, a retry, a longer limit or a rerun names its producer": (
         "A fix that is a wait, a retry, a longer limit or a rerun has a row of "
         "*Alternatives considered* that names what produces the delay or the "
-        "failure and cites its `## Grounding` row"
+        "failure and cites its row of `frame/grounding.md`"
     ),
     "S7 it is chosen only where the producer is outside or the person took the narrowing": (
         "It is `chosen` in place of the change of the producer only where the "

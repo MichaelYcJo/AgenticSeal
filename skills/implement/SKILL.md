@@ -64,7 +64,7 @@ laid out by **lifetime**, not by who wrote it:
 
 | Root | Lifetime | Test | Authority |
 |---|---|---|---|
-| `docs/` | Permanent, cumulative | Must still be true in 6 months | **Norms, ratified by humans.** Read when the repository has them; the documentation convention is the project's. The policy root (`docs/` unless `agentory/config.json`'s `Policy root` names another) is the baseline. A work item whose subject is the policy root itself, its structure or its documents' text, edits the policy root directly in its pull request, as the settle does, and re-points in that pull request every unsettled design's `## Rule changes` operation that names a document or a section it moved. A work item whose subject is the code states the rules its work changes in `## Rule changes`, and its build writes each operation into the policy root in the work item's own pull request, each `to` as the design states it. The build is not finished while an operation's `to` does not stand there, nor while the text or the section a `remove` takes out still stands there, and a round reads an operation the diff does not hold as a departure from the frame. Two work items open at one time whose operations name one section each write theirs in their own pull request: the one that merges later merges the release branch and keeps in the section what each `to` adds, and the two meet in their plans' *Overlap with the release*. Which subject a work item has is the framer's judgment, read by the proofer at review. The settle after the release reads each section against its released operations and the code, and leaves a section as it stands where the section already states the decision the code bears out (`skills/settle/SKILL.md`); an operation no build wrote, as in a design built before this rule, it writes as it wrote every operation before. The policy in force is the policy root as the tree holds it, with each operation of an unsettled design that the root does not hold, in merge order |
+| `docs/` | Permanent, cumulative | Must still be true in 6 months | **Norms, ratified by humans.** Read when the repository has them; the documentation convention is the project's. The policy root (`docs/` unless `agentory/config.json`'s `Policy root` names another) is the baseline. Every work item's build writes the policy root in its own pull request: the frame's `## Rule changes` states each decision in one row, the `Rule` and the `Document` it lands in (`skills/settle/rule-changes.md` *Rule changes*), and the build writes the document, both editions where the index names a `.ko.md` edition. The build is not finished while a row's document does not state the decision, nor while text the decision removes still stands there, and a round reads a row the diff does not hold as a departure from the frame. Two work items open at one time whose rows name one section each write theirs in their own pull request: the one that merges later merges the release branch and keeps in the section what each adds, and the two meet in their plans' *Overlap with the release*. The settle after the release lists the sections each released work item's commits changed, and leaves a section as it stands where the section already states the decision the code bears out (`skills/settle/SKILL.md`); it writes by hand a rule an older design states and the policy root lacks. The policy in force is the policy root as the tree holds it |
 | `agentory/threads/<work-item-id>/` | One work item | Its role ends when this work ships (the frame, the trail, the closing memo) | The contract this work executes against. It is a repository document and not tool state, for the reason the paragraph below on shared mode gives, and `frame/plan.md` is approved as *3. The SDD file set* states |
 | `agentory/`, everything above `threads/` | Permanent | Everything this plugin maintains | Written and read by machines |
 
@@ -98,35 +98,31 @@ routing declaration and the rest of the SDD set
 A work item's directory exists from its first commit, because routing is
 written into it before the first edit.
 
-**A record that says what the tree held names the commit that held it, so
-no file has to follow the tree to keep that record true.** A round record
-carries the SHA it reviewed, so it never asserts a present state and can live
-beside the contract. `plan.md`'s Status column does the same: a closed
-phase's cell carries the commit that closed it. The frame's account of the
-tree before the build does it too: the framer names the commit it read once, at
-the head of `frame/design.md` *Grounding* and `frame/plan.md` *Technical
-context*, so each coordinate and present-tense statement of the tree there
-is a claim about that commit, which the build was bound to move and HEAD
-does not contradict. A sentence there that says what the work does or
-concludes is no claim about that commit: the orchestrator rewrites it in
-place, as the next paragraph states, and a reader holds it against HEAD.
+**A record that says what the tree held names the commit that held it, so no file has to
+follow the tree to keep that record true.** A round record carries the SHA it reviewed,
+so it never asserts a present state and can live beside the contract. `plan.md`'s Status
+column does the same: a closed phase's cell carries the commit that closed it. The
+frame's account of the tree before the build does it too: the framer names the commit it
+read once, at the head of `frame/design.md`, under its title, so each coordinate and
+present-tense statement of the tree in `frame/design.md`, `frame/grounding.md` and
+`frame/plan.md` is a claim about that commit, which the build was bound to move and HEAD
+does not contradict. A sentence there that says what the work does or concludes is no
+claim about that commit: the orchestrator rewrites it in place, as the next paragraph
+states, and a reader holds it against HEAD.
 
-**The frame is what HEAD holds.** A decision made after the frame's commit
-is written into the frame in place, in the form
-`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
-made after the frame is committed* gives, and git keeps the text it
-replaced. Each reader of the frame, the builder, the proofer, the
-inspector, a framer spawned later and the settling session among them,
-reads `frame/design.md`, `frame/plan.md`, `frame/questions.md` and each
-keep file as HEAD holds them, and reads no row of *Judgments of the run*
-as correcting any of them. Two frame statements that disagree are a defect
-of the frame, and a round finds it in the file that holds it. A
-plan of an earlier
-release that holds correction rows is read as the same file states
-(`skills/implement/decisions-after-the-frame.md`). A decision reaches a
-later reader through the committed frame and through no prompt, hand-back
-or memory of the run, so a session that resumes a run reads the frame at
-HEAD.
+**The frame is what HEAD holds.** A decision made after the frame's commit is written
+into the frame in place, in the form `skills/implement/decisions-after-the-frame.md`
+*Orchestrator: a decision made after the frame is committed* gives, and git keeps the
+text it replaced. Each reader of the frame, the builder, the proofer, the inspector, a
+framer spawned later and the settling session among them, reads each frame file its step
+opens, of `frame/design.md`, `frame/grounding.md`, `frame/plan.md`, `frame/questions.md`
+and the keep files, as HEAD holds it, and reads no row of *Judgments of the run* as
+correcting any of them. Two frame statements that disagree are a defect of the frame,
+and a round finds it in the file that holds it. A plan of an earlier release that holds
+correction rows is read as the same file states
+(`skills/implement/decisions-after-the-frame.md`). A decision reaches a later reader
+through the committed frame and through no prompt, hand-back or memory of the run, so a
+session that resumes a run reads the frame at HEAD.
 
 **A record names a commit, a pull request or a workflow's run only after a
 command read it.** The command runs in the session that writes the record: a
@@ -211,8 +207,8 @@ orchestrator writes it as a row of `frame/questions.md`.
   in `agentory/follow-up.md` are the remaining scope.
 - Verify clause numbers a ticket cites. Tickets are written before (or drift
   from) the documents they cite; a missing clause gets a freshly allocated
-  number, as an `add` in the design's `## Rule changes`, or written in place
-  where the work item's subject is the policy root (*Document layout* above).
+  number, stated as a row of the design's `## Rule changes` and written into
+  the policy root by the build (*Document layout* above).
 - A spawn prompt's facts arrive under `docs/running/the-run.md`'s
   handoff: coordinates rather than prose, each fact labelled
   executed, read, or unverified. What a fact with neither is, and why an
@@ -287,13 +283,12 @@ proved as `skills/verify/SKILL.md` *The narrow command still has to be
 able to fail* says: by the cases it already has, with no case written
 new. A rule the work
 states or changes ends with a `check:` line naming that case. The line is
-written in the `to` of the rule's operation in `frame/design.md`
-`## Rule changes`, which the builder writes into the policy document with the
-change, in the policy document itself where the work item's subject is the
-policy root, or in the *Verifiable how* cell of the design's scenario table.
+written in the policy document the builder writes the rule into, as the
+rule's row in `frame/design.md` `## Rule changes` states, or in the
+*Verifiable how* cell of the design's scenario table.
 The case is then the record that the rule holds, and CI running the suite is
 the check. A rule no case can hold carries no check line, and review reads
-it. The grammar is `skills/settle/rule-changes.md`
+it. The shape of a rule is `skills/settle/rule-changes.md`
 *A rule has one shape*.
 check: tests/behaviour/test_a_run_of_another_commits_code_writes_nothing_another_worktree_reads.py tests/skills/test_revert_check.py
 
@@ -524,8 +519,9 @@ without a registry; the party that creates the directory takes it from
 | File | Starts from | Written by | Holds | When |
 |---|---|---|---|---|
 | `routing.md` | `templates/records/sdd-routing.md` | the session that spawns the work, from the batch it asked, and never a subagent, which has no way to put the question to anybody | the routing answer | before the first edit, and so before a framer is spawned |
-| `frame/design.md` | `templates/records/sdd-design.md` | the framer | WHAT: scope, mandatory user scenarios & acceptance, grounding clauses, the rule changes the build writes into the policy root (`## Rule changes`), and the framer's mark at its foot, with a `Reframed` line under it for each time the review chain sent the work item back (`docs/running/the-run.md` *The run* owns that rule and spells the line) | before implementing |
-| `frame/plan.md` | `templates/records/sdd-plan.md` | the framer; the orchestrator adds the rows of `## Judgments of the run` | HOW: phases as vertical slices, alternatives with failure scenarios. It is what the build is approved against, as the sentence under this table states. Its last section holds the orchestrator's judgments of the run, each with its grounds and the document it stands on, which `agentic settle`'s dry run reads | before implementing, for work on the first rung of the ladder in `skills/implement/orchestration.md` *Orchestrator: when a work item is required*; a judgment's row when it is made. On the second rung the orchestrator begins the file from the template with the first row it adds, and the file holds its title line and *Judgments of the run* alone; a crafter's item holds both frame files before the build, whatever its rung, by the row *`crafter` building with no frame* of `skills/implement/agentic-route.md` *Under agentic* |
+| `frame/design.md` | `templates/records/sdd-design.md` | the framer | WHAT: the commit the framer read, scope, mandatory user scenarios & acceptance, the rule changes the build writes into the policy root (`## Rule changes`), and the framer's mark at its foot, with a `Reframed` line under it for each time the review chain sent the work item back (`docs/running/the-run.md` *The run* owns that rule and spells the line) | before implementing |
+| `frame/grounding.md` | `templates/records/sdd-grounding.md` | the framer | the grounds of the frame: the policy clauses each scope edge, decision and phase stands on, the facts they stand on with the runs that gave them, and the alternatives dropped. The orchestrator opens it in its reading of the frame, a framer opens it for a fold or a routed `regression:`, and a proofer opens it only before a finding that disputes a fact or a decision the frame states; the crafter and the inspector open no part of it | before implementing |
+| `frame/plan.md` | `templates/records/sdd-plan.md` | the framer; the orchestrator adds the rows of `## Judgments of the run` | HOW: phases as vertical slices, decisions with failure scenarios. It is what the build is approved against, as the sentence under this table states. Its last section holds the orchestrator's judgments of the run, each with its grounds and the document it stands on, which `agentic settle`'s dry run reads | before implementing, for work on the first rung of the ladder in `skills/implement/orchestration.md` *Orchestrator: when a work item is required*; a judgment's row when it is made. On the second rung the orchestrator begins the file from the template with the first row it adds, and the file holds its title line and *Judgments of the run* alone; a crafter's item holds both frame files before the build, whatever its rung, by the row *`crafter` building with no frame* of `skills/implement/agentic-route.md` *Under agentic* |
 | `frame/questions.md` | `templates/records/sdd-questions.md` | the framer opens the rows of the frame, and the orchestrator adds the rows the run writes, for a question it went on by default and for an act it left for the person (`docs/running/the-run.md` *The run*); each row's `Who can answer` cell names who closes it | the open questions, each with who answers it and its default. What stands open in a row is a question the tree and a probe could not settle, or what waits for a person to do: a run on the real path or an act that leaves the machine, as the value `a person` above names them. The file holds them so nothing ships on a silent assumption | one batch before the first edit, then as they arise |
 | `frame/keep-<N>.txt`, and `frame/keep-<N>-paths.txt` where a path holds the old spelling | no template: `skills/verify/SKILL.md` *An absence claim is only as good as the search behind it* gives the form | the framer; the builder keeps it in step with the kinds the design keeps, as that section states | the lines, and the paths, the search of phase `<N>` prints at that phase's close | before implementing, for each phase whose search keeps a line |
 | `gaps.md` | `templates/records/sdd-gaps.md` | the builder; the orchestrator closes the row of each run on the real path it takes, as `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the real path* states | the closing memo: what went out unproved and who answers it, what was within reach and not taken, and what a fix pass that appends no close block would have written in one (below) | written from its template when the first phase closes; every later phase and fix pass adds to it |
@@ -630,9 +626,8 @@ frame is the phase record's that made it. A memo with nothing unverified and
 nothing left is correct and short: the no-change block and `nothing`.
 
 **`## Not verified` is read by a machine, so it has one shape**: a
-`| Item | Who must answer |` table, or alone the no-change block
-`skills/settle/rule-changes.md` *Rule changes* states, `- nothing` with the
-reason in its one field `why:`, which the block may leave out. Any other
+`| Item | Who must answer |` table, or alone the no-change block of
+`skills/settle/rule-changes.md` *The no-change block*. Any other
 spelling of the heading, of the header row or of the `- nothing` line, a
 second item, a field other than `why:` or an empty `why:` fails the check
 rather than reporting zero, because zero reads as "everything has been

@@ -236,7 +236,7 @@ def test_the_records_check_runs_on_the_working_tree_before_the_one_commit():
         "run `agentic pr-body <item> --records` on the working tree and repair "
         "what it refuses, commit what it changed in the records in one commit, "
         "run `agentic gate --preflight --base <base>` at that commit, and on its "
-        "exit 0 spawn the inspector again"
+        "exit 0 start the inspector again"
     ) in gate
     assert "commit what it changed in the records, run" not in gate
     # Round 2 finding 2: the verifying round's record rides in the one commit
@@ -320,8 +320,7 @@ def test_the_orchestrators_own_closes_wait_for_the_next_point():
 
 
 def test_the_policy_documents_state_the_points_this_build_writes():
-    """Round 2 finding 1. The design's operations are written into `docs/` by
-    the build: the routing check says `routing.md` is committed in the work
+    """Round 2 finding 1. The build writes its rules into `docs/`: the routing check says `routing.md` is committed in the work
     item's first commit, and the round record's form says where a pass's record
     and the orchestrator's own closes reach the branch."""
     check = flattened(

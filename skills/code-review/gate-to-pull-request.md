@@ -205,12 +205,12 @@ that ended, names no PID, and the inspector reads the record at once.
 once the inspector has**, in one commit. Where the verdict is
 `withheld reason: no broad run at HEAD` and the gate has since recorded a run
 at the audited commit, passed or failed only in files that fail at the base,
-spawn the inspector again at HEAD, which reads the gate's
+start the inspector again at HEAD, which reads the gate's
 record and the earlier verdict's reasons as `agents/inspector.md` *The
 inspection covers HEAD, and a re-run audits what came after* states. Where
 `gate.exit` holds `0` and the inspector beside the run handed back with no
 verdict, as where it opened another path than the one the gate wrote,
-spawn it again at the audited commit naming no PID, and its step 5 reads
+start it again at the audited commit naming no PID, and its step 5 reads
 the record at once. Each spawn of this paragraph follows the preflight, as
 the paragraph opening **Every spawn of the inspector follows the preflight**
 below states.
@@ -361,7 +361,7 @@ statement reaches every statement of the fact* states for a change of the
 orchestrator's own to the records, run `agentic pr-body <item> --records` on
 the working tree and repair what it refuses, commit what it changed in the
 records in one commit, run `agentic gate --preflight --base <base>` at that
-commit, and on its exit 0 spawn the inspector again at the new HEAD, giving
+commit, and on its exit 0 start the inspector again at the new HEAD, giving
 a repaired body to a pull request already open once the verdict
 is `cleared`, as the stated limit above says. No verdict is located in `pr.md`
 or `pr.<lang>.md`, which the inspector does not read. Whether the broad run is owed
@@ -376,14 +376,16 @@ words of `skills/code-review/scripts/chain_check.py#VERIFYING_ROUND`, the
 core's row gives the repair to a round, and otherwise to the inspector's
 next run, which reads it in place of a round as step 4 of
 `agents/inspector.md` reads a fix no round read.
-Where the core's row gives it to a round it is a fix nobody reviewed: spawn
-a verifying round on its diff, and once that round leaves no finding open take
+Where the core's row gives it to a round it is a fix nobody reviewed: start
+a verifying round on its diff, as the paragraph opening **A verifying round
+and an inspection** of `skills/code-review/orchestration.md` gives, and once
+that round leaves no finding open take
 the runs on the real path that `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket* places before the preflight, since
 the pass that made the fix can hand one back `unverified`, then run
 `agentic pr-body <item> --records`, commit every record written since the last
 point, the round's record among them, in one commit, run the preflight at that
-commit, and on its exit 0 start the broad gate again and spawn the inspector
+commit, and on its exit 0 start the broad gate again and start the inspector
 beside it at the same commit, as above. Where it gives it to the
 inspector, take the same runs, `agentic pr-body <item> --records`, the broad
 gate again and the spawn beside it, with no round. The orchestrator's broad
@@ -394,15 +396,15 @@ returns the same refusal.
 `undecided` is a question
 for the owner, put after the run rather than during it; write the answer
 below the newest verdict block as `Answered <date> by <who>: <answer>`,
-commit, run the preflight at that commit, and spawn the inspector again on
+commit, run the preflight at that commit, and start the inspector again on
 its exit 0.
 `withheld reason: the base <name> resolves to no commit here` needs no
 commit: a `git clone` of the branch worktree copies its branches and none
-of its `origin/` refs, so spawn the inspector again with the branch worktree
+of its `origin/` refs, so start the inspector again with the branch worktree
 itself as its clone, where `origin/<base>` or, with no remote, `<base>`
 resolves.
 Where the inspection's newest verdict block names a commit the branch does
-not hold, which the pull request's check refuses as stale, spawn the inspector
+not hold, which the pull request's check refuses as stale, start the inspector
 again at HEAD and commit what it writes; never edit a block by hand. The
 inspector's `agentic stamp --inspection` recorded the refusal, so the new audit,
 whose block stands below the refused verdict's block, draws the work item's
@@ -439,7 +441,7 @@ its exit code directly and take the broad run only on 0. On 1 its
 `PREFLIGHT FAILED` lines name each failing arm with its first lines and the
 file holding the rest. Where a line names a round record with the words
 `skills/code-review/scripts/chain_check.py#VERIFYING_ROUND` holds, no edit
-of a record answers it: spawn the verifying round it owes, as
+of a record answers it: start the verifying round it owes, as
 `skills/code-review/orchestration.md` *Orchestrator: the run ends with a
 verifying round* states, commit its record, and run the preflight again.
 The records arm (`skills/verify/scripts/gate_records.py`) names a record
@@ -450,8 +452,7 @@ does not hold: a `gaps.md` the reader of `agentic unverified` refuses, a
 `crafter` route a phase whose Status cell names a commit while no such
 record stands, under the same route a work item that holds no frame, which
 is no `frame/design.md`, no `frame/plan.md`, or a plan whose `## Phases`
-table holds no phase row, an operation of `## Rule changes` that the settle's dry
-run would still write, and an open row of `gaps.md` `## Not verified` whose
+table holds no phase row, and an open row of `gaps.md` `## Not verified` whose
 `Who must answer` cell holds none of the openings of the kinds
 `skills/implement/SKILL.md` *4. The closing memo holds only what the diff
 cannot show* gives, opens `before the preflight`, or names a coordinate
@@ -476,16 +477,7 @@ neither opening is spelt in the one that names what closed it, from what
 its cell already says, with the command and the commit a command read or the record that
 holds the closing; where the cell names neither, the row is opened again
 until its run is taken. A closed row's commit or path that does not
-resolve is corrected. An operation the tree does not hold
-has two repairs. Where the operation states the decision, the document is
-written as its `to` states, or rid of what its `remove` takes out; that is
-a change outside the work item's records, and owes the reading the row
-*No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
-licence to skip a party* gives it. Where the tree's text is the decision, the
-operation is rewritten in place, as
-`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
-made after the frame is committed* has a frame statement rewritten. Commit each
-repair, and run the preflight again.
+resolve is corrected. Commit each repair, and run the preflight again.
 On any other refusal, correct the record, commit, and run it again. On 2
 it refused before anything ran, and
 a refusal about the key goes to a person, as
@@ -504,6 +496,12 @@ audits.** The first spawn and each one again, the spawn after a repair of
 the records alone among them, follows an exit 0 of
 `agentic gate --preflight --base <base>` run at the commit the spawn audits,
 so the records arm has read the records of every tree an inspector audits.
+Each run of the inspector after the work item's first, by this file or by
+`skills/code-review/merge-of-the-base.md`, is a resume or a fresh spawn as
+the paragraph opening **A verifying round and an inspection** of
+`skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh
+crafter, and a fix pass resumes the implementer* gives, and the preflight
+precedes it either way.
 Where the preflight already exited 0 at that commit, as for a spawn at the
 commit the last spawn audited, it is not run again. Where it exits other
 than 0, spawn no inspector: repair what its lines name, commit the repair,

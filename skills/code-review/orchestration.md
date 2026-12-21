@@ -63,14 +63,48 @@ orchestrator then spawns fresh where a resume was possible, which costs
 calls and never a wrong tree.
 
 A fix pass also takes a fresh spawn where the implementer's session no
-longer exists, on a new day or another machine, and the orchestrator hands it
-the same records. An orchestrator in a new session reads the routing from
-the work item's `routing.md` and asks nothing again before the spawn.
+longer exists, on a new day or another machine, and where the work item's
+cost reading has been posted, by the last case of the paragraph below. The
+orchestrator hands it the same records. An orchestrator in a new session
+reads the routing from the work item's `routing.md` and asks nothing again
+before the spawn.
+
+**A verifying round and an inspection after the work item's first each
+resume one agent, under the fix pass's threshold.** The threshold and the
+command that reads it are those of the paragraph opening **A fix pass
+resumes the implementer** above. A verifying round resumes the proofer
+that wrote the round record the round answers. An inspection after the work
+item's first, by `skills/code-review/gate-to-pull-request.md` or by
+`skills/code-review/merge-of-the-base.md`, resumes the inspector that ran
+last for the work item. Each agent belongs to the work item, so two work
+items run side by side resume none of each other's. Before the act, the
+orchestrator reads that agent's largest per-turn context as that paragraph
+reads the implementer's, with the same command on the agent's own
+transcript, and resumes the agent only while that context is below the
+threshold. A fresh spawn is owed in these cases, and in no other:
+
+- A finding round is a fresh proofer: the work item's first round, and the
+  first round that reviews a new design, which *Orchestrator: the run ends
+  with a verifying round* below names.
+- An agent whose largest context is at the threshold or above it.
+- An agent the harness can no longer resume, on a new day or another
+  machine.
+- A fix pass, a verifying round or an inspection after the work item's cost
+  reading has been posted. The posting names each transcript by its file and the release
+  posts a segment that ran after the comment (`skills/verify/orchestration.md`
+  *Measure the run, and feed the flow log*), so a slice run in a file the
+  comment already names is posted by neither, and a fresh spawn writes a
+  file the release posts.
+
+A new phase stays a fresh crafter, as the first paragraph of this section
+states. What a text of the plugin means where it calls a later round, fix
+pass or inspection spawned is `docs/running/the-run.md` *The run*'s.
+check: tests/text/test_a_later_round_resumes_its_agent.py
 
 **Where `routing.md` answers `Implementation` with `the session`, the
 orchestrator makes each fix pass itself, by
-`skills/implement/fix-pass.md`.** The resume threshold and the fresh spawn
-above do not apply. The orchestrator appends the close blocks of its own
+`skills/implement/fix-pass.md`.** The implementer's resume threshold and
+fresh spawn above do not apply. The orchestrator appends the close blocks of its own
 pass, as `skills/implement/fix-pass.md` *The close blocks, last* states.
 
 **Every close block the orchestrator writes reaches the record through
@@ -195,7 +229,9 @@ hand-back that leaves a finding open for the fold, as
 name waits for the fold* has it, ends no pass: the orchestrator sends the
 finding to the framer, commits the fold, or the
 row that records the framer's rejection, and resumes the fix pass, or
-spawns it fresh by the threshold above. **On the hand-back that leaves no
+spawns it fresh where the paragraphs opening **A fix pass resumes the
+implementer** and **A fix pass also takes a fresh spawn** above give a fresh
+spawn. **On the hand-back that leaves no
 finding open for a fold, and at the end of its own pass where it leaves
 none open, the orchestrator reads whether a round
 follows the pass on the working tree, and changes none of the round record's
@@ -243,7 +279,7 @@ So a run ends with a **verifying round**, and three things define it.
 | Property | What |
 |---|---|
 | When | **after the fixes** for the previous round are committed, never before, or it reviews what has already been reviewed; no round follows a fix pass that the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party* gives to the inspector |
-| Target | the **diff of those fixes**, not the branch, for the code it reviews. That is what keeps it bounded, and bounded is not cheap: its cost is set by the frame, the inherited records and the probes, so it runs close to a finding round. `agents/proofer.md` *Rules* states the bound, in the rule opening **A verifying round answers the closed findings**, and the read that stands beside the bound in `agents/proofer.md` *A round reads the records a later step acts on, for what their reader will do with them* |
+| Target | the **diff of those fixes**, not the branch, for the code it reviews. That is what keeps it bounded, and bounded is not cheap: a verifying round run by a fresh proofer pays the frame, the inherited records and the probes, so it runs close to a finding round, and one run by a resumed proofer pays its held context instead. `agents/proofer.md` *Rules* states the bound, in the rule opening **A verifying round answers the closed findings**, and the read that stands beside the bound in `agents/proofer.md` *A round reads the records a later step acts on, for what their reader will do with them* |
 | Job | the answers, not new findings. The round answers each finding the previous round closed `fixed <commit>` or `rejected`, as `skills/code-review/SKILL.md` *Earlier rounds* states |
 
 **Whether a round follows a fix pass is read off the chain check, not
@@ -254,7 +290,10 @@ orchestrator runs the read the proofer runs before it hands back,
 record with the words
 `skills/code-review/scripts/chain_check.py#VERIFYING_ROUND`
 holds, "a verifying round is owed", a round reads the pass, and the
-orchestrator spawns it, since the run does not end on a fix that the row
+orchestrator starts it, as the paragraph opening **A verifying round and an
+inspection after the work item's first each resume one agent** of
+*Orchestrator: a phase is a fresh crafter, and a fix pass resumes the
+implementer* above gives, since the run does not end on a fix that the row
 *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
 licence to skip a party* gives to a round; that line gives the count of the
 commits after the record, or why the check has none. Where it names a
@@ -264,8 +303,8 @@ inspector's confirmation is owed", the commits after the record are small
 by count, and the row gives the pass to the inspector, which confirms each
 close in `inspection.md`. Before the orchestrator leaves it there, it
 weighs the two judged clauses of `skills/implement/orchestration.md` *A
-small change* against the pass's diff: where either fails, it spawns the
-verifying round, since a pass the inspector withholds over a clause costs
+small change* against the pass's diff: where either fails, it starts the
+verifying round as above, since a pass the inspector withholds over a clause costs
 an inspection and then the round. Where a line names that record with
 other words, the check could not read the record as the pass left it.
 The orchestrator has the party that wrote the named line repair it, the
@@ -616,5 +655,7 @@ itself:
 4. Test-pass claims: run them, and count the skips, which read as passes.
 
 The orchestrator also reads whether HEAD moved during the review. Where
-source changed, it spawns the round again on the new HEAD, whose `target:`
-line names that commit.
+source changed, it starts the round again on the new HEAD, as the paragraph
+opening **A verifying round and an inspection after the work item's first
+each resume one agent** gives for a round of its kind, whose `target:` line
+names that commit.

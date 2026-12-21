@@ -27,20 +27,19 @@ chain = load_module(
 )
 
 
-def test_the_cheat_sheets_name_the_design_file_the_settle_reads():
+def test_the_cheat_sheets_name_the_commits_the_settle_reads():
     """Contract rule 14's half of D3. Each README edition's `agentic settle`
-    row names the file whose rule changes the settle reads. Whether a
-    released work item with no design leaves like any other is the
-    proofer's to read."""
-    for edition in ("README.md", "README.ko.md"):
+    row names what the settle reads, the commits of the released work items,
+    and no design file. Whether a released work item with no design leaves
+    like any other is the proofer's to read. Seen red against the row before
+    #2069, which named `frame/design.md`."""
+    for edition, word in (("README.md", "commits"), ("README.ko.md", "커밋")):
         with open(os.path.join(ROOT, edition), encoding="utf-8") as f:
             # The row is one line of the table: the cell, then up to its end.
             row = f.read().split("`agentic settle [--apply]`")[1].split("\n", 1)[0]
-        # The path `frame/design.md`, which the person running
-        # `agentic settle` resolves to the file it reads.
-        assert "`frame/design.md`" in row, (
-            f"{edition}'s cheat-sheet row does not name the rule arm"
-        )
+        # The word a person running `agentic settle` resolves to what it reads.
+        assert word in row, f"{edition}'s cheat-sheet row does not name the commits"
+        assert "`frame/design.md`" not in row, f"{edition}'s row names the design file"
 
 
 SKILL = os.path.join(ROOT, "skills", "settle", "SKILL.md")
@@ -127,9 +126,9 @@ def test_both_cheat_sheets_carry_the_command(edition):
     `tests/behaviour/test_chain_hooks_hardening.py`; what nothing derives is the row a
     reader actually types from. `CONTRIBUTING.md` requires the two editions to
     move together and the hygiene workflow only warns about it. The row
-    names the command, the design section the settle reads, and the
-    procedure's section, which it links rather than restates (round 1 of
-    #1033, finding 2); what the dry run prints is the proofer's to read."""
+    names the command, the commits the settle reads, and the procedure's
+    section, which it links rather than restates (round 1 of #1033, finding
+    2); what the dry run prints is the proofer's to read."""
     text = document(edition)
     # The command the README's reader types.
     assert "`agentic settle [--apply]`" in text, (
@@ -138,8 +137,8 @@ def test_both_cheat_sheets_carry_the_command(edition):
     # The raw file is read, so the row is the row.
     with open(os.path.join(ROOT, edition), encoding="utf-8") as f:
         row = f.read().split("`agentic settle [--apply]`")[1].split("\n")[0]
-    # The heading `skills/settle/scripts/rule_changes.py` parses in a design.
-    assert "`## Rule changes`" in row, row
+    # The word the row's reader resolves to what the settle reads.
+    assert ("commits" in row) or ("커밋" in row), row
     # The citation the README's reader resolves for the procedure.
     assert "`skills/settle/SKILL.md` *The settling session's procedure*" in row, row
 
@@ -190,21 +189,15 @@ def test_step_5_sends_the_session_to_the_section_for_the_released_routes():
     assert "`Seal-Routing: no work item`, and `git log --grep`" not in step, step
 
 
-def test_step_4_keeps_what_each_to_of_a_same_text_pair_adds():
-    """#1916, design *Scope* item 4 and *User scenarios* row *The settle
-    keeps what each `to` adds*. Step 4 of the settling session's procedure
-    reads the dry run's `same text:` line by its opening, says that an
-    operation it names restates nothing of the earlier one, and keeps what
-    each `to` adds, the code deciding where the two cannot both stand. The
-    settle after the release is the run on the real path. Seen red against
-    step 4 before #1916."""
+def test_step_4_keeps_what_each_design_of_a_group_adds():
+    """#1916 and #2069, design *Scope* item 9. Step 4 of the settling
+    session's procedure says that where two designs of a group quote one text
+    the section keeps what each adds, the code deciding where the two cannot
+    both stand. The settle after the release is the run on the real path."""
     procedure = flat(section(skill(), "## The settling session's procedure"))
     step = procedure.split(" 4. ")[1].split(" 5. ")[0]
-    # The line's opening, which `skills/settle/scripts/settle.py#SAME_TEXT`
-    # prints.
-    assert "`same text:` line" in step, step
-    assert "restates nothing of the earlier one" in step, step
-    assert "keeps what each `to` adds" in step, step
+    assert "Where two designs of a group quote one text" in step, step
+    assert "the section keeps what each adds" in step, step
     assert "where the two cannot both stand, the code decides" in step, step
 
 
@@ -212,51 +205,50 @@ IMPLEMENT = os.path.join(ROOT, "skills", "implement", "SKILL.md")
 RULE_CHANGES = os.path.join(ROOT, "skills", "settle", "rule-changes.md")
 
 
-def test_the_build_writes_its_operations_into_the_policy_root():
-    """#1970, rows A1 to A3. The `docs/` row of *Document layout* says that the
-    build of a work item whose subject is the code writes each operation of
-    its design into the policy root in its own pull request, that the build
-    is not finished while a `to` does not stand there, that a round reads an
-    operation the diff does not hold as a departure from the frame, what two
-    work items open at one time do, and that the policy in force is the root
-    as the tree holds it with each operation the root does not hold. Seen red
-    against the row before #1970, which kept each operation for the settle."""
+def test_the_build_writes_its_rules_into_the_policy_root():
+    """#1970, rows A1 to A3, as #2069 states them for every work item. The
+    `docs/` row of *Document layout* says that the build of every work item
+    writes each rule of its design's `## Rule changes` into the policy root in
+    its own pull request, both editions where the index names one, that the
+    build is not finished while a row's document does not state the decision,
+    that a round reads a row the diff does not hold as a departure from the
+    frame, what two work items open at one time do, and that the policy in
+    force is the root as the tree holds it. Seen red against the row before
+    #2069, which split two kinds of work item and kept an operation's `to` for
+    the settle."""
     layout = flat(section(skill(IMPLEMENT), "## Document layout"))
     # The sentences of rows A1 to A3, each the rule a builder acts on.
     for sentence in (
-        "its build writes each operation into the policy root in the work "
-        "item's own pull request, each `to` as the design states it",
-        "The build is not finished while an operation's `to` does not stand there",
-        "nor while the text or the section a `remove` takes out still stands there",
-        "a round reads an operation the diff does not hold as a departure "
-        "from the frame",
+        "Every work item's build writes the policy root in its own pull request",
+        "the build writes the document, both editions where the index names a "
+        "`.ko.md` edition",
+        "The build is not finished while a row's document does not state the decision",
+        "a round reads a row the diff does not hold as a departure from the frame",
         "the one that merges later merges the release branch and keeps in the "
-        "section what each `to` adds",
+        "section what each adds",
         "the two meet in their plans' *Overlap with the release*",
-        "The policy in force is the policy root as the tree holds it, with each "
-        "operation of an unsettled design that the root does not hold",
+        "The policy in force is the policy root as the tree holds it",
     ):
         assert sentence in layout, sentence
+    assert "operation" not in layout, "the row states a grammar no reader has"
 
 
-def test_a_build_writes_the_korean_editions_operation_too():
-    """#1970, row A4. `rule-changes.md` says a build writes only the operations
-    its design states, which is why an operation on a document with a `.ko.md`
-    edition carries one on that edition. Seen red against the paragraph before
-    #1970, which said the settling session writes only the sections its
-    groups name."""
+def test_a_build_writes_the_korean_edition_too():
+    """#1970, row A4, as #2069 states it. `rule-changes.md` says a rule on a
+    document whose index row names a `.ko.md` edition has its row name both
+    editions, and that the build writes both. Seen red against the paragraph
+    before #2069, which asked an operation of the edition."""
     rules = flat(section(skill(RULE_CHANGES), "## Rule changes"))
-    # The reason the paragraph gives for the edition's own operation.
-    assert "A build writes only the operations its design states" in rules
-    assert "its build writes each into the policy root in its own pull request" in rules
+    assert "has its row name both editions, and the build writes both" in rules
+    assert "build writes each into the policy root in its own pull request" in rules
 
 
 def test_step_4_reads_each_section_before_it_writes_it():
     """#1970, rows A5 and A6. Step 4 of the settling session's procedure has the
     session leave a section that states the group's latest decision as the
-    code bears it out, write one where an operation was not written, names the
-    draft's line `already written` as a line to read, and the skill's opening
-    says who wrote the operation. Seen red against step 4 before #1970, which
+    code bears it out, write one where a design states a rule no build wrote,
+    names a commit that changed a section for no rule as one to leave, and the
+    skill's opening says who writes each rule. Seen red against step 4 before #1970, which
     had the session write each section."""
     text = skill()
     step = flat(section(text, "## The settling session's procedure"))
@@ -266,7 +258,7 @@ def test_step_4_reads_each_section_before_it_writes_it():
         "so the section is read before it is written",
         "leave it as it stands",
         "as in a design built before builds wrote them",
-        "each one it printed on an `already written` line is read",
+        "A commit can change a section for a reason that is no rule",
     ):
         assert sentence in step, sentence
     # Round 1 of #1970, finding 4: the code having moved past a decision is the
@@ -275,19 +267,23 @@ def test_step_4_reads_each_section_before_it_writes_it():
     assert "where the code has moved past that decision, write what the code does" in (
         step
     )
-    # The opening paragraph's account of who writes an operation first.
+    # The opening paragraph's account of who writes each rule first.
     opening = flat(text.split("## When it runs")[0])
-    assert "The work item's build writes each operation into the policy root" in opening
+    assert "The work item's build writes each rule into the policy root" in opening
 
 
-def test_the_proofer_weighs_a_named_pin_of_a_fact_as_the_builds():
-    """Round 1 of #1970, finding 3. The proofer's definition says the build
-    writes the operation in its own pull request and repoints a named pin of
-    a fact there, so such a pin is a finding, and it no longer says the settle
-    repoints it. Seen red against the definition before the fix pass."""
-    text = flat(skill(os.path.join(ROOT, "agents", "proofer.md")))
-    assert (
-        "is a finding too: the build writes the operation in its own pull request"
-        in (text)
-    )
-    assert "since the settle repoints it" not in text
+def test_step_5_opens_the_rule_changes_of_each_design_listed_to_read_whole():
+    """S6 of #2069. A released design whose work item's commits changed no
+    section is in no group, and step 5 of the settling session's procedure
+    has the session open its `## Rule changes` and write by hand a rule it
+    states that the policy root does not hold, an operation in the form
+    designs took before builds wrote their rules among them. Seen red against
+    step 5 before #2069, which read the designs the reader could not group."""
+    procedure = flat(section(skill(), "## The settling session's procedure"))
+    step = procedure.split(" 5. ")[1].split(" 6. ")[0]
+    for sentence in (
+        "Open `## Rule changes` of each work item listed to read whole",
+        "write by hand a rule it states that the policy root does not hold",
+        "an operation in the form designs took before builds wrote their rules",
+    ):
+        assert sentence in step, sentence
