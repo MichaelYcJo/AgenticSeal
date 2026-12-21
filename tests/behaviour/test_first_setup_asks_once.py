@@ -571,3 +571,16 @@ def test_the_bootstrap_records_the_answer_it_was_given():
     boot = flattened(bootstrap())
     # The command the orchestrator runs to record the answer.
     assert "agentic mode" in boot
+
+
+def test_the_bootstrap_writes_the_roots_readme_from_its_template():
+    """The bootstrap creates the root's README from the template whose first
+    line is the marker the gates read, copied as it stands."""
+    boot = flattened(bootstrap())
+    # The path of the root's README, which the orchestrator writes there.
+    assert "- `agentory/README.md`, which says what the root holds" in boot, boot
+    # The template the orchestrator copies it from.
+    assert (
+        "so the file is copied from `templates/setup/agentory-README.md` as it stands"
+        in boot
+    ), boot

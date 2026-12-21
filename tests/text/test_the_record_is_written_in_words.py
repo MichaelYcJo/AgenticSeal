@@ -17,7 +17,8 @@ import glob
 import os
 import re
 
-from conftest import ROOT, read
+import pytest
+from conftest import ROOT, read, section
 
 # No TARGET: its cases read every definition under agents/, every file of a skill's directory and every template.
 
@@ -71,3 +72,45 @@ def test_no_file_an_agent_reads_carries_an_emoji_or_a_proof_block():
         "a mark or a proof block in a file an agent reads; write the word:\n"
         + "\n".join(found)
     )
+
+
+def sentences(lines):
+    """The sentences of LINES, folded onto one line and cut after each `.`."""
+    text = " ".join(" ".join(lines).split())
+    return re.split(r"(?<=\.)\s+(?=[A-Z`*])", text)
+
+
+@pytest.mark.rule("fix-pass-two-lines")
+def test_a_repair_with_no_commit_closes_deferred_where_it_was_made():
+    rel = "docs/forms/the-round-record.md"
+    lines = section(read(rel), "## The round record").split("\n")
+    opener = "**The fix pass appends one close block per finding"
+    start = next(i for i, line in enumerate(lines) if line.startswith(opener))
+    end = next(i for i in range(start, len(lines)) if lines[i].startswith("check: "))
+    paragraph = sentences(lines[start:end])
+
+    # The sentence the verdict below is read in, so it cannot pass on a
+    # paragraph that names no such repair.
+    outside = [s for s in paragraph if "outside the tree" in s]
+    assert outside, (
+        f"{rel} *The round record*: the fix-pass paragraph names no repair "
+        "outside the tree"
+    )
+    for s in outside:
+        # The close block's `verdict:` value `deferred <where it was
+        # repaired>`, whose `deferred` word `lib/fields.py` reads.
+        assert "`deferred <where it was repaired>`" in s, (
+            f"a repair outside the tree closes `deferred <where it was repaired>`: {s}"
+        )
+
+    # The sentence the verdict below is read in, as above.
+    corrections = [s for s in paragraph if "correction to a record" in s]
+    assert corrections, (
+        f"{rel} *The round record*: the fix-pass paragraph names no record correction"
+    )
+    for s in corrections:
+        # The close block's `verdict:` value `fixed <commit>`, which
+        # `lib/fields.py` reads.
+        assert "`fixed <commit>`" in s, (
+            f"a repair a commit made closes `fixed <commit>`: {s}"
+        )

@@ -196,6 +196,7 @@ carries the `Broad gate` question and the two language questions.
    and what each part of the root is for. The
    layout is invisible otherwise: it appears in a diff the user did not
    request, or, in local mode, in no diff at all.
+
 Nothing else is asked. **The last message of the setup is one line: `/agentic:config`
 shows each key with its choices and changes it.** It prints every key with its
 value and its default, and routes a change to whatever owns that key. The

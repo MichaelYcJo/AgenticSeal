@@ -731,7 +731,7 @@ def assert_the_row_carries_the_citation(sentence, where, column, cites, reader):
         )
 
 
-def test_step_6_writes_the_order_citation_into_the_row_it_hands_the_orchestrator():
+def test_step_7_writes_the_order_citation_into_the_row_it_hands_the_orchestrator():
     """#1702, design *Scope* item 43. Step 7 had the crafter write the row
     "as" the order's section "states", and a crafter spawned from it opened
     `skills/implement/orchestration.md` to learn how. The step gives the
