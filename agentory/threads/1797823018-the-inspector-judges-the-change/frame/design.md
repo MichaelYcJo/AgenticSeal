@@ -116,8 +116,8 @@ The tree as read at `671b0812e`.
    *Job* say the inspector judges the change against the issue and the
    tree.
 2. **Step 2 reads the change**: the issue body, the diff outside the work
-   item's directory, `changelog.md`, the rows of `routing.md` step 5 reads,
-   `user-flow.md` where it stands, and another record only for the claims
+   item's directory, `changelog.md`, the rows of `routing.md` (`Review` and
+   `Implementation`, which the route's note reads), `user-flow.md` where it stands, and another record only for the claims
    step 3 samples and the fixes step 4 reads (H1, the sentence on what
    the inspector opens).
 3. **Step 3 keeps its reads**, each of which H1 (b) cites.
@@ -164,9 +164,14 @@ The tree as read at `671b0812e`.
     inspector names), `skills/implement/framing.md` (the inspector that
     clears past a later act's row), `skills/implement/orchestration.md`
     (*Why this way* read against the diff), `skills/implement/SKILL.md`
-    (the `user-flow.md` row of *3. The SDD file set* and the closed row's
-    reader), the `lib/routing.py` docstring, and the comment of
-    `evals/scripts/rule_cases.py` that cites step 4.
+    (the `user-flow.md` row of *3. The SDD file set*, the closed row's
+    reader, the reader of an open row's kind and of a phase record), the
+    `lib/routing.py` docstring, the comment of `evals/scripts/rule_cases.py`
+    that cites step 4 with the grader it generates, and, beyond what G10's
+    searches print, `agents/crafter.md` *Job* (a drawing repaired after a
+    `withheld` verdict), `docs/layout/the-record-layout.md` (the records
+    the inspector reads) and the `agentic close-row` row of
+    `docs/running/what-a-script-gates.md`.
 11. **The policy documents** change through the operations of
     `## Rule changes`.
 12. **The cases.** Each case that pins a sentence this work rewrites pins
@@ -176,7 +181,8 @@ The tree as read at `671b0812e`.
     `tests/behaviour/test_waiver_decided_at_start.py`,
     `tests/behaviour/test_a_document_that_names_a_script_says_how_to_reach_it.py`,
     `tests/text/test_a_moved_rule_leaves_its_definition.py`,
-    `tests/text/test_review_axes.py` and a docstring of
+    `tests/text/test_review_axes.py`, `tests/evals/test_rule_cases.py`
+    (the `record-sentence` case) and a docstring of
     `tests/skills/test_chain_check.py`; `tests/skills/test_gate_records.py`
     takes S4's cases, and the build adds
     `tests/text/test_a_records_commit_stands_at_a_point_where_a_committed_tree_is_read.py`,
