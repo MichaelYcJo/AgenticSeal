@@ -157,11 +157,11 @@ pins. No key records that; the file is the record.
   takes to start, so ask for it rather than proposing one. A value that
   will not read ends `agentic pr-wait` and `agentic pr-merge` at exit 2, so
   read it back against that section after the edit.
-- **`Test runner`** is only a key too, and its value is a string. Only the
-  person writes a check's name, after confirming that the check runs what the
-  `Broad gate` command runs; no party of a run proposes one, and where the
-  person has named none the key is `local`, or absent, and the recorded run
-  stands. Setup writes `local`. Edit or add it in place, and point at
+- **`Test runner`** is only a key too, and its value is a string. Whether a
+  CI check runs the `Broad gate` command is the person's to confirm before
+  naming it, so ask rather than proposing one: no party of a run proposes one,
+  and where the person has named none the key is `local`, or absent, and the
+  recorded run stands. Setup writes `local`. Edit or add it in place, and point at
   `$CLAUDE_PLUGIN_ROOT/templates/setup/config.md` *Test runner* for what it
   accepts and what it changes, rather than restating it. A value that will
   not read ends `agentic pr-wait` and `agentic pr-merge` at exit 2, so read
