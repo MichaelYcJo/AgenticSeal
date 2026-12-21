@@ -641,7 +641,11 @@ def test_the_run_owes_a_round_to_a_must_and_names_the_follow_up_file():
     # The rule of the rounds: a `must` owes one, a `should` buys none, and the
     # paragraph that states how a `should` is deferred is the one it cites.
     assert "a `should` buys none" in record, "the run lost its rule of the rounds"
-    assert "**A `should` is deferred unless its fix is small**" in record
+    assert (
+        "paragraph that opens **A `should` is deferred unless its fix is small**. "
+        "While a `should` bought a round" in record
+    )
+    assert "takes rung 1 only where its fix is small" in record
     # The file name `follow-up.md`, where the orchestrator moves a finding
     # that no round reads.
     assert "follow-up.md" in record, "no home recorded for what is left"

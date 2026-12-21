@@ -43,8 +43,9 @@ check: tests/text/test_the_rules_have_one_owner.py
 **A leftover finding goes where somebody will act on it, and the
 orchestrator writes why there.** The homes, with when each fits, are the
 rows below; the cheapest home that reaches a party who agreed to act is
-the one to take, and a new issue is not the default. A `must` takes rung 1. A `should` takes rung 1 only where its fix is
-small, and rung 2 or rung 3 otherwise, as
+the one to take, and a new issue is not the default. A `must` takes rung
+1. A `should` takes rung 1 only where its fix is small, and rung 2 or rung
+3 otherwise, as
 `skills/code-review/orchestration.md` *Orchestrator: the run ends with
 a verifying round* states once, in the paragraph that opens **A
 `should` is deferred unless its fix is small**, and past a chain's
