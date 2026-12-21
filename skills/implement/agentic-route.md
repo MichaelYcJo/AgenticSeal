@@ -72,16 +72,13 @@ its report names the row that waits on the person's look.
   `skills/implement/orchestration.md` *A small change* hold of the diff the
   orchestrator expects; the counted
   clause is no ground for the route. Every other change takes `through the
-  review chain` with one review: its first finding round is where the
-  orchestrator weighs ending the rounds, which `docs/running/the-run.md`
-  *The run* puts at the third by default. The one review caps nothing: a fix
-  pass keeps the reader the row *No fix that no round reads* of
-  `skills/core/SKILL.md` *Judgment is not licence to skip a party* gives it,
-  and a `must` keeps its fix pass. A refactor of wiring, a change that
-  moves, splits or reconnects the calls between modules and changes no
-  result a person or another program sees, and a change that removes, moves
-  or narrows an existing test, each keeps the default of three and never
-  goes `straight to the PR`; where a change is both, the default holds. *Why
+  review chain`, whose fix pass keeps the reader the row *No fix that no
+  round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a
+  party* gives it, and whose `must` keeps its fix pass. A refactor of
+  wiring, a change that moves, splits or reconnects the calls between
+  modules and changes no result a person or another program sees, and a
+  change that removes, moves or narrows an existing test, each takes the
+  review chain and never goes `straight to the PR`. *Why
   this way* says which the item takes. Work never headed for a reviewer,
   which `skills/implement/orchestration.md` *Orchestrator: how the work is
   routed* sends `straight to the PR`, and work whose done is a person's
@@ -177,9 +174,9 @@ runs, and the inspector runs again after it.
 `Implementation` `the session` takes `crafter` where the frame, once
 drawn, holds a plan of more than one phase that the orchestrator judges more
 than it can hold beside the run, as the **Implementation** bullet weighs it.
-An item given one review takes the default of three where its diff
-turns out to refactor wiring or to remove, move or narrow an existing test,
-as the **Review** bullet names them. Each raise is a row of `frame/plan.md`
+A `straight to the PR` item takes the review chain where its diff turns
+out to refactor wiring or to remove, move or narrow an existing test, as the
+**Review** bullet names them. Each raise is a row of `frame/plan.md`
 *Judgments of the run* where a plan stands, and otherwise a sentence added
 under *Why this way*. A route
 is not lowered when the build turns out smaller, because the orchestrator
@@ -187,8 +184,7 @@ would then waive a reader of a diff it has read itself
 (`skills/core/SKILL.md` *Each agent judges its own target, independently
 of the others*).
 
-An item whose *Why this way* gives it fewer rounds than the default of three,
-one review or `straight to the PR`, has its route read against
+An item whose *Why this way* routes it `straight to the PR` has its route read against
 `frame/design.md` `## Removes` before its first round, and the fact it reads
 is in the frame before the build. The orchestrator reads the section as it
 stands: at the reading of `skills/implement/frame-reading.md` *The frame is
@@ -196,9 +192,9 @@ read against the issue at the spawn* where a framer drew the frame, and
 before its own first edit of the build where it drew the frame itself.
 Where a decision rewrites `## Removes` in place, the reading is taken again
 before the next round, and a run that reaches a round with no reading takes
-it before that round or before it ends the rounds. A row that removes,
-moves or narrows an existing test raises the route to the review chain
-with the default of three; a row that removes something else, such as a
+it before that round. A row that removes,
+moves or narrows an existing test raises the route to the review chain;
+a row that removes something else, such as a
 rule sentence or a copy, keeps it. The no-change block, and a table that
 holds only a row naming no removal, such as one whose first cell reads
 `nothing`, raise nothing and write no row. A frame with no
@@ -207,8 +203,8 @@ holds only a row naming no removal, such as one whose first cell reads
 build, and the reading is taken once the section stands. A reading of a
 section that names a removal leaves one row of `frame/plan.md` *Judgments of
 the run*, the raise's row and no second one: its `Judgment` cell asks whether
-the route is raised against `## Removes` and answers raised to the default of
-three, or kept; its `Grounds` cell names each `## Removes` row the answer
+the route is raised against `## Removes` and answers raised to the review chain,
+or kept; its `Grounds` cell names each `## Removes` row the answer
 stands on by its first cell, and where the route is kept says why those rows
 remove, move or narrow no existing test; its `Judged against` cell names the
 paragraph of `skills/implement/agentic-route.md` *Under agentic* opening

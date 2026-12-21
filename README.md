@@ -350,9 +350,10 @@ to a named home. The run ends with a verifying round, which reads the last
 fixes and the work item's records again, unless those fixes touched the
 records alone or are small by count, and the inspector reads them instead
 (`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
-verifying round*). The session weighs after each round whether another one
-pays, and `docs/running/the-run.md` *The run* gives the point where it
-weighs that.
+verifying round*). A `should` with a small fix is fixed in the
+run, and the inspector reads that fix, or the verifying round of an open `must`
+beside it; every other `should` goes to an issue, so no round stands only to
+read a `should`'s fix.
 
 After the rounds, the session runs the broad gate once: the full suite, lint
 and typecheck, at the pull request's head commit or at one that only the work

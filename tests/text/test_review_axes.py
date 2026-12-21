@@ -651,11 +651,96 @@ def test_the_orchestrator_stops_the_fixes_at_a_chains_third_finding():
         "an open `must` gets its fix pass",
         "closes every other open finding",
         "`deferred #<N>`",
-        "never rung 4 and never a fix",
+        "never a fix",
         "A chain's second finding, a first reopen among them, gets its fix pass",
         "Only a design change ends the stop",
     ):
         assert fact in stop, f"{ORCH} *A chain of findings* lost {fact!r}"
+
+
+def test_a_should_is_deferred_unless_its_fix_is_small():
+    """#2068, *Scope* items 1 and 3: the one paragraph that states the rule
+    says a `must` gets its fix pass, closes each open `should` `deferred
+    #<N>` before any fix, at rung 2 or to one `from-review` issue for the
+    round, and fixes a `should` only where the orchestrator judges the fix
+    small, by the three clauses of *A small change*; it commits no fix past
+    the bound where no `must` is open, rides a small fix in a `must`'s
+    pass, runs the round the check still owes, gives a `should` that
+    carries a `regression:` or `reopens:` line the same rule, and yields to
+    the chain's stop. The routes of a regression cite it. Seen red with
+    each fact below removed in turn."""
+    rule = led(ORCH, "A `should` is deferred unless its fix is small")
+    for fact in (
+        "A `must` gets its fix pass",
+        "Before any fix of a round",
+        "`deferred #<N>`",
+        "at rung 2 or rung 3 of the homes",
+        "go to one new `from-review` issue for that round",
+        "each finding a numbered item of it",
+        "`skills/implement/orchestration.md` *A small change*",
+        "the counted clause judged on the finding's paste-ready fix",
+        "It commits a fix only where the commits after the round's `target:` stay "
+        "small by count with it",
+        "its edit is undone before any commit",
+        "A `should` judged small rides in the `must`'s fix pass",
+        "Where the check still owes a verifying round after a `should`'s fix, "
+        "the round runs",
+        "A `should` that carries a `regression:` or a `reopens:` line takes the "
+        "same rule",
+        "holds, and gives no fix",
+        "each open `should` that the exception below does not hold",
+    ):
+        assert fact in rule, f"{ORCH} *A `should` is deferred* lost {fact!r}"
+    sentence = (
+        "A `should` is fixed in the run only where its fix is small, read by the "
+        "inspector or, beside an open `must`, by the verifying round that "
+        "`must`'s fix pass owes, and otherwise goes to an issue"
+    )
+    assert sentence in " ".join(read("docs/running/the-run.md").split())
+    assert (
+        "A `should` with a small fix is fixed in the run, and the inspector reads "
+        "that fix, or the verifying round of an open `must` beside it; every other "
+        "`should` goes to an issue"
+    ) in " ".join(read("README.md").split())
+    assert "고치고, 그 수정은 inspector 가 읽거나 열린 `must` 가 있으면" in " ".join(
+        read("README.ko.md").split()
+    )
+    record = " ".join(section(read(REVIEW), "## The record").split())
+    assert (
+        "a decision or a *Done when* item of the issue the change does not meet, "
+        "on which `agents/inspector.md` withholds as ground (a) whatever the "
+        "severity" in record
+    )
+    assert (
+        "Unless it leaves the issue unmet as above, a wrong sentence an agent "
+        "reads and acts on is `should`" in record
+    )
+    form = " ".join(read("docs/forms/the-round-record.md").split())
+    assert (
+        "A wrong sentence that leaves a decision or a *Done when* item of the issue "
+        "unmet is `must`" in form
+    )
+    routes = led(ORCH, "The orchestrator routes a regression before it obtains")
+    assert "A `should` is deferred unless its fix is small" in routes
+    ends = next(
+        " ".join(p.split())
+        for p in read(ORCH).split("\n\n")
+        if p.startswith("The run does not end on the condition")
+    )
+    assert "takes the rule of the paragraph opening **A `should` is deferred" in ends
+
+
+def test_a_deferred_should_that_no_open_issue_owns_has_a_rung():
+    """#2068, round 1 finding 3: *The run*'s homes take a new issue where no
+    open issue owns the ground, so a `should` the rule defers and no open
+    issue owns fits rung 3 and needs no party who agreed to act."""
+    homes = led("docs/running/the-run.md", "A leftover finding goes where")
+    assert "a new issue is taken only where no open issue owns the ground" in homes
+    run = " ".join(read("docs/running/the-run.md").split())
+    assert (
+        "| 3 | no open issue owns the ground | a new issue labelled `from-review`"
+        in run
+    )
 
 
 def test_the_proofer_reads_where_the_diff_put_each_subject_the_frame_placed():

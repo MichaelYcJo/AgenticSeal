@@ -742,9 +742,9 @@ def test_the_small_changes_default_count_is_one_number_in_three_places():
 def test_the_review_bullet_routes_by_what_the_item_needs():
     """#1929 S3 and S4: the Review bullet sends a change `straight to the PR`
     where the issue fixes it and the two judged clauses of *A small change*
-    hold, never by the counted clause; every other change takes one review,
-    and a refactor of wiring or a change that removes, moves or narrows a
-    test keeps the default of three. The sentence on a small change stays
+    hold, never by the counted clause; every other change takes the review
+    chain, and a refactor of wiring or a change that removes, moves or narrows
+    a test never goes `straight to the PR`. The sentence on a small change stays
     out of the paragraph on work whose done is a person's eye (#1704)."""
     bullet = agentic_bullet(routing.REVIEW)
     assert f"`{routing.DIRECT}` where the issue fixes the change" in bullet, bullet
@@ -753,16 +753,13 @@ def test_the_review_bullet_routes_by_what_the_item_needs():
         "`skills/implement/orchestration.md` *A small change*" in bullet
     )
     assert "the counted clause is no ground for the route" in bullet
-    assert f"`{routing.CHAIN}` with one review" in bullet
-    assert "its first finding round is where the orchestrator weighs" in bullet
-    assert "The one review caps nothing" in bullet
+    assert f"Every other change takes `{routing.CHAIN}`" in bullet
     assert "*No fix that no round reads*" in bullet
-    assert "a `must` keeps its fix pass" in bullet
+    assert "whose `must` keeps its fix pass" in bullet
     assert "A refactor of wiring" in bullet
     assert "moves, splits or reconnects the calls between modules" in bullet
     assert "removes, moves or narrows an existing test" in bullet
-    assert f"keeps the default of three and never goes `{routing.DIRECT}`" in bullet
-    assert "where a change is both, the default holds" in bullet
+    assert f"each takes the review chain and never goes `{routing.DIRECT}`" in bullet
     assert "*Why this way* says which the item takes" in bullet
     assert "small by *A small change*" not in bullet
     eye = agentic_paragraph(
@@ -771,19 +768,6 @@ def test_the_review_bullet_routes_by_what_the_item_needs():
     assert "small" not in eye, (
         "the paragraph on work whose done is a person's eye still routes a small change"
     )
-
-
-def test_the_review_chain_leaves_the_counts_of_rounds_to_the_run():
-    """#1929 Scope item 6: the review chain's orchestration names the point
-    of weighing for the default and for one review, and states neither count."""
-    ends = flattened(
-        section(
-            read("skills", "code-review", "orchestration.md"),
-            "## Orchestrator: the run ends with a verifying round",
-        )
-    )
-    assert "by default and for a work item routed for one review" in ends
-    assert "the three finding rounds at which" not in ends
 
 
 def test_the_planning_bullet_gives_a_framer_to_an_open_choice_and_counts_nothing():
@@ -831,17 +815,17 @@ def test_a_route_is_raised_to_a_crafter_or_the_full_default():
         in raised
     )
     assert "that the orchestrator judges more than it can hold" in raised
-    assert "An item given one review takes the default of three" in raised
+    assert "A `straight to the PR` item takes the review chain where its diff" in raised
     assert "A route is not lowered" in raised
 
 
 def test_a_route_of_fewer_rounds_is_read_against_the_removes_before_a_round():
     """#1969 S1 to S9, S11: the raise paragraph reads `## Removes` against a
-    route of fewer than three rounds before the first round, and *The frame is
+    `straight to the PR` route before the first round, and *The frame is
     read against the issue at the spawn* cites it. Shown red with the reading
     taken out of the paragraph, and again with the citation taken out."""
-    raised = agentic_paragraph("An item whose *Why this way* gives it fewer rounds")
-    assert "one review or `straight to the PR`" in raised
+    raised = agentic_paragraph("An item whose *Why this way* routes it")
+    assert "routes it `straight to the PR` has its route read" in raised
     assert "`frame/design.md` `## Removes` before its first round" in raised
     assert (
         "before its own first edit of the build where it drew the frame itself"
@@ -857,7 +841,7 @@ def test_a_route_of_fewer_rounds_is_read_against_the_removes_before_a_round():
     assert "first cell reads `nothing`, raise nothing and write no row" in raised
     assert "A reading of a section that names a removal leaves one row" in raised
     assert "A frame with no `## Removes` section is a gap of the frame" in raised
-    assert "answers raised to the default of three, or kept" in raised
+    assert "answers raised to the review chain, or kept" in raised
     assert "says why those rows remove, move or narrow no existing test" in raised
     spawn = reading_section()
     assert (

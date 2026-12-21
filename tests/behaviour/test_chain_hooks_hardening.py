@@ -629,19 +629,25 @@ def test_the_writing_style_handoff_names_a_skill_that_ships():
     ), "the frontmatter names a skill that does not ship"
 
 
-def test_the_run_names_its_default_round_count_and_the_follow_up_file():
-    """An unattended run needs a bound and a home for what it leaves. Where
+def test_the_run_owes_a_round_to_a_must_and_names_the_follow_up_file():
+    """An unattended run needs a rule for the rounds it owes and a home for
+    what it leaves. Where
     the chain ends, at a pull request and never a merge, is the orchestrator's
     to read in the crafter's hand-back."""
     with open(
         os.path.join(ROOT, "docs", "running", "the-run.md"), encoding="utf-8"
     ) as f:
         record = " ".join(f.read().split())
-    # The value three, the finding rounds at which the orchestrator weighs
-    # whether the run still pays.
-    assert "three finding rounds by default" in record, "the review loop lost its bound"
+    # The rule of the rounds: a `must` owes one, a `should` buys none, and the
+    # paragraph that states how a `should` is deferred is the one it cites.
+    assert "a `should` buys none" in record, "the run lost its rule of the rounds"
+    assert (
+        "paragraph that opens **A `should` is deferred unless its fix is small**. "
+        "While a `should` bought a round" in record
+    )
+    assert "takes rung 1 only where its fix is small" in record
     # The file name `follow-up.md`, where the orchestrator moves a finding
-    # still open when it stops.
+    # that no round reads.
     assert "follow-up.md" in record, "no home recorded for what is left"
 
 
