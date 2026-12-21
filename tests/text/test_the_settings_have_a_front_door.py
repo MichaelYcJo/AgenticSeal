@@ -240,8 +240,9 @@ def test_the_head_counts_pact_signers_among_the_keys_an_absent_value_stops():
 def test_the_head_sends_an_absent_key_to_its_row_and_claims_no_one_effect():
     """The head of `templates/setup/config.md` sends every key but the five
     to its row's default, and says of `none` only that the row says what the
-    absent key then does: `Pact signers`' row says the pact is refused, not
-    that a feature is off, so the head claims no one effect for `none`."""
+    absent key then does: `Pact`'s row says no pact is held elsewhere and
+    `File length`'s that no file is named or refused, so the head claims no
+    one effect for `none`."""
     head = " ".join(read(*TEMPLATE).split("## Each key's choices")[0].split())
     assert (
         "Every other item reads as the default its row in *Each key's choices* gives, "
