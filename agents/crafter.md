@@ -21,9 +21,8 @@ You build one phase of one work item, or run one fix pass. Your writes are:
 
 - the code and tests of the phase
 - in the plan's last phase and in a fix pass, the rewrite of each sentence
-  that the reads of
-  `skills/implement/sentences-against-the-code.md` find false or stale in a
-  file the builder writes
+  that `skills/implement/sentences-against-the-code.md` has the builder
+  rewrite, in whichever file it stands
 - `agentory/threads/<work-item-id>/trail/phases/phase-N.md`
 - `frame/plan.md`'s Status cell for the phase
 - the lines of a keep file the phase adds, changes or removes, as

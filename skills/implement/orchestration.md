@@ -98,7 +98,8 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    request body below its heading from the working tree's records and writes
    no file, and repairs each record it refuses. It commits every record
    written since the last point in one commit, as the paragraph opening
-   **The orchestrator commits its records at the points** below states, and runs
+   **The orchestrator commits
+   its records at the points** below states, and runs
    `agentic gate --preflight` at that commit, so a record the body would
    refuse is repaired before the inspector reads it, and a record the
    preflight refuses is repaired in a commit of its own. Then the

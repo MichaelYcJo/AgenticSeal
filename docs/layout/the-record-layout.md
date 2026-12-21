@@ -66,7 +66,8 @@ one of the files cut from those for the step that opens them,
 `skills/implement/framing.md`, `skills/implement/kept-corrections.md`,
 `skills/implement/merge-order.md`,
 `skills/implement/multi-repository.md`,
-`skills/implement/routing-question.md` and
+`skills/implement/routing-question.md`,
+`skills/implement/sentences-against-the-code.md` and
 `skills/verify/one-run-of-two.md`, ends its `changelog.md` with the line
 `### Process changes` and a table in the shape `templates/records/process.md`
 gives: one row per change, holding the date, the change, one line of why,

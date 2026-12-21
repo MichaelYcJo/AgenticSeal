@@ -36,6 +36,12 @@ The fix pass writes no probe again for what a round record's `## Probes`
 holds, and runs a recorded probe again only to see whether its fix closed
 the finding.
 
+Where the pass makes the repair an inspector's `withheld` verdict asks for,
+the edit touches the reason's own words, with no further clause beside them,
+and every other statement of that fact is corrected as contract rule 19
+states. `skills/code-review/gate-to-pull-request.md` *Orchestrator: from
+the preflight to the open pull request* states that of the repair.
+
 ## A paste-ready fix is read before it is applied
 
 A paste-ready fix is the proofer's claim and not the fix, and a spawn prompt or a

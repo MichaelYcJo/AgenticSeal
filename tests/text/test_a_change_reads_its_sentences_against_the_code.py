@@ -186,3 +186,13 @@ def test_a_repair_adds_no_clause_its_reason_did_not_name():
         ),
         "`skills/code-review/gate-to-pull-request.md`",
     )
+    # The fix pass opens no file of the orchestrator's, so the sentence that
+    # cites the rule carries it (`skills/implement/SKILL.md`, its preface).
+    holds(
+        said(FIX_PASS),
+        (
+            "the edit touches the reason's own words, with no further clause "
+            "beside them",
+        ),
+        "`skills/implement/fix-pass.md`",
+    )

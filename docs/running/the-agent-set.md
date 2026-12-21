@@ -199,8 +199,8 @@ judgment, so no script reads for one.
 **The builder reads each sentence its change wrote against what the sentence
 describes, and searches the tree for each fact the change removed or
 changed, at the close of the plan's last phase and in each fix pass, so that
-a round reads each correction before the inspector meets the sentence.** The
-orchestrator reads the changelog fragment against HEAD before the
+a round that follows reads each correction before the inspector meets the
+sentence.** The orchestrator reads the changelog fragment against HEAD before the
 inspector's spawn. In release 0.67.0 of this repository every `withheld`
 verdict stood on a sentence of these kinds, most of them sentences the diff
 did not touch, and each cost an inspector's run and a repair (#2090). The
