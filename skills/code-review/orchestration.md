@@ -349,8 +349,8 @@ that rule, and each other text cites it.
 The default is a step before any fix, and the close blocks of that step
 reach the branch together at the next point, the commit before the
 preflight, as the paragraph opening **The orchestrator commits its
-records at the points** of `skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket* states. A repair that the inspector's withheld verdict asks for is
+records at the points** of `skills/implement/orchestration.md`
+*Orchestrator: the order inside a ticket* states. A repair that the inspector's withheld verdict asks for is
 no finding and takes no close, so this rule does not reach it. A round
 reads that repair unless the core's row gives it to the inspector.
 
