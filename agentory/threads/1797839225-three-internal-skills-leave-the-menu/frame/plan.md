@@ -33,4 +33,4 @@ Read on 2026-12-21: #2069 (frame committed), #2073 and #2082 (framing) change no
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-21 | Which prefix the pull request's title takes: `feat:`. | The change alters what a person meets: three commands leave the `/agentic:` menu, which is a behaviour of the plugin a person sees, and no defect of an earlier release is fixed. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |
