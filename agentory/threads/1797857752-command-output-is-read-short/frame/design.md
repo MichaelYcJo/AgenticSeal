@@ -19,8 +19,7 @@ In:
    - A file is opened at the section its step names, from that heading's line to the
      next heading of the same or a higher level, found by the heading's words and never
      by a line range guessed past it. The shell prints it by a pattern range, and the
-     `Read` tool takes it by offset and limit from a listing of the file's headings. A
-     search's context lines (`-A`, `-B`, `-C`) are a section read and take this form. A
+     `Read` tool takes it by offset and limit from a listing of the file's headings. A search's context lines (`-A`, `-B`, `-C`) are the search's own output and not a section read, so a file with no heading, such as code, is never read whole for them (round 1). A
      step that names a file whole, or a file where the heading is not found, reads it
      whole.
    - A command whose whole output the step acts on stays whole. The rule names
