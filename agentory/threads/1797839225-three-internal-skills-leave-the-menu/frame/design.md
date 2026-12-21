@@ -6,8 +6,7 @@ The tree as read at `a35a89a90`.
 
 | Policy clause | What it fixes for this work |
 |---|---|
-| `docs/experiments/2026-09-03-skill-preload-and-the-copy-in-force.md` | `user-invocable: false` keeps a skill out of the `/` menu and leaves its model invocation, so the session still loads each of the three (*Scope* item 1, S2) |
-| `docs/experiments/2026-11-28-disable-model-invocation-blocks-preload.md` | `disable-model-invocation: true` blocks the model's load, so the case of *Scope* item 2 refuses it on the three |
+| `docs/experiments/2026-11-28-disable-model-invocation-blocks-preload.md` | its control run measured that `user-invocable: false` leaves a skill in the session's listing and its body whole, so the session still loads each of the three (*Scope* item 1, S2); its flagged run measured that `disable-model-invocation: true` blocks the load, so the case of *Scope* item 2 refuses it on the three. No record measured the `/` menu, which S1 reads on the real path |
 
 - (read) The frontmatter of `skills/writing-style/SKILL.md`, `skills/commit-pr-convention/SKILL.md` and `skills/verify/SKILL.md` holds `name` and `description` alone; `skills/core/SKILL.md` and `skills/agent-contract/SKILL.md` carry `user-invocable: false`.
 - (executed) `grep -n -A8 '^skills:' agents/*.md`: every definition under `agents/` lists `core` and `agent-contract` and no other skill. An agent opens each of the three by its path at the step its definition names (`agents/crafter.md` steps 5, 7, 8; `agents/proofer.md` step 7; `agents/framer.md` step 4; `agents/inspector.md`), which no frontmatter changes. #2075's body said otherwise and was folded in place on 2026-12-21 (its comment 7905376427).
