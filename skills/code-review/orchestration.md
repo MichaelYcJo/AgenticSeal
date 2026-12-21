@@ -97,9 +97,8 @@ threshold. A fresh spawn is owed in these cases, and in no other:
   file the release posts.
 
 A new phase stays a fresh crafter, as the first paragraph of this section
-states. Where a text of the plugin names the start of a verifying round, of a
-fix pass or of an inspection after the work item's first a spawn, that start
-is a resume or a fresh spawn as this paragraph and the fix pass's give.
+states. What a text of the plugin means where it calls a later round, fix
+pass or inspection spawned is `docs/running/the-run.md` *The run*'s.
 check: tests/text/test_a_later_round_resumes_its_agent.py
 
 **Where `routing.md` answers `Implementation` with `the session`, the

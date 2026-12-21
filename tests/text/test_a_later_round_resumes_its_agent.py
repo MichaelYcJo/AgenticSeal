@@ -158,16 +158,21 @@ def test_each_sentence_that_starts_a_later_round_starts_it_by_the_rule():
 
 
 def test_the_word_spawn_of_another_text_means_the_rule():
-    """Round 2: where a text names the start of a verifying round, a fix
-    pass or a later inspection a spawn, the rule's paragraph says the start
-    is a resume or a fresh spawn as it gives, once. And the fold's return
-    to a fix pass names the paragraphs that give a fresh spawn, not the
-    threshold alone. Seen red with each sentence put back."""
+    """Round 2 and phase 2: where a text names the start of a verifying
+    round, a fix pass or a later inspection a spawn, the policy root's
+    sentence of the run says the start is a resume or a fresh spawn as the
+    rule's paragraph gives, once, and the rule's paragraph cites it. And the
+    fold's return to a fix pass names the paragraphs that give a fresh
+    spawn, not the threshold alone. Seen red with each sentence put back."""
     rule = led(ORCH, RULE)
+    assert "is `docs/running/the-run.md` *The run*'s" in rule, (
+        f"{ORCH} *{RULE}* does not cite the policy root for the word spawn"
+    )
+    assert "that start is a resume or a fresh spawn as this paragraph" not in rule
     assert (
-        "Where a text of the plugin names the start of a verifying round, of a fix pass or of an inspection after the work item's first a spawn, that start is a resume or a fresh spawn as this paragraph and the fix pass's give"
-        in rule
-    ), f"{ORCH} *{RULE}* lost the meaning of the word spawn"
+        "is started by resume or by a fresh spawn, whichever `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* gives it"
+        in flat("docs/running/the-run.md")
+    ), "docs/running/the-run.md *The run* lost the meaning of the word spawn"
     orch = flat(ORCH)
     assert (
         "spawns it fresh where the paragraphs opening **A fix pass resumes the implementer** and **A fix pass also takes a fresh spawn** above give a fresh spawn"
@@ -178,3 +183,17 @@ def test_the_word_spawn_of_another_text_means_the_rule():
     description = flat(INSPECTOR)
     assert "Spawn for the work item's first inspection" in description
     assert "Spawn once per work item" not in description
+
+
+def test_the_segments_row_counts_the_rows_of_the_cost_command():
+    """Phase 2: a resumed agent writes one transcript and hands back once
+    per resume, so the run's table takes its count of segments from the
+    rows of the cost command, never from a count of the transcripts. Seen
+    red with the sentence put back."""
+    row = flat("skills/verify/orchestration.md")
+    assert (
+        "| Segments: count, minutes and tokens per kind | the rows of `agentic cost --work-item`, one per segment and one per slice of a resumed agent's transcript"
+        in row
+    ), "the Segments row does not take its count from the cost command's rows"
+    assert "never a count of the subagent transcripts" in row
+    assert "the agent completion notices, or the subagent transcripts" not in row
