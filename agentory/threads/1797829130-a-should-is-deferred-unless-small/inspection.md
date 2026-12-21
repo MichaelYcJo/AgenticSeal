@@ -14,6 +14,9 @@
 | 11af9f98c: the form's new sentence is pinned | `trail/rounds/round-4.md` *Confirmations* | in `<clone>` at `bfcb21e0d`, `docs/forms/the-round-record.md` from `448718deb`, then the case above; restored from HEAD | holds: 1 failed at `tests/text/test_review_axes.py:719`; at HEAD `tests/text/test_review_axes.py` and `tests/behaviour/test_docs_line_wrap.py` 101 passed (executed) |
 | 11af9f98c: the new operation of `## Rule changes` says what the document holds | `frame/design.md` `## Rule changes`, the operation on `docs/forms/the-round-record.md` | read its `to` against `docs/forms/the-round-record.md:27-30` | holds: the words agree, rewrapped (read) |
 | round 4 owes nothing after it | `trail/rounds/round-4.md` | `python3 skills/code-review/scripts/chain_check.py --baseline 952dcb9ba --root <root> --inspecting` | holds: no finding of round 4 and no confirmation owed; only `bfcb21e0d`, the work item's records, follows round 4's target (executed) |
+| 3685857ea, a fix no round read: the probe's cases error at setup on a runner with no git identity, and the fix ends it | the commit's message; no finding names it | in `<clone>` at `3685857ea`, the case file run with no identity anywhere (the identity variables unset, `HOME` an empty directory of `<scratch>`, `GIT_CONFIG_SYSTEM` a file of `<scratch>` setting `user.useConfigOnly`), then the same with the case file from `bfcb21e0d`; restored from HEAD | holds: at `bfcb21e0d` 2 passed and 18 errors, each "Aborting commit due to empty commit message." from `commit -q --no-edit`, the pull request's failure; at HEAD 20 passed, and 20 passed with the session's own identity (executed) |
+| 3685857ea: the counted clause and the two judged clauses of *A small change* | `skills/implement/orchestration.md` *A small change* | `git show --stat 3685857ea`; the row above; `python3 skills/code-review/scripts/chain_check.py --baseline 952dcb9ba --root <root> --inspecting` | holds: it changes one test file and no other path, so no counted path; the case file is the change and the row above shows it failing with the change taken out; no program reads a format it changes; the check owes no round (executed). The added `assert "CONFLICT"` reads the merge's own output and writes nothing; `git -C <clone> status --porcelain` printed nothing after the runs (executed) |
+| 3685857ea against the issue | issue #2068 *Done when* 2 | read | holds: the probe and its record are unchanged; the case file's cases are the ones phase 2 names (read) |
 | phase 1: two mutants of `docs/running/the-run.md` red | `trail/phases/phase-1.md` *Seen red* | the record's `agentic mutate` with both `--replace`, its `--tests` run through `<py> -m pytest` | holds: 2 red, 0 survived (executed, at `432dcb81b`, whose `docs/` and tests `448718deb` leaves as they were) |
 | phase 1: mutants of `skills/code-review/orchestration.md` red | the same | the record's printed `--replace`, its `--tests` | holds for the one re-run: red; the elided six not re-run (executed, at `432dcb81b`) |
 | 34aef172d's close of round-2#1: the `must` clause and its condition are pinned | `trail/rounds/round-2.md` finding 1, `answer:` | `agentic mutate skills/code-review/SKILL.md` with two `--replace`, one dropping "a decision or" from the `must` clause, one turning "Unless it leaves" into "Where it leaves", `--tests` the case above | holds: 2 red, 0 survived (executed, at `432dcb81b`; both strings stand unwrapped at `448718deb`) |
@@ -21,7 +24,7 @@
 | `## Removes` rows "The row that judges the run excessive" and "A regression's round owed whatever the count": nothing of them stands | `frame/design.md` `## Removes`; the block at `cb83dd366`, reason (1) | ``git grep -n -e "run's last" -e 'whatever the count' -e 'names the next verifying round' -e 'go on or stop' -e 'go-on' -- . ':!agentory/threads' ':!docs/experiments'``, a sample | holds: the sentence of reason (1) is gone (`git diff cb83dd366..HEAD -- skills/code-review/orchestration.md`); each line printed is a merge's round or a rejection's round, which no row removes (executed) |
 | phase 1: `agentic rules --check` exits 0 | `trail/phases/phase-1.md` | `bin/agentic rules --check` in `<clone>` | holds: exit 0, 233 check lines hold, the one `not read` line of `skills/agent-contract/SKILL.md:343` (executed) |
 | phase 2: the probe's runs and mutant | `trail/phases/phase-2.md` | not re-run: no commit since `cb83dd366` touches the probe or its case file | carried from the block at `cb83dd366` (read) |
-| the suites the phases name pass | phase records | none | the broad run of `trail/gate.md` at `448718deb` answered it, and at `bfcb21e0d` the run recorded there (read) |
+| the suites the phases name pass | phase records | none | the broad run of `trail/gate.md` at `448718deb` answered it, then the runs recorded there at `bfcb21e0d` and `3685857ea` (read) |
 
 ## The change against the issue
 
@@ -50,5 +53,10 @@ Verdict: withheld reason: round-3#1, fixed `467720029` by the orchestrator: the 
 
 ```aicd
 target: bfcb21e0d against 952dcb9ba
+Verdict: cleared
+```
+
+```aicd
+target: 3685857ea against 952dcb9ba
 Verdict: cleared
 ```
