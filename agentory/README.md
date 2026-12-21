@@ -16,6 +16,7 @@ opens no directory here.
 the command behind it. A work item's directory is safe to delete wholesale
 **once its open rows have been moved out**, which *Export rules* below says
 where to read: nothing that must survive is allowed to live only there.
+`/agentic:config` shows each setting with its choices and changes it.
 
 It lives at one of the places the opening paragraph of the plugin's
 `skills/core/SKILL.md` names, and its presence there, with this file's first

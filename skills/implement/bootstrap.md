@@ -206,10 +206,11 @@ carries the `Broad gate` question and the two language questions.
    - **No**: the orchestrator continues and never raises it again. Bootstrap
      does not re-run, so the question does not either.
 
-Nothing else is asked. **`/agentic:config` is how any of it is changed
-later**: it shows every key with its value and routes a change to whatever
-owns that key. The orchestrator says so once, here, because a person who
-answers a question in a batch has no reason to expect a way back to it.
+Nothing else is asked. **The last message of the setup is one line: `/agentic:config`
+shows each key with its choices and changes it.** It prints every key with its
+value and its default, and routes a change to whatever owns that key. The
+orchestrator says so once, last, because a person who answers a question in a
+batch has no reason to expect a way back to it.
 
 Ask only here. A repository that has an `agentory/` carrying the marker at one of
 the places the opening paragraph of `skills/core/SKILL.md` names has been

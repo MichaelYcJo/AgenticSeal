@@ -10,6 +10,7 @@ description: |
   to another team, an answer to the user in conversation, or text an agent or
   a check reads (a skill, an agent definition, a template, a frame).
   NOT for: commit, PR-title and branch format (commit-pr-convention).
+user-invocable: false
 ---
 
 # writing-style, 글의 문체와 구성

@@ -113,7 +113,7 @@ def declared(pairs):
     **A key that will not read is refused, never read as its defaults**: a
     written bound read as 50 would leave to the inspector a pass the
     repository wrote to send to a round."""
-    values = [value for name, value in (pairs or ()) if name == KEY]
+    values = config.member_values(pairs, KEY)
     if not values:
         return Key(LINES_DEFAULT, list(TESTS_DEFAULT)), None, []
     if len(values) > 1:
