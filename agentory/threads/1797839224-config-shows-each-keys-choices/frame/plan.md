@@ -60,7 +60,7 @@ Read on 2026-12-21: the issues of #2069, #2075, #2081, #2082 and #2071, and the 
 
 ## Operational impact
 
-No migration, no environment variable and no dependency. A root set up by an earlier release keeps its `README.md` and its `config.json` as they stand (scenario 10).
+No migration and no dependency. The one environment variable, the one `tests/conftest.py` sets for the suite and the key check of `frame/design.md` *Scope* item 3 reads, is the suite's, and no person or deployer sets it. A root set up by an earlier release keeps its `README.md` and its `config.json` as they stand (scenario 10).
 
 The check of *Scope* item 3 blocks more only inside the suite: there a reader that asks for a key the table does not name raises, and the suite fails before a release. Outside the suite it blocks nothing, so a user's session, a hook and a check script read each key as before this work (scenario 11). Allowing more there is the cheaper mistake: a reader that escapes the suite reads its key as it always did, where a raise would stop a hook or the pull request's check for a fault the user's file does not hold.
 
