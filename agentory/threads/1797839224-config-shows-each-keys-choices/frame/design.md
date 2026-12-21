@@ -32,7 +32,7 @@ G9. `read`: `skills/implement/bootstrap.md`, after step 3, already has the orche
 
 G10. `read`: the issue's *What is wrong* is no failure. What produces it is that each key's choices stand only in the prose of the key's section and that step 1 prints no values, which is what the issue asks to change, so the frame changes it as asked.
 
-G11. `read`: this repository's `agentory/config.json` holds no `File length` key, and `templates/setup/config.md` *The fold's values* counts `Document token ceiling` against documents of the policy root alone, so no check of the tree limits the length of the files this work grows.
+G11. `read`: this repository's `agentory/config.json` holds no `File length` key, and `templates/setup/config.md` *The fold's values* counts `Document token ceiling` against the documents of the policy root and of its groups, and the two policy documents this work grows stand far under this repository's ceiling, so no check of the tree limits the length of the files this work grows.
 
 G12. `read` on 2026-12-21: the frame of #2069, committed on its branch, changes `templates/setup/config.md` *Record language* and the text that states the rule-change operations (its *Scope* items 1 and 8), `templates/setup/agentory-README.md` and `agentory/README.md` with the principle and a line of *Layout* (its *Scope* items 1 and 7), and the form of `## Rule changes` (its H3). `frame/plan.md` *Overlap with the release* stands on this.
 
