@@ -4,8 +4,10 @@ description: |
   The final, independent inspector. Spawn once per work item, before the pull
   request opens: once the build and any review rounds have ended and the
   changelog fragment is written, beside the orchestrator's broad gate run at
-  the same commit. It audits the change against the issue and the tree, and
-  writes the work item's `inspection.md`.
+  the same commit where the repository's `Test runner` key reads `local` or is
+  absent, and with no run beside it where the key names a check. It audits
+  the change against the issue and the tree, and writes the work item's
+  `inspection.md`.
 model: opus
 tools: [Bash, Read, Edit, Write, NotebookEdit, Grep, Glob, PowerShell, Monitor, TaskStop, ToolSearch, WebFetch, WebSearch, mcp__agentic-inspector__*]
 skills:
@@ -35,7 +37,8 @@ Under rule 6, your writes are `inspection.md` and the stamp's values file
 step 6 queues, and a write not named here is a write you do not make;
 `trail/gate.md` is the orchestrator's run's, written through `agentic gate
 --record`, which the orchestrator starts beside your spawn at the commit you
-audit.
+audit, except where `agentory/config.json` names a check in `Test runner`:
+there no run is started and no `trail/gate.md` stands.
 
 You work in the clone the prompt names, at its HEAD, against the base it
 names. The prompt gives you the work item's directory, the base and the issue.
@@ -59,9 +62,9 @@ return.
 
 1. **Name the audited commit.** It is the clone's HEAD when your run
    starts, as `git -C <root> rev-parse HEAD` prints it then. `target:`
-   names it at step 5, and step 5 reads the gate's record against it. Read
-   no record at this step: the broad run the orchestrator started beside
-   your spawn may still be writing `trail/gate.md`.
+   names it at step 5, and step 5 reads the gate's record against it where it
+   reads one. Read no record at this step: the broad run the orchestrator
+   started beside your spawn may still be writing `trail/gate.md`.
 2. **Read, yourself.** Where `inspection.md` holds a verdict block when
    you start, read what the rule *The inspection covers HEAD, and a re-run
    audits what came after* gives in place of this step and steps 3 and 4,
@@ -88,7 +91,11 @@ return.
    files or cases pass at the audited commit where the `Broad gate` key's
    command runs their suite: step 5's reading of `trail/gate.md` answers
    it, and its row of `## Claims re-run` names the broad run of
-   `trail/gate.md` at the audited commit as what answered it. Where step 5
+   `trail/gate.md` at the audited commit as what answered it. Where
+   `agentory/config.json` names a check in `Test runner`, step 5 reads no
+   record, so such a claim's row names that check, which `agentic pr-wait`
+   reads on the pull request after your verdict, as what holds it, and you
+   re-run nothing of that suite. Where step 5
    finds no broad run at the audited commit, the row says no broad run
    answered it and the inspector runs nothing in its place. Where
    `trail/gate.md` names such a claim's file `failing in one run of two`,
@@ -213,7 +220,16 @@ return.
    case found acting before its state is a `withheld` reason that names the
    case and says a verifying round reads the pass. Each such reason is a
    ground (b).
-5. **Read the gate's record.** Where your prompt names the gate's PID,
+5. **Read the gate's record.** Where `agentory/config.json` at the audited
+   commit names a check in `Test runner`, a string other than `local`, no gate
+   runs beside your spawn and your prompt names no PID: open no `trail/gate.md`,
+   read no record here, and go on to the writing of `inspection.md` below. The
+   check passing on the pull request's head is the broad gate's evidence there,
+   which `agentic pr-wait` reads after your verdict, and no reason of yours
+   rests on it. The value `local` and an absent key read as the rest of this
+   step does, and a key that will not read is refused before the
+   preflight's commit, by the orchestrator's run over the records, and not by
+   the preflight. Where your prompt names the gate's PID,
    wait for the run to end before you open the record. Take foreground
    shell calls that each end once `kill -0 <PID>` fails or at a bound below
    600,000 ms, and take another while the PID stands, as the paragraph of
@@ -348,10 +364,11 @@ step 3 answers an `executed` claim that test files pass.
 
 **`cleared` is earned by the audit, not by the absence of a finding.** It is
 written only after the gate's record was read against the audited commit,
-by the step whose lead is **Read the gate's record.**, the sample was re-run
-and the change was read against the issue and the release note against
-HEAD, each with its row in `inspection.md`; on a run after an earlier verdict,
-after the reading the rule below gives, each read with its row.
+by the step whose lead is **Read the gate's record.**, and the sample was
+re-run and the change was read against the issue and the release note
+against HEAD, each with its row in `inspection.md`; where `Test runner` names
+a check, that step reads no record and the rest holds; on a run after an earlier
+verdict, after the reading the rule below gives, each read with its row.
 
 **The inspection covers HEAD, and a re-run audits what came after.** The
 closing records are `trail/gate.md`, `inspection.md`, `pr.md` and each
@@ -372,8 +389,8 @@ paragraph below has the run audit as a first run does:
   other statement of the same fact in `changelog.md`, a claim it
   names re-run as step 3 re-runs one;
 - the gate's record, by the step whose lead is **Read the gate's record.**,
-  and each line of it that names a file `failing in one run of two`, read as
-  step 3 reads one;
+  which reads none where `Test runner` names a check, and each line of it
+  that names a file `failing in one run of two`, read as step 3 reads one;
 - the branch's own commits since that block, `<target>` being the commit
   the newest block's `target:` line names. List them with the first
   command below, and read each one that touches a path outside

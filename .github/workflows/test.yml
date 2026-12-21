@@ -307,6 +307,38 @@ jobs:
           key: test-durations-${{ github.run_id }}-${{ github.run_attempt }}
           enableCrossOsArchive: true
 
+  # The one check that holds the broad gate on a pull request's head
+  # (#2067): the lint and the whole suite under one name that carries no
+  # matrix value. A `pytest` leg's name carries its matrix values, and a
+  # version move reports no leg at all (`version-only` above), so no ruleset
+  # can require a leg by name. This job's name is the one the `Test runner`
+  # key of `agentory/config.json` names, and the one the rulesets require
+  # (`docs/releasing/branch-and-release.md` *Work accumulates on a release
+  # branch*). It runs on every run, a cancelled one among them, so it is
+  # never reported skipped, and GitHub counts a skipped required check as
+  # passed. `.github/scripts/broad_gate_job.py` judges the results: it passes
+  # where `lint` succeeded, `pytest` succeeded or was skipped on a version
+  # move, and `pytest-wide` succeeded or was skipped on a pull request into a
+  # release branch. A leg that failed, timed out or was cancelled fails it.
+  # The values go in through `env`, since a branch name is the author's.
+  broad-gate:
+    name: broad gate
+    needs: [version-only, lint, pytest, pytest-wide]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          LINT: ${{ needs.lint.result }}
+          PYTEST: ${{ needs.pytest.result }}
+          PYTEST_WIDE: ${{ needs.pytest-wide.result }}
+          VERSION_SKIP: ${{ needs.version-only.outputs.skip }}
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 lib/stop_commands.py python3 .github/scripts/broad_gate_job.py
+
   # On a pull request into `main`, the release table: each agent's preload
   # bytes, the suite's seconds, each leg's minutes and each document's bytes
   # beside the same reading at the last release tag, appended to this job's

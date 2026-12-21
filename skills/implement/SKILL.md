@@ -653,7 +653,9 @@ an opening by hand. The kinds, each the value of `--answer`:
   `frame/plan.md` *Phases* whose *Verified by* cell gives the promise's
   run to that act.
 - `broad-run`: the broad gate of `skills/agent-contract/SKILL.md` rule 2,
-  which the orchestrator's broad run answers.
+  which the orchestrator's broad run answers, or, where `agentory/config.json`
+  names a check in `Test runner`, that check on the pull request's head,
+  which `agentic pr-wait` reads.
 - `pr-checks`, with `--workflow <path>`: a platform's cases that the checks
   of the work item's own pull request run, `<path>` being the path, from
   the repository's top, of the workflow file that runs them.

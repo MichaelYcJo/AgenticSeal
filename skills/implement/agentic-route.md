@@ -139,14 +139,15 @@ a rule to split.
 
 | Combination | Why it does not stand |
 |---|---|
-| a work item whose pull request opens without the broad run or without a cleared inspection | `skills/core/SKILL.md` *Judgment is not licence to skip a party*; only `direct`, which opens no work item, goes without both |
+| a work item whose pull request opens without the broad run, or the check `Test runner` names, or without a cleared inspection | `skills/core/SKILL.md` *Judgment is not licence to skip a party*; only `direct`, which opens no work item, goes without both |
 | `crafter` building with no frame | the crafter builds a phase of `frame/plan.md` and fills its Status cell (`agents/crafter.md` *Order of work*), so an issue that fixes the change stands as no frame: the orchestrator draws the frame of `frame/design.md` and `frame/plan.md` itself before the spawn and writes `Planning` `the session`, unless the **Planning** bullet calls for a framer. The plan it draws holds a `## Phases` table with at least one phase row, as `agents/crafter.md` *Order of work* step 4 reads a frame, and the records arm of the preflight refuses a crafter's work item that holds no such frame (`skills/verify/scripts/gate_records.py`) |
 | `framer` recorded where `frame/design.md`'s mark names anyone else | `chain_check.py` refuses it |
 
 **No route drops the inspection, the broad run or the records the checks
 read.** `skills/core/SKILL.md` *Judgment is not licence to skip a party*
 holds them. An item answered `stop before the pull request` owes the broad
-run and the inspector's cleared inspection when its pull request opens.
+run, or the check `Test runner` names, and the inspector's cleared
+inspection when its pull request opens.
 Whether a route may drop one of them is the plugin's decision, taken on
 its issue #1922 against the benchmark of 2026-12-10, and no orchestrator
 decides it for an item.

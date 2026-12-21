@@ -323,7 +323,7 @@ class TestDefinition:
         for row in (
             "| No review without a build |",
             "| No fix that no round reads |",
-            "| No inspection without the broad run |",
+            "| No merge without the broad gate |",
             "| No pull request without a cleared inspection |",
         ):
             assert row in core, row
@@ -1121,7 +1121,9 @@ class TestDefinition:
             .read_text(encoding="utf-8")
             .split()
         )
-        start = text.index("**`trail/gate.md` and `inspection.md` are read at the")
+        start = text.index(
+            "`trail/gate.md` and `inspection.md` are read at the pull request**"
+        )
         paragraph = text[start : text.index("**`agentic pr-body <item> --records`")]
         for fact in (
             # The command, over the work item's directory.
@@ -1325,8 +1327,8 @@ class TestDefinition:
         `skills/code-review/orchestration.md` and the README in both
         editions name the inspector's reading of the gate's record by its
         lead, so none cites a step number that the move made false. The
-        `Held by` cell of the core's row *No inspection without the broad
-        run* names step 5, the step that lead opens: the lead does not fit
+        `Held by` cell of the core's row *No merge without the broad gate*
+        names step 5, the step that lead opens: the lead does not fit
         under the cap `lib/core.py#CAP` puts on the core's hook output,
         which `tests/lib/test_core.py` holds. Seen red against the texts
         before #1925, which cited step 1."""
@@ -1334,12 +1336,12 @@ class TestDefinition:
         row = next(
             line
             for line in core.splitlines()
-            if line.startswith("| No inspection without the broad run |")
+            if line.startswith("| No merge without the broad gate |")
         )
         held_by = row.strip().strip("|").split(" | ")[2]
-        assert held_by.startswith(
-            "`agents/inspector.md` step 5 and the same check's broad gate arm"
-        ), held_by
+        assert (
+            "else `agents/inspector.md` step 5, the same check's broad gate arm"
+        ) in held_by, held_by
         lead = "**Read the gate's record.**"
         steps = section(INSPECTOR.read_text(encoding="utf-8"), "## Order of work")
         assert re.search(r"^5\. \*\*Read the gate's record\.\*\*", steps, re.M), (
