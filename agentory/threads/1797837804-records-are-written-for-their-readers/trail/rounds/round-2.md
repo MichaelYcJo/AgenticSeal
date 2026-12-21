@@ -48,6 +48,11 @@ skills/settle/scripts/settle.py:1453-1454
      designs, or a design-less work item's first file (`changed_sections.py#order`)"
 ```
 
+```aicd
+verdict: fixed 50084298d
+answer: The module docstrings of `changed_sections.py` and `settle.py` and the docstring of `settle.py#timeline` now say the merge order is the commits that add the designs, or a design-less work item's first file, in the words the round gave. Search run again at HEAD over `skills/settle` and `docs` outside `docs/experiments`: `git grep -n -i -E "commits? that add(s)? (the|their|each|its) design|order of the commits that add|merge order" -- skills/settle docs ':!docs/experiments'`. Every line it prints either now names the first file, states no dating rule (`skills/settle/SKILL.md` lines 6, 79, 228 and 338, `docs/checks/the-fold.md:66`, `docs/releasing/release-checklist.md:54`, `docs/releasing/issues-and-milestones.md:111`, the group docstrings and the `#merge_order` docstring of local mode), or is the order of listed documents (`settle.py:119`), which is another fact. The search is a sample of the fact's words; the docstring of `order`, `unordered`, `UNORDERED` and `skills/settle/SKILL.md` line 92 were fixed in round 1.
+```
+
 ## Confirmations
 
 ```aicd
