@@ -37,7 +37,8 @@ name the copy's interpreter, with the spellings it never types (#1868,
 directories and the redirect that keeps a long output in the scratch
 directory (#1982), and rule 24's forms that print a search's paths or counts
 before its lines and a file's section from its heading, with the listing of
-the headings that `Read` takes its offset and limit from (#2081). Each of the
+the headings that `Read` takes its offset and limit from (#2081), the last two
+spelled as `agentic section`, which reads no fenced line as a heading (#2095). Each of the
 forms of rules 22 and 24 stands whole on one line of its body, since an agent
 copies a line into a shell and a form wrapped across two lines runs as two
 commands. Each is scoped to its section's BODY, not the
@@ -130,9 +131,8 @@ FACTS = {
         (
             "`git grep -l '<words>'`",
             "`git grep -c '<words>'`",
-            "`sed -n '/^## <heading words>/,/^## /p' <file>`",
-            r"`sed -n '/^### <heading words>/,/^#\{2,3\} /p' <file>`",
-            "`git grep -n -E '^#{2,6} ' <file>`",
+            "`agentic section <file> '## <heading words>'`",
+            "`agentic section <file>`",
         ),
     ),
 }

@@ -418,12 +418,10 @@ the step reads from it, and you read the whole of what a form prints.
   A later call prints the matching lines of only the files the step reads next.
 - **A file is opened at the section its step names**, from that heading's line to the
   next heading of the same or a higher level, found by the heading's words and never
-  by a line range guessed past it. The shell form for a heading of two `#` is
-  `sed -n '/^## <heading words>/,/^## /p' <file>`, and for a heading of three
-  `sed -n '/^### <heading words>/,/^#\{2,3\} /p' <file>`, which a `#` comment
-  inside a fenced block does not end. `Read` takes the section by `offset` and `limit`
-  from the listing `git grep -n -E '^#{2,6} ' <file>`, which leaves out a `#`
-  comment of a fenced block as the shell forms do. A search's context lines
+  by a line range guessed past it. The shell form, with the heading's own run of `#`, is
+  `agentic section <file> '## <heading words>'`. `Read` takes the section by
+  `offset` and `limit` from the listing `agentic section <file>`. Neither reads a
+  line of a fenced block or an HTML comment as a heading. A search's context lines
   (`-A`, `-B`, `-C`) are the search's own output and not a section read. A step
   that names a file and no section, or a heading that is not found, reads the
   file whole.
