@@ -199,3 +199,17 @@ def test_the_segments_row_counts_the_rows_of_the_cost_command():
     assert "the agent completion notices, or the subagent transcripts" not in row
     assert "which is one per completion notice" not in row
     assert "cuts at each coordinator message" in row
+
+
+def test_the_readme_says_a_verifying_round_resumes_its_proofer():
+    """#2082 *Asked* 1 in the READMEs' *The review chain*: only a finding
+    round's proofer starts cold, and a verifying round resumes the proofer
+    whose round it answers. Seen red against the sentence that had every
+    proofer start cold."""
+    for name, phrase in (
+        ("README.md", "A verifying round resumes the proofer whose round it answers"),
+        ("README.ko.md", "검증 회차는 그 회차가 답하는 기록을 쓴 proofer 를"),
+    ):
+        assert phrase in flat(name), (
+            f"{name} no longer says a verifying round resumes its proofer"
+        )
