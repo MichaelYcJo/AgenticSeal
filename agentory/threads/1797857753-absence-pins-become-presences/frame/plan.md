@@ -12,7 +12,7 @@
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | *Scope* items 1 to 3 | `bin/test tests/text tests/behaviour tests/evals -q`; S2's `agentic mutate` runs over each text a kept or added presence reads | |
+| 1 | nothing | *Scope* items 1 to 3 | `bin/test tests/text tests/behaviour tests/evals -q`; S2's `agentic mutate` runs over each text a kept or added presence reads | 4c5e53035 |
 
 ## Overlap with the release
 
