@@ -85,8 +85,24 @@ class Test_headings:
 class Test_heading_of:
     @pytest.mark.parametrize(
         "line, held",
-        [(1, "A policy"), (3, "S"), (5, "S"), (9, "S child"), (11, "T"), (20, "U")],
-        ids=["its own heading", "a heading", "a line", "a child", "a sibling", "last"],
+        [
+            (1, "A policy"),
+            (3, "S"),
+            (5, "S"),
+            (6, "S"),
+            (9, "S child"),
+            (11, "T"),
+            (20, "U"),
+        ],
+        ids=[
+            "its own heading",
+            "a heading",
+            "a line",
+            "the line above a child",
+            "a child",
+            "a sibling",
+            "last",
+        ],
     )
     def test_accepts_the_innermost_heading_that_holds_a_line(self, line, held):
         marks = sections.headings(sections.BLOCKS.gfm_lines(DOC))
@@ -232,6 +248,48 @@ class Test_read:
         )
         found = places(repo).places
         assert ("docs/a.md", "U") in found[A], found
+
+    def test_accepts_a_deleted_heading_line_as_the_section_its_parent_held_it_in(
+        self, repo
+    ):
+        """A one-line hunk has no count on its old side, which git reads as
+        one line, and nothing is added, so the place is the removed line's
+        alone."""
+        commit(repo, "a", {**item_file(A), "docs/a.md": DOC.replace("## U\n", "")})
+        assert places(repo).places == {A: [("docs/a.md", "U")]}
+
+    def test_accepts_the_places_of_two_commits_of_one_work_item_oldest_first(
+        self, repo
+    ):
+        commit(repo, "a", {**item_file(A), "docs/a.md": DOC.replace("Last.", "One.")})
+        commit(
+            repo,
+            "a again",
+            {"docs/a.md": DOC.replace("Last.", "One.").replace("x.", "y.")},
+            trailers=routed(A),
+        )
+        assert places(repo).places == {A: [("docs/a.md", "U"), ("docs/a.md", "T")]}
+
+    def test_names_a_commit_two_work_items_hold_once(self, repo):
+        """A commit that carries two trailers is a commit of both work items,
+        and a failure to read it is named once, at the first."""
+        first = commit(
+            repo,
+            "a",
+            {
+                **item_file(A),
+                **item_file(B),
+                "docs/a.md": DOC.replace("Last.", "One."),
+            },
+        )
+
+        def refusing(root, *args):
+            if args[:1] == ("diff-tree",) and args[args.index("--") - 1] == first:
+                raise RuntimeError("bad object")
+            return run_git(root, *args)
+
+        found = places(repo, (A, B), runner=refusing)
+        assert found.unread == [(A, f"{first[:9]} was not read: bad object")]
 
     def test_accepts_a_group_deep_document_and_a_ko_edition_each_as_its_own(self, repo):
         commit(
