@@ -146,7 +146,7 @@ and its release note, keeps its form.
 
 | # | Handover | Read by |
 |---|---|---|
-| H1 | The account of the last phase's search stands in its `trail/phases/phase-N.md` under `## What this phase found`. For each fact the builder searched for, it holds the search commands as typed in one fenced block, then one line for each place the search printed that the build leaves standing, naming the place's path and the reason it stands. A place the build rewrote is not named, since the phase's commits show it. Where the change removed or changed no fact, the account is one sentence saying so. No script reads it | the round, which reads the account as a claim; the inspector, which samples a search claim and runs it again at step 3 of `agents/inspector.md` |
+| H1 | The account of the last phase's search stands in its `trail/phases/phase-N.md` under `## What this phase found`. For each fact the builder searched for, it holds the search commands as typed in one fenced block, then one line for each place the search printed that the build leaves standing, naming the place's path and the reason it stands. A place the build rewrote is not named, since the phase's commits show it. Where the change removed or changed no fact, the account is one sentence saying so. Where the orchestrator makes the reads after deferring the last rows, it writes the account into the `trail/phases/phase-N.md` of the last phase that closed, under the same heading, and writes `changelog.md` first where no phase wrote it. No script reads it | the round, which reads the account as a claim; the inspector, which samples a search claim and runs it again at step 3 of `agents/inspector.md` |
 
 ## Rule changes
 

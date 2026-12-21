@@ -30,7 +30,9 @@ follows makes neither read.
 Where the orchestrator defers the last rows of *Phases* after the phase
 before them closed with neither read, the orchestrator makes the two reads
 over the work item's commits as the builder, before the round that reads
-them, or, where no round runs, before the preflight.
+them, or, where no round runs, before the preflight. Where no phase wrote
+`changelog.md`, it writes the fragment first, as the builder of a last
+phase does.
 
 A work item whose last phase closed under a release that held no such reads
 owes none for that phase, and each later fix pass makes both reads over its
@@ -103,5 +105,7 @@ the phase's commits show it. The round reads the account as a claim, and the
 inspector samples a search claim in it (`agents/inspector.md` step 3). A fix
 pass writes it into the account of its read of the range
 (`skills/implement/fix-pass.md` *The narrow set, then the read of the
-range*).
+range*). The orchestrator that makes the reads after deferring the last
+rows writes it into the `trail/phases/phase-N.md` of the last phase that
+closed, under the same heading.
 check: tests/text/test_a_change_reads_its_sentences_against_the_code.py

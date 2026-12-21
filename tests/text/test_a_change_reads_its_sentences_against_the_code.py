@@ -148,8 +148,14 @@ def test_the_account_of_the_search_has_one_form_and_a_home():
             "`trail/phases/phase-N.md` under `## What this phase found`",
             "the search commands as typed in one fenced block",
             "one line for each place the search printed that the build leaves standing",
+            "writes it into the `trail/phases/phase-N.md` of the last phase that closed",
         ),
         "*Each fact the change removed or changed*",
+    )
+    holds(
+        said(NEW_FILE),
+        ("Where no phase wrote `changelog.md`, it writes the fragment first",),
+        "the orchestrator's reads after it defers the last rows",
     )
     holds(
         said(IMPLEMENT, "### 3. The SDD file set"),
