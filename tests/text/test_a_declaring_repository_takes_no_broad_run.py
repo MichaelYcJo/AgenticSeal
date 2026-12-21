@@ -199,6 +199,8 @@ def test_the_policy_documents_say_what_a_declaring_repository_does():
         "check takes the broad gate, and the orchestrator takes no broad run.**",
         "A repository whose key reads `local`, which an absent key reads as, "
         "keeps the recorded run the rest of this document states",
+        "and a merge of the base owes no broad run, since the check runs again at "
+        "the merge's push",
     )
     _has(
         flat("docs", "forms", "the-inspection.md"),
