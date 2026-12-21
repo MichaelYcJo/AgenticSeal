@@ -224,8 +224,21 @@ def test_reference_specs_keeps_its_grammar_in_its_section():
     assert choices_row("Reference specs").endswith("*Reference specs*")
 
 
+def test_the_head_counts_pact_signers_among_the_keys_an_absent_value_stops():
+    """#2086: the head's lead names `Pact signers` in the pact's own repository
+    among the exceptions, as *Pact* and the key's row say `agentic pact`
+    refuses the pact at exit 2 there. Seen red with the lead naming four."""
+    head = " ".join(read(*TEMPLATE).split("## Each key's choices")[0].split())
+    assert (
+        "with five exceptions: the two language keys, `Mode` and `Broad gate`, "
+        "and `Pact signers` in the pact's own repository" in head
+    )
+    pact = " ".join(section(read(*TEMPLATE), "## Pact").split())
+    assert "Absent or empty: `agentic pact` refuses the pact at exit 2" in pact
+
+
 def test_the_head_sends_an_absent_key_to_its_row_and_claims_no_one_effect():
-    """The head of `templates/setup/config.md` sends every key but the four
+    """The head of `templates/setup/config.md` sends every key but the five
     to its row's default, and says of `none` only that the row says what the
     absent key then does: `Pact signers`' row says the pact is refused, not
     that a feature is off, so the head claims no one effect for `none`."""
