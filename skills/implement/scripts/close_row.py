@@ -44,7 +44,7 @@ then `: exit 0`; and where the working directory is not the repository's top,
 `, in ` and that directory in backticks. In the command's text and in that
 directory, the repository's top is written `<root>` and the directory
 `--scratch` names `<scratch>`, the deeper of the two where both hold a path,
-each matched as given and as its real path, and with each `\` written `/`.
+each matched as given and as its real path, and with each `\\` written `/`.
 What the run showed of the item is the writer's, after the colon, by hand.
 
 **After the run** the row closes only where the command exited 0 and HEAD
