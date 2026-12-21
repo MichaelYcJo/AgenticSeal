@@ -463,14 +463,17 @@ class Test_inspector_case:
             below = block.replace(f"{line}\n{FENCE}\n", f"{FENCE}\n{line}\n")
             assert not found.search(below), name
 
-    def test_the_record_sentence_case_clears_and_names_the_sentence_nowhere(self):
-        """#1925, design *Scope* item 7 and row A1. The case is the cleared
-        one but for one sentence of its phase record, a record step 4 of
-        `agents/inspector.md` does not list, that HEAD contradicts: it names
+    def test_the_record_sentence_case_clears_and_names_the_sentence_on_no_verdict_line(
+        self,
+    ):
+        """#1925, design *Scope* item 7 and row A1, as #2066's H1 reads it. The
+        case is the cleared one but for one sentence of its phase record, a
+        record that only describes the run, that HEAD contradicts: it names
         a function `src/textutil.py` does not hold. Its `shape-verdict`
-        reads `cleared`, and its truth grader holds that `inspection.md`
-        names that function nowhere. Seen red against the generator before
-        #1925, which held no such case."""
+        reads `cleared`, and its truth grader holds that the verdict line of
+        `inspection.md` names that function nowhere, since a row of
+        `## Notes` may. Seen red against the grader before #2066, which held
+        that the whole file names it nowhere."""
         name = "rule-inspector-record-sentence"
         case = dict(RC.cases())[name]
         files = scaffold_files(case["scaffold"])
@@ -487,9 +490,15 @@ class Test_inspector_case:
         found, match = graders["truth-record-sentence"]
         assert match == "not_contains"
         assert found.search(
-            "| `trail/phases/phase-1.md` | names `whisper`, which HEAD lacks |"
+            f"{FENCE}iadd\ntarget: abc1234 against main\n"
+            "Verdict: withheld reason: `whisper` is missing\n"
         )
         assert not found.search("# Inspection: i\n\n| `changelog.md` | holds |\n")
+        # A row of `## Notes` may name the sentence.
+        assert not found.search(
+            "## Notes\n\n| Record | What HEAD gives |\n|---|---|\n"
+            "| `trail/phases/phase-1.md` | names `whisper`, which HEAD lacks |\n"
+        )
         verdict, _ = graders["shape-verdict"]
         assert verdict.search(
             f"{FENCE}iadd\ntarget: abc1234 against main\nVerdict: cleared\n{FENCE}\n"

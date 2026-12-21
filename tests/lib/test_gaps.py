@@ -471,9 +471,9 @@ class Test_check_file:
         filled = template.replace(
             "<what was not verified>", "the TUI rendering"
         ).replace(
-            "<an opening `skills/implement/SKILL.md` *4. The closing memo holds "
-            "only what the diff cannot show* gives, then a colon and who or what "
-            "can answer it>",
+            "<the kind of the row, which `skills/implement/SKILL.md` *4. The "
+            "closing memo holds only what the diff cannot show* gives and "
+            "`agentic open-row` writes, then who or what can answer it>",
             "user, on the next session",
         )
         p.write_text(filled, encoding="utf-8")

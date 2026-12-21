@@ -191,11 +191,11 @@ TOOLS = {
         "close, a close of a finding that is not open and a close the stop at a "
         "chain's third finding forbids",
     ),
-    "correct": (
-        "skills/implement/scripts/correction.py",
-        "place the orchestrator's correction rows into a work item's plan, "
-        "refusing a row while a part of the frame it names stands as the "
-        "commit holds it",
+    "open-row": (
+        "skills/implement/scripts/open_row.py",
+        "write one open row of a work item's gaps.md from its kind and "
+        "coordinate, refusing a coordinate that does not resolve, or write the "
+        "no-change block",
     ),
     "close-row": (
         "skills/implement/scripts/close_row.py",

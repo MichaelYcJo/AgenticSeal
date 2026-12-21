@@ -7,20 +7,24 @@ check read it.
 
 **The inspector is the final, independent party to judge the work**, and what it verifies
 against is `agents/inspector.md` *Job*'s. It is spawned once the changelog fragment is
-written, beside the orchestrator's broad run, on both routing answers, and before the pull
-request body is written; before its verdict it waits for that run to end and reads the
-record the run writes to `trail/gate.md`, it runs nothing broad, and its order of work is
-`agents/inspector.md`'s. Where that run ends with no run recorded at the audited commit,
-the inspector writes no verdict: the gate's exit code has told the orchestrator, which
-answers the failure and spawns the inspector again beside the next run.
+written, on both routing answers, and before the pull request body is written, it runs
+nothing broad, and its order of work is `agents/inspector.md`'s. Where
+`agentory/config.json` holds `Test runner` at `local`, or holds no such key, it is
+spawned beside the orchestrator's broad run, and before its verdict it waits for that
+run to end and reads the record the run writes to `trail/gate.md`. Where that run ends
+with no run recorded at the audited commit, the inspector writes no verdict: the gate's
+exit code has told the orchestrator, which answers the failure and spawns the inspector
+again beside the next run. Where the key names a check, no run stands beside it and it
+reads no gate record, since the check the key names runs on the pull request's head
+after the verdict.
 check: tests/behaviour/test_the_inspector_inspects.py
 
-**It checks a claim against the fact, and the records that leave the work
-item against the tree and the issue.** The acts are `agents/inspector.md`
-step 3's and step 4's, and this section names none of them, so the list has
-one home. Each act is one row of `## Claims re-run` or
-`## The outgoing records` in `inspection.md`. It does not re-judge the
-design or the code's quality.
+**It checks a claim against the fact, and the change against the issue and
+the tree.** The acts are `agents/inspector.md` step 3's and step 4's, and
+this section names none of them, so the list has one home. Each act is one
+row of `## Claims re-run` or `## The change against the issue` in
+`inspection.md`, and a record of the run that HEAD contradicts is a row of
+`## Notes`. It does not re-judge the design or the code's quality.
 check: tests/behaviour/test_the_inspector_inspects.py
 
 **The pull request body is a report of the result, written once the inspector has cleared the work, and no inspection reads it: it opens with the orchestrator's part, the work item's `pr.md`, and the records' copy follows it, the sections a reader must meet before the fold first and the rest in one fold.** `agentic pr-body` writes above the line
@@ -49,11 +53,12 @@ orchestrator writes them at the place `skills/implement/orchestration.md`
 `agentic pr-body` refuses where either language key is absent, so a body
 is composed only for a repository that declared its languages. A reader
 who stops after the first screen has the orchestrator's part, and the
-squash commit keeps the blocks' tags as text. Before it spawns the inspector, the orchestrator runs `agentic pr-body --records`, which composes the part below the line and writes nothing, so a record the body would refuse is repaired before the audit and not after it. The inspector reads no body: the records the copy holds are what it audits, and in the run of one release three verdicts were withheld on a hand copy of a row's cell (#1888).
+squash commit keeps the blocks' tags as text. Before it spawns the inspector, the orchestrator runs `agentic pr-body --records`, which composes the part below the line and writes nothing, so a record the body would refuse is repaired before the audit and not after it. The inspector reads no body, and in the run of one release three verdicts were withheld on a hand copy of a row's cell (#1888).
 check: tests/skills/test_pr_body.py tests/behaviour/test_the_inspector_inspects.py
 
 **Its verdict is `inspection.md`, from `templates/records/sdd-inspection.md`**:
-the claims re-run and the outgoing records compared, in tables for people,
+the claims re-run, the change read against the issue and the notes,
+in tables for people,
 and one `aicd` block per run of the inspector, appended below the blocks of
 earlier runs and never edited after its run. A verdict block holds
 `target: <sha> against <base>`, each one word, the `original:` line where
@@ -77,8 +82,10 @@ check: ready-needs-cleared
 
 **How it errs.** It samples, so a false claim outside the sample passes, and
 the sample is written in the file so the miss can be found afterwards.
-Whether five stories agree is a judgment, so a disagreement it does not see
-is missed.
+Whether the change delivers an item of the issue is a judgment, so a
+departure it does not see is missed. A record of the run written after the
+last round is read by no round, so a wrong one reaches the merge unless the
+inspector opened it and named it as a note.
 
 **A pull request body carries the inspection mark only where the
 repository turns it on and the work item is cleared at HEAD.**
@@ -204,17 +211,18 @@ check: tests/skills/test_run_path.py tests/skills/test_pr_body.py
 **Where a work item's frame says the work changes a flow a user follows, its body draws that flow, as the builder drew it from the code after the last round and as the inspector read it against the tree and the issue.** The frame says so in `frame/design.md` `## User flow`, and a design without that section owes no drawing. The builder writes `user-flow.md` at the work item's top, from `templates/records/sdd-user-flow.md`, once no round follows and before the inspector runs. A reviewer then reads what the merged work gives a user from a drawing, where before the diff was the only source. The builder draws it and the inspector checks it, so the party that checks drew nothing (`docs/running/the-agent-set.md` *What each party writes, and when*). `agentic pr-body` copies every line of the file after its title into a section of its own, after the path's drawing and before the fold, outside every fold and never folded, and refuses a line of it where it refuses a line copied from any record. A work item with no such file has no such section. The drawing is Mermaid source, which GitHub draws from the body's text, so the body's comparison reads it line by line and no image stands beside the records (#1872).
 check: tests/skills/test_pr_body.py
 
-**The inspector compares with the tree and the issue only the records that leave
-the work item, and an inspection after an earlier verdict reads that verdict's
-reasons and what changed since.** Those records are the ones step 4 of
-`agents/inspector.md` lists: the parts of the frame a script or a human output
-reads, `changelog.md`, `user-flow.md` and the rows of `gaps.md` `## Not verified`. Every other
-record sentence is a claim that tells the inspector what to re-run, and it
-compares none of them with another or with HEAD. Over two repositories' history
-to 2026-12-10, 166 of 246 withheld verdicts named a difference in the records
-that no change outside them followed, and 27 named a defect outside the records
-that no round had found, each found by a re-run, by the issue's *Done when* or
-by a run's result (#1925).
+**The inspector withholds on the change alone, and an inspection after an
+earlier verdict reads that verdict's reasons and what changed since.** The
+grounds are the rule of `agents/inspector.md` *Rules* that opens **A withhold
+names the change**: the diff against the issue and its *Done when*, a defect of
+the code or its tests that no round named, the release note's fragment
+`changelog.md`, and the gate's record. A record that only describes the run is
+no ground: a sentence of one that the inspector read and that HEAD contradicts
+is a note, and the verdict does not depend on it. Of the 88 grounds the
+inspector withheld on between `v0.60.0` and 2026-12-19, 62 named a record or a
+step of the process and 9 a defect of the code or its tests that no round had
+named (`docs/experiments/2026-12-19-what-the-inspector-caught-since-0600.md`),
+and a withhold costs a fix, a broad run and a second inspection (#2064, #2066).
 check: tests/behaviour/test_the_inspector_inspects.py
 
 **The body names, outside every fold, each test file the newest run block of

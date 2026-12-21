@@ -199,26 +199,27 @@ in the `answer:` of the close block of the finding whose fix changed it.
 Where a cell gives the run of such a promise to the
 orchestrator, or the fix pass cannot take the run a cell gives it, the
 promise goes back `unverified`, with a row of `gaps.md` `## Not verified`
-whose `Who must answer` cell names the party that takes the run, each
-cell opening as `skills/implement/SKILL.md` *4. The closing memo holds
-only what the diff cannot show* spells the kind of its row: the person a
-row of `frame/questions.md` names for it, after `a person, Q<n>` and a
-colon, `Q<n>` being that row's number, and where no such row stands, after
-`before the preflight` and a colon, the orchestrator, followed by the
-citation of `skills/implement/before-the-preflight.md` *Orchestrator: the
-runs on the real path*, which tells the orchestrator that closes the row
-and the inspector that reads it where the run is taken. A run the cell
+whose `Who must answer` cell names the party that takes the run, which the
+pass writes with `agentic open-row` in the kinds `skills/implement/SKILL.md`
+*4. The closing memo holds only what the diff cannot show* gives, its
+`--words` being the cell's: `--answer before-preflight`, the orchestrator,
+followed by the citation of
+`skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
+real path*, which tells the orchestrator that closes the row where the run is
+taken. Where a row of
+`frame/questions.md` names a person for the run, that row holds it, and the
+pass writes no row of `gaps.md` beside it. A run the cell
 gives to a later act is the orchestrator's no more than the build's, and
 its row is the one step 7 of `agents/crafter.md` *Order of work* states:
-`a later act, phase <N>`, then the act and its party, not the
-orchestrator. The fix pass writes that row where no open row of the
+`--answer later-act --phase <N>`, with the act and its party in `--words`,
+not the orchestrator. The fix pass writes that row where no open row of the
 promise stands: an open row already stands for the run, and a row closed
 before the fix does not, since it records a run over the path as it stood
 before. Where the pass leaves the suite, the repository-wide lint or the
-typecheck to the broad gate of contract rule 2, its row opens
-`the broad run`; where it leaves the cases it changed on a platform its
+typecheck to the broad gate of contract rule 2, its row is
+`--answer broad-run`; where it leaves the cases it changed on a platform its
 machine lacks to a workflow that the work item's own pull request starts,
-the row opens `` the pull request checks, `<path>` ``, with that
+the row is `--answer pr-checks --workflow <path>`, with that
 workflow's file from the repository's top as `<path>`.
 
 After the narrow set and before it hands back, the fix pass runs the `Fast
@@ -245,16 +246,16 @@ printed whole, so the builder reads each of those by the hunks its range
 holds in it. A statement of `routing.md` or of a frame file that stands
 farther from every hunk than the bound is read whole after the pass by the
 round that follows it (`agents/proofer.md` *Order of work*). Where no round
-follows it, the inspector reads against HEAD only the parts of those files
-that step 4 of `agents/inspector.md` *Order of work* lists. The builder
+follows it, the inspector reads against HEAD no part of those files, which only
+describe the run (`agents/inspector.md` *Rules*). The builder
 fixes or names each statement the read shows HEAD contradicts, as
 `skills/implement/SKILL.md` *A statement HEAD contradicts is fixed where
 the builder writes it, and named where it does not* states. The
 orchestrator's pass repairs a statement HEAD contradicts in `routing.md`,
-and writes a correction row for each frame statement HEAD contradicts that
+and rewrites in place each frame statement HEAD contradicts that
 the paragraph opening **A name is not folded** of
 `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
-made after the frame is committed* gives a correction, committed before it appends the
+made after the frame is committed* gives a rewrite, committed before it appends the
 close blocks, as that section states. The hunks and those two records are
 a closed set, and reading it whole is contract rule 12's second method, so
 none of it is handed on as a sample. The lines the bound kept out of a hunk

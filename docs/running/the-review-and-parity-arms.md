@@ -34,8 +34,8 @@ reads anything else.**
 
 | The declaration says | At the pull request |
 |---|---|
-| through the review chain | a committed `trail/rounds/round-N.md` with no finding left `open`, the last record's `target:` commit at HEAD or followed only by the work item's own records, and the broad run's `trail/gate.md` and the inspector's `inspection.md` beside it |
-| straight to the PR | `trail/gate.md` beside the work item's records, naming the one broad run the orchestrator took at a SHA the tree can see, and the inspector's `inspection.md` reading `cleared` at HEAD. A draft pull request prints instead of failing, and the declaration is printed either way |
+| through the review chain | a committed `trail/rounds/round-N.md` with no finding left `open`, the last record's `target:` commit at HEAD or followed only by the work item's own records, and, where `agentory/config.json` holds `Test runner` at `local` or no such key, the broad run's `trail/gate.md`, and the inspector's `inspection.md` beside it |
+| straight to the PR | where `agentory/config.json` holds `Test runner` at `local` or no such key, `trail/gate.md` beside the work item's records, naming the one broad run the orchestrator took at a SHA the tree can see; and the inspector's `inspection.md` reading `cleared` at HEAD. A draft pull request prints instead of failing, and the declaration is printed either way |
 | nothing readable, or no file | each commit's `IADD-Routing` or `AICD-Routing` trailer is judged as `docs/checks/the-routing-check.md` *At the pull request* states; nothing else is checked, and a notice says so |
 
 What the check reads of each round record under the first answer is
@@ -43,14 +43,16 @@ What the check reads of each round record under the first answer is
 request*.
 check: routing-read-first
 
-**`straight to the PR` owes the broad run's `trail/gate.md` and the inspector's
-`inspection.md` and turns off the reviewer alone, and `Review` has two
-answers, not three.** Two answers, and not three: a review's record is worth
+**`straight to the PR` owes the inspector's `inspection.md`, and the broad run's
+`trail/gate.md` where `Test runner` reads `local` or is absent, and turns off the
+reviewer alone, and `Review` has two answers, not three.** Two answers, and not three: a
+review's record is worth
 something only because somebody other than the author wrote it, and the
 contract names a review that certifies itself as what the routing check
 exists to catch. What an author's own check leaves that CI can read is what
-it ran, the broad gate at a SHA against a base, and that is the broad run's
-record `straight to the PR` already owes. A change no work item owns
+it ran, the broad gate at a SHA against a base, and that is the broad run's record
+`straight to the PR` already owes, or, where a `Test runner` is declared, the check CI
+runs on the pull request's head. A change no work item owns
 writes no declaration: it takes question 1's last answer, `direct`, or
 is routed there under its answer `agentic`, in
 `skills/implement/routing-question.md` *Question 1, the mode*.
@@ -59,8 +61,9 @@ check: two-review-answers
 **There is no standing waiver: a declaration moves the review arm's check to
 the pull request, and a change no work item owns writes no declaration and
 says so in each of its commits' trailers.** Both answers stay enforced, the
-chain at the pull request against the round record and `straight to the PR`
-against the broad run's record, and no value means no enforcement anywhere.
+chain at the pull request against the round record and `straight to the PR` against the
+inspection and the broad run's record or declared check, and no value means no
+enforcement anywhere.
 Which declaration applies is settled by the branch it names, looked up from
 the pull request's branch. Every way that lookup can fail (a renamed branch,
 two declarations naming one branch, a file that will not parse) resolves to

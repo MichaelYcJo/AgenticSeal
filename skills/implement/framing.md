@@ -164,8 +164,8 @@ needs a platform the build's machine lacks. Where one holds, the cell says
 which, and the orchestrator takes the run where
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket* places it. Where the run needs a platform your own environment
-lacks too, the frame also holds it as a row of `frame/questions.md` that
-`a person` answers, with that reason, as
+lacks too, the frame holds it as a row of `frame/questions.md` that
+`a person` answers, with that reason, and the memo holds no row beside it, as
 `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
 real path* states.
 A promise that a later act first applies excuses the build from its run
@@ -178,9 +178,7 @@ reads the rule's file in the tree, the build having written the rule into
 that file; the later act that first applies the promise; and the party
 that takes that act. The frame holds it as no row of
 `frame/questions.md`, since no person's answer and no measurement closes
-it before the pull request. The builder writes its row from the cell, and
-the inspector clears past that row where the cell and the row name the
-same act and party.
+it before the pull request. The builder writes its row from the cell.
 The work item's own pull request is not a later act, and no run is taken
 on it before the verdict: it opens only after the inspector clears the
 work. A run of a command against an open pull request, where what it shows
@@ -210,7 +208,7 @@ for a fact the work does not meet, so a reader finds no row to mistake for a
 forgotten one. A row that names a reader also names the record that reader
 reads, the one the guide of `agents/framer.md` *A frame states the plan and
 leaves the code to the build* gives. A gap of a kind not listed here is still filled by the builder and
-decided by the orchestrator's correction row, or by your fold where it
+decided by the orchestrator's rewrite in place, or by your fold where it
 leaves a design choice open.
 
 - **A list the frame states, and the member it does not name.** Met where

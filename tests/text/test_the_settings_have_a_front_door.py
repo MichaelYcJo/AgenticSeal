@@ -52,6 +52,9 @@ ROWS = (
     # The seconds `agentic pr-wait` and `agentic pr-merge` hold a cancelled
     # check whose job no runner took (#1906).
     "Rerun wait",
+    # The check that stands in for the broad run, read by `agentic pr-wait`,
+    # `agentic pr-merge` and the pull request's check (#2067).
+    "Test runner",
 )
 
 
@@ -119,6 +122,45 @@ def test_the_rerun_wait_key_is_stated_where_a_person_and_the_orchestrator_read_i
     gate = flat("skills", "code-review", "gate-to-pull-request.md")
     assert "`Rerun wait`" in gate, "the orchestrator's step does not name the key"
     assert "no runner took its job" in gate, "the exit 1 row says nothing of the line"
+
+
+def test_the_test_runner_key_is_stated_with_its_default_its_writer_and_its_costs():
+    """#2067, *Scope* item 2 and scenario 11: the template's *Test runner*
+    section states that `local` is the default an absent key reads as, that
+    any other value is a CI check's name and a mistyped `local` fails loud,
+    that "test" stands for what the `Broad gate` command runs, that only a
+    person writes a check's name and no party proposes it, that a person's
+    merge is held by the ruleset alone, what a key that will not read does,
+    and both costs of a pull request workflow run from a pin, with the
+    commands that write the workflow again; the key's row and edit item of
+    the config skill say who writes it. Seen red with the sentence on the
+    writer deleted. Whether the sentences read as H2 states them is the
+    proofer's to read."""
+    text = read(*TEMPLATE)
+    body = " ".join(section(text, "## Test runner").split())
+    for fact in (
+        '"Test runner": "local"',
+        "`local` is the default, and an absent key reads as it",
+        "Any other value is a CI check's name",
+        "A mistyped `local` reads as a check's name",
+        "so the mistake fails loud and never reads as the default",
+        "the lint and the typecheck with the suite",
+        "Only a person writes a check's name, after confirming that the check runs what the `Broad gate` command runs",
+        "No party of a run writes it or proposes it",
+        "The default is `local`",
+        'so the default is written `"local"` and not `false`',
+        "A person's merge is held only where the base branch's ruleset requires the check",
+        "at exit 2 with nothing read of the pull request",
+        "refuses the work item's absent `trail/gate.md`",
+        "runs its checks from that pin, since no gate record names a release",
+        "`agentic pr-checks remove` and then `agentic pr-checks install`",
+    ):
+        assert fact in body, f"*Test runner* no longer states {fact!r}"
+    skill = flat("skills", "config", "SKILL.md")
+    assert "only a person writes a check's name" in skill, (
+        "the key's row names no writer"
+    )
+    assert "no party of a run proposes one" in skill, "the edit item names no writer"
 
 
 def test_the_fast_checks_key_is_stated_where_a_builder_and_a_person_read_it():

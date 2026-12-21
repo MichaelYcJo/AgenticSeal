@@ -101,16 +101,13 @@ def test_the_merge_order_and_a_result_that_waits_on_it_are_states_outside_the_br
     assert "what another work item has branched, framed or been ordered to do" in third
 
 
-def test_a_framers_answer_writes_its_rows_and_the_parts_a_script_reads():
-    """#1939, design row A3 and *Scope* item 2. A framer sent a decision
-    that leaves a design choice open writes its answer as rows it adds and
-    rewrites the parts of the frame a script reads that its answer changes,
-    citing the paragraph that lists them, and no other sentence; its
-    hand-back names the frame statements its answer corrects, which the
-    orchestrator's correction row names. The search of the work item's
-    directory and the read of the orchestrator's row against the frame the
-    fold leaves, which #1718 added, are gone with the rewrite of every
-    sentence. Shown red against the fold file before #1939."""
+def test_a_framers_answer_writes_its_rows_and_rewrites_the_frame_in_place():
+    """#1939, design row A3 and *Scope* item 2, as #2065 rewrote it. A framer
+    sent a decision that leaves a design choice open writes its answer as
+    rows it adds and rewrites in place each statement of the frame its answer
+    changes, in every section of every frame file, citing the paragraph that
+    lists them; its hand-back names each statement it rewrote by coordinate.
+    Shown red against the fold file before #2065."""
     rule = _fold_rule()
     for said in (
         "as rows you add",
@@ -121,9 +118,9 @@ def test_a_framers_answer_writes_its_rows_and_the_parts_a_script_reads():
         "the paragraph opening **A decision made after the frame is "
         "committed** of `skills/implement/decisions-after-the-frame.md` "
         "*Orchestrator: a decision made after the frame is committed*",
-        "You rewrite no other sentence of the frame",
-        "name in your hand-back each frame statement your answer corrects",
-        "which the orchestrator's correction row then names",
+        "Then rewrite in place, with `Edit`, each statement your answer changes "
+        "in every section of every frame file",
+        "Name in your hand-back each frame statement you rewrote, by coordinate",
     ):
         assert said in rule, f"the fold no longer says {said!r}"
 

@@ -61,6 +61,14 @@ work item against the merged tree*. Where the command names paths in the records
 alone, no round is owed, and the inspector reads them. Where it names
 nothing, no round is owed.
 
+**Where `agentory/config.json` names a check in `Test runner`, a merge owes
+no broad run and no stand-in.** The check runs again at the merge's push,
+and `agentic pr-wait <N>` reads it at HEAD before the orchestrator treats
+the pull request as checked. The paragraphs below on the broad run, the
+stand-in and the broad run's record read where the key reads `local` or is
+absent; the read of the base's tip below holds the same for the check, since
+GitHub runs it once at each push.
+
 **A merge after the newest broad run owes the broad run again, unless the
 pull request's checks stand in for it.** They stand in where three
 conditions hold. The pull request is open. Its `pull_request` run runs
@@ -143,7 +151,11 @@ past the newest broad run, the orchestrator writes one row of
 `frame/plan.md` *Judgments of the run* for that merge. The row names the
 merge commit, the paths the command above printed, what the merge owed,
 and, where the stand-in was taken, the workflow and job whose run stood in,
-with the grounds of that judgment. The inspector reads the row. A merge
+with the grounds of that judgment. Each spawn
+of the inspector in this paragraph follows the preflight at the commit it
+audits, as `skills/code-review/gate-to-pull-request.md` *Orchestrator: from
+the preflight to the open pull request* states in the paragraph opening
+**Every spawn of the inspector follows the preflight**. A merge
 after the verdict that owes no inspector writes no row, since the row's
 commit of `frame/plan.md` would lapse the inspection the merge keeps. Its
 record is the merge commit, on which a reader runs the command above

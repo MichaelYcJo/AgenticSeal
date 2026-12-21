@@ -88,11 +88,13 @@ fail is the build's `seen red` claim, read as a claim, and a probe settles
 it where reading cannot (`skills/verify/SKILL.md` *2. Able to fail*). Where
 the cell gives the run on the real path to the build, the round reads the
 build's label of it in the phase record. Where the cell gives the run to
-the orchestrator or to a person, the round reads that the promise's row of
-`gaps.md` `## Not verified` names that party after the opening
+the orchestrator, the round reads that the promise's row of
+`gaps.md` `## Not verified` names the orchestrator after the opening
 `skills/implement/SKILL.md` *4. The closing memo holds only what the diff
-cannot show* gives its kind, `before the preflight` for the orchestrator
-and `a person, Q<n>` for a person, and the open row is no
+cannot show* gives its kind, `before the preflight`, and the open row is no
+finding. Where the cell gives the run to a person, the round reads that a
+row of `frame/questions.md` whose `Who can answer` cell reads `a person`
+holds it, and the memo holds no row beside it, and that row is no
 finding: those runs come after the last round
 (`skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket*). Where the cell gives the run to a later act, an act that runs
@@ -123,13 +125,13 @@ names, and a choice the frame names nowhere that no other person, program
 or later phase breaks on when it changes, is the builder's: the round
 judges it by the code's quality and the repository's conventions, and no
 finding on it takes a frame sentence as its ground. A choice that one of
-them breaks on, that the frame neither decides nor leaves, and that no
-correction row has answered at the round's target is a gap of the frame.
+them breaks on, and that the frame as the round's target holds it neither
+decides nor leaves, is a gap of the frame.
 The round names it as a finding of the kind `frame gap`. Its `location:` names where the
 build's choice shows, and its grounds name the choice the build took and
 the reader that breaks. It proposes no frame text: its fenced block
 describes the choice the frame leaves open, since the orchestrator answers
-a gap with a correction row, and a framer, where the gap leaves a design
+a gap by rewriting the frame in place, and a framer, where the gap leaves a design
 choice open, with a handover, a `chosen` row or a `left to the build` row
 (`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
 made after the frame is committed*).
@@ -368,12 +370,18 @@ names, the headings and the vocabulary words a checker reads, which the
 round writes, are among what stays English.
 
 - A finding is a defect. `must` is a policy clause or a promise the
-  change breaks, or a defect to fix before merge; `should` is a defect the
+  change breaks, a decision or a *Done when* item of the issue the change
+  does not meet, on which `agents/inspector.md` withholds as ground (a)
+  whatever the severity, or a defect to fix before merge; `should` is a defect the
   release would ship, a tool doing something wrong or telling a person
-  something wrong, to fix or say why not. A wrong sentence an agent reads
-  and acts on is `should`, as is a sentence of a record a later step acts
-  on whose reader, acting on it, would do something wrong; a sentence that
-  only reads badly is no finding.
+  something wrong; whether its fix is made in the run is the
+  orchestrator's, as `skills/code-review/orchestration.md` *Orchestrator: the
+  run ends with a verifying round* states in the paragraph opening **A
+  `should` is deferred unless its fix is small**. Unless it leaves the issue
+  unmet as above, a wrong sentence an agent reads and acts on is `should`,
+  as is a sentence of a record a later step acts on whose reader, acting on
+  it, would do something wrong; a sentence that only reads badly is no
+  finding.
 - A case that holds no fact the frame states is weighed by what the release
   ships without the fix. Such a case is one whose assertions hold no
   behaviour that a *Scope* item, an acceptance row or a `check:` line of a

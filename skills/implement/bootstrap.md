@@ -129,6 +129,14 @@ carries the `Broad gate` question and the two language questions.
    *The criterion for choosing a value* owns the criterion, three rules with
    the reason for each, and the person answering reads it there.
 
+   **Where a command was chosen, the same question asks whether a check of
+   the pull-request workflow runs it, and names none.** The question says
+   in one line that such a check can take the broad gate in the
+   orchestrator's place and that the person who wants it types its name as
+   `gh pr checks` lists it, in the answer's own words. The orchestrator
+   proposes no check's name and reads none off a workflow file, since only a
+   person writes it (`templates/setup/config.md` *Test runner*).
+
    **Offer a decline, and say what it costs.** *Not yet* is a real answer:
    one written to get past a question is worse than none. The cost is one
    sentence: the first `agentic gate` run refuses with nothing run, and that
@@ -167,7 +175,10 @@ carries the `Broad gate` question and the two language questions.
    **Then the `Broad gate` key, where a command was chosen.** The file
    holds `Mode` and the two language keys, so the orchestrator adds the
    `Broad gate` key the way `/agentic:config` step 3 adds one: the key
-   alone, `"Broad gate": "<command>"`. A JSON file carries no prose, so
+   alone, `"Broad gate": "<command>"`, and beside it the `Test runner` key,
+   `"Test runner": "local"`, so a person who opens `config.json` sees the
+   switch, or the check's name exactly as the person typed it where the
+   person gave one. A JSON file carries no prose, so
    what the orchestrator reads under
    `$CLAUDE_PLUGIN_ROOT/templates/setup/config.md` *Broad gate* is never
    copied into the config: the `Refused` and `Stays legal` tables under

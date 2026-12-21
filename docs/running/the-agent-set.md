@@ -81,8 +81,9 @@ what it finds is settled with the framer in one exchange, the framer's judgment 
 after it.** The framer judges what the work should be and the orchestrator holds the
 issue, so a frame weaker than the issue asks is found by the party that holds the issue
 and decided by the party that drew the frame, and the orchestrator edits no frame file
-in that exchange. A decision made later in the run stands as a correction row that the
-orchestrator writes. A framer answers it first only where its words admit more than one
+in that exchange. A decision made later in the run is written into the frame in place,
+and git keeps the text it replaced. A framer answers it first only where its
+words admit more than one
 design, or where a fix needs a unit that no frame sentence names, so a choice of what
 the work is stays the framer's. One exchange bounds the reading before the first build
 spawn, so neither a loop nor the orchestrator overriding the framer can start. Each
@@ -222,9 +223,9 @@ check: tests/behaviour/test_the_inspector_inspects.py
 **A build phase leaves a record, the way a review round does.** What a phase discovers
 reaches the next phase only if somebody retypes it into the next spawn prompt. So a
 phase writes what building it found that the next phase needs, beside the plan whose
-Delivers cell holds what the phase was asked and whose Status cell carries the commit. A
-scope a spawn gives beyond the plan's row reaches the plan as a correction row of
-*Judgments of the run* and in the phase's row of *Phases*, before that spawn
+Delivers cell holds what the phase was asked and whose Status cell carries the
+commit. A scope a spawn gives beyond the plan's row reaches the plan in the
+phase's row of *Phases*, rewritten in place before that spawn
 (`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision made after
 the frame is committed*), and is never a section of the record. What a work item
 removes is named once, in the frame's
@@ -237,10 +238,11 @@ check: tests/behaviour/test_a_phase_hands_the_next_one_a_record.py
 **Where the frame says the work changes a flow a user follows, the party that builds
 draws that flow once the rounds end, and the inspector checks the drawing.** The
 drawing is `user-flow.md`, written from the code at HEAD after the last round, so it
-shows what the merged work gives a user and not what the frame intended. The inspector
-reads it against the tree and the issue and withholds where they disagree or where the
-frame owes it and it is missing. So the party that drew is not the party that checks,
-as with every other record a builder writes. A drawing at the frame is not asked for:
+shows what the merged work gives a user and not what the frame intended. The
+orchestrator obtains it before the inspector runs, and the inspector reads it against
+the tree and the issue and names a step they contradict as a note, since the drawing
+describes the change to the person and ships nowhere. So the party that drew is
+not the party that reads it. A drawing at the frame is not asked for:
 the frame's text states the intended flow, and the rounds read the code against it
 (#1872).
 
@@ -274,35 +276,36 @@ stands on, and the orchestrator's go to `frame/plan.md` *Judgments of the run*.*
 framer's stand in `frame/design.md` *Grounding* and `frame/plan.md` *Alternatives
 considered*; the crafter's in the phase record's *What this phase found*, each decision
 with its grounds and the document; the proofer's as a finding's grounds and `evidence:`
-line; the inspector's in `inspection.md` *The outgoing records*. The orchestrator has no
-record of its own, and a judgment it makes in the run, to go on or stop, to route a
-regression, to file a leftover, to correct the frame after it is committed, would reach
-the next session only through a spawn prompt or memory, so it writes each as one row of
-the plan's table, which the settle reads (`docs/running/the-run.md` *The run*).
+line; the inspector's in `inspection.md` *The change against the issue*. The
+orchestrator has no record of its own, and a judgment it makes in the run, to go on
+or stop or to route a regression, would reach the next session only through a spawn
+prompt or memory, so it writes each as one row of the plan's table, which the
+settle reads (`docs/running/the-run.md` *The run*). A correction of the
+frame is written into the frame, and a leftover's home into its
+finding's close block.
 
-**A decision made after the frame is committed stands as a correction row of
-`frame/plan.md` *Judgments of the run*, which each reader of the frame reads as
-what the frame states, and only a part of the frame a script or a human output
-reads is rewritten in place.** Those parts are listed where the row's form is.
-A rewrite of every sentence that stated the fact took a framer spawn of three
-to six minutes after each round, and seven of the eighteen folds read for #1939
-changed no part a script reads. The orchestrator places the row through
-`agentic correct`, which places no row that names `## Rule changes`,
-`## Removes`, `## Phases`, `## Operational impact` or `frame/questions.md` while
-that part stands as the commit it is compared with holds it. The row and the
-rewrite were two acts of one hand with nothing between them: of the 21 grounds the
-inspector withheld on for a part of the frame between `v0.60.0` and 2026-12-19
-(`docs/experiments/2026-12-19-what-the-inspector-caught-since-0600.md`), 10 were a
-row that named the part while the part stood as it had before the row (#2049). The
-framer judges what the work should be, so a decision whose words admit more than one
-design reaches it, and so does a unit a fix needs that no frame sentence names;
-its answer stands as the rows it adds. No row answers a statement the build
-contradicts only in a name, an argument or a coordinate of the code: the
-phase record's line on the departure, or a close block's `answer:` after a
-fix pass, holds it. The row's form, what sends a decision to a framer and the
-order are `skills/implement/decisions-after-the-frame.md` *Orchestrator: a
-decision made after the frame is committed*, how a row is read is
-`skills/implement/SKILL.md` *Document layout*,
+**A decision made after the frame is committed is written into the
+frame in place, and git keeps the text it replaced.** The orchestrator,
+or a framer where the decision leaves a design choice open, rewrites
+each statement of the decision's fact in every frame file, and no row
+of `frame/plan.md` *Judgments of the run* states it again. Between
+`v0.60.0` and 2026-12-19, 21 of the 88 grounds the inspector withheld
+on were a part of the frame that disagreed with a correction row beside
+it (`docs/experiments/2026-12-19-what-the-inspector-caught-since-0600.md`).
+0.64.0 then refused a row while a part it named stood unrewritten
+(#2049), and of the 12 Owlery work items the inspector had judged after
+`v0.64.0` was published, read on 2026-12-21, 8 still took two verdicts
+or more (#2064): a fact
+written once has no second statement to disagree with. The framer
+judges what the work should be, so a decision whose words admit more
+than one design reaches it, and so does a unit a fix needs that no
+frame sentence names. No rewrite answers a statement the build
+contradicts only in a name, an argument or a coordinate of the code:
+the phase record's line on the departure, or a close block's `answer:`
+after a fix pass, holds it. Who rewrites, what sends a decision to a
+framer and the order are `skills/implement/decisions-after-the-frame.md`
+*Orchestrator: a decision made after the frame is committed*, how the
+frame is read is `skills/implement/SKILL.md` *Document layout*,
 and what a unit is, the fix pass's stop and its reason are
 `skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
 name waits for the fold*.
@@ -332,10 +335,10 @@ it.** A fix that makes a sentence of a phase record false of HEAD
 leaves the sentence, and the close block's `answer:` names it and what
 HEAD holds, so no record of a moment is half rewritten to the present;
 what a repair may still correct is `skills/implement/fix-pass.md` *The
-close blocks, last*'s. A framer that answers a decision rewrites no
-sentence outside the parts of the frame a script reads, and its hand-back
-names the frame statements its answer corrects, which the orchestrator's
-correction row then names (`skills/implement/fold-and-reframe.md`, #1939).
+close blocks, last*'s. A framer that answers a decision rewrites in place each
+statement of
+the frame its answer changes, and its hand-back names each by
+coordinate (`skills/implement/fold-and-reframe.md`).
 
 **A round reads the change against the issue and the code before it
 opens the work item's frame, and it aims its breakage at the seams the

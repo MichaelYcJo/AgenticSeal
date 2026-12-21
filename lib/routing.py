@@ -259,9 +259,8 @@ def parse(text):
     `Planning`'s one reader is `chain_check.py`, which reads a `framer` answer
     against the frame's mark, and `Implementation`'s one script reader is
     `agentic gate`'s records arm, which refuses a phase a declared `crafter`
-    closed with a commit and no record
-    (`skills/verify/scripts/gate_records.py`), and the inspector reads it at
-    `agents/inspector.md` step 4. So a wrong answer here is read
+    closed with a commit and no record, and a `crafter` work item that holds
+    no frame (`skills/verify/scripts/gate_records.py`). So a wrong answer here is read
     against a record the run left, where a wrong answer above decides what the
     pull request owes. That is why
     the rows are optional rather than lenient, and it is also the asymmetry to

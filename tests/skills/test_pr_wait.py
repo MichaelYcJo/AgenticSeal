@@ -299,8 +299,86 @@ class Test_decide:
             ["a check failed or was cancelled", "  cancelled: hygiene / hygiene"],
         )
 
+    def test_accepts_a_declared_check_that_passed(self):
+        """H4: the deciding read lists the declared check passed."""
+        listed = [check("pytest", "pass"), check("broad gate", "pass")]
+        assert PR.decide(listed, required="broad gate") == (
+            0,
+            ["every check passed or was skipped"],
+        )
+
+    def test_refuses_a_read_that_lists_no_check_of_the_declared_name(self):
+        """H4: a check renamed or removed is not listed. Seen red with the
+        required read taken out of `decide`."""
+        listed = [check("pytest", "pass")]
+        assert PR.decide(listed, required="broad gate") == (
+            1,
+            [
+                "the `Test runner` check did not pass",
+                "  `broad gate`, the `Test runner` check: the read lists none",
+            ],
+        )
+
+    @pytest.mark.parametrize("bucket", ["skipping"])
+    def test_refuses_a_declared_check_that_was_skipped(self, bucket):
+        """H4: a skipped check passes the read without the key, and not with
+        it."""
+        listed = [check("broad gate", bucket)]
+        assert PR.decide(listed, required="broad gate") == (
+            1,
+            [
+                "the `Test runner` check did not pass",
+                f"  `broad gate`, the `Test runner` check: {bucket}",
+            ],
+        )
+
+    def test_names_a_failed_declared_check_once_and_by_its_workflow(self):
+        """H4: a failed check is named as any failed check is, not twice."""
+        listed = [check("broad gate", "fail")]
+        assert PR.decide(listed, required="broad gate") == (
+            1,
+            ["a check failed or was cancelled", "  failed: tests / broad gate"],
+        )
+
+    def test_refuses_where_one_check_of_the_name_passed_and_another_was_skipped(self):
+        """H4: each check of that name must have passed."""
+        listed = [check("broad gate", "pass"), check("broad gate", "skipping")]
+        code, lines = PR.decide(listed, required="broad gate")
+        assert code == 1 and lines[-1].endswith(": skipping"), lines
+
+    def test_accepts_a_skipped_check_where_no_key_is_declared(self):
+        """With no key the read is as it was."""
+        listed = [check("broad gate", "skipping")]
+        assert PR.decide(listed)[0] == 0
+
 
 class Test_wait:
+    def test_refuses_a_declared_check_the_deciding_read_does_not_list(
+        self, monkeypatch, clock
+    ):
+        """H4, scenario 4: the wait ends at exit 1 where every listed check
+        passed and none is the declared one."""
+        serve(
+            monkeypatch,
+            views=[view()],
+            checks=[[check("pytest", "pass")]] * 2,
+            runs=[[run("completed")]],
+        )
+        code, lines = PR.wait(12, HEAD, required="broad gate")
+        assert code == 1
+        assert lines[-1].endswith("the read lists none"), lines
+
+    def test_accepts_a_declared_check_that_passed_in_the_deciding_read(
+        self, monkeypatch, clock
+    ):
+        serve(
+            monkeypatch,
+            views=[view()],
+            checks=[[check("pytest", "pass"), check("broad gate", "pass")]] * 2,
+            runs=[[run("completed")]],
+        )
+        assert PR.wait(12, HEAD, required="broad gate")[0] == 0
+
     def test_accepts_a_push_before_any_check_has_reported(self, monkeypatch, clock):
         """S1: the checks are asked for only once the rollup is not empty,
         and the pass is decided on a read taken after every run completed."""
@@ -926,6 +1004,47 @@ class Test_rerun_seconds:
         assert "does not parse as JSON" in raised.value.what
 
 
+class Test_declared_ci_check:
+    def test_accepts_a_key_the_records_root_declares(self, tmp_path, monkeypatch):
+        git_repo(tmp_path)
+        mark_root(tmp_path / "agentory")
+        write(
+            tmp_path,
+            "agentory/config.json",
+            config_json(("Test runner", "broad gate")),
+        )
+        monkeypatch.chdir(tmp_path)
+        assert PR.declared_ci_check() == "broad gate"
+
+    def test_accepts_no_key_where_the_root_holds_none_or_there_is_no_root(
+        self, tmp_path, monkeypatch
+    ):
+        git_repo(tmp_path)
+        monkeypatch.chdir(tmp_path)
+        assert PR.declared_ci_check() is None
+        mark_root(tmp_path / "agentory")
+        assert PR.declared_ci_check() is None
+
+    @pytest.mark.parametrize(
+        "pairs",
+        [
+            [("Test runner", " broad gate")],
+            [("Test runner", "a\nb")],
+            [("Test runner", "a"), ("Test runner", "a")],
+            [("Test runner", 1)],
+        ],
+    )
+    def test_refuses_a_key_that_will_not_read(self, tmp_path, monkeypatch, pairs):
+        git_repo(tmp_path)
+        mark_root(tmp_path / "agentory")
+        write(tmp_path, "agentory/config.json", config_json(*pairs))
+        monkeypatch.chdir(tmp_path)
+        with pytest.raises(PR.Unanswered) as raised:
+            PR.declared_ci_check()
+        assert raised.value.what.startswith("could not read: ")
+        assert "Test runner" in raised.value.what
+
+
 class Test_once:
     @pytest.mark.parametrize(
         "answer, code, outcome",
@@ -1020,6 +1139,53 @@ class Test_main:
             "`Rerun wait` is '5m'"
         )
         assert hub.calls == []
+
+    def test_refuses_a_broad_gate_check_that_will_not_read_before_the_pull_request_is_read(
+        self, tmp_path, monkeypatch, clock, capsys
+    ):
+        """H4: exit 2 naming the key, with no call of `gh` made."""
+        git_repo(tmp_path)
+        mark_root(tmp_path / "agentory")
+        write(tmp_path, "agentory/config.json", config_json(("Test runner", " x")))
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setattr(PR, "head", lambda: HEAD)
+        hub = serve(monkeypatch, views=[view()])
+        assert PR.main(["12"]) == 2
+        assert "could not read: `Test runner` is ' x'" in capsys.readouterr().out
+        assert hub.calls == []
+
+    def test_refuses_where_the_declared_check_is_not_listed(
+        self, tmp_path, monkeypatch, clock, capsys
+    ):
+        """H4 through `main`: the key reaches the wait and the exit is 1."""
+        git_repo(tmp_path)
+        mark_root(tmp_path / "agentory")
+        write(
+            tmp_path,
+            "agentory/config.json",
+            config_json(("Test runner", "broad gate")),
+        )
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setattr(PR, "head", lambda: HEAD)
+        serve(
+            monkeypatch,
+            views=[view()],
+            checks=[[check("pytest", "pass")]] * 2,
+            runs=[[run("completed")]],
+        )
+        assert PR.main(["12"]) == 1
+        assert "the read lists none" in capsys.readouterr().out
+
+    def test_accepts_once_where_the_broad_gate_check_will_not_read(
+        self, tmp_path, monkeypatch, clock, capsys
+    ):
+        """`--once` reads no key."""
+        git_repo(tmp_path)
+        mark_root(tmp_path / "agentory")
+        write(tmp_path, "agentory/config.json", config_json(("Test runner", " x")))
+        monkeypatch.chdir(tmp_path)
+        serve(monkeypatch, views=[view()])
+        assert PR.main(["12", "--once"]) == 0
 
     def test_accepts_once_where_the_key_will_not_read(
         self, tmp_path, monkeypatch, clock, capsys

@@ -306,7 +306,7 @@ def test_the_builder_reads_its_range_and_the_records_whole_before_it_closes():
         # The parties that read whole, after the pass, a frame or
         # `routing.md` statement no hunk of its range reaches.
         "`agents/proofer.md` *Order of work*",
-        "`agents/inspector.md` *Order of work*",
+        "`agents/inspector.md` *Rules*",
         # The builder's rule the pass resolves for what it does with a
         # statement HEAD contradicts.
         f"`skills/implement/SKILL.md` *{CONTRADICTED[:-1]}*",
@@ -375,7 +375,7 @@ def test_a_phase_closes_without_the_read_of_its_range():
     writes no account: the round that follows reads the phase's diff and
     records in its own context. What a builder does with a statement HEAD
     contradicts stays stated for it in `skills/implement/SKILL.md`, since
-    the orchestrator writes a correction row from each frame statement a
+    the orchestrator rewrites in place each frame statement a
     hand-back names, and the paragraph opening **A name is not folded**
     cites the builder's record of a difference there. Shown red against the
     texts before #1926, which held the read for a phase."""
@@ -397,9 +397,9 @@ def test_a_phase_closes_without_the_read_of_its_range():
         # The files the builder fixes a contradicted statement in.
         "`gaps.md`, `changelog.md`, the phase record and the phase's Status cell",
         # What the crafter's hand-back names for the orchestrator's
-        # correction row.
+        # rewrite in place.
         "the crafter names in its hand-back with its coordinate and the fact HEAD gives",
-        # The paragraph that gives a difference no correction, and where the
+        # The paragraph that gives a difference no rewrite, and where the
         # builder records the difference then.
         "the paragraph opening **A name is not folded** of "
         "`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision "
@@ -723,6 +723,11 @@ def assert_the_row_carries_the_citation(sentence, where, column, cites, reader):
     assert reader in sentence[names:], (
         f"{where} no longer says whom the row's citation is for"
     )
+    # #2066: the inspector reads no memo row, so it is no reader of the
+    # citation.
+    assert "the inspector that reads" not in sentence, (
+        f"{where} still names the inspector as a reader of the row"
+    )
     # The clause that attached the section to the writer's own act, which a
     # crafter read as a section to open.
     for clause in (f"as {RUNS_CITATION} states", f"where {RUNS_CITATION} places it"):
@@ -736,13 +741,13 @@ def test_step_7_writes_the_order_citation_into_the_row_it_hands_the_orchestrator
     "as" the order's section "states", and a crafter spawned from it opened
     `skills/implement/orchestration.md` to learn how. The step gives the
     citation as words of the row's cell, for the orchestrator that closes
-    the row and the inspector that reads it."""
+    the row, whom #2066 left as its one reader."""
     assert_the_row_carries_the_citation(
         crafter_step(7),
         "step 7",
         column="whose `Who must answer` cell names who takes the run",
         cites=f"the cell names the orchestrator and cites {RUNS_CITATION}",
-        reader="for the orchestrator and for the inspector that reads the row",
+        reader="the section where the orchestrator takes the run and closes the row",
     )
 
 
@@ -760,7 +765,7 @@ def test_the_fix_pass_writes_the_order_citation_into_the_row_it_hands_the_orches
         "the fix pass's sentence",
         column="whose `Who must answer` cell names the party that takes the run",
         cites=f"the orchestrator, followed by the citation of {RUNS_CITATION}",
-        reader="which tells the orchestrator that closes the row and the inspector that reads it",
+        reader="which tells the orchestrator that closes the row",
     )
 
 
@@ -821,8 +826,8 @@ IMPLEMENT_CITED = re.compile(r"`skills/implement/SKILL\.md`\s+\*([^*]+)\*")
 
 # The parts each step of `agents/crafter.md` *Order of work* opens, by the
 # heading or the lead it cites (#2057, design H1). Step 1 opens the text
-# under the title, *Procedure* to the end of *2.*, and the correction row's
-# paragraph; step 2 opens the paragraph on a question given to `the work`
+# under the title, *Procedure* to the end of *2.*, and the paragraph on the
+# frame HEAD holds; step 2 opens the paragraph on a question given to `the work`
 # where the frame holds one; steps 7 and 8 open the closing memo's form and
 # the phase's records where they write them.
 PARTS_AT_STEP = {
@@ -830,7 +835,7 @@ PARTS_AT_STEP = {
         "implement, spec-driven implementation",
         "Procedure",
         "2. Implement test-first, and let each rule name its test",
-        "A correction row is what the frame states",
+        "The frame is what HEAD holds",
     ),
     2: ("A row's `Who can answer` cell takes one of three values",),
     7: ("4. The closing memo holds only what the diff cannot show",),
@@ -1298,9 +1303,9 @@ def test_each_reader_of_a_window_case_names_the_file_and_the_condition():
     order = section(read(INSPECTOR), "## Order of work")
     step_4 = flat(
         order[
-            order.index(
-                "4. **The outgoing records against the tree and the issue.**"
-            ) : order.index("5. **Read the gate's record.**")
+            order.index("4. **The change against the issue.**") : order.index(
+                "5. **Read the gate's record.**"
+            )
         ]
     )
     assert f"`{WHEN_A_CASE_ACTS_CITED}`" in step_4, (
@@ -1555,13 +1560,13 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
         "left": ORCHESTRATION,
         "heading": "## Orchestrator: a decision made after the frame is committed",
         "leads": (
-            "**A decision made after the frame is committed stands as a correction "
-            "row,",
+            "**A decision made after the frame is committed is written into the "
+            "frame in place.**",
             "**A framer answers a decision only where it leaves a design choice open.**",
             "**A name is not folded.**",
             "**A commit that changes a statement reaches every statement of the fact.**",
             "**A fold is a fresh framer's, whether or not the session that framed",
-            "**The orchestrator writes its row before it sends a decision,",
+            "**The orchestrator hands a decision to a framer in the spawn prompt,",
             "**A decision the framer rejects stands as its judgment,",
         ),
         "opened": (

@@ -76,7 +76,6 @@ LEFT_OUT_AS_SPELT = [
     "the records arm",
     "a fold",
     "a close block",
-    "a correction row",
     "a run on the real path",
     "an agent's name",
 ]
@@ -125,7 +124,6 @@ LEAKS = [
     r"\bfolds?\b",
     r"\breframe",
     r"\bclose blocks?\b",
-    r"\bcorrection rows?\b",
     r"\brun on the real path\b",
     r"\bround\b",
     r"\bphase\b",
@@ -350,7 +348,6 @@ BAD = {
         "A fold took it in.",
         "The plan was reframed.",
         "A close block answers it.",
-        "A correction row says so.",
         "A run on the real path found it.",
         "Round 2 found it.",
         "Phase 1 built it.",

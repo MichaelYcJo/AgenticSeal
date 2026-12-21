@@ -534,8 +534,7 @@ def test_version_only_runs_only_where_a_skip_is_possible_and_passes_its_answer_o
     `pytest`, whose condition reads it. Its name stays outside the pattern
     `.github/scripts/release_report.py#PYTEST_JOB` reads a leg's minutes by,
     and it runs no pytest, so it is no job `pytest_jobs` returns. `lint`,
-    `pytest-wide` and `release-report` read nothing of it, and the rulesets
-    require none of the jobs it touches."""
+    `pytest-wide` and `release-report` read nothing of it."""
     workflow = load(TEST)
     jobs = workflow["jobs"]
     version = jobs["version-only"]
@@ -549,6 +548,47 @@ def test_version_only_runs_only_where_a_skip_is_possible_and_passes_its_answer_o
     for name in ("lint", "pytest-wide", "release-report"):
         assert "version-only" not in str(jobs[name].get("needs", "")), name
     assert "version-only" not in jobs["durations"].get("if", "")
+
+
+# What `broad gate` waits for and the condition that keeps it from being
+# skipped (#2067 H1, H3): GitHub counts a skipped required check as passed, so
+# a cancelled run must run the job and fail it.
+BROAD_GATE_NEEDS = ["version-only", "lint", "pytest", "pytest-wide"]
+BROAD_GATE_ENV = {
+    "LINT": "${{ needs.lint.result }}",
+    "PYTEST": "${{ needs.pytest.result }}",
+    "PYTEST_WIDE": "${{ needs.pytest-wide.result }}",
+    "VERSION_SKIP": "${{ needs.version-only.outputs.skip }}",
+    "BASE_REF": "${{ github.base_ref }}",
+}
+
+
+def test_broad_gate_is_one_job_of_one_name_that_runs_on_every_run():
+    """#2067 H1, H3, scenarios 1 to 3 and 12. The job's name is `broad gate`
+    with no matrix value, which the `Test runner` key and the rulesets
+    declare, and it needs the four jobs whose results it judges. Its `if` is
+    `always()`: a condition that reads `cancelled()` skips the job on a
+    stopped run and GitHub counts a skipped required check as passed. It runs
+    no matrix and no suite, passes each result in through `env` and hands them
+    to `.github/scripts/broad_gate_job.py`, so a branch name never stands in a
+    command line. Seen red with the `if` removed, which a failed `needs:`
+    job then skips."""
+    workflow = load(TEST)
+    jobs = workflow["jobs"]
+    gate = jobs["broad-gate"]
+    assert gate.get("name") == "broad gate", gate.get("name")
+    assert gate.get("needs") == BROAD_GATE_NEEDS, gate.get("needs")
+    assert gate.get("if") == "${{ always() }}", gate.get("if")
+    assert "strategy" not in gate and "broad-gate" not in pytest_jobs(workflow)
+    runs = [s for s in gate["steps"] if "run" in s]
+    assert len(runs) == 1, gate["steps"]
+    assert runs[0].get("env") == BROAD_GATE_ENV, runs[0].get("env")
+    assert bare(runs[0]["run"]) == "python3 .github/scripts/broad_gate_job.py"
+    for needed in BROAD_GATE_NEEDS:
+        assert needed in jobs, needed
+    for name, job in jobs.items():
+        if name != "broad-gate":
+            assert job.get("name") != "broad gate", name
 
 
 def test_the_shipped_workflow_states_its_token_scope_and_reads_the_whole_history():

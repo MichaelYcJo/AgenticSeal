@@ -128,6 +128,19 @@ class Test_spelt:
             CLOSED.spelt(CLOSED.Closing(CLOSED.RAN, "a`b", "abc1234", None))
 
 
+class Test_recorded:
+    def test_accepts_a_path_read_back_as_it_was_spelt(self):
+        """#2065, H4: the opening `agentic close-row --record` writes."""
+        cell = CLOSED.recorded("trail/gate.md")
+        assert cell == "recorded in `trail/gate.md`"
+        assert CLOSED.read(cell) == (CLOSED.RECORDED, None, None, "trail/gate.md")
+
+    @pytest.mark.parametrize("path", ["", "a`b", "a\nb", "a\rb"])
+    def test_refuses_what_a_cell_cannot_hold(self, path):
+        with pytest.raises(ValueError):
+            CLOSED.recorded(path)
+
+
 class Test_ran:
     @pytest.mark.parametrize(
         ("command", "commit"),

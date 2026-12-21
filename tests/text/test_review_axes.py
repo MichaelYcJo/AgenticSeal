@@ -284,35 +284,34 @@ def test_the_proofer_names_each_record_a_later_step_acts_on_and_its_keeper():
         assert record in rule, f"{PROOFER} *{RECORDS_LEAD}* lost {record!r}"
 
 
-CORRECTION_RULE = (
-    "the paragraph opening **A correction row is what the frame states.** of "
+FRAME_RULE = (
+    "the paragraph opening **The frame is what HEAD holds.** of "
     "`skills/implement/SKILL.md` *Document layout*"
 )
 
 
-def test_a_round_reads_the_frame_as_its_correction_rows_correct_it():
-    """#1939, design rows A6 and A10 and *Scope* item 5. A round reads the
-    correction rows before the frame and cites the paragraph that says how
-    they are read: a sentence a row corrects gives no finding and no nit,
-    a build that follows it against the row is a finding, and a row that
-    corrects the frame without the opening is an `acted-on record` finding
-    located in that row. The orchestrator corrects a nit by a correction
-    row. Shown red against the definition before #1939. Whether the round
-    reads a row as its reader would is the proofer's to read."""
+def test_a_round_reads_the_frame_as_head_holds_it():
+    """#1939, design rows A6 and A10 and *Scope* item 5, as #2065 rewrote
+    them. A round reads the frame as HEAD holds it and cites the paragraph
+    that says so: two frame statements of one fact that disagree are a
+    finding located in the file that states the one the target contradicts,
+    and a row of *Judgments of the run* that says a frame sentence no longer
+    holds is an `acted-on record` finding located in that row. The
+    orchestrator rewrites a nit in place. Shown red against the definition
+    before #2065. Whether the round reads a statement as its reader would is
+    the proofer's to read."""
     six = step(PROOFER, 6)
-    rows = "the correction rows of `frame/plan.md` *Judgments of the run*"
-    assert rows in six, six
-    assert six.index(rows) < six.index("`frame/design.md`"), six
+    assert "correction rows" not in six, six
     rule = led(PROOFER, RECORDS_LEAD)
     for fact in (
-        CORRECTION_RULE,
-        "gives no finding and no nit",
-        "a build that follows the corrected sentence against the row is a finding",
-        "does not open with the correction row's words",
+        FRAME_RULE,
+        "Two frame statements of one fact that disagree are a finding located "
+        "in the file that states the one the target contradicts",
         "a finding of the kind `acted-on record` located in that row",
-        "the orchestrator corrects the nit by a correction row",
+        "the orchestrator rewrites the nit in place",
     ):
         assert fact in rule, f"{PROOFER} *{RECORDS_LEAD}* lost {fact!r}"
+    assert "correction row" not in rule, f"{PROOFER} still names a correction row"
 
 
 def test_the_review_skill_names_the_six_kinds_as_the_reader_spells_them():
@@ -333,8 +332,8 @@ def test_the_review_skill_reads_a_promise_four_ways():
     """#1703, S6 and *Scope* item 2: a promise is read for the code that
     keeps it, the test that holds it, whether that test can fail, and the
     run on the real path its phase's *Verified by* cell names, and an open
-    `## Not verified` row of a run the orchestrator or a person takes is no
-    finding. What each reading asks is the proofer's to read."""
+    `## Not verified` row of a run the orchestrator takes, and a person's row
+    of `frame/questions.md`, are no finding. What each reading asks is the proofer's to read."""
     rule = led(REVIEW, "A promise is read four ways.")
     for reading in (
         # The four readings, each as the sentence that lists them says it;
@@ -370,14 +369,14 @@ def test_the_review_skill_says_once_what_a_round_does_not_review():
         assert fact in rule, f"{REVIEW} *What a round does not review* lost {fact!r}"
 
 
-def test_a_frame_gap_goes_to_a_correction_row_and_never_to_a_fix_pass():
+def test_a_frame_gap_goes_to_a_rewrite_in_place_and_never_to_a_fix_pass():
     """#1703, S6 and *Scope* item 10, the issue's second *Done when* item's
     last clause: the orchestrator sends a `frame gap` finding to the frame,
     never to a fix pass, and an `acted-on record` finding to the party the
-    proofer's rule names. #1939, design *Scope* item 7: the frame's answer
-    is the orchestrator's correction row, and a framer's where the gap
-    leaves a design choice open. Shown red against the section before
-    #1939. How each is closed is the proofer's to read."""
+    proofer's rule names. #1939, design *Scope* item 7, as #2065 rewrote it:
+    the frame's answer is the orchestrator's rewrite in place, and a
+    framer's where the gap leaves a design choice open. Shown red against
+    the section before #2065. How each is closed is the proofer's to read."""
     rule = led(
         "skills/code-review/orchestration.md",
         "A round's findings go where their `kind:` line sends them",
@@ -385,7 +384,7 @@ def test_a_frame_gap_goes_to_a_correction_row_and_never_to_a_fix_pass():
     for fact in (
         # The bullet's own words, which name the frame's answer and the fix
         # pass it never reaches.
-        "A `frame gap` finding goes to the orchestrator's correction row, or "
+        "A `frame gap` finding goes to the orchestrator's rewrite in place, or "
         "to a framer where it leaves a design choice open",
         "never to a fix pass",
         # The section the bullet sends the frame's answer by, read in the
@@ -652,11 +651,96 @@ def test_the_orchestrator_stops_the_fixes_at_a_chains_third_finding():
         "an open `must` gets its fix pass",
         "closes every other open finding",
         "`deferred #<N>`",
-        "never rung 4 and never a fix",
+        "never a fix",
         "A chain's second finding, a first reopen among them, gets its fix pass",
         "Only a design change ends the stop",
     ):
         assert fact in stop, f"{ORCH} *A chain of findings* lost {fact!r}"
+
+
+def test_a_should_is_deferred_unless_its_fix_is_small():
+    """#2068, *Scope* items 1 and 3: the one paragraph that states the rule
+    says a `must` gets its fix pass, closes each open `should` `deferred
+    #<N>` before any fix, at rung 2 or to one `from-review` issue for the
+    round, and fixes a `should` only where the orchestrator judges the fix
+    small, by the three clauses of *A small change*; it commits no fix past
+    the bound where no `must` is open, rides a small fix in a `must`'s
+    pass, runs the round the check still owes, gives a `should` that
+    carries a `regression:` or `reopens:` line the same rule, and yields to
+    the chain's stop. The routes of a regression cite it. Seen red with
+    each fact below removed in turn."""
+    rule = led(ORCH, "A `should` is deferred unless its fix is small")
+    for fact in (
+        "A `must` gets its fix pass",
+        "Before any fix of a round",
+        "`deferred #<N>`",
+        "at rung 2 or rung 3 of the homes",
+        "go to one new `from-review` issue for that round",
+        "each finding a numbered item of it",
+        "`skills/implement/orchestration.md` *A small change*",
+        "the counted clause judged on the finding's paste-ready fix",
+        "It commits a fix only where the commits after the round's `target:` stay "
+        "small by count with it",
+        "its edit is undone before any commit",
+        "A `should` judged small rides in the `must`'s fix pass",
+        "Where the check still owes a verifying round after a `should`'s fix, "
+        "the round runs",
+        "A `should` that carries a `regression:` or a `reopens:` line takes the "
+        "same rule",
+        "holds, and gives no fix",
+        "each open `should` that the exception below does not hold",
+    ):
+        assert fact in rule, f"{ORCH} *A `should` is deferred* lost {fact!r}"
+    sentence = (
+        "A `should` is fixed in the run only where its fix is small, read by the "
+        "inspector or, beside an open `must`, by the verifying round that "
+        "`must`'s fix pass owes, and otherwise goes to an issue"
+    )
+    assert sentence in " ".join(read("docs/running/the-run.md").split())
+    assert (
+        "A `should` with a small fix is fixed in the run, and the inspector reads "
+        "that fix, or the verifying round of an open `must` beside it; every other "
+        "`should` goes to an issue"
+    ) in " ".join(read("README.md").split())
+    assert "고치고, 그 수정은 inspector 가 읽거나 열린 `must` 가 있으면" in " ".join(
+        read("README.ko.md").split()
+    )
+    record = " ".join(section(read(REVIEW), "## The record").split())
+    assert (
+        "a decision or a *Done when* item of the issue the change does not meet, "
+        "on which `agents/inspector.md` withholds as ground (a) whatever the "
+        "severity" in record
+    )
+    assert (
+        "Unless it leaves the issue unmet as above, a wrong sentence an agent "
+        "reads and acts on is `should`" in record
+    )
+    form = " ".join(read("docs/forms/the-round-record.md").split())
+    assert (
+        "A wrong sentence that leaves a decision or a *Done when* item of the issue "
+        "unmet is `must`" in form
+    )
+    routes = led(ORCH, "The orchestrator routes a regression before it obtains")
+    assert "A `should` is deferred unless its fix is small" in routes
+    ends = next(
+        " ".join(p.split())
+        for p in read(ORCH).split("\n\n")
+        if p.startswith("The run does not end on the condition")
+    )
+    assert "takes the rule of the paragraph opening **A `should` is deferred" in ends
+
+
+def test_a_deferred_should_that_no_open_issue_owns_has_a_rung():
+    """#2068, round 1 finding 3: *The run*'s homes take a new issue where no
+    open issue owns the ground, so a `should` the rule defers and no open
+    issue owns fits rung 3 and needs no party who agreed to act."""
+    homes = led("docs/running/the-run.md", "A leftover finding goes where")
+    assert "a new issue is taken only where no open issue owns the ground" in homes
+    run = " ".join(read("docs/running/the-run.md").split())
+    assert (
+        "| 3 | no open issue owns the ground | a new issue labelled `from-review`"
+        in run
+    )
 
 
 def test_the_proofer_reads_where_the_diff_put_each_subject_the_frame_placed():
@@ -1167,10 +1251,10 @@ def test_the_orchestrator_corrects_a_nit_with_no_round():
     to the inspector, folds a nit in a frame file itself as it folds what
     the build changed, and sends one on a handover or a `chosen` row to the
     framer with the round's decisions. Seen red against the file before the
-    rule was written. #1939, design *Scope* item 7: a nit in a frame file
-    takes the orchestrator's correction row, and one that leaves a design
+    rule was written. #1939, design *Scope* item 7, as #2065 rewrote it: a nit
+    in a frame file takes the orchestrator's rewrite in place, and one that leaves a design
     choice open goes to a framer by the paragraph that sends a decision
-    there; seen red against the paragraph before #1939. How the
+    there; seen red against the paragraph before #2065. How the
     orchestrator weighs a nit is the proofer's to read."""
     assert f"**{NIT_LEAD}**" in " ".join(
         section(
@@ -1187,7 +1271,7 @@ def test_the_orchestrator_corrects_a_nit_with_no_round():
         "before the broad run",
         "*No fix that no round reads*",
         "owes no round",
-        "A nit in a frame file the orchestrator corrects itself by a correction row",
+        "A nit in a frame file the orchestrator rewrites itself in place",
         # The opening words of the two paragraphs the rule cites, short
         # enough that no run of a lead's words stands in two rule files.
         "the paragraph opening **A decision made after the frame is committed**",
@@ -1198,24 +1282,31 @@ def test_the_orchestrator_corrects_a_nit_with_no_round():
         assert fact in rule, f"{ORCH} *{NIT_LEAD}* lost {fact!r}"
 
 
-def test_a_nit_gives_the_inspector_no_reason_because_it_reads_only_its_list():
-    """#1925, design *Scope* item 1 and H1: the proofer's rule on the
-    records a later step acts on says that the inspector reads no record a
-    nit stands in unless step 4 of its definition lists it, in place of its
-    sentence that the inspector withholds on a frame sentence a round
-    writes as a nit, which `## Removes` takes out. The orchestrator's nit
-    rule says the same by citing that rule, its home. Seen red against
-    both files before #1925. How each words it is the proofer's to read."""
-    said = "reads no record a nit stands in unless step 4 of `agents/inspector.md`"
+def test_a_nit_gives_the_inspector_no_reason_because_a_record_of_the_run_is_a_note():
+    """#1925, design *Scope* item 1 and H1, rewritten by #2066's H1: the
+    proofer's rule on the records a later step acts on says that the
+    inspector withholds on no record that only describes the run, so a nit
+    gives it no `withheld` reason, in place of its sentence that the
+    inspector reads only the records step 4 of its definition lists. The
+    orchestrator's nit rule says the same by citing the inspector's rule.
+    Seen red against both files before #2066. How each words it is the
+    proofer's to read."""
+    said = (
+        "The inspector withholds on no record that only describes the run "
+        "(`agents/inspector.md` *Rules*, the rule opening **A withhold names the "
+        "change, and a record of the run is a note**), so a nit gives it no "
+        "`withheld` reason."
+    )
     assert said in led(PROOFER, RECORDS_LEAD), (
-        f"{PROOFER} *{RECORDS_LEAD}* does not say what the inspector reads"
+        f"{PROOFER} *{RECORDS_LEAD}* does not say what the inspector withholds on"
     )
     rule = led(ORCH, NIT_LEAD)
     for fact in (
-        "reads only the records step 4 of `agents/inspector.md` lists",
-        f"`{PROOFER}` *{RECORDS_LEAD[:-1]}* states",
+        "a record that only describes the run is a note there, by "
+        "`agents/inspector.md` *Rules*",
     ):
         assert fact in rule, f"{ORCH} *{NIT_LEAD}* lost {fact!r}"
+    assert "reads only the records step 4" not in rule, rule
 
 
 def test_each_round_is_handed_the_issue():

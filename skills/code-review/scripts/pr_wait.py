@@ -13,16 +13,20 @@ preflight to the open pull request*.
 
 Exit codes:
 
-  0  the deciding read holds only checks that passed or were skipped
+  0  the deciding read holds only checks that passed or were skipped, and,
+     where `Test runner` names a check, a check of that name among them
+     that passed
   1  the deciding read holds a check that failed or was cancelled; each is
      named by its workflow and its name. Where `Rerun wait` is declared, a
      cancelled check whose job no runner took is first held for the
-     declared seconds, and its line then says so
+     declared seconds, and its line then says so. Where `Test runner`
+     names a check, it is also the read that lists no check of that name or
+     lists one that was skipped, each named on a line of its own
   2  the command could not ask, or could not read the answer: no `gh`, a
      `gh` or `git` call that exits non-zero, a value of `state`, `mergeable`
      or `bucket` that `gh` does not name, a job whose answer is no JSON
-     object, a `Rerun wait` or a `config.json` that will not read, or an
-     unusable argument
+     object, a `Rerun wait`, a `Test runner` or a `config.json` that
+     will not read, or an unusable argument
   3  within two minutes of the start, the pull request's head never became
      HEAD, `mergeable` was never known, or no check of a `pull_request` run
      was listed on HEAD; or, after such a check was listed, the head left
@@ -34,12 +38,13 @@ Exit codes:
 
 Under `--once` the command reads the state once and exits 0 for an open
 pull request, 4 and 5 as above, and reads nothing else, HEAD included, and
-no `Rerun wait`.
+no `Rerun wait` and no `Test runner`.
 
-Before the first poll, after HEAD, the command reads `Rerun wait` from the
-`config.json` of the records root this checkout resolves, through
-`lib/rerun_wait.py`. Where it declares nothing, the polls below are asked
-for exactly as they are without the key.
+Before the first poll, after HEAD, the command reads `Rerun wait` and
+`Test runner` from the `config.json` of the records root this checkout
+resolves, through `lib/rerun_wait.py` and `lib/broad_gate_check.py`. Where
+one declares nothing, the polls below are asked for exactly as they are
+without that key.
 
 What each poll reads, every ten seconds, in this order:
 
@@ -132,6 +137,16 @@ Why each read is there:
   rerun nothing. A `Rerun wait` that will not read is exit 2, because a
   value read as absent would be today's exit 1 with nothing saying the key
   was not read.
+- **The check `Test runner` names is required, listed and passed.** The
+  repository's pull request workflow runs the `Broad gate` command in one
+  check, and the key names it, so the deciding read must list at least one
+  check of that name, each in the bucket `pass`. A skipped check passes the
+  read otherwise, and a check a workflow no longer reports, as one renamed
+  or removed, is not in the read at all, so without this the wait would
+  exit 0 on a suite nobody ran. Both are exit 1 naming the check, with its
+  bucket or saying the read lists none. A `Test runner` that will not
+  read is exit 2 before the pull request is read, for the reason a `Rerun
+  wait` that will not read is: a key read as absent would wait on nothing.
 - **Every bad check is named at once.** The command waits until nothing is
   pending rather than stopping at the first failure, so a second check that
   fails on its own shows before the repair, not after the next push.
@@ -174,6 +189,7 @@ except ImportError:
 console = sibling.load("lib/console.py")
 gitcmd = sibling.load("lib/gitcmd.py")
 optin = sibling.load("lib/optin.py")
+broad_gate_check = sibling.load("lib/broad_gate_check.py")
 rerun_wait = sibling.load("lib/rerun_wait.py")
 unstarted_job = sibling.load("skills/code-review/scripts/unstarted_job.py")
 
@@ -336,20 +352,47 @@ def _settled(listed):
     return _started(listed) and not any(e["bucket"] == "pending" for e in listed)
 
 
-def decide(listed, held=(), seconds=0):
+def _required(listed, check):
+    """The lines naming CHECK, the check `Test runner` names, where LISTED
+    does not hold it passed: one saying the read lists none, or one for each
+    entry of that name that is neither passed nor already named as failed or
+    cancelled."""
+    named = [entry for entry in listed if entry.get("name") == check]
+    if not named:
+        return [f"  `{check}`, the `Test runner` check: the read lists none"]
+    return [
+        f"  `{check}`, the `Test runner` check: {entry['bucket']}"
+        for entry in named
+        if entry["bucket"] not in ("pass", *BAD)
+    ]
+
+
+def decide(listed, held=(), seconds=0, required=None):
     """(exit, lines) for a read with nothing pending: 0 where every check
     passed or was skipped, 1 naming each that failed or was cancelled. Each
     entry of HELD, an entry of LISTED the wait held for SECONDS seconds as
-    one whose job no runner took, says so in its line."""
+    one whose job no runner took, says so in its line. Where REQUIRED names
+    the check `Test runner` names, 1 too where LISTED lists no check of
+    that name or lists one that is neither passed nor already named."""
     bad = [entry for entry in listed if entry["bucket"] in BAD]
-    if not bad:
+    lacking = [] if required is None else _required(listed, required)
+    if not bad and not lacking:
         return PASSED, ["every check passed or was skipped"]
     said = f" (no runner took its job; held {seconds} seconds for a rerun)"
-    return FAILED, ["a check failed or was cancelled"] + [
-        f"  {BAD[entry['bucket']]}: {_named(entry)}"
-        + (said if any(entry is one for one in held) else "")
-        for entry in bad
-    ]
+    first = (
+        "a check failed or was cancelled"
+        if bad
+        else "the `Test runner` check did not pass"
+    )
+    return FAILED, (
+        [first]
+        + [
+            f"  {BAD[entry['bucket']]}: {_named(entry)}"
+            + (said if any(entry is one for one in held) else "")
+            for entry in bad
+        ]
+        + lacking
+    )
 
 
 def _unstarted(listed):
@@ -377,14 +420,27 @@ def rerun_seconds():
     return seconds
 
 
-def wait(number, sha, rerun=None):
+def declared_ci_check():
+    """The check `Test runner` names in the records root this
+    checkout resolves, None where it declares nothing, or `Unanswered` where
+    the key or the file will not read; a git that cannot say where the root
+    is reads as no root, as `rerun_seconds` reads it."""
+    check, refusal = broad_gate_check.declared(optin.home(os.curdir))
+    if refusal is not None:
+        raise Unanswered(f"could not read: {refusal}")
+    return check
+
+
+def wait(number, sha, rerun=None, required=None):
     """(exit, lines) once pull request NUMBER's checks at SHA are decided,
     or it is merged, closed or conflicting, or no `pull_request` check was
     listed on SHA within `LIMIT`, or its head left SHA after one was. RERUN
     is the seconds `Rerun wait` declares, None for none: a deciding read
     that holds a cancelled check whose job no runner took is then held as
-    pending until the series of such reads has lasted RERUN seconds. A call
-    that fails raises `Unanswered`."""
+    pending until the series of such reads has lasted RERUN seconds. REQUIRED
+    is the check `Test runner` names, None for `local`: the deciding
+    read must then list it, passed (`decide`). A call that fails raises
+    `Unanswered`."""
     start, started = clock(), False
     fields = CHECKS if rerun is None else CHECKS_WITH_LINK
     series = None
@@ -412,7 +468,7 @@ def wait(number, sha, rerun=None):
                     held = _unstarted(final) if rerun is not None else []
                     series = clock() if held and series is None else series
                     if not held or clock() - series >= rerun:
-                        return decide(final, held, rerun)
+                        return decide(final, held, rerun, required)
                     holding = True
         if not holding:
             series = None
@@ -467,7 +523,7 @@ def main(argv=None):
             code, sha, lines = once(args.number)
         else:
             sha = head()
-            code, lines = wait(args.number, sha, rerun_seconds())
+            code, lines = wait(args.number, sha, rerun_seconds(), declared_ci_check())
     except Unanswered as exc:
         code, lines = UNANSWERED, exc.lines()
     at = f" at {sha}" if sha else ""

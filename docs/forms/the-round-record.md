@@ -14,16 +14,20 @@ check: tests/skills/test_chain_check.py tests/text/test_the_record_is_written_in
 **The record's fields stand in `aicd` blocks, and `lib/fields.py` is the one spelling of their grammar.** An `aicd` block is a fenced block opened by a line of three backticks and `aicd`, or of three backticks and `iadd`, with nothing before or after them, outside every other fence. The readers take the two openers alike, `iadd` being the spelling of the method's former name, IADD, which every record written before the method was renamed holds, and a command that writes a block writes `aicd`. The first line of a block names its kind. `target:` opens the round's one block, which stands outside every finding and holds at most one `original:` line. `severity:` opens a finding's one block, which stands in the finding's `### <n>. <symptom>` section and holds its `location:` line and at most one each of `kind:`, `evidence:` and `recurs:`, with at most one of a `regression:` and a `reopens:` line. `verdict:` opens a finding's close block, at most one in its section, with its `answer:` line and a `location:` line where the fix went to a path the finding does not name. `confirms:` opens a confirmation's block outside every finding. Every line of a block is a field its kind takes, written `<key>: <value>` with the key exactly as the module spells it and the value matching the key's shape whole; a line that is not, a key over its count and a blank line are refused at their line, and the block is not read past it. Nothing outside a block is a field: a line shaped like one in prose decides nothing and is named by nothing, and where a field is owed its absence is refused. A finding with no close block is open. The record holds one `## Findings` heading, under which each `### <n>. <symptom>` heading opens a finding, and no two findings share a number. No `Record language` translates a key, a value's fixed words or the info string. A list of the ways a label is written grows by one row for every near miss a round finds and never converges, and a block leaves a reader nothing to guess: inside it every line is the form, and outside it none is (`skills/core/SKILL.md` *Judgment is spent where meaning is the question, and a script answers the rest*).
 check: tests/skills/test_chain_check.py
 
-**A finding's `verdict:` decides it, and severity is for people.** A finding with no close block is open; the fix pass's close block answers it with `fixed <commit>`, `rejected` (the finding does not hold, and `answer:` says why) or `deferred <home>`. `severity:` is `must` (fix before merge) or `should`
-(fix, or say why not); the agents judge the word, and one command reads it:
+**A finding's `verdict:` decides it, and severity is for people.** A finding with no close block is open; the fix pass's close block answers it with `fixed <commit>`, `rejected` (the finding does not hold, and `answer:` says why) or `deferred <home>`. `severity:` is `must` (fix before merge) or `should` (fixed in the
+run only where its fix is small, and otherwise deferred to an issue, as
+`skills/code-review/orchestration.md` *Orchestrator: the run ends with
+a verifying round* states); the agents judge the word, and one command reads it:
 past the stop of a chain's third finding, `agentic close` refuses a `fixed`
 close of a finding whose word is `should`, spelt so, and names a word that
 is neither `must` nor `should` as one it did not read.
 `skills/code-review/orchestration.md` *Orchestrator: the run ends with a
 verifying round* states that stop. What this round confirmed holds is a `confirms:` entry of
 `## Confirmations`, and what it could not judge a row of `## Not judged`
-with who answers it; neither is a finding. A wrong sentence an agent reads
-and acts on is `should`. So is a wrong sentence of a work item's own
+with who answers it; neither is a finding. A wrong sentence that leaves a
+decision or a *Done when* item of the issue unmet is `must`, as
+`skills/code-review/SKILL.md` *The record* grades it; any other wrong
+sentence an agent reads and acts on is `should`. So is a wrong sentence of a work item's own
 record that a later step acts on; the records a later step acts on are the
 list of `agents/proofer.md` *Rules*, in the rule that opens **A round
 reads the records a later step acts on**. A sentence of such a record that
@@ -131,9 +135,8 @@ script decides on it.** Its value is one of `promise not shown`,
 `acted-on record`, spelt as `lib/fields.py#FINDING_KINDS` spells them, and
 `skills/code-review/SKILL.md` *The record* says how a finding takes one.
 The proofer writes the line on each finding. The orchestrator sends each
-open finding where its kind sends it before the fix pass, a `frame gap`
-to the frame, which the orchestrator answers with a correction row unless a
-framer's answer is owed, and an `acted-on record` to the keeper of that record
+open finding where its kind sends it before the fix pass, a `frame gap` to the frame, which the orchestrator rewrites in place
+unless a framer's answer is owed, and an `acted-on record` to the keeper of that record
 (`skills/code-review/orchestration.md`, the rule that opens **A round's
 findings go where their `kind:` line sends them**), and counts each work
 item's findings by kind in the run's table (`skills/verify/orchestration.md`

@@ -742,9 +742,9 @@ def test_the_small_changes_default_count_is_one_number_in_three_places():
 def test_the_review_bullet_routes_by_what_the_item_needs():
     """#1929 S3 and S4: the Review bullet sends a change `straight to the PR`
     where the issue fixes it and the two judged clauses of *A small change*
-    hold, never by the counted clause; every other change takes one review,
-    and a refactor of wiring or a change that removes, moves or narrows a
-    test keeps the default of three. The sentence on a small change stays
+    hold, never by the counted clause; every other change takes the review
+    chain, and a refactor of wiring or a change that removes, moves or narrows
+    a test never goes `straight to the PR`. The sentence on a small change stays
     out of the paragraph on work whose done is a person's eye (#1704)."""
     bullet = agentic_bullet(routing.REVIEW)
     assert f"`{routing.DIRECT}` where the issue fixes the change" in bullet, bullet
@@ -753,16 +753,13 @@ def test_the_review_bullet_routes_by_what_the_item_needs():
         "`skills/implement/orchestration.md` *A small change*" in bullet
     )
     assert "the counted clause is no ground for the route" in bullet
-    assert f"`{routing.CHAIN}` with one review" in bullet
-    assert "its first finding round is where the orchestrator weighs" in bullet
-    assert "The one review caps nothing" in bullet
+    assert f"Every other change takes `{routing.CHAIN}`" in bullet
     assert "*No fix that no round reads*" in bullet
-    assert "a `must` keeps its fix pass" in bullet
+    assert "whose `must` keeps its fix pass" in bullet
     assert "A refactor of wiring" in bullet
     assert "moves, splits or reconnects the calls between modules" in bullet
     assert "removes, moves or narrows an existing test" in bullet
-    assert f"keeps the default of three and never goes `{routing.DIRECT}`" in bullet
-    assert "where a change is both, the default holds" in bullet
+    assert f"each takes the review chain and never goes `{routing.DIRECT}`" in bullet
     assert "*Why this way* says which the item takes" in bullet
     assert "small by *A small change*" not in bullet
     eye = agentic_paragraph(
@@ -771,19 +768,6 @@ def test_the_review_bullet_routes_by_what_the_item_needs():
     assert "small" not in eye, (
         "the paragraph on work whose done is a person's eye still routes a small change"
     )
-
-
-def test_the_review_chain_leaves_the_counts_of_rounds_to_the_run():
-    """#1929 Scope item 6: the review chain's orchestration names the point
-    of weighing for the default and for one review, and states neither count."""
-    ends = flattened(
-        section(
-            read("skills", "code-review", "orchestration.md"),
-            "## Orchestrator: the run ends with a verifying round",
-        )
-    )
-    assert "by default and for a work item routed for one review" in ends
-    assert "the three finding rounds at which" not in ends
 
 
 def test_the_planning_bullet_gives_a_framer_to_an_open_choice_and_counts_nothing():
@@ -831,17 +815,17 @@ def test_a_route_is_raised_to_a_crafter_or_the_full_default():
         in raised
     )
     assert "that the orchestrator judges more than it can hold" in raised
-    assert "An item given one review takes the default of three" in raised
+    assert "A `straight to the PR` item takes the review chain where its diff" in raised
     assert "A route is not lowered" in raised
 
 
 def test_a_route_of_fewer_rounds_is_read_against_the_removes_before_a_round():
     """#1969 S1 to S9, S11: the raise paragraph reads `## Removes` against a
-    route of fewer than three rounds before the first round, and *The frame is
+    `straight to the PR` route before the first round, and *The frame is
     read against the issue at the spawn* cites it. Shown red with the reading
     taken out of the paragraph, and again with the citation taken out."""
-    raised = agentic_paragraph("An item whose *Why this way* gives it fewer rounds")
-    assert "one review or `straight to the PR`" in raised
+    raised = agentic_paragraph("An item whose *Why this way* routes it")
+    assert "routes it `straight to the PR` has its route read" in raised
     assert "`frame/design.md` `## Removes` before its first round" in raised
     assert (
         "before its own first edit of the build where it drew the frame itself"
@@ -857,7 +841,7 @@ def test_a_route_of_fewer_rounds_is_read_against_the_removes_before_a_round():
     assert "first cell reads `nothing`, raise nothing and write no row" in raised
     assert "A reading of a section that names a removal leaves one row" in raised
     assert "A frame with no `## Removes` section is a gap of the frame" in raised
-    assert "answers raised to the default of three, or kept" in raised
+    assert "answers raised to the review chain, or kept" in raised
     assert "says why those rows remove, move or narrow no existing test" in raised
     spawn = reading_section()
     assert (
@@ -894,8 +878,8 @@ def test_under_agentic_names_what_no_route_drops():
     assert "taken on its issue #1922" in kept
     assert "after the benchmark runs again" not in kept
     assert (
-        "owes the broad run and the inspector's cleared inspection when its pull "
-        "request opens" in kept
+        "owes the broad run, or the check `Test runner` names, and the inspector's "
+        "cleared inspection when its pull request opens" in kept
     )
     assert "Every work item takes" not in kept
     assert "no orchestrator decides it for an item" in kept
@@ -969,11 +953,17 @@ def test_a_crafter_never_builds_without_a_frame_and_the_session_draws_one():
         assert phrase in row, f"the row of {CRAFTER_ROW!r} does not say {phrase!r}"
 
 
-def test_the_row_of_a_crafter_without_a_frame_cites_the_inspectors_step():
-    """#1864, *Scope* item 1, S2: the row cites `agents/inspector.md` step 4,
-    where the inspector withholds on the combination. Shown red against the tree before the change,
-    where the row cited the crafter's definition alone."""
-    assert "`agents/inspector.md` step 4" in crafter_row()
+def test_the_row_of_a_crafter_without_a_frame_cites_the_records_arm():
+    """#2066, *Scope* item 9, S4: the row cites the records arm of the
+    preflight, which refuses the combination, and no longer the inspector's
+    step 4. Shown red against the row as #1864 wrote it, which cited the
+    inspector's step."""
+    row = crafter_row()
+    assert (
+        "the records arm of the preflight refuses a crafter's work item that holds "
+        "no such frame (`skills/verify/scripts/gate_records.py`)"
+    ) in row, row
+    assert "`agents/inspector.md` step 4" not in row, row
 
 
 def test_the_planning_bullet_writes_no_row_only_for_the_sessions_own_build():
@@ -1508,15 +1498,17 @@ AFTER_THE_BATCH = (
 def test_no_question_holds_an_agentic_run_after_the_batch():
     """S13 of #1905: *Under agentic* states, in one paragraph, that after the
     batch no question for the person holds the run. The orchestrator answers
-    by the row's default or its own judgment, writes the answer as a row of
-    *Judgments of the run* beside the row of `frame/questions.md`, names each
-    answer in its report, and lets what only a person can give stop the one
-    work item it belongs to. Read in the file where the orchestrator reads
-    it, and in the plan template that names the new kind of row. Whether the
+    by the row's default or its own judgment, writes the answer as the one
+    row of `frame/questions.md` and no row of *Judgments of the run* (#2065),
+    names each answer in its report, and lets what only a person can give
+    stop the one work item it belongs to. Read in the file where the
+    orchestrator reads it, and in the plan template that names no such row.
+    Whether the
     sentences give the grounds of the issue is the proofer's to read."""
     paragraph = agentic_paragraph(AFTER_THE_BATCH)
     for part in (
-        # The rule the paragraph stands on, and the row the run writes.
+        # The rule the paragraph stands on, the row the run writes, and the
+        # table that holds no second row for the answer.
         "`docs/running/the-run.md` *The run*",
         "**After the batch asked before the first edit**",
         "`frame/questions.md`",
@@ -1535,8 +1527,9 @@ def test_no_question_holds_an_agentic_run_after_the_batch():
     ):
         assert part in paragraph, f"the paragraph lost `{part}`"
     template = flattened(read("templates", "records", "sdd-plan.md"))
-    assert AFTER_THE_BATCH.rstrip(".*") in template, (
-        "the plan template names no row for an answer given after the batch"
+    assert AFTER_THE_BATCH.rstrip(".*") not in template, (
+        "the plan template still names a row of the plan's table for an answer "
+        "given after the batch"
     )
 
 

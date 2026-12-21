@@ -781,6 +781,50 @@ class Test_reads:
         assert raised.value.what.startswith("could not read: `Rerun wait` is '5m'")
         assert hub.calls == []
 
+    def declared_check(self, tmp_path, monkeypatch, value):
+        sha = delegated(tmp_path, monkeypatch)
+        home = tmp_path / "repo" / "agentory"
+        write(home, "config.json", f'{{"Test runner": {json.dumps(value)}}}\n')
+        return sha
+
+    def test_refuses_where_the_declared_broad_gate_check_is_not_listed(
+        self, tmp_path, monkeypatch
+    ):
+        """H4, scenario 5: the wait's exit 1 is the merge's read 7 refusal,
+        and the compare after it is never asked. Seen red with the declared
+        check left out of the call to the wait."""
+        sha = self.declared_check(tmp_path, monkeypatch, "broad gate")
+        hub = serve(
+            monkeypatch,
+            answers(sha, checks=[[{**self.held(), "bucket": "pass"}]] * 2),
+        )
+        self.slept(monkeypatch)
+        base, refused = MERGE.reads(12, sha)
+        assert base == BASE
+        assert len(refused) == 1 and "the read lists none" in refused[0], refused
+        assert "compare" not in hub.verbs()
+
+    def test_accepts_where_the_declared_broad_gate_check_passed(
+        self, tmp_path, monkeypatch
+    ):
+        sha = self.declared_check(tmp_path, monkeypatch, "pytest")
+        serve(
+            monkeypatch,
+            answers(sha, checks=[[{**self.held(), "bucket": "pass"}]] * 2),
+        )
+        self.slept(monkeypatch)
+        assert MERGE.reads(12, sha) == (BASE, [])
+
+    def test_refuses_a_broad_gate_check_that_will_not_read_before_any_call(
+        self, tmp_path, monkeypatch
+    ):
+        sha = self.declared_check(tmp_path, monkeypatch, " x")
+        hub = serve(monkeypatch, answers(sha))
+        with pytest.raises(MERGE.Unanswered) as raised:
+            MERGE.reads(12, sha)
+        assert raised.value.what.startswith("could not read: `Test runner` is")
+        assert hub.calls == []
+
     def serve_version(self, monkeypatch, sha, **changed):
         view = {
             "state": "OPEN",
