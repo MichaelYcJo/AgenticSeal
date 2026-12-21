@@ -93,15 +93,15 @@ def test_the_framers_definition_carries_its_opening():
 
     The bound is a rule of a first frame's method, located by its lead in
     `skills/implement/framing.md`, which #1772 moved it to from
-    `agents/framer.md`. What it cites and the command it gives for a large
-    file are held by their spelling; the bound's own wording is the
+    `agents/framer.md`. What it cites, the rule that gives the form for
+    a large file among them, is held by its spelling; the bound's own wording is the
     proofer's to read."""
     text = read("skills", "implement", "framing.md")
     rule = framer_rule(text, "Bound each call, not the reading.")
     # The contract rule number the framer resolves for the rule the bound
     # applies.
     assert "rule 10" in rule, "the bound stopped citing the rule it applies"
-    # The command the framer types to read a large file by range.
-    assert "sed -n" in rule, (
+    # The contract rule that gives the shell form for part of a large file.
+    assert "rule 24" in rule, (
         "the large-file half went, which is the third clause #478 recorded"
     )
