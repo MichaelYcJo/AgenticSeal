@@ -1,7 +1,7 @@
 """`docs/experiments/2026-12-21-were-the-should-rounds-worth-their-cost/probe.py`,
 run over repositories the cases build.
 
-#2063's design gives the probe five scenarios, S1 to S5, and each case here
+#2063's design gives the probe S1 to S3, #2068 adds S4 to S6, and each case here
 names its own. The fixtures are two small repositories, one the probe reads
 as `agenticseal` and one as `owlery`, each a real history with committer
 times set by the case, so the bounds, the first commit of a record and its

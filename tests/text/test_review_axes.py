@@ -700,6 +700,19 @@ def test_a_should_is_deferred_unless_its_fix_is_small():
     assert "takes the rule of the paragraph opening **A `should` is deferred" in ends
 
 
+def test_a_deferred_should_that_no_open_issue_owns_has_a_rung():
+    """#2068, round 1 finding 3: *The run*'s homes take a new issue where no
+    open issue owns the ground, so a `should` the rule defers and no open
+    issue owns fits rung 3 and needs no party who agreed to act."""
+    homes = led("docs/running/the-run.md", "A leftover finding goes where")
+    assert "a new issue is taken only where no open issue owns the ground" in homes
+    run = " ".join(read("docs/running/the-run.md").split())
+    assert (
+        "| 3 | no open issue owns the ground | a new issue labelled `from-review`"
+        in run
+    )
+
+
 def test_the_proofer_reads_where_the_diff_put_each_subject_the_frame_placed():
     """#1727, A17 and *Scope* item 8: for each *Scope* item that places a
     subject in a module of its own and each `chosen` row that places a unit

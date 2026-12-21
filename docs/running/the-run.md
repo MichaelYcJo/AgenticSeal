@@ -42,8 +42,8 @@ check: tests/text/test_the_rules_have_one_owner.py
 
 **A leftover finding goes where somebody will act on it, and the
 orchestrator writes why there.** The homes, with when each fits, are the
-rows below; the cheapest home that reaches a party who agreed to act is
-the one to take, and a new issue is not the default. A `must` takes rung
+rows below; the cheapest home that fits is the one to take, and a new
+issue is taken only where no open issue owns the ground. A `must` takes rung
 1. A `should` takes rung 1 only where its fix is small, and rung 2 or rung
 3 otherwise, as
 `skills/code-review/orchestration.md` *Orchestrator: the run ends with
@@ -58,7 +58,7 @@ other record of the work item restates either:
 |---|---|---|
 | 1 | the branch owns the unit, or the crafter answers the finding with grounds | the diff, or the round record with the grounds |
 | 2 | an open issue already owns the ground | a comment on that issue; the verdict reads `deferred #N` |
-| 3 | the finding names a party who agreed to act on it | a new issue labelled `from-review`, or an `agentory/follow-up.md` row where there is no tracker; the verdict reads `deferred #N` |
+| 3 | no open issue owns the ground | a new issue labelled `from-review`, or an `agentory/follow-up.md` row where there is no tracker; the verdict reads `deferred #N` |
 
 **After the batch asked before the first edit, no decision about the
 branch's content stops a run, unless the person chose at the outset, under
