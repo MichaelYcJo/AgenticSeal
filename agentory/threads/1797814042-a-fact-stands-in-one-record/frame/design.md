@@ -97,9 +97,9 @@ The tree as read at `7616bad68`.
    paragraph opening **A correction row is what the frame states.** of
    *Document layout* gives way to H1's reading, and the paragraph before
    it, *The frame is judged before it is built to*, the follow-up bullet
-   of *1. Read the documents that outrank the code first*, the
-   `frame/plan.md` row and the phase-record paragraph of *3. The SDD file
-   set* state the rewrite in place where they state a correction row.
+   of *1. Read the documents that outrank the code first* and the
+   phase-record paragraph of *3. The SDD file set* state the rewrite in
+   place where they state a correction row.
 3. **Every other text that states a correction row or `agentic correct`**
    (G8): `skills/implement/fold-and-reframe.md`,
    `skills/implement/frame-reading.md`, `skills/implement/framing.md`,
@@ -161,7 +161,9 @@ The tree as read at `7616bad68`.
     `tests/text/test_a_rule_reaches_the_copies_it_names.py`,
     `tests/text/test_review_axes.py`,
     `tests/text/test_the_person_is_told_where_each_issue_stands.py` and
-    `tests/text/test_the_rules_have_one_owner.py`. A docstring that names an
+    `tests/text/test_the_rules_have_one_owner.py`, and the build adds
+    `tests/behaviour/test_waiver_decided_at_start.py`, which pins the
+    sentence of *Under agentic* that item 5 rewrites. A docstring that names an
     earlier work item's correction row as a case's source states that work
     item's history and stays.
 
