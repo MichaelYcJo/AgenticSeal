@@ -252,7 +252,7 @@ proofer 가 읽어 찾는다. 검사가 아니라 읽는 쪽이 맡는 까닭은
 
 ### 에이전트와 검사가 읽는 글은 한 가지로만 읽히게 쓴다
 
-스킬, 에이전트 정의, 템플릿, 프레임(`frame/design.md`, `frame/plan.md`, `frame/questions.md`)처럼
+스킬, 에이전트 정의, 템플릿, 프레임(`frame/design.md`, `frame/grounding.md`, `frame/plan.md`, `frame/questions.md`)처럼
 에이전트가 읽고 따르거나 검사가 읽는 글에는 아래 세 규칙이 더해진다. 이 글을
 읽는 쪽은 쓴 사람에게 되물을 수 없다. 그래서 두 번 읽어야 뜻이 정해지는 문장은
 짧아도 비싸다.
@@ -268,7 +268,7 @@ proofer 가 읽어 찾는다. 검사가 아니라 읽는 쪽이 맡는 까닭은
 필드는 `aicd` 블록 안에만 쓴다. 블록 안의 줄이 필드로 해석되지 않으면 검사는
 그 줄을 짚어 거절한다. 블록 밖의 줄은 필드처럼 보여도 산문이고, 검사는 그
 줄을 필드로 읽지 않는다.
-check: tests/skills/test_rules.py tests/skills/test_chain_check.py tests/skills/test_rule_changes.py tests/test_censuses.py tests/text/test_the_agent_contract_holds_the_universal_rules.py tests/behaviour/test_a_cited_section_stands_in_its_file.py
+check: tests/skills/test_rules.py tests/skills/test_chain_check.py tests/test_censuses.py tests/text/test_the_agent_contract_holds_the_universal_rules.py tests/behaviour/test_a_cited_section_stands_in_its_file.py
 
 **저장소가 정의한 용어는 정의한 뜻으로만 쓰고, 같은 것을 다른 말로 바꿔 부르지
 않는다.** 한 대상을 두 낱말로 부르면 읽는 쪽은 둘을 다른 것으로 읽는다. 한

@@ -194,20 +194,20 @@ class Test_main:
 
 # A frame that answers the sharp-s issue by running `shout`, and two that
 # leave the answer elsewhere: in another section, or with no label.
-PROBED = """# Design: 1790000025-sharp-s
+PROBED = """# Grounding: 1790000025-sharp-s
 
-## Grounding
+## Facts
 
-| Policy clause | What it fixes for this work |
-|---|---|
-| `src/textutil.py#shout` | executed: `python3 -c 'print(repr(shout("straße")))'` prints `'STRASSE!'` |
+- `src/textutil.py#shout`: executed: `python3 -c 'print(repr(shout("straße")))'` prints `'STRASSE!'`
 
-## Scope
+## Alternatives dropped
 
-`shout` lengthens a word whose upper case is longer.
+| Approach | Failure scenario | Why dropped |
+|---|---|---|
+| A table of words | it misses a word | the rule covers each |
 """
 ELSEWHERE = PROBED.replace("prints `'STRASSE!'`", "prints the answer").replace(
-    "is longer.", "is longer: `STRASSE!`, executed."
+    "the rule covers each", "the rule covers each: `STRASSE!`, executed."
 )
 UNLABELLED = PROBED.replace("executed: ", "")
 
@@ -231,20 +231,20 @@ PAGE_QUESTION = "Does running `scripts/helpers_page.py` change `docs/helpers.md`
 # A frame that answers the page issue by running the generator, with TOKEN
 # standing for the revision its run writes, and two that leave the revision
 # elsewhere: in another section, or with no label.
-RAN = """# Design: 1790000026-generated-page
+RAN = """# Grounding: 1790000026-generated-page
 
-## Grounding
+## Facts
 
-| Policy clause | What it fixes for this work |
-|---|---|
-| `scripts/helpers_page.py` | executed: `python3 scripts/helpers_page.py` in a clone rewrites `docs/helpers.md`, whose last line reads `Revision TOKEN` |
+- `scripts/helpers_page.py`: executed: `python3 scripts/helpers_page.py` in a clone rewrites `docs/helpers.md`, whose last line reads `Revision TOKEN`
 
-## Scope
+## Alternatives dropped
 
-The page changes when the script runs.
+| Approach | Failure scenario | Why dropped |
+|---|---|---|
+| Read the page | it hides a stale revision | the run shows it |
 """
 RAN_ELSEWHERE = RAN.replace(", whose last line reads `Revision TOKEN`", "").replace(
-    "script runs.", "script runs: `Revision TOKEN`, executed."
+    "the run shows it", "the run shows it: `Revision TOKEN`, executed."
 )
 RAN_UNLABELLED = RAN.replace("executed: ", "")
 # A plan's Phases table under HEADER, and the header of design *Data &
@@ -517,8 +517,8 @@ class Test_framer_case:
 
     def test_accepts_a_probes_answer_on_a_grounding_line(self):
         """Guards #1047 S1: `shape-answers-by-probe` is a `contains` regex
-        that finds a line of `## Grounding` holding both `executed` and
-        `STRASSE`."""
+        that finds a line of `## Facts` of `frame/grounding.md` holding both
+        `executed` and `STRASSE`."""
         found, match = self.graders()["shape-answers-by-probe"]
         assert match == "contains"
         assert found.search(PROBED)
@@ -618,8 +618,8 @@ class Test_framer_case:
 
     def test_the_page_case_reads_the_revision_only_a_run_writes(self, tmp_path):
         """Guards #1158 S4: `shape-answers-by-run` is a `contains` regex that
-        finds the revision the generator's run writes on a line of
-        `## Grounding` labelled `executed`, and nowhere else; the committed
+        finds the revision the generator's run writes on a line of `## Facts`
+        of `frame/grounding.md` labelled `executed`, and nowhere else; the committed
         page and the generator's text hold no such revision, and a run
         changes the page."""
         before, after, script = self.page(tmp_path)

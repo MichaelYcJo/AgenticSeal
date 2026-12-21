@@ -320,8 +320,7 @@ def test_the_orchestrators_own_closes_wait_for_the_next_point():
 
 
 def test_the_policy_documents_state_the_points_this_build_writes():
-    """Round 2 finding 1. The design's operations are written into `docs/` by
-    the build: the routing check says `routing.md` is committed in the work
+    """Round 2 finding 1. The build writes its rules into `docs/`: the routing check says `routing.md` is committed in the work
     item's first commit, and the round record's form says where a pass's record
     and the orchestrator's own closes reach the branch."""
     check = flattened(

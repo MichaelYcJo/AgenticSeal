@@ -126,7 +126,7 @@ class Test_liveness:
         ]
 
     def test_reads_an_opener_as_text_where_the_caller_keeps_no_comment_state(self):
-        """#1012: `rule_changes.py#parse` reads a record with `comments=False`,
+        """#1012: a reader of a record passes `comments=False`,
         so an opener opens nothing and a fence after it is a fence."""
         lines = ["<!-- open", "```", "-->", "```", "after"]
         assert READER.liveness(lines, spans_cross_lines=False, comments=False) == [
@@ -464,7 +464,7 @@ class Test_live_lines:
 
     def test_reads_an_opener_as_text_where_the_caller_keeps_no_comment_state(self):
         """#1012: both readings take the keyword, so a heading after an
-        opener nobody closed begins live for `rule_changes.py#parse`."""
+        opener nobody closed begins live for a reader of a record."""
         lines = ["prose <!-- open", "## Rule changes"]
         assert [live for _, live in READER.live_lines(lines, comments=False)] == [
             True,

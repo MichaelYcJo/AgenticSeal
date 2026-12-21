@@ -166,15 +166,11 @@ def liveness(lines, spans_cross_lines, comments=True):
     the one question markdown cannot answer without a block model: a backtick
     run with no partner on its own line is literal text if the paragraph ends
     before its partner, and a code span if it does not. `live_lines` runs this
-    twice rather than deciding. `rule_changes.py#parse` reads the reading
-    with `spans_cross_lines=False` as well: a line dead there is in a fence,
-    and a line live there and dead in `live_lines` begins inside a code span
-    an earlier line opened.
+    twice rather than deciding.
 
     `comments` False keeps no comment state, so `OPENER` is text: the
-    reading of a record, which carries no comment, for
-    `rule_changes.py#parse`. Every caller that reads a file other
-    than a record keeps the default.
+    reading of a record, which carries no comment. Every caller that reads a
+    file other than a record keeps the default.
 
     The flags are read from `_scan`, the one walk of fences, comments and
     code spans, which `live_pieces` reads too.
@@ -400,8 +396,8 @@ def live_lines(lines, comments=True):
 
     A line that excuses or declares something is not taken on doubt, the
     second of the three answers `docs/checks/the-fold.md` *The fold, and
-    what tells it from a deletion* gives: what this parks, `rule_changes.py`
-    reads as no heading.
+    what tells it from a deletion* gives: what this parks, no reader takes as a
+    heading.
 
     **The one rule for whether a line is live, and every reader of a marker
     or a policy heading asks it here.** A line

@@ -54,34 +54,26 @@ nothing on it and removes it with the directory. Keeping the directory
 for it would take a file's name as a guess at what it holds.
 check: tests/skills/test_settle.py
 
-**The settle reads each section against the operations the released designs state for it
+**The settle reads each section against the designs of the work items that changed it
 and against the code, and writes it only where it does not state the latest decision the
-code bears out.** A work item's build writes its design's operations into the policy
+code bears out.** A work item's build writes its design's decisions into the policy
 root in the work item's own pull request (`skills/implement/SKILL.md` *Document
-layout*), so a section the settle meets holds each `to` a build wrote, and the settling
-session confirms it against the code. An operation no build wrote, as in a design built
-before builds wrote them, is the settling session's to write. The designs whose rule
-changes name one section, or a section holding it, are one group, and merge order sorts
-it, so a group is that rule's history. Within a group the latest design that states a
-rule decides it, and an earlier operation it restates is superseded: it is settled with
-the group and not applied. A later operation whose `from` quotes text that an earlier
-operation of another work item also quotes restates nothing of it, because both framers
-read the section before either was settled. `settle` names the two on a `same text:`
-line, in its dry run and in its draft, and the section keeps what each `to` adds, the
-code deciding where the two cannot both stand. Where the code has moved past the latest
-decision, the code is the later fact and the section states what the code does. Where
-the section does not state that decision, the settling session writes it; an operation's
-`from` locates the text its design's framer read, and a `from` that no longer matches is
-history, not a refusal: the build that wrote the operation took it out. The rest of the
-document stays as it was, and no marker is written. `settle` groups the designs, shows
-each group's history and removes the directories. Run with `--draft`, it first writes
-every released operation the policy root does not hold yet into the policy root in merge
-order, a superseded one among them, where the operation's design places it, names each
-`add` and `change` whose `to` the root already holds, and names each one it could not
-place with the reason. The draft decides nothing: the settling session reads every
-section it wrote against the code, as it reads a section it wrote itself, and takes out
-what the latest decision does not keep.
-check: tests/skills/test_rule_changes.py tests/skills/test_settle.py
+layout*), so a section the settle meets holds what a build wrote, and the settling
+session confirms it against the code. A rule a design states that no build wrote, as in
+a design built before builds wrote them, is the settling session's to write by hand.
+`settle` lists the sections that each released work item's commits changed, read from
+git, and the work items whose commits changed the same section, or a section holding it,
+are one group, in merge order, so a group is that section's history. Within a group the
+latest design that states a rule decides it, and an earlier decision it restates is
+superseded: it is settled with the group. Designs of a group that quote one text restate
+nothing of one another, so the section keeps what each adds, the code deciding where the
+two cannot both stand. Where the code has moved past the latest decision, the code is the later fact and the
+section states what the code does. Where the section does not state that decision, the
+settling session writes it. A section that a commit only rewrapped is listed with the
+others, and the settling session leaves it as it stands. The rest of
+the document stays as it was, and no marker is written. `settle` groups the work items,
+shows each group's history and removes the directories, and writes no policy document.
+check: tests/skills/test_changed_sections.py tests/skills/test_settle.py
 
 **A settle is not a work item.** It opens no directory under `agentory/threads/`.
 Its commits carry the trailer `AICD-Routing: no work item` where the root is shared,

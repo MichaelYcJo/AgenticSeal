@@ -1315,6 +1315,27 @@ class Test_flow:
             drawn(item)
         )
 
+    def test_accepts_a_commit_that_changed_the_grounding_alone_as_a_change_of_the_frame(
+        self, repo
+    ):
+        """S9 of #2069: a commit after the first that changed
+        `frame/grounding.md` alone is a step `frame changed` naming that file
+        and the heading it changed, in each form, and a commit that changed
+        no frame file draws none."""
+        item = build(repo, phases=[1], design="# Design\n\n## Scope\n\na\n")
+        write(item, "frame/grounding.md", "# Grounding\n\n## Facts\n\n- a\n")
+        commit(repo, "docs: the grounds")
+        write(item, "frame/grounding.md", "# Grounding\n\n## Facts\n\n- b\n")
+        commit(repo, "docs: the grounds, read again")
+        parts = ["`frame/grounding.md`: `Facts`"]
+        for form in (False, True):
+            lines = drawn(item, form)
+            steps, _decisions, _backs = shape(lines, form)
+            assert (3, "frame changed") in steps
+            assert (4, "frame changed") in steps
+            assert held_in_list(lines)[4] == parts
+            assert "the grounds" not in "\n".join(lines)
+
     def test_accepts_a_change_of_the_frame_as_one_line_of_each_files_headings(
         self, repo
     ):

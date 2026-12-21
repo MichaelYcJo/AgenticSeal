@@ -119,7 +119,7 @@ TOOLS = {
     ),
     "settle": (
         "skills/settle/scripts/settle.py",
-        "show the released designs by section, and remove what a settle leaves",
+        "show the sections the released work items changed, and remove what a settle leaves",
     ),
     "cost": (
         "skills/verify/scripts/session_cost.py",

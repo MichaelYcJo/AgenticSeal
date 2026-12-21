@@ -1,8 +1,7 @@
 """`lib/items.py`, one class per function.
 
-The item grammar of `skills/settle/rule-changes.md` *Rule changes*, read
-by `lib/gaps.py` for a closing memo's `## Not verified` and by
-`skills/settle/scripts/rule_changes.py` for a design's `## Rule changes`.
+The item grammar of the no-change block, read by `lib/gaps.py` for a closing
+memo's `## Not verified`.
 The cases run in the process on lines, with no git. They came, unchanged
 but for the module they call, from `tests/skills/test_unverified_check.py`
 when the grammar left that script (#1482).

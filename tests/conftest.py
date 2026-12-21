@@ -466,6 +466,15 @@ def load_lib_module(filename, name):
 # writes it.
 ROOT_MARKER = load_lib_module("optin.py", "agentic_optin_for_fixtures").MARKER
 
+# `lib/config.py#check_key` raises for a key of `config.json` that the module
+# does not name, and acts only where this variable is set. It is set here, at
+# import, so every case and every child that inherits `os.environ` meets the
+# check, and nothing outside the suite does: a user's session, a hook and a
+# check script read each key as they did before the check.
+os.environ[
+    load_lib_module("config.py", "agentic_config_for_conftest").CHECK_KEYS_VARIABLE
+] = "1"
+
 
 def mark_root(home):
     """HOME made a directory whose `README.md` opens with the marker, the way
@@ -1145,6 +1154,20 @@ def git_out(repo, *args):
     return git(repo, *args).stdout.strip()
 
 
+def run_git(root, *args):
+    """The runner a script of `skills/settle/scripts/` is handed: git's
+    standard output as text, every pathspec literal, and a `RuntimeError`
+    saying what git said where it fails, as `settle.py#git_out` does."""
+    done = subprocess.run(
+        ["git", "-C", str(root), "--literal-pathspecs", *args],
+        capture_output=True,
+        encoding="utf-8",
+    )
+    if done.returncode != 0:
+        raise RuntimeError(f"`git {' '.join(args)}` exited: {done.stderr.strip()}")
+    return done.stdout
+
+
 # `lib/gitcmd.py#FLAGS`, which `as_called` reads.
 _FLAGS = load_lib_module("gitcmd.py", "agentic_gitcmd_for_fixtures").FLAGS
 
@@ -1568,8 +1591,7 @@ def korean_repo(tmp_path):
 
 
 # A spec's `## Rule changes` and the history `settle` reads, shared by
-# `tests/skills/test_rule_changes.py`, `tests/skills/test_settle.py` and the cases the two
-# old settle files keep.
+# `tests/skills/test_changed_sections.py` and `tests/skills/test_settle.py`.
 
 
 def spec(changes):

@@ -43,7 +43,7 @@ labelled as the line spells it.
 step `question` with its `#` cell, which asks in its own node, and the edge
 that leaves it carries no label; each row of `frame/plan.md` *Judgments of the run*
 is a step `judgment`; and each commit after the first that changed the work
-item's `frame/design.md` is a step `frame changed`. Each stands at the
+item's `frame/design.md` or `frame/grounding.md` is a step `frame changed`. Each stands at the
 commit that dates it (`lib/record_history.py`): a question at the earliest
 commit of HEAD's history whose `frame/questions.md` holds its row with a
 `Status` cell other than `open`, or where its cell reads `open`, holds its
@@ -209,7 +209,7 @@ either, and one line on stderr names the file and the reader's sentence.
 **What it does not draw.** A decision that stands only in prose: which party
 a `regression:` was routed to, whether the orchestrator ended the rounds or
 went on, a stop at a finding chain's third finding, a fold that changes no
-line of `frame/design.md`, and the grounds of a judgment, which stand in its
+line of `frame/design.md` or `frame/grounding.md`, and the grounds of a judgment, which stand in its
 row's `Grounds` cell. A fold that changes `frame/plan.md` or
 `frame/questions.md` alone is no `frame changed` step either.
 
@@ -375,7 +375,7 @@ LAPSE_NOT_READ = (
 )
 HISTORY_NOT_READ = (
     "the history was not read for where the questions, the judgments and the "
-    "changes of `frame/design.md` stand ({why}), so no `frame changed` step "
+    "changes of `frame/design.md` and `frame/grounding.md` stand ({why}), so no `frame changed` step "
     "is drawn and the questions and the judgments stand after the list"
 )
 FRAME_NOT_READ = "the change of the frame at {commit} is not read: {why}"
@@ -866,7 +866,7 @@ def _history(item, frame, steps):
     the commits of HEAD's history that changed one of them, with the three
     at each (`lib/record_history.py#versions`); and CHANGES, `(commit,
     (lines, why))` for each commit after the first that changed
-    `frame/design.md`, with what `lib/frame_parts.py#changed` gives of it,
+    `frame/design.md` or `frame/grounding.md`, with what `lib/frame_parts.py#changed` gives of it,
     none where FRAME is false. WHY says why the history
     orders no step and places nothing, or is None: git does not read the
     records, or HEAD's history does not hold a commit that the record of
@@ -884,7 +884,7 @@ def _history(item, frame, steps):
         versions, why = HISTORY.versions(top, paths)
         changes = []
         if not why and frame:
-            changes, why = HISTORY.changes(top, paths[2])
+            changes, why = HISTORY.changes(top, paths[2], f"{rel}/{OPTIN.GROUNDING}")
             changes = changes[1:]
     except GITCMD.Failed as failed:
         return None, [], [], [], _said(failed.line)
@@ -932,7 +932,7 @@ def _placed(item, frame, questions, judgments, steps, notes):
     """`(order, questions, judgments)`. ORDER is STEPS, given in #1805's
     order, in the order of the commits they name (`_order`), with a step for
     each of QUESTIONS, each of JUDGMENTS and each change of
-    `frame/design.md` after the first right after the step of ORDER that
+    `frame/design.md` or `frame/grounding.md` after the first right after the step of ORDER that
     anchors it, or before every step where none does. The anchor of a row's
     commit is the latest step whose commit that commit's history holds, a
     round, a run of the gate or an inspection whose own commit it is aside,

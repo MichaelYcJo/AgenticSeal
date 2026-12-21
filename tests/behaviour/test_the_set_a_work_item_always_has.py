@@ -48,14 +48,16 @@ def test_the_plan_template_carries_a_status_column():
     assert "| Phase | Stands on | Delivers | Verified by | Status |" in tpl
 
 
-def test_the_plan_template_asks_for_the_files_and_no_line_number():
-    """#1702, design *Scope* items 3 and 4. *Technical context* names the
-    files the work builds on, and a line number is found by opening the
-    file. What else the placeholder asks is the proofer's to read."""
-    tpl = read("templates", "records", "sdd-plan.md")
-    technical = section(tpl, "## Technical context")
+def test_the_grounding_template_asks_for_the_files_and_no_line_number():
+    """#1702, design *Scope* items 3 and 4, moved by #2069. The clauses the
+    work stands on are named by file and heading, and a line number is found
+    by opening the file. What else the placeholder asks is the proofer's to
+    read."""
+    tpl = read("templates", "records", "sdd-grounding.md")
+    clauses = section(tpl, "## Policy clauses")
     # The coordinate form the placeholder asked for, a file and a line.
-    assert "file:line" not in technical, technical
+    assert "file:line" not in clauses, clauses
+    assert "no line number" in clauses, clauses
 
 
 def test_the_plan_template_carries_the_judgments_table():

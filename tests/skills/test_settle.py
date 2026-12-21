@@ -1,9 +1,10 @@
 """`skills/settle/scripts/settle.py`, one class per function.
 
 `settle` reads before it removes: what counts as released and the root it
-refuses (#458, closing #83). Its dry run groups the released specs whose
-`## Rule changes` name one section, in merge order, lists the specs to read
-whole and every open row, and refuses nothing; `--apply` removes each
+refuses (#458, closing #83). Its dry run groups the released work items
+whose commits changed one section of the policy root, in merge order, lists
+the work items that changed none to read whole and every open row, and
+refuses nothing; `--apply` removes each
 released directory whose record holds no open row in the working tree and
 writes no policy document (#1033), and where the root is shared keeps one
 whose version's published note does not carry its entry, read from `gh`'s
@@ -13,9 +14,7 @@ branch (#955). A file in a work item's directory named like a record it
 reads, at another path, is named by both arms as not read and decides
 nothing (#1126); `Test_misplaced` holds the walk that finds it. With
 `--from`, the dry run lists every document of each directory a person
-names and writes nothing there (#1054). With `--draft`, it writes every
-released operation into the policy root in merge order and names each one
-not placed (#1217).
+names and writes nothing there (#1054). `--draft` is no option.
 
 `Test_report` and `Test_apply` drive the two arms, `survey` with `report`
 or `apply`, mostly over a world drawn on disk, or `tests/conftest.py`'s
@@ -25,13 +24,12 @@ makes of git. `Test_main` runs the command: each of
 its arms once over a real history with every reader real, and over a local
 root whose `gh` is answered in process; where a case's fact is one reader,
 the others are `answered`. `Test_module` holds the loader, the launcher, the answer the
-command takes from `rule_changes.py#order`, asked over the repositories
+command takes from `changed_sections.py#order`, asked over the repositories
 this file builds, and the copy run without its siblings. `Test_threads`
 holds the work items' place under the root's own name.
 
 #942's phase 6 placed these cases from
-`tests/text/test_settle_reads_before_it_removes.py` and
-`tests/behaviour/test_settle_applies_rule_changes_in_place.py`, which keep the cases
+`tests/text/test_settle_reads_before_it_removes.py`, which keeps the cases
 that read the skill, the documents, the READMEs, the checklist and the cheat
 sheets. The copy's case came from `tests/test_a_script_copied_alone_exits_2.py`
 and the case `Test_threads` replaced from
@@ -50,16 +48,13 @@ import time
 
 import conftest
 import pytest
-import test_unverified_check
 from conftest import (
     DOC,
     ROOT,
     as_called,
     census_case,
     commit_everything,
-    commit_everything_as_e,
     config_json,
-    git,
     git_out,
     line_of,
     load_module,
@@ -70,19 +65,16 @@ from conftest import (
     write,
 )
 from conftest import flattened as flat
-from test_unverified_check import CANONICAL, WORK, _committed, memo
+from test_unverified_check import _committed
 
 TARGET = "skills/settle/scripts/settle.py"
 
 SCRIPT = os.path.join(ROOT, "skills", "settle", "scripts", "settle.py")
 
 settle = load_module(SCRIPT, "settle")
-# `show` came here from `unverified_check.py` (#1482), and its cases read
-# the world that file builds once.
-plain = test_unverified_check.plain
-rules = load_module(
-    os.path.join(ROOT, "skills", "settle", "scripts", "rule_changes.py"),
-    "agentic_rule_changes",
+sections = load_module(
+    os.path.join(ROOT, "skills", "settle", "scripts", "changed_sections.py"),
+    "agentic_changed_sections",
 )
 # The runner every git and `gh` command of `settle` starts through, the one
 # instance `lib/sibling.py#load` hands both scripts.
@@ -93,6 +85,40 @@ def item(repo, name, changes):
     path = repo / "agentory" / "threads" / name
     (path / "frame").mkdir(parents=True, exist_ok=True)
     (path / "frame" / "design.md").write_text(spec(changes), encoding="utf-8")
+
+
+# A design that states no rule: what a work item's commits changed is read from
+# git, and no part of the design is read.
+PLAIN = "- nothing\n  why: a test."
+
+# The first line each section of `DOC` holds, which `touching` writes after.
+ANCHORS = {
+    "S": "Before. old sentence. After.",
+    "S child": "Child text.",
+    "T": "T's text.",
+    "U": "Last.",
+}
+
+
+def changed_doc(repo, name, sections):
+    """`docs/a.md` of REPO with a line of NAME's after the first line of each
+    of SECTIONS, written."""
+    path = repo / "docs" / "a.md"
+    text = path.read_text(encoding="utf-8")
+    for section in sections:
+        anchor = ANCHORS[section]
+        text = text.replace(anchor, f"{anchor}\n\n{name} changed {section}.", 1)
+    path.write_text(text, encoding="utf-8")
+
+
+def touching(repo, name, *sections):
+    """A work item NAME whose commit changes `docs/a.md` under each of
+    SECTIONS: its design, and a line of its own after each section's first
+    line. Committed where REPO has a history."""
+    item(repo, name, PLAIN)
+    changed_doc(repo, name, sections)
+    if has_history(repo):
+        commit_everything(repo, name)
 
 
 def stamp(repo):
@@ -247,31 +273,30 @@ def configure(repo, *rows):
 
 # --- the drawn worlds: a case of what `settle` makes of its input (#1581) ---
 #
-# A case whose fact is how `survey`, `report`, `apply` or `draft` read what
+# A case whose fact is how `survey`, `report` or `apply` read what
 # they are given writes that on disk, in `drawn`, which has no history, or
 # in a world that has one. `answered` answers each reader that asks git from
 # the disk, and every other reader reads the disk as a run does. Each
 # reader it answers is real, beside every other, in one run of each arm of
 # `main` in `Test_main`:
 #
-#   the dry run's merge order  `test_two_specs_on_one_sentence_are_one_group_in_merge_order`
+#   the dry run's merge order  `test_two_work_items_on_one_section_are_one_group_in_merge_order`
 #   the release at a ref       `test_a_shared_run_from_a_subdirectory_reads_the_repositorys_top`
 #   the published note         `test_apply_keeps_a_directory_its_published_note_does_not_carry`
 #   the earlier settles        `test_the_judgments_earlier_settles_removed_are_read_from_the_history`
 #   `--from`                   `test_from_lists_every_document_of_a_named_directory_in_gits_order`
-#   `--draft`                  `test_draft_writes_each_operation_in_merge_order_and_names_what_it_missed`
 #   local mode                 `test_local_mode_lists_a_released_and_an_unreleased_item`
 #
 # and keeps cases of its own over a real history, which say that the
 # reading and git agree where those runs do not reach:
 #
 #   released            `Test_report::test_a_released_work_item_whose_id_is_not_ascii_is_a_candidate`
-#   show                `Test_show`
-#   rule_changes.order  `Test_module`'s `merge_order` cases
-#   rule_changes._ancestor
-#                       `Test_report::test_two_specs_on_parallel_branches_at_one_place_are_one_group_unordered`,
+#   changed_sections.order
+#                       `Test_module`'s `merge_order` cases
+#   changed_sections._ancestor
+#                       `Test_report::test_two_work_items_on_parallel_branches_at_one_place_are_one_group_unordered`,
 #                       for two commits no ancestry orders
-#   resolves, released_local, rule_changes.merge_order
+#   resolves, released_local, changed_sections.merge_order
 #                       the local runs of `Test_main` that merge a pull
 #                       request, and `Test_module`'s `merge_order` cases
 #   earlier_judgments   the cases of `Test_report` that remove plans in a history
@@ -302,13 +327,14 @@ def drawn_files(root):
     return sorted(p.replace(os.sep, "/") for p in out)
 
 
-def answered(monkeypatch, repo, real=(), unreleased=(), merged=()):
+def answered(monkeypatch, repo, real=(), unreleased=(), merged=(), changed=None):
     """`settle`'s readers that ask git answered from what REPO's disk holds,
     each but those REAL names. Where REPO has no history, any process
     `lib/gitcmd.py` starts raises, so a case that leans on one is told.
 
       released           each work item directory on disk but UNRELEASED
-      show               the file on disk (`read_text`)
+      read               the places CHANGED names for each work item,
+                         `{id: [(document, heading)]}`, and none otherwise
       order              the designs in MERGED's order, then the rest as
                          handed, on one line of history (`_ancestor`)
       resolves           every ref
@@ -323,8 +349,13 @@ def answered(monkeypatch, repo, real=(), unreleased=(), merged=()):
                          git under REAL
       notes              no `changelog.md` at the ref (`NO_FRAGMENT`)
     """
-    rule_changes = settle.sibling.load(settle.RULES)
+    changes = settle.sibling.load(settle.SECTIONS)
     placed = {}
+
+    def read(root, ref, ids, specs, policy, git_out, merged=None):
+        return changes.Reading(
+            {i: list(changed[i]) for i in ids if i in (changed or {})}, []
+        )
 
     def order(root, ref, ids, specs):
         held = [i for i in merged if i in ids] + [i for i in ids if i not in merged]
@@ -339,8 +370,8 @@ def answered(monkeypatch, repo, real=(), unreleased=(), merged=()):
         (settle, "released"): lambda root, ref, specs: (
             set(settle.work_items(root, specs)) - set(unreleased)
         ),
-        (settle, "show"): lambda root, ref, rel: settle.read_text(root, rel),
-        (rule_changes, "order"): order,
+        (changes, "read"): read,
+        (changes, "order"): order,
         (settle, "resolves"): lambda root, ref: True,
         (settle, "released_local"): lambda root, records, ref, ids, specs: (
             {
@@ -350,8 +381,8 @@ def answered(monkeypatch, repo, real=(), unreleased=(), merged=()):
             },
             {i: "unreleased, as the case answers it" for i in ids if i in unreleased},
         ),
-        (rule_changes, "merge_order"): merge_order,
-        (rule_changes, "_ancestor"): lambda root, a, b: placed[a] < placed[b],
+        (changes, "merge_order"): merge_order,
+        (changes, "_ancestor"): lambda root, a, b: placed[a] < placed[b],
         (settle, "earlier_judgments"): lambda *_args: ([], [], 0),
         (settle, "no_item_listing"): lambda *_args: ("", []),
         (settle, "git_fields"): lambda root, *args: drawn_files(root),
@@ -649,13 +680,11 @@ def one_removal(_one_removal_world, monkeypatch):
 
 @pytest.fixture(scope="module")
 def two_designs(tmp_path_factory, _shared_world):
-    """`shared_repo` after two commits, each adding a design that adds a
-    rule to `S`. A case reads it where it stands and changes nothing."""
+    """`shared_repo` after two commits, each adding a design and changing a
+    line of `S`. A case reads it where it stands and changes nothing."""
     repo = a_copy(_shared_world, tmp_path_factory.mktemp("settle-two-designs"))
-    item(repo, "1700000001-a", op("add", "S", new="A."))
-    commit_everything(repo, "a")
-    item(repo, "1700000002-b", op("add", "S", new="B."))
-    commit_everything(repo, "b")
+    touching(repo, "1700000001-a", "S")
+    touching(repo, "1700000002-b", "S")
     return repo
 
 
@@ -952,6 +981,16 @@ def local_item(repo, name, branch=None, changes=None, overview=None):
     return path
 
 
+def local_touch(repo, name, branch, *sections):
+    """A local work item NAME on BRANCH, and a commit on `main` that changes
+    `docs/a.md` under each of SECTIONS as `touching` does, which stands in for
+    the pull request's merge commit: its first parent is the commit before
+    it. The commit's hash."""
+    local_item(repo, name, branch, PLAIN)
+    changed_doc(repo, name, sections)
+    return commit_everything(repo, name)
+
+
 def merge(repo, branch, into="main"):
     """Merge a commit of BRANCH into INTO with a merge commit, the way a pull
     request from BRANCH merges, and return the merge commit. Both commits
@@ -1067,20 +1106,22 @@ class Test_citations:
 
 
 class Test_report:
-    def test_accepts_a_spec_with_no_rule_changes_and_lists_it_to_read_whole(
+    def test_lists_a_work_item_whose_commits_changed_no_section_to_read_whole(
         self, answered_tree
     ):
-        """S4's dry run half: a spec with no section joins no group, so the
-        settling session reads it whole; it is not left in place."""
+        """S6's dry run half: a work item whose commits changed no section is
+        in no group, so the settling session reads its design whole; it is
+        not left in place."""
         code, text = run(answered_tree)
         assert code == 0, text
-        listed = text.split(settle.WHOLE_HEADING)[1].split("\n\n")[0] + "\n"
+        listed = text.split(settle.PLAIN_HEADING)[1].split("\n\n")[0] + "\n"
         for name in ("1700000001-alpha", "1700000002-beta", "1700000003-gamma"):
             where = f"agentory/threads/{name}/frame/design.md"
-            assert f"    {name}  {where}  {settle.NO_SECTION}\n" in listed, text
+            assert f"    {name}  {where}\n" in listed, text
         assert "released at HEAD: 3 work items; 1 unreleased and untouched\n" in (
             text
         ), text
+        assert "0 groups, 3 to read whole" in text, text
 
     def test_refuses_nothing_and_writes_and_removes_nothing(self, answered_tree):
         """The dry run holds nothing back: a section that does not parse and
@@ -1112,42 +1153,6 @@ class Test_report:
         assert "refused" not in text and "kept" not in text, text
         assert "Nothing was written and nothing was removed" in text, text
 
-    def test_lists_a_design_with_a_line_its_reader_did_not_read_to_read_whole(
-        self, answered_tree
-    ):
-        """Round 6 of #1167, finding 1: a design holding `## Rule changes` and
-        a heading near it parses, with the near heading in `unread`, and an
-        item under that heading no group would hold. The dry run lists the
-        design to read whole, at the near heading's line with the reader's
-        reason, and neither groups its other item nor calls it a design with
-        nothing to write. Seen red against the design grouped with one of
-        its two items, and the no-change one listed as having nothing to
-        write."""
-        change = (
-            "- change\n  file: docs/one-root.md\n  section: S\n"
-            "  from: old.\n  to: new.\n"
-        )
-        designs = {
-            "1700000001-alpha": spec(change) + f"\n## Rule Changes\n\n{change}",
-            "1700000002-beta": spec("- nothing\n  why: a reason.")
-            + f"\n## Rule Changes\n\n{change}",
-        }
-        for name, text in designs.items():
-            (
-                answered_tree / "agentory" / "threads" / name / "frame" / "design.md"
-            ).write_text(text, encoding="utf-8")
-        code, text = run(answered_tree)
-        assert code == 0, text
-        listed = text.split(settle.WHOLE_HEADING)[1].split("\n\n")[0] + "\n"
-        for name, design in designs.items():
-            where = f"agentory/threads/{name}/frame/design.md:"
-            where += str(line_of(design, "## Rule Changes"))
-            said = "`## Rule Changes` opens like `## Rule changes` and is not it"
-            assert f"    {name}  {where}  {said}" in listed, text
-        assert "1. change  1700000001-alpha" not in text, text
-        nothing = text.split("no-change block (")[-1].split("\n\n")[0]
-        assert "1700000002-beta" not in nothing, text
-
     def test_an_unreleased_work_item_is_not_a_candidate(self, answered_tree):
         """Released means present on the branch the release merges to, so this
         branch's own work item is outside the corpus entirely."""
@@ -1167,20 +1172,20 @@ class Test_report:
         assert "released at HEAD: 4 work items; 1 unreleased and untouched\n" in (
             text
         ), text
-        stated = text.split("no `frame/design.md`, so no rule stated:\n")[1]
-        assert stated.split("\n\n")[0] == f"    {name}", text
+        listed = text.split(settle.PLAIN_HEADING)[1].split("\n\n")[0]
+        assert f"    {name}  {settle.NO_DESIGN}" in listed.split("\n"), text
 
-    def test_a_spec_less_directory_is_listed_as_stating_no_rule(self, answered_tree):
-        """D3: a directory with no `frame/design.md` states no rule, so it is listed
-        apart from the specs, and its record's rows with every other's."""
+    def test_a_directory_with_no_design_is_listed_beside_the_designs_to_read(
+        self, answered_tree
+    ):
+        """D3: a directory with no `frame/design.md` states no rule, so its
+        line says it has none, and its record's rows are listed with every
+        other's."""
         moment(answered_tree, overview=OVERVIEW_CLOSED)
         code, text = run(answered_tree)
         assert code == 0, text
-        stated = text.split("no `frame/design.md`, so no rule stated:\n")[1].split(
-            "\n\n"
-        )[0]
-        assert stated == f"    {MOMENT}", text
-        assert MOMENT not in text.split(settle.WHOLE_HEADING)[1].split("\n\n")[0]
+        listed = text.split(settle.PLAIN_HEADING)[1].split("\n\n")[0]
+        assert f"    {MOMENT}  {settle.NO_DESIGN}" in listed.split("\n"), text
 
     def test_every_open_row_is_listed_with_the_paths_it_names(self, tree_copy):
         """The open rows are a report the settling session decides from, so
@@ -1325,18 +1330,6 @@ class Test_report:
         assert code == 0, text
         assert settle.MISPLACED_HEADING not in text, text
         assert "named like" not in text, text
-
-    def test_the_no_change_block_is_listed_with_no_section_to_write(self, drawn):
-        """A spec whose section is the no-change block states that no rule
-        changes, so it joins no group and is listed under the block."""
-        item(drawn, "1700000001-a", "- nothing\n  why: a release entry.")
-        code, text = at(drawn, "main")
-        assert code == 0, text
-        assert (
-            "the no-change block (`- nothing`), so no section to write:\n"
-            "    1700000001-a\n"
-        ) in text, text
-        assert "\ngroup 1\n" not in text, text
 
     def test_the_judgments_are_printed_by_the_document_each_stands_on(self, drawn):
         """#1167, *Scope* item 12: each released plan's *Judgments of the
@@ -2370,13 +2363,21 @@ class Test_report:
             "section did not read; `agentic settle --all-earlier` reads them"
         ), earlier_block(text)
 
-    def test_a_spec_no_commit_adds_is_marked_unordered(self, drawn, monkeypatch):
-        """Where the history cannot place a spec, it has no place in the order,
-        and the group says so rather than listing it as ordered."""
-        item(drawn, "1700000001-a", op("add", "U", new="Rule."))
-        item(drawn, "1700000002-b", op("add", "U", new="B."))
+    def test_a_work_item_no_commit_adds_is_marked_unordered(self, drawn, monkeypatch):
+        """Where the history cannot place a design, it has no place in the
+        order, and the group says so rather than listing it as ordered."""
+        item(drawn, "1700000001-a", PLAIN)
+        item(drawn, "1700000002-b", PLAIN)
+        answered(
+            monkeypatch,
+            drawn,
+            changed={
+                "1700000001-a": [("docs/a.md", "U")],
+                "1700000002-b": [("docs/a.md", "U")],
+            },
+        )
         monkeypatch.setattr(
-            settle.sibling.load(settle.RULES),
+            settle.sibling.load(settle.SECTIONS),
             "order",
             lambda r, f, ids, s: [(i, None) for i in ids],
         )
@@ -2397,14 +2398,14 @@ class Test_report:
         assert "adr/0001.md" not in text, text
 
     @pytest.mark.parametrize("section", ["S", "S child"])
-    def test_two_specs_on_parallel_branches_at_one_place_are_one_group_unordered(
+    def test_two_work_items_on_parallel_branches_at_one_place_are_one_group_unordered(
         self, shared_repo, monkeypatch, section
     ):
         """S5: ancestry cannot order them, so they are one group with the
         pair marked for the settling session to order by content, and nothing
         is refused. A sub-section is inside its section's range, so it is the
         same place. The two designs are added on branches `main` merged
-        apart, which `merged_history` writes, and `rule_changes.py#order`
+        apart, which `merged_history` writes, and `changed_sections.py#order`
         and `#_ancestor` read them from git: the case that holds
         `_ancestor`'s answer of neither way. The other readers are
         `answered`."""
@@ -2412,14 +2413,18 @@ class Test_report:
             f"agentory/threads/{name}/frame/design.md"
             for name in ("1700000001-a", "1700000002-b")
         )
+        edited = {
+            "S": DOC.replace("Before.", "B."),
+            "S child": DOC.replace("Child text.", "B text."),
+        }[section]
         merged_history(
             shared_repo,
             ("base", {}),
-            ("b", {b: spec(op("add", section, new="Rule."))}),
-            ("a", {a: spec(op("change", "S", "old sentence.", "y."))}),
-            ("merge b", {b: spec(op("add", section, new="Rule."))}),
+            ("b", {b: spec(PLAIN), "docs/a.md": edited}),
+            ("a", {a: spec(PLAIN), "docs/a.md": DOC.replace("old sentence.", "y.")}),
+            ("merge b", {b: spec(PLAIN)}),
         )
-        answered(monkeypatch, shared_repo, real={"order", "_ancestor"})
+        answered(monkeypatch, shared_repo, real={"read", "order", "_ancestor"})
         code, text = at(shared_repo, "main")
         assert code == 0, text
         assert "refused" not in text, text
@@ -2435,95 +2440,28 @@ class Test_report:
         """S2 of #955, two lines of history: each pull request merged into a
         branch of its own, and `main` merged both, so no ancestry orders the
         two merge commits and the pair is marked. The readers are
-        `answered`, and `rule_changes.py#_ancestor` answers neither way, as
+        `answered`, and `changed_sections.py#_ancestor` answers neither way, as
         git answers for two commits on branches merged apart
-        (`test_two_specs_on_parallel_branches_at_one_place_are_one_group_unordered`)."""
-        local_item(local_repo, "1700000001-a", "feat/1-a", op("add", "S", new="A."))
-        local_item(local_repo, "1700000002-b", "feat/2-b", op("add", "S", new="B."))
-        answered(monkeypatch, local_repo)
-        rule_changes = settle.sibling.load(settle.RULES)
-        monkeypatch.setattr(rule_changes, "_ancestor", lambda root, a, b: False)
+        (`test_two_work_items_on_parallel_branches_at_one_place_are_one_group_unordered`)."""
+        local_item(local_repo, "1700000001-a", "feat/1-a", PLAIN)
+        local_item(local_repo, "1700000002-b", "feat/2-b", PLAIN)
+        answered(
+            monkeypatch,
+            local_repo,
+            changed={
+                "1700000001-a": [("docs/a.md", "S")],
+                "1700000002-b": [("docs/a.md", "S")],
+            },
+        )
+        monkeypatch.setattr(
+            settle.sibling.load(settle.SECTIONS), "_ancestor", lambda root, a, b: False
+        )
         code, text = at(local_repo, "main")
         assert code == 0, text
         said = settle.UNORDERED_LOCAL.format(a="1700000001-a", b="1700000002-b")
         assert f"    {said}" in group_text(text), text
 
     # --- two designs whose `from`s quote one text (#1916) ---------------------
-
-    def test_a_later_from_that_quotes_the_earlier_to_names_no_same_text(self, drawn):
-        """#1916, design *User scenarios* row *A later design that restates
-        the earlier one*: the later `from` quotes the earlier `to`, which the
-        working tree does not hold, so no `same text:` line is printed and
-        the group lists both operations as it did before. Seen red with an
-        operation whose `from` is not found read as matching its whole
-        place."""
-        item(
-            drawn, "1700000001-a", op("change", "S", "old sentence.", "old one. More.")
-        )
-        item(drawn, "1700000002-b", op("change", "S", "old one. More.", "z."))
-        code, text = at(drawn, "main")
-        assert code == 0, text
-        assert "same text:" not in text, text
-        group = group_text(text)
-        assert "1700000001-a  agentory/threads/1700000001-a/frame/design.md" in group
-        assert group.endswith("from not found, to not found"), group
-
-    def test_an_unordered_pair_that_quotes_one_text_prints_both_lines(
-        self, drawn, monkeypatch
-    ):
-        """#1916, design *User scenarios* row *An unordered pair*: the group
-        prints its `unordered:` line and the `same text:` line, which names
-        the two in the order the group lists them."""
-        item(drawn, "1700000001-a", op("change", "S", "old sentence.", "x."))
-        item(drawn, "1700000002-b", op("change", "S", "Before. old sentence.", "y."))
-        monkeypatch.setattr(
-            settle.sibling.load(settle.RULES),
-            "order",
-            lambda r, f, ids, s: [(i, None) for i in ids],
-        )
-        code, text = at(drawn, "main")
-        assert code == 0, text
-        group = group_text(text)
-        unordered = settle.UNORDERED.format(a="1700000001-a", b="1700000002-b")
-        same = settle.SAME_TEXT.format(
-            a="1700000001-a", b="1700000002-b", where="docs/a.md:5"
-        )
-        assert f"    {unordered}\n    {same}" in group, group
-
-    def test_local_mode_names_two_designs_that_quote_one_text(
-        self, local_repo, capfd, monkeypatch
-    ):
-        """#1916, design *User scenarios* row *Local mode*: the designs under
-        the git directory are grouped the same way, and the dry run and the
-        draft print the same `same text:` line. The draft's line stands
-        after the line of the operation it did not place, since the earlier
-        `to` took the later `from`'s text, and before its last two lines."""
-        local_item(
-            local_repo,
-            "1700000001-a",
-            "feat/1-a",
-            op("change", "S", "old sentence.", "x."),
-        )
-        local_item(
-            local_repo,
-            "1700000002-b",
-            "feat/2-b",
-            op("change", "S", "old sentence. After.", "y."),
-        )
-        answered(monkeypatch, local_repo)
-        same = settle.SAME_TEXT.format(
-            a="1700000001-a", b="1700000002-b", where="docs/a.md:5"
-        )
-        code, text = at(local_repo, "main")
-        assert code == 0, text
-        assert group_text(text).endswith(f"\n    {same}"), text
-        code, text = dry_run(local_repo, capfd, "--draft")
-        assert code == 0, text
-        assert text.startswith("not placed  change  1700000002-b  "), text
-        assert text.endswith(
-            f"\n{same}\nplaced 1 of 2 operations in docs/, 0 already written\n"
-            f"{settle.DRAFTED}"
-        ), text
 
     def test_a_commit_that_adds_no_work_item_is_listed_after_the_newest_removing_commit(
         self, shared_repo, monkeypatch
@@ -2990,52 +2928,54 @@ class Test_apply:
             "lacks its entry\n"
         ), text
 
-    def test_a_stale_from_is_listed_and_neither_refused_nor_waited_on(self, drawn):
-        """S2: an operation whose `from` matches nothing, and one whose
-        heading is not there, are history in their groups; a later spec at
-        the same place is listed after them, and the directories go."""
-        item(drawn, "1700000001-a", op("change", "S", "not there.", "y."))
-        item(drawn, "1700000002-c", op("remove", "Nowhere"))
-        item(drawn, "1700000003-b", op("add", "S", new="Rule."))
+    def test_a_place_the_tree_no_longer_holds_is_listed_and_neither_refused_nor_waited_on(
+        self, drawn, monkeypatch
+    ):
+        """S2: a work item whose commit changed a heading the working tree
+        no longer holds is history in its group, and a later work item at
+        the same place is listed after the first; the directories go."""
+        for name in ("1700000001-a", "1700000002-c", "1700000003-b"):
+            item(drawn, name, PLAIN)
+        answered(
+            monkeypatch,
+            drawn,
+            changed={
+                "1700000001-a": [("docs/a.md", "S")],
+                "1700000002-c": [("docs/a.md", "Nowhere")],
+                "1700000003-b": [("docs/a.md", "S")],
+            },
+        )
         code, text = at(drawn, "main")
         assert code == 0, text
         assert "refused" not in text and "waits" not in text, text
         first = group_text(text, 1)
-        assert "1. change  1700000001-a" in first, text
-        assert "from not found, to not found" in first, text
-        assert "2. add  1700000003-b" in first and "to not found" in first, text
-        assert group_text(text, 2).startswith(
+        assert "1. 1700000001-a  agentory/threads/1700000001-a/frame/design.md" in first
+        assert "2. 1700000003-b  agentory/threads/1700000003-b/frame/design.md" in first
+        assert group_text(text, 2) == (
             "    place: docs/a.md section `Nowhere`: no heading `Nowhere` in the "
-            "working tree\n    1. remove  1700000002-c  "
+            "working tree\n    1. 1700000002-c  "
+            "agentory/threads/1700000002-c/frame/design.md"
         ), text
-        assert group_text(text, 2).endswith("  the whole section"), text
         code, text = at(drawn, "main", "--apply")
         assert code == 0, text
         for name in ("1700000001-a", "1700000002-c", "1700000003-b"):
             assert not specs_dir(drawn, name).exists(), text
 
-    def test_a_spec_that_joins_no_group_is_read_whole_and_goes(self, drawn):
-        """S4: a section that does not parse is listed to read whole with the
-        reader's reason at its line, beside a spec with no section, and with
-        no open row both leave."""
-        bad = "- rename\n  file: docs/a.md\n  to: x"
-        item(drawn, "1700000001-a", bad)
+    def test_a_work_item_that_joins_no_group_is_read_whole_and_goes(self, drawn):
+        """S4: a work item whose commits changed no section is listed to read
+        whole with its design's path, beside one with no design, and with no
+        open row both leave."""
+        item(drawn, "1700000001-a", PLAIN)
         old = specs_dir(drawn, "1700000002-old")
-        (old / "frame").mkdir(parents=True)
-        (old / "frame" / "design.md").write_text(
-            "# old\n\n## Scope\n\nIn.\n", encoding="utf-8"
-        )
+        old.mkdir(parents=True)
+        (old / "routing.md").write_text("# old\n", encoding="utf-8")
         code, text = at(drawn, "main")
         assert code == 0, text
-        whole = text.split(settle.WHOLE_HEADING)[1].split("\n\n")[0]
-        line = line_of(spec(bad), "- rename")
+        whole = text.split(settle.PLAIN_HEADING)[1].split("\n\n")[0].split("\n")
         assert (
-            f"    1700000001-a  agentory/threads/1700000001-a/frame/design.md:{line}  `rename` "
-            "is not one of"
+            "    1700000001-a  agentory/threads/1700000001-a/frame/design.md"
         ) in whole, text
-        assert (
-            f"    1700000002-old  agentory/threads/1700000002-old/frame/design.md  {settle.NO_SECTION}"
-        ) in whole, text
+        assert f"    1700000002-old  {settle.NO_DESIGN}" in whole, text
         code, text = at(drawn, "main", "--apply")
         assert code == 0, text
         assert not specs_dir(drawn, "1700000001-a").exists(), text
@@ -3266,35 +3206,73 @@ class Test_apply:
 
 
 class Test_main:
-    def test_two_specs_on_one_sentence_are_one_group_in_merge_order(
+    def test_a_work_item_that_changed_two_sections_is_listed_in_both_groups(
+        self, shared_repo, capfd
+    ):
+        """S7: a work item whose commits changed lines under `S` and under
+        `T` is a member of the group of each place, and a work item that
+        changed only `T` joins the second."""
+        touching(shared_repo, "1700000001-a", "S", "T")
+        touching(shared_repo, "1700000002-b", "T")
+        before = files(shared_repo)
+        code, text = dry_run(shared_repo, capfd)
+        assert code == 0, text
+        assert files(shared_repo) == before, "the dry run wrote to the tree"
+        design = "agentory/threads/{}/frame/design.md"
+        assert group_text(text, 1).split("\n")[1:] == [
+            f"    1. 1700000001-a  {design.format('1700000001-a')}"
+        ], text
+        assert group_text(text, 2).split("\n")[1:] == [
+            f"    1. 1700000001-a  {design.format('1700000001-a')}",
+            f"    2. 1700000002-b  {design.format('1700000002-b')}",
+        ], text
+        assert "2 groups, 0 to read whole" in text, text
+
+    def test_a_commit_git_cannot_read_is_named_and_the_run_goes_on(
+        self, shared_repo, capfd, monkeypatch
+    ):
+        """S10: where git fails on one commit's change, the dry run names the
+        commit with what git said, lists the work item that is read, and
+        exits 0."""
+        touching(shared_repo, "1700000001-a", "S")
+        touching(shared_repo, "1700000002-b", "T")
+        bad = git_out(shared_repo, "rev-parse", "HEAD")
+        real = settle.git_out
+
+        def git_out_failing(root, *args):
+            if args[:1] == ("diff-tree",) and bad in args:
+                raise RuntimeError("bad object")
+            return real(root, *args)
+
+        monkeypatch.setattr(settle, "git_out", git_out_failing)
+        code, text = dry_run(shared_repo, capfd)
+        assert code == 0, text
+        assert settle.UNREAD_HEADING in text, text
+        assert f"{bad[:9]} was not read: bad object" in text, text
+        assert "1700000001-a" in group_text(text), text
+
+    def test_two_work_items_on_one_section_are_one_group_in_merge_order(
         self, shared_repo, capfd
     ):
         """S1: B was added after A on one line of history, so B is listed
-        after A whatever their ids say. A's `from` no longer matches, since
-        the section holds the sentence as A left it, and nothing is refused;
-        with both records holding no row, `--apply` removes both and writes
-        no document."""
-        (shared_repo / "docs" / "a.md").write_text(
-            DOC.replace("old sentence.", "y."), encoding="utf-8"
-        )
-        commit_everything(shared_repo, "the section as A left it")
-        item(shared_repo, "1700000009-a", op("change", "S", "old sentence.", "y."))
-        commit_everything(shared_repo, "a")
-        item(shared_repo, "1700000001-b", op("change", "S", "y.", "z."))
-        commit_everything(shared_repo, "b")
+        after A whatever their ids say, and the two are one group of the
+        section both commits changed. Nothing is refused; with both records
+        holding no row, `--apply` removes both and writes no document."""
+        touching(shared_repo, "1700000009-a", "S")
+        touching(shared_repo, "1700000001-b", "S")
         before = files(shared_repo)
         code, text = dry_run(shared_repo, capfd)
         assert code == 0, text
         assert files(shared_repo) == before, "the dry run wrote to the tree"
         assert "refused" not in text, text
-        line = line_of(spec(op("change", "S", "y.", "z.")), "- change")
-        assert group_text(text) == (
-            "    place: docs/a.md section `S`, at docs/a.md:3-9\n"
-            f"    1. change  1700000009-a  agentory/threads/1700000009-a/frame/design.md:{line}"
-            "  from not found, to found\n"
-            f"    2. change  1700000001-b  agentory/threads/1700000001-b/frame/design.md:{line}"
-            "  from found, to not found"
-        ), text
+        first, *rest = group_text(text).split("\n")
+        assert first.startswith("    place: docs/a.md section `S`, at docs/a.md:3-"), (
+            text
+        )
+        assert rest == [
+            "    1. 1700000009-a  agentory/threads/1700000009-a/frame/design.md",
+            "    2. 1700000001-b  agentory/threads/1700000001-b/frame/design.md",
+        ], text
         assert "\ngroup 2\n" not in text, text
         docs = {k: v for k, v in files(shared_repo).items() if k.startswith("docs")}
         code, text = apply(shared_repo, capfd)
@@ -3381,20 +3359,13 @@ class Test_main:
                 "so nothing was read and nothing was removed.\n",
                 id="apply",
             ),
-            pytest.param(
-                "--draft",
-                "settle: --all-earlier and --draft cannot be given together: "
-                "the draft prints none of the judgments earlier settles "
-                "removed, so nothing was read and nothing was written.\n",
-                id="draft",
-            ),
         ],
     )
-    def test_refuses_all_earlier_beside_apply_or_draft_and_reads_nothing(
+    def test_refuses_all_earlier_beside_apply_and_reads_nothing(
         self, removals, capfd, monkeypatch, other, sentence
     ):
         """#1481, design S3. `--all-earlier` widens only what the dry run
-        prints, so beside `--apply` or `--draft`, which print none of it,
+        prints, so beside `--apply`, which prints none of it,
         it is refused with exit 2 and one sentence before anything is read,
         and the tree is left as it was."""
         shared_repo, _ = removals
@@ -3412,17 +3383,18 @@ class Test_main:
     def test_local_mode_lists_a_released_and_an_unreleased_item(
         self, local_repo, gh_on_path, capfd
     ):
-        """S1 of #955. The root is under the git directory, so `settle` reads
-        it there: the item whose branch's pull request merged into `main` is
-        released, with its pull request and merge commit, and its rule joins
-        a group; the other is unreleased because nothing merged from its
-        branch. `gh` is asked once per branch, and the run writes and removes
-        nothing. A repository holding work items is never told it has none,
-        the half of the old local-mode refusal's case that stays. Its `gh` is
-        a script first on PATH, the one run here that starts a `gh`."""
-        local_item(local_repo, "1700000001-a", "feat/1-a", op("add", "S", new="Rule."))
-        local_item(local_repo, "1700000002-b", "feat/2-b", op("add", "U", new="B."))
-        oid = merge(local_repo, "feat/1-a")
+        """S1 of #955 and S10 of #2069. The root is under the git directory,
+        so `settle` reads it there: the item whose branch's pull request
+        merged into `main` is released, with its pull request and merge
+        commit, and the section its merge commit changed against its first
+        parent joins a group; the other is unreleased because nothing merged
+        from its branch. `gh` is asked once per branch, and the run writes
+        and removes nothing. A repository holding work items is never told
+        it has none, the half of the old local-mode refusal's case that
+        stays. Its `gh` is a script first on PATH, the one run here that
+        starts a `gh`."""
+        oid = local_touch(local_repo, "1700000001-a", "feat/1-a", "S")
+        local_item(local_repo, "1700000002-b", "feat/2-b", PLAIN)
         gh_on_path.merged("feat/1-a", (11, oid))
         before = files(local_repo)
         records = sorted(p for p in (local_repo / ".git" / "agentory").rglob("*"))
@@ -3439,10 +3411,9 @@ class Test_main:
         assert unreleased == (
             "    1700000002-b  no pull request from `feat/2-b` has merged"
         ), text
-        assert (
-            "1. add  1700000001-a  agentory/threads/1700000001-a/frame/design.md:"
-            in (group_text(text))
-        ), text
+        assert group_text(text).split("\n")[1:] == [
+            "    1. 1700000001-a  agentory/threads/1700000001-a/frame/design.md"
+        ], text
         assert "1700000002-b" not in group_text(text), text
         assert "\ngroup 2\n" not in text, text
         assert settle.REMOVES_HEADING_LOCAL in text, text
@@ -3465,8 +3436,10 @@ class Test_main:
         still found under the git directory, so the policy root has to be read
         from the repository's top too, or a document that is there reads as
         absent and the settling session is sent to write it."""
-        local_item(local_repo, "1700000001-a", "feat/1-a", op("add", "S", new="Rule."))
-        answered(monkeypatch, local_repo)
+        local_item(local_repo, "1700000001-a", "feat/1-a", PLAIN)
+        answered(
+            monkeypatch, local_repo, changed={"1700000001-a": [("docs/a.md", "S")]}
+        )
         below = str(local_repo / "docs")
         code = settle.main(["--root", below, "--released-at", "main"])
         out = capfd.readouterr()
@@ -3485,8 +3458,10 @@ class Test_main:
         prints what a run from the top prints. It used to refuse, saying the
         repository had no `threads/` under the root at either place, which was
         false there."""
-        item(shared_repo, "1700000001-a", op("add", "S", new="Rule."))
-        answered(monkeypatch, shared_repo)
+        item(shared_repo, "1700000001-a", PLAIN)
+        answered(
+            monkeypatch, shared_repo, changed={"1700000001-a": [("docs/a.md", "S")]}
+        )
         top = dry_run(shared_repo, capfd)
         assert top[0] == 0, top[1]
         assert group_text(top[1]).startswith(
@@ -3534,23 +3509,20 @@ class Test_main:
             monkeypatch,
             local_repo,
             real={"released_local", "merge_order", "_ancestor"},
+            changed={
+                "1700000001-a": [("docs/a.md", "S")],
+                "1700000002-b": [("docs/a.md", "S")],
+            },
         )
-        local_item(
-            local_repo, "1700000001-a", "feat/1-a", op("change", "S", "y.", "z.")
-        )
-        local_item(
-            local_repo,
-            "1700000002-b",
-            "feat/2-b",
-            op("change", "S", "old sentence.", "y."),
-        )
+        local_item(local_repo, "1700000001-a", "feat/1-a", PLAIN)
+        local_item(local_repo, "1700000002-b", "feat/2-b", PLAIN)
         gh.merged("feat/2-b", (12, merge(local_repo, "feat/2-b")))
         gh.merged("feat/1-a", (11, merge(local_repo, "feat/1-a")))
         code, text = dry_run(local_repo, capfd)
         assert code == 0, text
         group = group_text(text)
-        assert "    1. change  1700000002-b  " in group, text
-        assert "    2. change  1700000001-a  " in group, text
+        assert "    1. 1700000002-b  " in group, text
+        assert "    2. 1700000001-a  " in group, text
         assert "unordered" not in group, text
 
     def test_a_merge_commit_the_ref_does_not_reach_leaves_the_item(
@@ -3701,7 +3673,6 @@ class Test_main:
             ([], ("ls-files", "-z")),
             (["--from", "docs"], ("--cached", "--others")),
             (["--apply"], ("ls-tree", "-r")),
-            (["--draft"], ("--diff-filter=A", "--name-only", "--format=%x01%H")),
         ],
         ids=[
             "released",
@@ -3711,14 +3682,13 @@ class Test_main:
             "tracked_text",
             "from",
             "apply",
-            "draft",
         ],
     )
     def test_refuses_a_git_that_did_not_answer_in_one_line(
         self, two_designs, capfd, monkeypatch, flags, words
     ):
         """S7 of #1573: a git read past `lib/gitcmd.py#TIMEOUT`, in the dry
-        run, `--from`, `--apply` or `--draft`, ends `settle` with one line
+        run, `--from` or `--apply`, ends `settle` with one line
         on stderr, `settle: ` and the runner's line naming the command and
         the bound, at exit 2, with nothing printed or removed and no
         traceback. Seen red against `settle.py` before #1573, where no read
@@ -3757,8 +3727,8 @@ class Test_main:
         asked, and its refusal names the runner's line. Seen red against
         `settle.py` before #1573, where git raised the timeout out of `main`
         and `gh`'s line spelt the timeout's exception inside its own."""
-        local_item(local_repo, "1700000001-a", "feat/1-a", op("add", "S", new="A."))
-        gh.merged("feat/1-a", (11, merge(local_repo, "feat/1-a")))
+        oid = local_touch(local_repo, "1700000001-a", "feat/1-a", "S")
+        gh.merged("feat/1-a", (11, oid))
         asked = unanswered(monkeypatch, *words)
         code = settle.main(["--root", str(local_repo), "--released-at", "main"])
         out = capfd.readouterr()
@@ -3824,13 +3794,8 @@ class Test_main:
             "settle 0.1.0 (#7)",
             "v0.1.0",
         )
-        for name, rule in (("1700000002-a", "A."), ("1700000003-b", "B.")):
-            item(
-                shared_repo,
-                name,
-                op("add", "S", new=rule) + "\n" + op("add", "T", new=rule),
-            )
-            commit_everything(shared_repo, name)
+        for name in ("1700000002-a", "1700000003-b"):
+            touching(shared_repo, name, "S", "T")
         write(specs_dir(shared_repo, "1700000002-a"), "gaps.md", OPEN)
         commit_everything(shared_repo, "an open row")
         fragment(shared_repo, "1700000003-b", "feat: b (#43)", tag="v0.2.0")
@@ -3849,7 +3814,7 @@ class Test_main:
         self, local_repo, gh, capfd, monkeypatch
     ):
         """The reach is asked of `lib/gitcmd.py#is_ancestor`, which counts a
-        commit as reaching itself, and not of `rule_changes.py#_ancestor`,
+        commit as reaching itself, and not of `changed_sections.py#_ancestor`,
         which answers False for two equal commits, so a `--released-at` naming the
         merge commit still reads the item as released (round 1 finding 6).
         The readers but `released_local` are `answered`."""
@@ -4053,18 +4018,16 @@ class Test_main:
         there, and `--apply` removes the item and reads no policy root."""
         git_out(local_repo, "rm", "-rq", "docs")
         commit_everything(local_repo, "no policy root")
-        local_item(
+        local_item(local_repo, "1700000001-a", "feat/1-a", PLAIN)
+        answered(
+            monkeypatch,
             local_repo,
-            "1700000001-a",
-            "feat/1-a",
-            op("add", new="# New", file="docs/new.md"),
+            changed={"1700000001-a": [("docs/new.md", None)]},
         )
-        answered(monkeypatch, local_repo)
         code, text = dry_run(local_repo, capfd)
         assert code == 0, text
         assert group_text(text).startswith(
-            "    place: docs/new.md, the whole document: the document is not in "
-            "the tree"
+            "    place: docs/new.md, no section: the document is not in the tree"
         ), text
         code, text = apply(local_repo, capfd)
         assert code == 0, text
@@ -4200,17 +4163,14 @@ class Test_main:
 
     @pytest.mark.rule("an-empty-root-is-settled")
     @pytest.mark.parametrize("keep_empty_dir", [True, False], ids=["empty", "absent"])
-    @pytest.mark.parametrize(
-        "flags", [[], ["--apply"], ["--draft"]], ids=["report", "apply", "draft"]
-    )
+    @pytest.mark.parametrize("flags", [[], ["--apply"]], ids=["report", "apply"])
     def test_accepts_a_settled_root_and_says_so(
         self, shared_repo, capfd, keep_empty_dir, flags
     ):
         """G7. After the last settle a fresh checkout has no `agentory/threads/` at
         all and the tree that ran `--apply` has an empty one. Both are the state
         a complete settle reaches, and `settle` used to refuse the first at exit
-        2 — so the command could not run on its own finished work. `--draft`
-        there has no operation to write, and writes nothing (#1217)."""
+        2 — so the command could not run on its own finished work."""
         if keep_empty_dir:
             (shared_repo / "agentory" / "threads").mkdir()
         before = files(shared_repo)
@@ -4581,348 +4541,23 @@ class Test_main:
         assert named() == before
         assert status() == said
 
-    # --- `--draft`: the released operations written literally (#1217) --------
+    # --- `--draft` is no option (#2069) ---------------------------------------
 
-    def test_draft_writes_each_operation_in_merge_order_and_names_what_it_missed(
-        self, shared_repo, capfd
+    @pytest.mark.parametrize("other", [["--apply"], ["--from", "docs"]])
+    def test_refuses_the_removed_draft_option_with_the_parsers_message(
+        self, shared_repo, capfd, other
     ):
-        """S4 and S5. A was added before B and B's `change` quotes A's `to`,
-        so only merge order leaves B's `to`, whatever their ids say. C's
-        first `from` is not there: that operation is printed with its
-        coordinate and reason, and C's next operation and D, after it, are
-        placed. The run exits 0, writes only under the policy root, and
-        leaves every released directory as it was."""
-        item(shared_repo, "1700000009-a", op("change", "S", "old sentence.", "y."))
-        commit_everything(shared_repo, "a")
-        item(shared_repo, "1700000001-b", op("change", "S", "y.", "z."))
-        commit_everything(shared_repo, "b")
-        missed = op("change", "T", "gone words.", "w.")
-        item(shared_repo, "1700000005-c", missed + "\n" + op("add", "T", new="Kept."))
-        commit_everything(shared_repo, "c")
-        item(shared_repo, "1700000002-d", op("add", "U", new="Rule."))
-        commit_everything(shared_repo, "d")
-        records = {
-            k: v for k, v in files(shared_repo).items() if k.startswith("agentory")
-        }
-        code, text = dry_run(shared_repo, capfd, "--draft")
-        assert code == 0, text
-        line = line_of(spec(missed), "- change")
-        assert text == (
-            "not placed  change  1700000005-c  "
-            f"agentory/threads/1700000005-c/frame/design.md:{line}  "
-            "the `from` text is not in section `T` of docs/a.md\n"
-            "placed 4 of 5 operations in docs/, 0 already written\n"
-            f"{settle.DRAFTED}"
-        ), text
-        assert (shared_repo / "docs" / "a.md").read_text(encoding="utf-8") == (
-            DOC.replace("old sentence.", "z.")
-            .replace("T's text.\n", "T's text.\n\nKept.\n")
-            .replace("Last.\n", "Last.\n\nRule.\n")
-        )
-        assert git(shared_repo, "status", "--porcelain").stdout == " M docs/a.md\n"
-        assert {
-            k: v for k, v in files(shared_repo).items() if k.startswith("agentory")
-        } == (records)
-
-    def test_draft_creates_and_deletes_whole_documents(
-        self, shared_repo, capfd, monkeypatch
-    ):
-        """An `add` with no section creates its document, and a `remove`
-        that empties one deletes it. A document written with CRLF is read
-        and written with its line ends as they are."""
-        (shared_repo / "docs" / "b.md").write_bytes(
-            b"## Only\r\n\r\nText.\r\n\r\n## Two\r\n"
-        )
-        write(shared_repo, "docs/c.md", "## Gone\n\nText.\n")
-        item(
-            shared_repo,
-            "1700000001-a",
-            "\n".join(
-                [
-                    op("add", new="# New", file="docs/new.md"),
-                    op("remove", "Only", file="docs/b.md"),
-                    op("remove", "Gone", file="docs/c.md"),
-                ]
-            ),
-        )
-        answered(monkeypatch, shared_repo)
-        code, text = dry_run(shared_repo, capfd, "--draft")
-        assert code == 0, text
-        assert text.startswith("placed 3 of 3 operations in docs/, 0 already"), text
-        assert (shared_repo / "docs" / "new.md").read_bytes() == b"# New\n"
-        assert (shared_repo / "docs" / "b.md").read_bytes() == b"## Two\r\n"
-        assert not (shared_repo / "docs" / "c.md").exists()
-
-    def test_draft_creates_the_policy_root_its_first_document_needs(
-        self, shared_repo, capfd, monkeypatch
-    ):
-        """A repository whose policy root is absent gets it from the `add`
-        that creates its first document."""
-        shutil.rmtree(shared_repo / "docs")
-        item(shared_repo, "1700000001-a", op("add", new="# New", file="docs/new.md"))
-        answered(monkeypatch, shared_repo)
-        code, text = dry_run(shared_repo, capfd, "--draft")
-        assert code == 0, text
-        assert (shared_repo / "docs" / "new.md").read_bytes() == b"# New\n"
-
-    # --- `--draft` and an operation the policy root already holds (#1970) -----
-
-    def written(self, work_item_id, kind, line):
-        """H1's line for the operation of WORK_ITEM_ID's design at LINE."""
-        return (
-            f"already written  {kind}  {work_item_id}  "
-            f"agentory/threads/{work_item_id}/frame/design.md:{line}\n"
-        )
-
-    def test_draft_leaves_an_add_and_a_change_the_root_holds_and_names_each(
-        self, shared_repo, capfd
-    ):
-        """#1970, rows A7 and A11, handover H1. An `add` whose `to` stands in
-        its section and a `change` whose `to` stands in its section are not
-        written again: each is named on a line of its own, the count gives
-        the two as a number of their own, and `docs/a.md` is what it was.
-        The `to` found is the dry run's `to found`. Seen red against the
-        draft before this change, which wrote both a second time."""
-        stood = DOC.replace("old sentence.", "new sentence.").replace(
-            "Last.\n", "Last.\n\nRule.\n"
-        )
-        write(shared_repo, "docs/a.md", stood)
-        added = op("add", "U", new="Rule.")
-        changed = op("change", "S", "old sentence.", "new sentence.")
-        item(shared_repo, "1700000001-a", added + "\n" + changed)
-        commit_everything(shared_repo, "a")
-        code, text = dry_run(shared_repo, capfd)
-        assert code == 0, text
-        assert text.count("to found") == 2, text
-        code, text = dry_run(shared_repo, capfd, "--draft")
-        assert code == 0, text
-        first, second = (line_of(spec(added + "\n" + changed), f"- {k}") for k in (
-            "add", "change"
-        ))  # fmt: skip
-        assert text == (
-            self.written("1700000001-a", "add", first)
-            + self.written("1700000001-a", "change", second)
-            + "placed 0 of 2 operations in docs/, 2 already written\n"
-            + settle.DRAFTED
-        ), text
-        assert (shared_repo / "docs" / "a.md").read_text(encoding="utf-8") == stood
-        assert git(shared_repo, "status", "--porcelain").stdout == ""
-
-    def test_draft_takes_a_change_whose_to_holds_its_from_as_written(
-        self, shared_repo, capfd
-    ):
-        """#1970, row A8. The `to` opens with its own `from` and adds a
-        sentence after it, so after the change both are found. The draft
-        names it written and does not add the sentence a second time. Seen
-        red with the branch that names an operation written taken out, which
-        wrote the sentence twice."""
-        changed = op("change", "S", "old sentence.", "old sentence. And more.")
-        stood = DOC.replace("old sentence.", "old sentence. And more.")
-        write(shared_repo, "docs/a.md", stood)
-        item(shared_repo, "1700000001-a", changed)
-        commit_everything(shared_repo, "a")
-        code, text = dry_run(shared_repo, capfd, "--draft")
-        assert code == 0, text
-        assert text.startswith("already written  change  1700000001-a  "), text
-        assert (shared_repo / "docs" / "a.md").read_text(encoding="utf-8") == stood
-
-    def test_draft_judges_a_to_over_the_text_the_earlier_operations_left(
-        self, shared_repo, capfd
-    ):
-        """#1970, row A7's "as the operations before it left it". The root
-        holds neither `to`. The second `to` is a sentence of the first's, so
-        it stands in the section once the first is written: the first is
-        written, and the second is named written on the same run, the
-        short-`to` case row D8 of the frame names, which the line
-        `already written` puts in front of the settling session. Read over
-        the working tree the second would be written too. Seen red with the
-        reading taken over the working tree, which wrote `Again.` a second
-        time."""
-        first = op("add", "U", new="Rule. Again.")
-        second = op("add", "U", new="Again.")
-        item(shared_repo, "1700000001-a", first + "\n" + second)
-        commit_everything(shared_repo, "a")
-        code, text = dry_run(shared_repo, capfd, "--draft")
-        assert code == 0, text
-        later = line_of(spec(first + "\n" + second), "  to: Again.") - 3
-        assert text == (
-            self.written("1700000001-a", "add", later)
-            + "placed 1 of 2 operations in docs/, 1 already written\n"
-            + settle.DRAFTED
-        ), text
-        doc = (shared_repo / "docs" / "a.md").read_text(encoding="utf-8")
-        assert doc == DOC.replace("Last.\n", "Last.\n\nRule. Again.\n")
-
-    def test_a_second_draft_writes_no_add_and_no_change_the_first_left_standing(
-        self, shared_repo, capfd
-    ):
-        """#1970, row A11. Two designs: the first `change`s a sentence and
-        `add`s a rule, the second `change`s the rule's text. The first run
-        places all three. The second run names the `change` of the sentence
-        and the second design's `change`, and writes the `add` again, since
-        a later operation of the first run rewrote its `to`, as
-        `skills/settle/draft.md` says. The document after the second run
-        holds the rule's last text once."""
-        item(
-            shared_repo,
-            "1700000001-a",
-            op("change", "S", "old sentence.", "new sentence.")
-            + "\n"
-            + op("add", "U", new="Rule."),
-        )
-        commit_everything(shared_repo, "a")
-        item(shared_repo, "1700000002-b", op("change", "U", "Rule.", "Rule, final."))
-        commit_everything(shared_repo, "b")
-        code, text = dry_run(shared_repo, capfd, "--draft")
-        assert code == 0, text
-        assert "placed 3 of 3 operations in docs/, 0 already written" in text, text
-        after = (shared_repo / "docs" / "a.md").read_text(encoding="utf-8")
-        assert after == DOC.replace("old sentence.", "new sentence.").replace(
-            "Last.\n", "Last.\n\nRule, final.\n"
-        )
-        code, again = dry_run(shared_repo, capfd, "--draft")
-        assert code == 0, again
-        assert "already written  change  1700000001-a  " in again, again
-        assert "already written  change  1700000002-b  " in again, again
-        assert "already written  add" not in again, again
-        assert "placed 1 of 3 operations in docs/, 2 already written" in again, again
-        assert (shared_repo / "docs" / "a.md").read_text(encoding="utf-8") == (
-            after + "\nRule.\n"
-        )
-
-    def test_draft_still_names_a_place_that_is_not_there_whatever_the_to_holds(
-        self, shared_repo, capfd
-    ):
-        """#1970, rows A9 and A10. A `remove` whose `from` is gone, an `add`
-        to a heading that is not there, an `add` to a heading that stands
-        twice and an `add` with no `section` over a document that exists but
-        lacks the `to` are `not placed` with their reasons, as before. An
-        `add` with no `section` whose document holds the `to` anywhere is
-        named written, and a document that is not there is created. Seen red
-        with the `to` read over the whole document for a named section."""
-        write(shared_repo, "docs/b.md", "## Twice\n\nRule.\n\n## Twice\n\nRule.\n")
-        write(shared_repo, "docs/c.md", "# C\n\nHolds the line.\n")
-        item(
-            shared_repo,
-            "1700000001-a",
-            "\n".join(
-                [
-                    op("remove", "S", "words long gone."),
-                    op("add", "Missing", new="Rule."),
-                    op("add", "Twice", new="Rule.", file="docs/b.md"),
-                    op("add", new="Holds the line.", file="docs/c.md"),
-                    op("add", new="Another line.", file="docs/c.md"),
-                    op("add", new="# Created", file="docs/d.md"),
-                ]
-            ),
-        )
-        commit_everything(shared_repo, "a")
-        code, text = dry_run(shared_repo, capfd, "--draft")
-        assert code == 0, text
-        lines = text.splitlines()
-        kinds = ["  ".join(i.split("  ")[:2]) for i in lines[:5]]
-        assert kinds == [
-            "not placed  remove",
-            "not placed  add",
-            "not placed  add",
-            "already written  add",
-            "not placed  add",
-        ], text
-        assert "the `from` text is not in section `S`" in lines[0], text
-        assert "no heading `Missing`" in lines[1], text
-        assert "heading `Twice` appears 2 times" in lines[2], text
-        assert "exists, and an add with no section creates one" in lines[4], text
-        assert lines[5].startswith("placed 1 of 6 operations in docs/, 1 already"), text
-        assert (shared_repo / "docs" / "d.md").read_bytes() == b"# Created\n"
-        assert (shared_repo / "docs" / "c.md").read_text(encoding="utf-8") == (
-            "# C\n\nHolds the line.\n"
-        )
-
-    def test_the_drafts_guide_says_what_it_does_with_each_kind(self):
-        """#1970, rows A9 and A11. The guide the settling session opens before
-        `--draft` names the line for an operation already written, says a
-        `remove` whose text is gone is `not placed` because the script
-        cannot tell it from one another change reworded, and that a second
-        run writes again only an `add` a later operation rewrote."""
-        with open(
-            os.path.join(ROOT, "skills", "settle", "draft.md"), encoding="utf-8"
-        ) as f:
-            guide = flat(f.read())
-        assert "`already written`" in guide
-        assert "cannot tell a `remove` a build wrote from one" in guide
-        assert "reworded" in guide
-        assert "writes every operation again" not in guide
-        assert "No guard stops that" not in guide
-
-    @pytest.mark.parametrize(
-        "other", [["--apply"], ["--from", "adr"]], ids=["apply", "from"]
-    )
-    def test_refuses_draft_beside_apply_or_from_and_writes_nothing(
-        self, drawn, capfd, other
-    ):
-        """S6: `--draft` writes the released operations and nothing else, so
-        a flag beside it that it would ignore is refused with exit 2 and one
-        sentence, and the tree is left as it was."""
-        write(drawn, "adr/0001.md", "a decision\n")
-        other = [str(drawn / "adr") if o == "adr" else o for o in other]
-        before = files(drawn)
-        code, text = dry_run(drawn, capfd, "--draft", *other)
-        assert code == 2, text
-        assert text.startswith("settle: --draft and " + other[0]), text
-        assert text.count("\n") == 1 and text.endswith(".\n"), text
-        assert files(drawn) == before
-
-    def test_draft_in_local_mode_reads_the_design_under_the_git_directory(
-        self, local_repo, capfd, monkeypatch
-    ):
-        """S7: the released design is read from its directory under the git
-        directory, and the draft writes the repository's policy root."""
-        local_item(local_repo, "1700000001-a", "feat/1-a", op("add", "U", new="Rule."))
-        answered(monkeypatch, local_repo)
-        records = sorted(p for p in (local_repo / ".git" / "agentory").rglob("*"))
-        code, text = dry_run(local_repo, capfd, "--draft")
-        assert code == 0, text
-        assert text.startswith("placed 1 of 1 operation in docs/, 0 already"), text
-        assert (local_repo / "docs" / "a.md").read_text(encoding="utf-8") == (
-            DOC.replace("Last.\n", "Last.\n\nRule.\n")
-        )
-        assert (
-            sorted(p for p in (local_repo / ".git" / "agentory").rglob("*")) == records
-        )
-
-    def test_two_designs_whose_froms_quote_one_text_are_named_and_both_drafted(
-        self, shared_repo, capfd
-    ):
-        """#1916, design *User scenarios* row *The issue's case*, over a real
-        history with every reader real. Two designs change the line
-        `check: a.py`, each adding a path to it. The dry run's group names
-        the two on one `same text:` line after its operations; the draft
-        prints that line before its last two lines and still writes both
-        `to`s, the later over the earlier one's; both exit 0. Seen red with
-        the line printed by neither."""
-        rules_doc = "# Rules\n\n## The rule\n\nA rule.\ncheck: a.py\n"
-        write(shared_repo, "docs/rules.md", rules_doc)
-        earlier, later = "1700000001-earlier", "1700000002-later"
-        for name, path in ((earlier, "b.py"), (later, "c.py")):
-            changed = op(
-                "change", "The rule", "check: a.py", f"check: a.py {path}",
-                file="docs/rules.md",
-            )  # fmt: skip
-            item(shared_repo, name, changed)
-            commit_everything(shared_repo, name)
-        same = settle.SAME_TEXT.format(a=earlier, b=later, where="docs/rules.md:6")
-        code, text = dry_run(shared_repo, capfd)
-        assert code == 0, text
-        assert group_text(text).endswith(f"from found, to not found\n    {same}"), text
-        code, text = dry_run(shared_repo, capfd, "--draft")
-        assert code == 0, text
-        assert text == (
-            f"{same}\nplaced 2 of 2 operations in docs/, 0 already written\n"
-            f"{settle.DRAFTED}"
-        ), text
-        assert (shared_repo / "docs" / "rules.md").read_text(encoding="utf-8") == (
-            rules_doc.replace("check: a.py", "check: a.py c.py b.py")
-        )
+        """S11: `--draft` is no option, so the argument parser refuses it
+        at exit 2 and the run reads and writes nothing, whatever stands
+        beside it."""
+        before = files(shared_repo)
+        with pytest.raises(SystemExit) as stopped:
+            settle.main(["--root", str(shared_repo), "--draft", *other])
+        out = capfd.readouterr()
+        assert stopped.value.code == 2, out.err
+        assert "unrecognized arguments: --draft" in out.err, out.err
+        assert out.out == "", out.out
+        assert files(shared_repo) == before
 
 
 class Test_adding_commit:
@@ -5067,14 +4702,17 @@ class Test_module:
         commit_everything(shared_repo, "a is framed")
         ids = ["1700000001-a", "1700000002-b"]
         found = [
-            i for i, _ in rules.order(str(shared_repo), "HEAD", ids, "agentory/threads")
+            i
+            for i, _ in sections.order(
+                str(shared_repo), "HEAD", ids, "agentory/threads"
+            )
         ]
         assert found == ["1700000002-b", "1700000001-a"], found
 
     def test_merge_order_of_an_id_that_is_not_ascii_is_its_designs_add(
         self, shared_repo
     ):
-        """#1283. `rule_changes.py#order` reads the history with `-z`, so a
+        """#1283. `changed_sections.py#order` reads the history with `-z`, so a
         design whose id git quotes under the default `core.quotePath` is
         placed by the commit that adds it, not last with no commit. Seen red
         against the reading without `-z`."""
@@ -5083,12 +4721,12 @@ class Test_module:
         item(shared_repo, "1700000002-b", op("add", "U", new="B."))
         commit_everything(shared_repo, "b is framed")
         ids = ["1700000001-정렬", "1700000002-b"]
-        found = rules.order(str(shared_repo), "HEAD", ids, "agentory/threads")
+        found = sections.order(str(shared_repo), "HEAD", ids, "agentory/threads")
         assert found[0] == ("1700000001-정렬", added), found
         assert [i for i, _ in found] == ids, found
 
     def test_merge_order_of_local_specs_is_their_merge_commits_place(self, shared_repo):
-        """#955: no commit adds a local spec, so `rule_changes.py#merge_order`
+        """#955: no commit adds a local spec, so `changed_sections.py#merge_order`
         sorts `(id, merge commit)` pairs by each commit's place on the ref,
         whatever order they are handed in. A commit the ref does not reach
         comes last."""
@@ -5096,36 +4734,36 @@ class Test_module:
         b = merge(shared_repo, "feat/2-b")
         stray = "0" * 40
         pairs = [("1700000002-b", b), ("1700000003-c", stray), ("1700000001-a", a)]
-        assert rules.merge_order(str(shared_repo), "HEAD", pairs) == [
+        assert sections.merge_order(str(shared_repo), "HEAD", pairs) == [
             ("1700000001-a", a),
             ("1700000002-b", b),
             ("1700000003-c", stray),
         ]
 
     def test_merge_order_refuses_a_history_git_did_not_print(self, shared_repo):
-        """#1573. `rule_changes.py#order` reads the merge order from the
+        """#1573. `changed_sections.py#order` reads the merge order from the
         history git prints, and a git that exits non-zero printed none, so
         the read raises `lib/gitcmd.py#Exited` with git's line rather than
         placing every design last as added by no commit. Seen red against
-        `rule_changes.py` before #1573, which read the empty output as the
+        the reader before #1573, which read the empty output as the
         history."""
         item(shared_repo, "1700000001-a", op("add", "U", new="A."))
         commit_everything(shared_repo, "a is framed")
         with pytest.raises(gitcmd.Exited, match="no/such/ref"):
-            rules.order(
+            sections.order(
                 str(shared_repo), "no/such/ref", ["1700000001-a"], "agentory/threads"
             )
 
     def test_merge_order_of_local_specs_refuses_a_history_git_did_not_print(
         self, shared_repo
     ):
-        """#1573. `rule_changes.py#merge_order` raises `lib/gitcmd.py#Exited`
+        """#1573. `changed_sections.py#merge_order` raises `lib/gitcmd.py#Exited`
         where `git rev-list` exits non-zero, rather than sorting every pair
         as a commit the ref does not reach. Seen red against
-        `rule_changes.py` before #1573."""
+        the reader before #1573."""
         a = merge(shared_repo, "feat/1-a")
         with pytest.raises(gitcmd.Exited, match="no/such/ref"):
-            rules.merge_order(str(shared_repo), "no/such/ref", [("1700000001-a", a)])
+            sections.merge_order(str(shared_repo), "no/such/ref", [("1700000001-a", a)])
 
     def test_a_ref_that_does_not_resolve_is_refused_rather_than_empty(self, tree_copy):
         """The quiet zero this is written against: a ref nothing can read makes
@@ -5280,8 +4918,25 @@ class Test_module:
         item(shared_repo, "1700000003-b", op("add", "U", new="B."))
         b = commit_everything(shared_repo, "b")
         ids = ["1700000003-b", "1700000002-new"]
-        found = rules.order(str(shared_repo), "HEAD", ids, "agentory/threads")
+        found = sections.order(str(shared_repo), "HEAD", ids, "agentory/threads")
         assert found == [("1700000002-new", moved), ("1700000003-b", b)], found
+
+    def test_a_work_item_with_no_design_is_dated_by_the_first_file_it_added(
+        self, shared_repo
+    ):
+        """Round 1 of #2069, finding 3. A work item whose directory holds no
+        `frame/design.md` is dated by the first commit that adds a file of its
+        directory and stands in merge order among the others, and no pair of
+        the two is `unordered` where git orders their commits. Seen red against
+        the reader that gave such a work item no commit and put it last."""
+        write(shared_repo, "agentory/threads/1700000002-b/routing.md", "r\n")
+        b = commit_everything(shared_repo, "b")
+        item(shared_repo, "1700000001-a", PLAIN)
+        a = commit_everything(shared_repo, "a")
+        ids = ["1700000001-a", "1700000002-b"]
+        found = sections.order(str(shared_repo), "HEAD", ids, "agentory/threads")
+        assert found == [("1700000002-b", b), ("1700000001-a", a)], found
+        assert sections.unordered(str(shared_repo), found) == []
 
 
 class Test_threads:
@@ -5311,29 +4966,6 @@ class Test_policy_root:
     def test_refuses_to_read_anything_but_docs_with_no_row(self, tmp_path):
         d = _committed(tmp_path, {"agentory/config.json": config_json()})
         assert settle.policy_root(str(d)) == "docs"
-
-
-class Test_show:
-    def test_accepts_a_path_at_a_ref(self, plain):
-        assert settle.show(
-            str(plain), "HEAD", f"agentory/threads/{WORK}/gaps.md"
-        ) == memo(CANONICAL)
-
-    def test_refuses_a_path_the_ref_does_not_hold(self, plain):
-        assert settle.show(str(plain), "HEAD", "agentory/threads/none/gaps.md") is None
-
-    def test_refuses_to_raise_on_a_byte_that_is_not_utf8(self, tmp_path):
-        """#19: a revision read at a ref decodes as `check_file` decodes the
-        disk, U+FFFD for a byte UTF-8 cannot read, or one such byte aborts
-        the whole read."""
-        d = _committed(tmp_path, {"gaps.md": memo(CANONICAL)})
-        path = d / "gaps.md"
-        path.write_bytes(memo(CANONICAL).encode("utf-8") + b"| a \xff b | c |\n")
-        commit_everything_as_e(d, "a byte that is not UTF-8")
-        with open(path, encoding="utf-8", errors="replace") as handle:
-            on_disk = handle.read()
-        assert "�" in on_disk
-        assert settle.show(str(d), "HEAD", "gaps.md") == on_disk
 
 
 test_census = census_case(TARGET)

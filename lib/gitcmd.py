@@ -21,7 +21,7 @@ answers a command the run already asked from the first answer. A command
 enters it for a run in which nothing the command writes changes what git
 answers it, so an answer given again is the answer git would give.
 `chain-check` writes nothing. `agentic settle` writes the working tree under
-`--apply`, and the policy root under `--draft`. The only git read after
+`--apply`. The only git read after
 those writes asks where the common git directory is
 (`lib/optin.py#git_common_dir`, from a linked worktree), and neither write
 moves it. A git write inside a run, or any other read after a write the

@@ -18,24 +18,28 @@ PARTS = load_lib_module("frame_parts.py", "frame_parts_under_test")
 
 ITEM = "agentory/threads/1-x"
 DESIGN = "frame/design.md"
+GROUNDING = "frame/grounding.md"
 PLAN = "frame/plan.md"
 QUESTIONS = "frame/questions.md"
 
 
-def design(handovers, scope="1. One thing.", grounding="a fact", scenario="S1 One"):
-    """A `frame/design.md` in the template's shape: a grounding table whose
-    header opens with `#`, a scope line, a scenarios table with SCENARIO's
-    row and a handovers table with one row for each of HANDOVERS, `(id,
-    cell)`."""
-    out = ["# Design: the work", "", "## Grounding", ""]
-    out += ["| # | Fact | Label |", "|---|---|---|", f"| G1 | {grounding} | read |"]
-    out += ["", "## Scope", "", scope, ""]
+def design(handovers, scope="1. One thing.", scenario="S1 One"):
+    """A `frame/design.md` in the template's shape: the commit line, a scope
+    line, a scenarios table with SCENARIO's row and a handovers table with
+    one row for each of HANDOVERS, `(id, cell)`."""
+    out = ["# Design: the work", "", "The tree as read at `abc1234`.", ""]
+    out += ["## Scope", "", scope, ""]
     out += ["## User scenarios & acceptance", ""]
     out += ["| Scenario | Given / When / Then | Verifiable how |", "|---|---|---|"]
     out += [f"| {scenario} | given | a case |", ""]
     out += ["## Data & interfaces", "", "| # | Handover | Read by |", "|---|---|---|"]
     out += [f"| {number} | {cell} | phase 2 |" for number, cell in handovers]
     return "\n".join(out) + "\n"
+
+
+def grounding(fact="a fact"):
+    """A `frame/grounding.md` in the template's shape with one fact."""
+    return f"# Grounding: the work\n\n## Facts\n\n- {fact}\n"
 
 
 def questions(question):
@@ -65,8 +69,10 @@ HANDOVERS = [("H1", "The one."), ("H2", "The two."), ("H3", "The three.")]
 
 
 def framed(repo, handovers=HANDOVERS):
-    """A work item in REPO framed in one commit: design, plan and questions."""
+    """A work item in REPO framed in one commit: design, grounding, plan and
+    questions."""
     write(repo / ITEM, DESIGN, design(handovers))
+    write(repo / ITEM, GROUNDING, grounding())
     write(repo / ITEM, PLAN, plan("The slice."))
     write(repo / ITEM, QUESTIONS, questions("Which one?"))
     return commit(repo, "docs: frame it")
@@ -79,10 +85,11 @@ def changed(repo, commit_id):
 
 class Test_changed:
     def test_accepts_the_headings_a_commit_changed_and_names_no_row(self, tmp_path):
-        """S5: a fold that changes a scope line, a grounding row, the
+        """S5: a fold that changes a scope line, a fact of the grounding, the
         scenario's row, the handover H3 and the question Q1, and removes
-        H2, names `frame/design.md` with the four headings in the file's
-        order, then `frame/questions.md`, which holds no level-2 heading. No
+        H2, names `frame/design.md` with the three headings in the file's
+        order, then `frame/grounding.md` with its one, then
+        `frame/questions.md`, which holds no level-2 heading. No
         line holds a row's id or a word of a cell, and no line holds the
         commit's subject or its id. A file the commit did not change has no
         line."""
@@ -94,22 +101,33 @@ class Test_changed:
             design(
                 [("H1", "The one."), ("H3", "The three, *rewritten*.")],
                 scope="1. Another thing.",
-                grounding="another fact",
                 scenario="S1 One, renamed",
             ),
         )
+        write(repo / ITEM, GROUNDING, grounding("another fact"))
         write(repo / ITEM, QUESTIONS, questions("Which one now?"))
         folded = commit(repo, "docs: fold the reading")
         lines, why = changed(repo, folded)
         assert why is None
         assert lines == [
-            "`frame/design.md`: `Grounding`, `Scope`, "
-            "`User scenarios & acceptance`, `Data & interfaces`",
+            "`frame/design.md`: `Scope`, `User scenarios & acceptance`, "
+            "`Data & interfaces`",
+            "`frame/grounding.md`: `Facts`",
             "`frame/questions.md`",
         ]
         assert not [line for line in lines if "fold the reading" in line]
         assert not [line for line in lines if folded[:7] in line]
         assert not [line for line in lines if "rewritten" in line or "Q1" in line]
+
+    def test_accepts_a_commit_that_changed_the_grounding_alone(self, tmp_path):
+        """S9 of #2069: a commit that changes `frame/grounding.md` alone names
+        that file with the heading it changed, and no other frame file."""
+        repo = git_repo(tmp_path / "repo")
+        framed(repo)
+        write(repo / ITEM, GROUNDING, grounding("a fact, read again"))
+        lines, why = changed(repo, commit(repo, "docs: the grounds"))
+        assert why is None
+        assert lines == ["`frame/grounding.md`: `Facts`"]
 
     def test_accepts_a_changed_phase_and_a_changed_row_by_the_heading_alone(
         self, tmp_path

@@ -452,8 +452,7 @@ does not hold: a `gaps.md` the reader of `agentic unverified` refuses, a
 `crafter` route a phase whose Status cell names a commit while no such
 record stands, under the same route a work item that holds no frame, which
 is no `frame/design.md`, no `frame/plan.md`, or a plan whose `## Phases`
-table holds no phase row, an operation of `## Rule changes` that the settle's dry
-run would still write, and an open row of `gaps.md` `## Not verified` whose
+table holds no phase row, and an open row of `gaps.md` `## Not verified` whose
 `Who must answer` cell holds none of the openings of the kinds
 `skills/implement/SKILL.md` *4. The closing memo holds only what the diff
 cannot show* gives, opens `before the preflight`, or names a coordinate
@@ -478,16 +477,7 @@ neither opening is spelt in the one that names what closed it, from what
 its cell already says, with the command and the commit a command read or the record that
 holds the closing; where the cell names neither, the row is opened again
 until its run is taken. A closed row's commit or path that does not
-resolve is corrected. An operation the tree does not hold
-has two repairs. Where the operation states the decision, the document is
-written as its `to` states, or rid of what its `remove` takes out; that is
-a change outside the work item's records, and owes the reading the row
-*No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
-licence to skip a party* gives it. Where the tree's text is the decision, the
-operation is rewritten in place, as
-`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
-made after the frame is committed* has a frame statement rewritten. Commit each
-repair, and run the preflight again.
+resolve is corrected. Commit each repair, and run the preflight again.
 On any other refusal, correct the record, commit, and run it again. On 2
 it refused before anything ran, and
 a refusal about the key goes to a person, as
