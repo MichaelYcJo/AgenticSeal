@@ -20,8 +20,7 @@ stale silently, and two of the four once listed here had (#422 reported one):
     skills/writing-style/SKILL.md  209
 
 `agents/crafter.md` and `skills/implement/SKILL.md` were on this list until
-#967 wrote them anew, wrapped, and they joined `COVERED`; `agents/tracer.md`
-was until #970 did the same.
+#967 wrote them anew, wrapped, and they joined `COVERED`.
 
 `skills/commit-pr-convention/SKILL.md` is covered: it was written wrapped, so
 it never had a maximum to bring down.
@@ -136,9 +135,6 @@ COVERED = [
     "agents/crafter.md",
     "skills/implement/SKILL.md",
     "skills/code-review/SKILL.md",
-    # Written anew and wrapped in #970.
-    "agents/tracer.md",
-    "skills/legacy-parity/SKILL.md",
     # The orchestrator's half of the same file (#265). It arrives
     # already wrapped, because it was wrapped as part of the file it
     # was cut from — dropping it here would lose coverage 418 lines
@@ -228,7 +224,7 @@ COVERED = [
     "docs/running/the-agent-set.md",
     # The routing check's documents, each written wrapped and in at birth.
     "docs/checks/the-routing-check.md",
-    "docs/running/the-review-and-parity-arms.md",
+    "docs/running/the-routing-declaration.md",
     # The pact's policy (#647), written wrapped and in at birth.
     "docs/layout/the-pact.md",
     # The AICD definition (#1651), written wrapped and in at birth.

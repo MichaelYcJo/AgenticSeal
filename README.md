@@ -307,9 +307,8 @@ cost of inference.
 | **framer** (subagent) | `core`, `agent-contract` | Writes the work item's design, plan and questions before anybody builds, and writes no code ([`agents/framer.md`](agents/framer.md)) |
 | **crafter** (subagent) | `core`, `agent-contract` | Builds one phase against the frame, or runs one fix pass over a review round ([`agents/crafter.md`](agents/crafter.md)) |
 | **proofer** (subagent) | `core`, `agent-contract` | Reviews the committed diff, against the issue and the code first and against the frame second, and writes a round record for each round ([`agents/proofer.md`](agents/proofer.md)) |
-| **tracer** (subagent) | `core`, `agent-contract` | Records what an original codebase does, as facts with coordinates and no verdicts, in a repository that declares `agentory/parity.json` ([`agents/tracer.md`](agents/tracer.md)) |
 | **inspector** (subagent, Opus) | `core`, `agent-contract` | Reads the change against the issue and the tree beside the broad gate, and the gate's record before its verdict, or with no gate beside it where `Test runner` names a CI check, and writes the verdict, `inspection.md` ([`agents/inspector.md`](agents/inspector.md)) |
-| Skills | — | The skills an agent holds from its first call are in the column to the left. These a session loads on its own when the work calls for them, and an agent opens each at the step that names it: `code-review`, `commit-pr-convention`, `implement`, `legacy-parity`, `settle`, `verify`, `writing-style`. The rest you invoke by name, under *Commands* |
+| Skills | — | The skills an agent holds from its first call are in the column to the left. These a session loads on its own when the work calls for them, and an agent opens each at the step that names it: `code-review`, `commit-pr-convention`, `implement`, `settle`, `verify`, `writing-style`. The rest you invoke by name, under *Commands* |
 | Core | — | `skills/core/SKILL.md`. Every agent preloads it, and the plugin's `SessionStart` hook prints it into each session in a repository with an `agentory/` root, except one whose environment holds Owlery's `OWLERY_CHAIN`, so nothing is written into your `CLAUDE.md`. It sets no response language |
 
 ### What an agent holds
@@ -328,8 +327,8 @@ session reads it with its own connector and hands the agent what the agent
 needs, in the spawn prompt or in a file the prompt names.
 
 To open one MCP server to one agent, register the server under the name
-`agentic-<name>`, where `<name>` is `crafter`, `framer`, `proofer`,
-`inspector` or `tracer`. Any MCP configuration your session loads will do:
+`agentic-<name>`, where `<name>` is `crafter`, `framer`, `proofer`
+or `inspector`. Any MCP configuration your session loads will do:
 the repository's `.mcp.json`, `claude mcp add` with `--scope project`,
 `--scope local` or `--scope user`, or `--mcp-config`. Each definition's list
 ends with the entry `mcp__agentic-<name>__*`, so that agent holds every tool
@@ -394,22 +393,6 @@ relates to the policy documents your repository keeps under `docs/` is
 A rule a policy document states ends with a `check:` line naming the test
 that holds it, and `agentic rules --check` exits non-zero on a target that does
 not exist.
-
-### Migrations
-
-A repository that ports behaviour from an existing codebase declares
-`agentory/parity.json`, naming the original and its baseline commit. Each
-judgment then weighs the policy, the original and the new code, and the
-original's behaviour is kept where the policy says nothing. The tracer
-fetches the original's facts. The frame lists what the original sends from
-each entry point the work ports, and the review walks from the original to
-the port, so an item the original sends and the port leaves out is a
-finding even where the design never named it. Your session asks about it
-once, the first time it sets up a repository, and `/agentic:parity-setup`
-decides it later.
-Your checkout path of the original stays out of the committed file, in
-`~/.claude/agentic/parity-paths.json`. `skills/legacy-parity/SKILL.md` is the
-method.
 
 ## What runs on your machine
 
@@ -549,7 +532,6 @@ after `!` in a session, or ask the session to run it.
 | `agentic pact [ROOT]` | checks, in the repository that holds a pact, that every repository signed to it still agrees with it (`docs/layout/the-pact.md`) |
 | `agentic payload [--json] [--agent <name>] [--root <dir>]` | measures what a session's and each agent's startup context is made of, in bytes, with the tokens estimated from the bytes (`skills/verify/scripts/payload_meter.py`) |
 | `agentic path [--mermaid] [<item>]` | draws the path a work item's run has taken from its records, so you read how far a run has got, which questions came up, what was chosen and what each step did without asking the session: a step for each of routing, frame, phases, rounds, fixes, each run of the gate and each inspection, standing in the order of the commits their records name, and a step for each question of `frame/questions.md`, each judgment of the run and each commit that changed `frame/design.md` or `frame/grounding.md`, standing right after the step whose commit it followed in the work item's git history, so a repair an inspection asked for stands after that inspection. A run of the gate and an inspection carry their own number, as `gate 1` and `inspection 2`, and every other step is numbered from 1 in the drawing's order, so a step of the pull request body's drawing carries the number this command gives it. The flowchart holds each step's number and kind, and a list under it holds one short line for each step, taken from what the record's writer wrote and never cut from longer text: the routing answers joined on one line, the design's title, each question by its `Summary` cell and the option its `Status` names in bold, or `open`, each judgment, each phase's `Delivers` cell, each round by its count of findings for each severity, each fix by the numbers of its findings under each close's word with the home of a deferral, a withheld inspection's reason, and, in place of the subject of each commit that changed `frame/design.md` or `frame/grounding.md`, the headings of the frame's files under which it changed a line that is not blank. It puts no commit hash and no count into the drawing, and copies no close's `answer:` line, where a fix pass names its commits; a hash an author wrote into other copied text stays in that text. The flowchart adds the answer each round and inspection gave and an edge back for each `regression:`, `reopens:` and `recurs:` line. Where the checked-out history is not the work item's own, as on a branch that holds its squash merge, the steps stand in the order of their kinds, the questions and the judgments are listed after them and stderr says so. `--mermaid` prints the flowchart as a fenced Mermaid block in place of text, drawn in lanes, one for the person and the orchestrator, one for the parties that build and one for the parties that check, each drawn only where it holds a step, with a decision's pass and refusal in two colours, with each character of a question's number or an edge's label that is no letter, digit or space written as an entity code, and the same list under it. It writes nothing and exits 0 whatever it read. It does not draw a decision that stands only in prose, such as which party a `regression:` was routed to, whether the rounds ended, a fold that changes no line of `frame/design.md` or `frame/grounding.md`, or the grounds of a judgment (`skills/code-review/scripts/run_path.py`) |
-| `/agentic:parity-setup` | declares that this repository ports from another codebase (`skills/parity-setup/SKILL.md`) |
 | `/agentic:config` | shows every key of `agentory/config.json`, which holds what this repository decided for itself, such as its two languages, where its records live and the command its broad gate runs, and changes any of it (`skills/config/SKILL.md`) |
 | `/agentic:update` | takes the newest release and names what is in it (`skills/update/SKILL.md`) |
 
@@ -576,9 +558,6 @@ after `!` in a session, or ask the session to run it.
 - **"Broad and once" is a rule the agents follow, not a gate.** Nothing stops
   a session from running the full suite mid-round. `trail/gate.md` makes a
   repeat visible, and the proofer audits the crafter's labels.
-- **An `original:` line says that someone compared, not that they compared
-  well.** The pull-request check reads that a comparison was recorded, and
-  a line written where nobody compared reads the same.
 - **Windows was run on real hardware once.** The suite passes on a native
   Windows 11 tree, on a Korean cp949 console, with no `PYTHONUTF8=1`. The
   plugin's hooks have not run on Windows, and neither has their `py -3`

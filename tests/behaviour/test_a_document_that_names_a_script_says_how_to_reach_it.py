@@ -38,7 +38,7 @@ is what keeps that exemption from being a loophole: the moment a document
 shows such a script being invoked without its repo-relative path, the
 classification stops being true and goes red rather than standing as a note.
 An invocation with the path carries the locator the second rule asks for,
-as `agents/proofer.md` step 7 runs `chain_check.py` (#1198).
+as `agents/proofer.md` step 6 runs `chain_check.py` (#1198).
 
 Scope is what an agent's startup payload can contain: `agents/`, `skills/` and
 `templates/`. `docs/` stays out: no agent's startup payload holds it, and
@@ -114,7 +114,7 @@ NO_SUBCOMMAND = {
     ),
     "chain_check.py": (
         "Named in shipped documents and shown with a flag only by its "
-        "repo-relative path, as `agents/proofer.md` step 7 runs it -- which is "
+        "repo-relative path, as `agents/proofer.md` step 6 runs it -- which is "
         "what `test_a_script_with_no_subcommand_is_shown_in_"
         "no_command_form` asserts, and the whole of it. A flag is the only "
         "sound tell in prose, so a bare mention in a list of checks is not "
@@ -210,7 +210,7 @@ def command_forms(text, script):
     are, and this is the property, asked of the tree rather than assumed. An
     invocation by the script's repo-relative path carries its locator, the
     one the rule above asks of a script with a subcommand, so it is not
-    counted (#1198 phase 3: `agents/proofer.md` step 7 runs `chain_check.py`
+    counted (#1198 phase 3: `agents/proofer.md` step 6 runs `chain_check.py`
     by its path, which a wrap had hidden from this reader).
     """
     invoked = re.compile(rf"(?<![\w-]){re.escape(os.path.basename(script))}\s+-")

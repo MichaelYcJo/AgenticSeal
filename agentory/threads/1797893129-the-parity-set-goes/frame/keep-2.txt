@@ -1,0 +1,9 @@
+README.ko.md:로드되는 파일이라, 번역본을 따로 두면 원본과 어긋나기 때문입니다. 한국어는
+docs/experiments/2026-09-03-skill-preload-and-the-copy-in-force.ko.md:   클론도 아닙니다. 클론은 설치할 때 캐시로 복사되는 원본일 뿐입니다. 네
+tests/behaviour/test_a_section_marked_for_one_role_reaches_only_that_role.py:question, the parity setup and the routing tables: procedure for an act
+tests/docs/test_2026_12_20_what_a_crafter_opens_before_its_first_edit_probe.py:            "| 10 | 10.0% | 1 | `skills/legacy-parity/SKILL.md` | whole "
+tests/docs/test_2026_12_20_what_a_crafter_opens_before_its_first_edit_probe.py:        _call("w3", "Read", file_path=f"{PLUGIN}/skills/legacy-parity/SKILL.md"),
+tests/lib/test_fields.py:            "original: def5678",
+tests/lib/test_tables.py:            "an earlier release's `parity.md` header was `| Field | Value |`; "
+tests/skills/test_checks_release.py:        text = gate(run_block(), iadd_block("original: x", f"plugin: {NAMED}"))
+tests/skills/test_mutation_check.py:    # --- S4 · restored from the original, and the restore is proved -----------

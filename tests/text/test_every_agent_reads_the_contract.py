@@ -168,7 +168,7 @@ def missing_paths(text):
 
 def test_the_glob_finds_the_definitions():
     """A glob that matches nothing passes every case parametrised on it."""
-    assert len(AGENTS) >= 5, f"agents/*.md matched {len(AGENTS)} files"
+    assert len(AGENTS) >= 4, f"agents/*.md matched {len(AGENTS)} files"
 
 
 def test_the_sentence_names_the_contract():

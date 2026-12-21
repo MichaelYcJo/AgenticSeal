@@ -3073,7 +3073,7 @@ class Test_main:
         them, and cycle 2's window holds nothing at all."""
         lines = [
             batch_spawn("A", 0, "agentic:proofer"),
-            batch_spawn("B", 10, "agentic:tracer"),
+            batch_spawn("B", 10, "agentic:crafter"),
             result(300, "B"),
             result(900, "A"),
         ]
@@ -3082,7 +3082,7 @@ class Test_main:
         rows = spawns_of(path)["rows"]
         cycles = [row for row in rows if row["kind"] == "cycle"]
         assert [row["subagent_type"] for row in cycles] == [
-            "agentic:tracer",
+            "agentic:crafter",
             "agentic:proofer",
         ], cycles
         assert cycles[0]["numbers"]["calls"] == 2, cycles[0]

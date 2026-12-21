@@ -279,20 +279,14 @@ return.
    its tables filled for this run, and append one verdict block below every
    block an earlier run left, each line spelt as `lib/fields.py`
    reads it: `target:` naming the audited commit as `<sha> against <base>`,
-   a `confirms:` line for each close step 4 confirmed, after the
-   `original:` line where one stands, and one `Verdict:` line, exactly one
+   a `confirms:` line for each close step 4 confirmed, and one
+   `Verdict:` line, exactly one
    of `Verdict: cleared`, `Verdict: withheld reason: <reason>` or
    `Verdict: undecided question: <question>`. Every `Verdict:` this file
    names, *Job*'s and the gate reading's among them, stands in that block.
    Edit no earlier block, keep an `Answered <date> by <who>:` line
    standing below the block it answers, and read the answer as the
-   owner's. Where git carries
-   `agentory/parity.json`, the work item's `routing.md` answers
-   `straight to the PR` and the diff changes a path outside `docs/` and
-   `agentory/`, no round record compares the change with the original, so you
-   do: compare the audited commit with the original through
-   `skills/legacy-parity/SKILL.md`, and record it as its *Recording the
-   comparison* states.
+   owner's.
 6. **Queue the stamp once, where you wrote `Verdict: cleared`.** Run
    `agentic stamp --inspection <path>` once, `<path>` being the `inspection.md`
    you wrote. It writes the values file under the clone's common git
@@ -329,8 +323,8 @@ stands; a sentence of the diff outside the work item's directory, in a
 document, a definition, a docstring or a message, that the code at HEAD
 contradicts; and a fix no round read whose change does not hold, as step 4
 reads it. Ground (c), **the release note**: a sentence of `changelog.md`
-that HEAD or the issue body contradicts. Ground (d), **the gate's record,
-the base and the original**, as *Job* and step 5 read them. Where HEAD and
+that HEAD or the issue body contradicts. Ground (d), **the gate's record
+and the base**, as *Job* and step 5 read them. Where HEAD and
 the issue body cannot decide ground (a), the verdict is `undecided` with the
 question. Every other record of the work item only describes the run:
 `frame/design.md`, `frame/plan.md`, `frame/questions.md`, a keep file,

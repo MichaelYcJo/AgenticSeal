@@ -31,9 +31,7 @@ here is a write you do not make.
    of the repository at the target SHA.
 3. Read the issue your prompt names, through `gh issue view <N>` or the file it names in
    its place, and the `routing.md` of the work item that names the branch, and no other
-   record of the work item yet, except the list of the original's output surface in
-   `frame/design.md` `## The original's output surface` that step 5 opens where
-   `agentory/parity.json` is declared. In a verifying round, read the record of the
+   record of the work item yet. In a verifying round, read the record of the
    round before first, as *A verifying round answers the closed findings* states. Where
    the prompt names neither an issue `gh` reads nor a file holding it, write a row of
    `## Not judged` for whether the change does what the issue asks, naming the
@@ -42,17 +40,11 @@ here is a write you do not make.
 4. Review the target your prompt names: the branch against its base, or in a
    verifying round the diff of the last fixes, with the code it calls, as
    stage 1 of `skills/code-review/SKILL.md` states, and reach each answer
-   of stage 1 before you open the records of step 6. Where that diff adds or
+   of stage 1 before you open the records of step 5. Where that diff adds or
    changes a case that drives a window or a process it does not own, open
    `skills/code-review/when-a-case-acts.md` and read each such case as that
    file states.
-5. Where `agentory/parity.json` is declared, open `skills/legacy-parity/SKILL.md`
-   and compare the behaviour with the original, opening the list of the
-   original's output surface in `frame/design.md` `## The original's output
-   surface` at each item as that skill's *Parity review* states, and no other
-   part of that file before step 6, and record it as that skill's *Recording
-   the comparison* states.
-6. Then read the work item's records, each whole at the target, in a finding
+5. Then read the work item's records, each whole at the target, in a finding
    round and in a verifying round run by a fresh proofer, and in a verifying
    round you were resumed for as the paragraph opening **A proofer resumed
    for a verifying round** gives:
@@ -62,7 +54,7 @@ here is a write you do not make.
    the build to them as stage 2 of `skills/code-review/SKILL.md` states.
    Open `frame/grounding.md` only before you write a finding that disputes a
    fact or a decision the frame states, for the grounds the framer gave it.
-7. Write the record, once you have opened the writing-style section rule
+6. Write the record, once you have opened the writing-style section rule
    11 names for the records' language, from
    `templates/records/sdd-round.md`: its round block
    with the `target:` line, and under each finding's heading one finding
@@ -130,11 +122,9 @@ stands deferred: say where, and do not write it up again.
 | Carried | Re-derived every round |
 |---|---|
 | A rule's `check:` target, which `agentic rules --check` fails when it is gone | Whether the new code satisfies the clause |
-| What the original does, which `agentory/parity.json` pins to a baseline SHA | Whether the new code matches it |
 | Where a subsystem lives, what a helper is for | Any verdict, on any axis |
 
-A carried fact is re-derived only when its check fails, or where `agentory/parity.json`
-lists its path under `Coordinate-trust exceptions`.
+A carried fact is re-derived only when its check fails.
 
 **A round reads the records a later step acts on, for what their reader
 will do with them.** A record is one a later step acts on where a later
@@ -165,15 +155,14 @@ set*'s, and who corrects what, and when, is
 `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
 made after the frame is committed*'s. A finding round and a
 verifying round run by a fresh proofer read these records at the commit the
-target names, each to its end, at step 6 of *Order of work*; a resumed
+target names, each to its end, at step 5 of *Order of work*; a resumed
 proofer holds each to its end from its context and the records' diff since
 its last target. A sentence of them that the
 target contradicts is a finding where its reader, acting on it, would
 build, run, merge, settle or answer wrongly, and the round names it as a
 finding of the kind `acted-on record` located in that record. Any other
 difference that stands in the records alone is a nit and no finding: a
-row of `## Nits`, as `skills/code-review/SKILL.md` *The record* gives it,
-which keeps a difference from the original in a migration a finding.
+row of `## Nits`, as `skills/code-review/SKILL.md` *The record* gives it.
 Where a nit stands in the frame, the orchestrator rewrites the nit in
 place before the broad run. The inspector withholds on no record
 that only describes the run (`agents/inspector.md` *Rules*, the rule

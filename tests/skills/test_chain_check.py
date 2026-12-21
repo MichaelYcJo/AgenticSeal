@@ -11,7 +11,7 @@ The arms `main` calls are called in the process with their input given
 (#1581's phases 2 and 3): a record through `read_record` replaced for the
 case (`reading`), the round records the records arm reads (`records_read`),
 a design and the files beside it read from a copy's working tree under
-`WORKTREE`, or an argument such as `originals_of`'s paths. A case doing so
+`WORKTREE`, or an argument such as `body`'s text. A case doing so
 over a world it never writes takes the module's template itself,
 `_branch_template`, `_item_template` or `_bodied_template`, with no copy,
 and so does a `main` run whose records reach it through `reading`, since
@@ -57,7 +57,6 @@ import pytest
 import test_unverified_check
 import workflows
 from conftest import (
-    BASELINE,
     LS,
     census_case,
     chain_check_run,
@@ -66,7 +65,6 @@ from conftest import (
     git_out,
     mark_root,
     opening,
-    parity_file,
     section,
     write,
 )
@@ -100,6 +98,7 @@ ITEM = "agentory/threads/1791999999-a-work-item"
 EMOJI = re.compile("[⌀-⏿☀-➿⬀-⯿️\U0001f000-\U0001faff]")
 
 chain = load(CHAIN, "chain_check_under_test")
+routing_module = load(chain.ROUTING, "agentic_routing_for_chain_tests")
 reader = load(READER, "lines_reader_for_chain_tests")
 tables = load(TABLES, "tables_for_chain_tests")
 check = functools.partial(chain_check_run, chain)
@@ -253,12 +252,10 @@ def gate_file(*runs):
     return f"# 1791999999-a-work-item — broad gate\n\n{blocks}"
 
 
-def verdict_block(sha, verdict="cleared", original=None, confirms=()):
+def verdict_block(sha, verdict="cleared", confirms=()):
     """One verdict block of an `inspection.md`, as the inspector appends it,
     with a `confirms:` line for each reference of CONFIRMS."""
     lines = [f"target: {sha} against main"]
-    if original is not None:
-        lines.append(f"original: {original}")
     lines += [f"confirms: {reference}" for reference in confirms]
     lines.append(f"Verdict: {verdict}")
     return "```iadd\n" + "\n".join(lines) + "\n```\n"
@@ -2132,364 +2129,17 @@ def at_checkout(root, path, job):
         pytest.fail(f"{path} checks out {ref!r}, which this case does not take")
 
 
-# --- the parity arm at the pull request (#988) -------------------------------------
-
-PARITY = "agentory/parity.json"
-routing_module = load(chain.ROUTING, "agentic_routing_for_chain_tests")
-
-
-def with_original(text, said):
-    """A round record with `original: SAID` under its `target:` line."""
-    assert text.count(" against main\n") == 1
-    return text.replace(" against main\n", f" against main\noriginal: {said}\n")
-
-
-def original_lines(out):
-    """The lines the check prints about a round record or the config."""
-    where = (f"{ITEM}/trail/rounds/", f"{PARITY}:")
-    return [ln for ln in out.splitlines() if ln.startswith(where)]
-
-
-def originals_read(monkeypatch, root, originals, sha=BASELINE, paths=("f.txt",)):
-    """`(what originals_of gives, the records it read)` for ITEM in the
-    module's branch at ROOT, handed through `read_record` (`reading`) a
-    migration config whose baseline is SHA and each round record N with
-    `original: <ORIGINALS[N-1]>`, none where that is None; PATHS are the
-    pull request's."""
-    texts = {PARITY: parity_file(sha)}
-    for n, said in enumerate(originals, 1):
-        rel = f"{ITEM}/trail/rounds/round-{n}.md"
-        text = (root / rel).read_text("utf-8")
-        texts[rel] = text if said is None else with_original(text, said)
-    reading(monkeypatch, texts)
-    found = chain.originals_of(
-        routing_module,
-        str(root),
-        "agentory",
-        None if paths is None else list(paths),
-        [ITEM],
-    )
-    return found, texts
-
-
-@pytest.mark.rule("parity-at-the-pull-request")
-class Test_originals_of:
-    def test_refuses_a_record_with_no_original_line_on_a_ready_pull_request(
-        self, branch, ready, capsys, monkeypatch
-    ):
-        """S4: in a repository declaring `agentory/parity.json`, a chain-declared
-        pull request changing code fails while a round record holds no
-        `original:` line, each record named with the baseline it owes, and a
-        draft prints the same lines and exits 0. The branch commits the
-        config itself, since the arm reads it at HEAD wherever it came
-        from."""
-        root, _code = branch
-        write(root, PARITY, parity_file(BASELINE))
-        commit(root, "a migration, declared")
-        answered(monkeypatch)
-        code, out = check(root, capsys)
-        assert code == 1, out
-        says = chain.NO_ORIGINAL.format(config=PARITY, sha=BASELINE)
-        for words in (
-            f"no `original:` line in the round block: `{PARITY}` declares a migration",
-            f"each round record's round block carries `original: {BASELINE}`",
-            "written by the proofer once it compared the round's target with "
-            "the original through `legacy-parity`",
-        ):
-            assert words in says, says
-        assert original_lines(out) == [
-            f"{ITEM}/trail/rounds/round-{n}.md:3  {says}" for n in (1, 2)
-        ], out
-        ready.write_text(json.dumps({"pull_request": {"draft": True}}), "utf-8")
-        code, out = check(root, capsys)
-        assert code == 0, out
-        assert len(original_lines(out)) == 2, out
-
-    @pytest.mark.parametrize(
-        "originals, sha",
-        [
-            ((BASELINE[:8], BASELINE), BASELINE),
-            ((BASELINE, BASELINE[:12]), BASELINE[:7]),
-        ],
-        ids=["short-in-the-record", "short-in-the-config"],
-    )
-    def test_accepts_a_record_naming_the_baseline_by_either_prefix(
-        self, _branch_template, monkeypatch, originals, sha
-    ):
-        root, _code = _branch_template
-        assert originals_read(monkeypatch, root, originals, sha)[0] == []
-
-    def test_refuses_a_record_naming_another_commit_naming_both(
-        self, _branch_template, monkeypatch
-    ):
-        root, _code = _branch_template
-        other = "fedcba9876543210"
-        found, texts = originals_read(monkeypatch, root, (BASELINE, other))
-        rel = f"{ITEM}/trail/rounds/round-2.md"
-        line = line_at(texts[rel], f"original: {other}")
-        says = chain.OTHER_ORIGINAL.format(said=other, sha=BASELINE)
-        assert found == [(rel, line, says)], found
-        assert other in says and BASELINE in says
-
-    def test_refuses_a_config_whose_baseline_holds_no_commit(
-        self, _branch_template, monkeypatch
-    ):
-        """S10: the template's placeholder is refused naming
-        `agentory/parity.json`, and no record is compared with nothing."""
-        root, _code = _branch_template
-        found, _texts = originals_read(monkeypatch, root, (BASELINE, BASELINE), None)
-        ((path, line, why),) = found
-        assert (path, line) == (PARITY, 0), found
-        assert "`Baseline commit`" in why and "`<SHA>`" in why, why
-
-    def test_accepts_a_change_confined_to_the_document_roots(
-        self, _branch_template, monkeypatch
-    ):
-        """S7 and S11: a change confined to `docs/` and `agentory/` owes no line,
-        one path outside them owes it, and paths git could not list owe it
-        too, as `lib/gate.py#touches_code` reads them."""
-        root, _code = _branch_template
-        inside = ["docs/a.md", f"{ITEM}/trail/rounds/round-1.md"]
-
-        def owed(paths):
-            return originals_read(monkeypatch, root, (None, None), paths=paths)[0]
-
-        assert owed(inside) == []
-        assert [p for p, _n, _w in owed([*inside, "f.txt"])] == [
-            f"{ITEM}/trail/rounds/round-1.md",
-            f"{ITEM}/trail/rounds/round-2.md",
-        ]
-        assert owed(None) == owed([*inside, "f.txt"])
-
-    def test_refuses_to_run_where_the_parity_readers_will_not_load(
-        self, _branch_template, ready, capsys, monkeypatch
-    ):
-        """`originals_of` gives None, which `main` reads as exit 2, the
-        reason on stderr. The config is handed over (`reading`), so `main`
-        runs over the module's branch as it stands."""
-        root, _code = _branch_template
-        monkeypatch.setattr(chain, "parity_readers", will_not_load)
-        assert originals_read(monkeypatch, root, (None, None))[0] is None
-        err = capsys.readouterr().err
-        assert "the parity readers would not load (a planted failure)" in err
-        code = chain.main(["--baseline", "main", "--root", str(root)])
-        err = capsys.readouterr().err
-        assert code == 2, err
-        assert "the parity readers would not load (a planted failure)" in err
-
-    @pytest.mark.rule("parity-in-the-inspection")
-    def test_refuses_a_direct_inspection_with_no_original_line_and_accepts_one(
-        self, _item_template, ready, capsys, monkeypatch
-    ):
-        """S12: under `straight to the PR` no round records a comparison, so
-        in a migration repository the inspector's `inspection.md` carries the
-        `original:` line, and a ready pull request changing code fails
-        without it, names an inspection naming another commit, and passes with
-        the baseline. `--inspecting` reads the missing line as a notice, as it
-        reads every other inspection check. The config and the inspection are
-        handed over (`reading`), so `main` runs over the module's cleared
-        branch as it stands."""
-        root, audited = _item_template
-        answered(monkeypatch)
-        rel = f"{ITEM}/inspection.md"
-        says = chain.NO_INSPECTION_ORIGINAL.format(config=PARITY, sha=BASELINE)
-        for words in (
-            f"no `original:` line in the newest verdict block: `{PARITY}` "
-            "declares a migration, this work item answers `straight to the PR`",
-            f"the inspection carries `original: {BASELINE}`",
-            "once it compared the audited commit with the original through "
-            "`legacy-parity`",
-        ):
-            assert words in says, says
-        assert direct_originals(monkeypatch, root, audited, None) == [
-            (
-                rel,
-                inspection_record(audited, "cleared").split("\n").index("```iadd") + 1,
-                says,
-            )
-        ]
-        code, out = check(root, capsys)
-        assert code == 1, out
-        opener = inspection_record(audited, "cleared").split("\n").index("```iadd")
-        assert f"{rel}:{opener + 1}  {says}" in out.splitlines(), out
-        code, out = check(root, capsys, "--inspecting")
-        assert code == 0, out
-        other = inspection_record(audited, "cleared", "fedcba9876543210")
-        assert direct_originals(monkeypatch, root, audited, "fedcba9876543210") == [
-            (
-                rel,
-                other.split("\n").index("original: fedcba9876543210") + 1,
-                chain.OTHER_ORIGINAL.format(said="fedcba9876543210", sha=BASELINE),
-            )
-        ]
-        assert direct_originals(monkeypatch, root, audited, BASELINE[:10]) == []
-
-    @pytest.mark.rule("parity-in-the-inspection")
-    def test_refuses_a_direct_inspection_whose_only_original_is_misspelt(
-        self, _item_template, monkeypatch
-    ):
-        """The third scenario of #1167, #1121's R9, under #1198's blocks: in a
-        migration repository a verdict block holding `Original: <sha>` is
-        refused at that line with the keys the block takes, and the original
-        arm adds no second refusal for an inspection the inspection arm refuses.
-        Seen red against the reader of #1167, which read the line as prose,
-        named it as not read and refused the file for lacking the line."""
-        root, audited = _item_template
-        rel = f"{ITEM}/inspection.md"
-        assert direct_originals(monkeypatch, root, audited, BASELINE) == []
-        text = inspection_record(audited, "cleared", BASELINE).replace(
-            "original:", "Original:"
-        )
-        assert direct_originals(monkeypatch, root, audited, text=text) == []
-        number = text.splitlines().index(f"Original: {BASELINE}") + 1
-        said = chain.FIELDS.NOT_A_FIELD.format(
-            line=f"Original: {BASELINE}",
-            kind="verdict",
-            keys="`target:`, `original:`, `confirms:` and `Verdict:`",
-        )
-        assert chain.inspection(str(root), ITEM, "main") == [(rel, number, said)]
-
-    @pytest.mark.rule("parity-in-the-inspection")
-    def test_a_missing_inspection_is_named_once(self, _item_template, monkeypatch):
-        """An inspection git does not carry is the inspection arm's refusal, and
-        no second one asks it for an `original:` line."""
-        root, audited = _item_template
-        assert direct_originals(monkeypatch, root, audited, text=None) == []
-        ((_path, _line, why),) = chain.inspection(str(root), ITEM, "main")
-        assert "git carries no inspection file" in why, why
-
-    @pytest.mark.rule("parity-in-the-inspection")
-    def test_a_direct_inspection_owes_nothing_for_the_document_roots_alone(
-        self, _item_template, monkeypatch
-    ):
-        """S12: a change confined to `docs/` and `agentory/` has no original to
-        compare with, and a repository declaring no migration owes nothing."""
-        root, audited = _item_template
-        inside = ["docs/a.md", f"{ITEM}/routing.md", f"{ITEM}/inspection.md"]
-        assert direct_originals(monkeypatch, root, audited, None, paths=inside) == []
-        assert direct_originals(monkeypatch, root, audited, None, config=None) == []
-
-    @pytest.mark.rule("parity-in-the-inspection")
-    def test_owes_no_original_line_where_none_is_owed(
-        self, _item_template, monkeypatch
-    ):
-        """Round 4 of #1167: an inspection's `original:` line is owed only where
-        `originals_of` reads the inspection: with no migration config, and
-        with one where the diff stays inside the document roots, a verdict
-        block without one passes, and a block holding `Original: <sha>` is
-        refused for its line alone, never for a missing `original:` line."""
-        root, audited = _item_template
-        text = inspection_record(audited, "cleared", BASELINE)
-        assert text.count("original:") == 1, text
-        respelt = text.replace("original:", "Original:")
-        inside = ["docs/a.md", f"{ITEM}/routing.md", f"{ITEM}/inspection.md"]
-        for config, paths in ((None, ["f.txt"]), (parity_file(BASELINE), inside)):
-            for said in (inspection_record(audited, "cleared"), respelt):
-                owed = direct_originals(
-                    monkeypatch, root, audited, text=said, config=config, paths=paths
-                )
-                assert owed == [], (config, said)
-            refused = chain.inspection(str(root), ITEM, "main")
-            assert (
-                len(refused) == 1 and "is no field of a verdict block" in refused[0][2]
-            )
-
-
-class Test_original_of:
-    def test_accepts_a_line_naming_the_baseline_by_a_prefix(self):
-        text = with_original(record("abc1234", [finding(1, "rejected")]), BASELINE[:9])
-        assert chain.original_of(text, "r.md", BASELINE, PARITY) == []
-
-    @pytest.mark.parametrize(
-        "where, said",
-        [
-            ("inside", "is no field of a finding block"),
-            ("twice", "a second `original:` line: a round block holds one"),
-            ("spelt", "is no field of a round block"),
-        ],
-    )
-    def test_refuses_a_line_the_blocks_refuse_at_its_line_and_only_so(
-        self, where, said
-    ):
-        """S9 and #1121's R9: an `original:` line in a finding block, a
-        second one in the round block, and one spelt `Original:` are refused
-        at the line by the block grammar, and `original_of` adds no second
-        refusal saying the record has none."""
-        text = record("abc1234", [finding(1, "rejected")])
-        if where == "inside":
-            text = text.replace(
-                "evidence: read `f.txt:1`\n",
-                f"evidence: read `f.txt:1`\noriginal: {BASELINE}\n",
-            )
-            line = f"original: {BASELINE}"
-        elif where == "twice":
-            text = with_original(with_original(text, BASELINE), BASELINE)
-            line = f"original: {BASELINE}"
-        else:
-            text = with_original(text, BASELINE).replace("original:", "Original:")
-            line = f"Original: {BASELINE}"
-        _round, errors = chain.round_of(text, "r.md", 1)
-        assert [(n, said in why) for _r, n, why in errors] == [
-            (line_at(text, line, where == "twice"), True)
-        ], errors
-        assert chain.original_of(text, "r.md", BASELINE, PARITY) == []
-
-    def test_refuses_a_round_block_with_no_original_line_at_its_opener(self):
-        text = record("abc1234", [finding(1, "rejected")])
-        assert chain.original_of(text, "r.md", BASELINE, PARITY) == [
-            ("r.md", 3, chain.NO_ORIGINAL.format(config=PARITY, sha=BASELINE))
-        ]
-        assert chain.original_of(LABELLED, "r.md", BASELINE, PARITY) == []
-
-
-class Test_parity_readers:
-    def test_accepts_a_process_that_loaded_only_the_check(self):
-        """`parity_readers` loads `lib/config.py` and `lib/gate.py`, so a fresh
-        interpreter that loaded the check alone still loads both."""
-        code = (
-            "import importlib.util, sys\n"
-            f"s = importlib.util.spec_from_file_location('c', {str(CHAIN)!r})\n"
-            "m = importlib.util.module_from_spec(s)\n"
-            "s.loader.exec_module(m)\n"
-            "config, gate = m.parity_readers()\n"
-            "print(gate.touches_code(['f.txt'], 'agentory'), config.BASELINE_KEY)\n"
-        )
-        done = subprocess.run(
-            [sys.executable, "-I", "-c", code],
-            capture_output=True,
-            encoding="utf-8",
-            errors="replace",
-        )
-        assert done.returncode == 0, done.stderr
-        assert done.stdout.strip() == "True Baseline commit", done.stdout
-
-    def test_refuses_to_hide_a_reader_that_will_not_load(self, monkeypatch, tmp_path):
-        """A `lib/gate.py` that raises at import is raised to the caller,
-        which `originals_of` turns into exit 2; nothing hands back a reader
-        that did not load."""
-        real = chain.sibling.load
-
-        def load(rel):
-            if rel == "lib/gate.py":
-                raise ImportError("planted")
-            return real(rel)
-
-        monkeypatch.setattr(chain.sibling, "load", load)
-        with pytest.raises(ImportError, match="planted"):
-            chain.parity_readers()
-
-
 # --- the inspector's inspection (#969, #1000) ------------------------------------------
 
 INSPECTION_TEMPLATE = ROOT / "templates" / "records" / "sdd-inspection.md"
 
 
-def inspection_record(sha, verdict, original=None, earlier=()):
+def inspection_record(sha, verdict, earlier=()):
     """An `inspection.md` from the template: its tables for people, then a
     verdict block per run of EARLIER, each `(sha, verdict)`, then the newest
-    run's block for SHA, holding ORIGINAL where it is given."""
+    run's block for SHA."""
     runs = [verdict_block(s, v) for s, v in earlier]
-    runs.append(verdict_block(sha, verdict, original))
+    runs.append(verdict_block(sha, verdict))
     return (
         "# 1791999990-an-inspected-item — inspection\n\n"
         "## Claims re-run\n\n"
@@ -2554,25 +2204,6 @@ def item(tmp_path, monkeypatch, _item_template):
     shutil.copytree(template, d)
     event(tmp_path, monkeypatch, False)
     return d, audited
-
-
-def direct_originals(
-    monkeypatch, root, audited, original=None, text=..., config=..., paths=("f.txt",)
-):
-    """What `originals_of` gives for ITEM declared `straight to the PR` in
-    the module's cleared branch at ROOT, handed through `read_record`
-    (`reading`) the inspection TEXT, by default one cleared at AUDITED whose
-    newest block holds `original: ORIGINAL` where that is given, and the
-    migration config CONFIG, by default one whose baseline is `BASELINE`,
-    None for none; PATHS are the pull request's."""
-    if text is ...:
-        text = inspection_record(audited, "cleared", original)
-    if config is ...:
-        config = parity_file(BASELINE)
-    reading(monkeypatch, {PARITY: config, f"{ITEM}/inspection.md": text})
-    return chain.originals_of(
-        routing_module, str(root), "agentory", list(paths), [], [ITEM]
-    )
 
 
 # S6 of #1000: lines that open with the key and are not one of its three
@@ -2987,7 +2618,7 @@ class Test_inspection:
         said = chain.FIELDS.NOT_A_FIELD.format(
             line=line,
             kind="verdict",
-            keys="`target:`, `original:`, `confirms:` and `Verdict:`",
+            keys="`target:`, `confirms:` and `Verdict:`",
         )
         assert inspection_read(monkeypatch, root, text) == [(rel, number, said)]
 
@@ -3045,40 +2676,6 @@ class Test_inspection:
         assert "`Verdict: undecided question: Q?`" in why, why
         assert "needs `cleared`" in why and "appends its block" in why, why
         assert why.startswith("the work item is not cleared: "), why
-
-
-class Test_inspection_original:
-    def test_accepts_the_newest_blocks_baseline_or_a_prefix_of_it(self):
-        for said in (BASELINE, BASELINE[:10]):
-            text = inspection_record(
-                "abc1234", "cleared", said, earlier=[("abc1234", "cleared")]
-            )
-            assert chain.inspection_original(text, "g.md", BASELINE, PARITY) == []
-
-    def test_refuses_a_newest_block_with_none_or_another(self):
-        """#1198, *Scope* item 3: the newest block's `original:` is read, and
-        one in an earlier block does not stand for it."""
-        earlier = verdict_block("abc1234", "withheld reason: x", BASELINE)
-        text = earlier + "\n" + verdict_block("abc1234")
-        newest = text.split("\n").index("```iadd", 2) + 1
-        says = chain.NO_INSPECTION_ORIGINAL.format(config=PARITY, sha=BASELINE)
-        assert chain.inspection_original(text, "g.md", BASELINE, PARITY) == [
-            ("g.md", newest, says)
-        ]
-        other = inspection_record("abc1234", "cleared", "fedcba9876543210")
-        line = other.split("\n").index("original: fedcba9876543210") + 1
-        said = chain.OTHER_ORIGINAL.format(said="fedcba9876543210", sha=BASELINE)
-        assert chain.inspection_original(other, "g.md", BASELINE, PARITY) == [
-            ("g.md", line, said)
-        ]
-
-    def test_refuses_nothing_of_an_inspection_the_inspection_arm_refuses(self):
-        for text in (
-            "Verdict: cleared\n",
-            verdict_block("abc1234").replace("Verdict:", "verdict:"),
-            verdict_block("abc1234") + "\n<!-- a note -->\n",
-        ):
-            assert chain.inspection_original(text, "g.md", BASELINE, PARITY) == []
 
 
 class Test_broad_gate:
@@ -4637,24 +4234,6 @@ def grown_past_the_guide(root):
     return [length_line(path, said) for path in paths]
 
 
-def stop_reader(monkeypatch, name, at=1):
-    """`chain.<NAME>` answering as itself before its AT-th call, and on that
-    call printing a reason on stderr and answering None, as each of the
-    check's readers does where it cannot read; the reason."""
-    real, calls = getattr(chain, name), []
-    said = f"chain-check: {name} could not read, in this case"
-
-    def stop(*args, **kwargs):
-        calls.append(args)
-        if len(calls) < at:
-            return real(*args, **kwargs)
-        print(said, file=sys.stderr)
-        return None
-
-    monkeypatch.setattr(chain, name, stop)
-    return said
-
-
 def gate_joined(seen):
     """What `capsys` captured, SEEN, joined as `gate_check.run` joins a
     check's stdout and stderr before the gate quotes it."""
@@ -5636,7 +5215,7 @@ class Test_main:
 
     @pytest.mark.parametrize(
         "stop",
-        ["trailers", "body", "originals", "git"],
+        ["trailers", "body", "git"],
     )
     def test_names_each_grown_file_after_the_reason_the_check_stopped(
         self, branch, ready, monkeypatch, capsys, stop
@@ -5644,7 +5223,7 @@ class Test_main:
         """Round 2's finding 1 of #1727, which reopens round 1's: each way
         the check ends with exit 2 after the file-length arm says why on
         stderr, which the gate quotes after stdout. The returns of 2
-        that follow the arm, where the trailers, the body or the originals
+        that follow the arm, where the trailers or the body
         cannot be read, and a git read that did not answer, each leave the reason
         in the gate's quote and the notices of the files the change grew
         past the guide as the last lines of stderr. Seen red against the
@@ -5664,10 +5243,8 @@ class Test_main:
 
             monkeypatch.setattr(chain, "body", unreadable)
             reason = "chain-check: the body would not read, in this case"
-        elif stop == "git":
-            asked = unanswered(monkeypatch, "merge-base", "--is-ancestor")
         else:
-            reason = stop_reader(monkeypatch, "originals_of")
+            asked = unanswered(monkeypatch, "merge-base", "--is-ancestor")
         code = chain.main(["--baseline", "main", "--root", str(root)])
         seen = capsys.readouterr()
         if stop == "git":
@@ -5698,7 +5275,7 @@ class Test_main:
         def crash(*_args, **_kwargs):
             raise RuntimeError("an arm raised, in this case")
 
-        monkeypatch.setattr(chain, "originals_of", crash)
+        monkeypatch.setattr(chain, "body", crash)
         with pytest.raises(SystemExit):
             chain.main(["--baseline", "main", "--root", str(root)])
         seen = capsys.readouterr()
@@ -6754,7 +6331,7 @@ class Test_module:
 
 
 def test_the_proofer_and_the_review_skill_name_every_line_a_finding_needs():
-    """S8 (#985), under #1198: `agents/proofer.md` step 7 and
+    """S8 (#985), under #1198: `agents/proofer.md` step 6 and
     `skills/code-review/SKILL.md` *The record* each list the lines a
     finding's block carries, and each names every key a finding block holds
     one of, read from `lib/fields.py`."""
@@ -6765,7 +6342,7 @@ def test_the_proofer_and_the_review_skill_name_every_line_a_finding_needs():
             (ROOT / "agents" / "proofer.md").read_text("utf-8"), "## Order of work"
         ).split()
     )
-    step = order.split("7. Write the record", 1)[1]
+    step = order.split("6. Write the record", 1)[1]
     said = " ".join(
         section(
             (ROOT / "skills" / "code-review" / "SKILL.md").read_text("utf-8"),
@@ -6775,7 +6352,7 @@ def test_the_proofer_and_the_review_skill_name_every_line_a_finding_needs():
     said = said.split("Each finding's section holds one finding block", 1)[1]
     said = said.split("The check refuses a finding whose block", 1)[0]
     for where, text in (
-        ("proofer.md step 7", step),
+        ("proofer.md step 6", step),
         ("`skills/code-review/SKILL.md` *The record*", said),
     ):
         missing = [key for key in needed if f"`{key}" not in text]
@@ -6792,8 +6369,7 @@ def test_the_template_is_the_record_the_check_reads():
     unit on a `recurs:` line (#1724, H1), with its close block after the fix
     fence, `fixed` at a commit the fix pass names; a close written inside
     the fix block not read as one; `## Confirmations` holding one example
-    block; no `reopens:` line and no
-    `original:` line, with the review skill saying where a `reopens:`
+    block; no `reopens:` line, with the review skill saying where a `reopens:`
     finding's grounds open; and no emoji anywhere."""
     text = TEMPLATE.read_text(encoding="utf-8")
     read, errors = chain.round_of(text, "t", 1)
@@ -6802,7 +6378,7 @@ def test_the_template_is_the_record_the_check_reads():
         (f.verdict, f.paths, f.regression, f.reopens, f.recurs) for f in read.findings
     ] == [((chain.FIXED, "1a2b3c4"), ["path"], (1, 1), None, (1, 1))]
     assert text.count("\nevidence: ") == 1
-    assert "\nreopens: " not in text and "\noriginal: " not in text
+    assert "\nreopens: " not in text
     skill = (ROOT / "skills" / "code-review" / "SKILL.md").read_text("utf-8")
     assert "where `reopens:` stands" in " ".join(skill.split())
     assert read.findings[0].heading.startswith("### 1. ")

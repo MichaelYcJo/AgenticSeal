@@ -42,11 +42,10 @@ retired numbers are 8, 16 and 20. A new rule takes the number after the
 highest one used, retired or not.
 check: tests/text/test_every_agent_reads_the_contract.py tests/text/test_the_agent_contract_holds_the_universal_rules.py
 
-**The agents are the framer, the crafter, the proofer, the inspector and the
-tracer, and each name says its part of one order.** The framer designs the
-work, the crafter builds it, the proofer finds its defects, the inspector inspects
-the work and gives the final verdict, and the tracer, outside that order, traces
-what an original codebase does for a migration. The crafter is named for the
+**The agents are the framer, the crafter, the proofer and the inspector, and each
+name says its part of one order.** The framer designs the work, the crafter builds
+it, the proofer finds its defects, and the inspector inspects the work and gives the
+final verdict. The crafter is named for the
 Software Craftsmanship movement, and the proofer for the proof impression a
 seal maker strikes to find a defect before the seal is used. An agent's name
 is its definition's file name under `agents/` and the word every spawn, mark
@@ -205,10 +204,6 @@ top.**
 `docs/forms/the-round-record.md`, `docs/checks/the-pull-request-check.md`
 and `docs/forms/the-inspection.md` hold what each of those files carries.
 check: tests/skills/test_chain_check.py
-
-No case runs the tracer. That a spawn opens `legacy-parity` first, returns
-facts and no verdict, and returns `original not found` where the original
-does not resolve is read from `agents/tracer.md`, not observed.
 
 **The last party audits the others, and is independent of them.** The
 inspector's reference is the issue body and the tree, so a phase record
@@ -369,12 +364,8 @@ for asking a person a question, delivered to a party that cannot ask anybody
 anything, and paid once per spawn.
 check: tests/skills/test_payload_meter.py tests/behaviour/test_a_section_marked_for_one_role_reaches_only_that_role.py
 
-**`Implementation` is answered by whether the work is finding out or writing down, on
-the axis of replaceability.** Finding out what an original did, in a repository that
-declares `agentory/parity.json`, goes to `tracer`: a large input and a small output is
-what a subagent boundary is for, and since the orchestrator then takes those facts and
-writes the code itself, the row reads `the session`. Writing down stays with the
-orchestrator, because a delegate re-buys the context the orchestrator holds; the row
+**`Implementation` is answered on the axis of replaceability.** The build stays with
+the orchestrator, because a delegate re-buys the context the orchestrator holds; the row
 reads `crafter` where the build is more than the orchestrator can hold beside the run, a
 judgment the **Implementation** bullet of `skills/implement/agentic-route.md` *Under
 agentic* has it read off the phases of the plan and never off a count of lines or files
