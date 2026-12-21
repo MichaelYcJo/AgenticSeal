@@ -715,6 +715,11 @@ def test_a_should_is_deferred_unless_its_fix_is_small():
         "Unless it leaves the issue unmet as above, a wrong sentence an agent "
         "reads and acts on is `should`" in record
     )
+    form = " ".join(read("docs/forms/the-round-record.md").split())
+    assert (
+        "A wrong sentence that leaves a decision or a *Done when* item of the issue "
+        "unmet is `must`" in form
+    )
     routes = led(ORCH, "The orchestrator routes a regression before it obtains")
     assert "A `should` is deferred unless its fix is small" in routes
     ends = next(

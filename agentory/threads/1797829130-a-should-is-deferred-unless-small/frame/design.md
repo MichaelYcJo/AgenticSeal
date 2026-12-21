@@ -159,6 +159,11 @@ The work changes no flow a user follows: the person answers the batch and reads 
   section: docs/running/
   from: | `docs/running/the-run.md` | the orchestrator's rules for the review chain's run, its bound and end, and for what it hands each agent |
   to: | `docs/running/the-run.md` | the orchestrator's rules for the review chain's run, the rounds it owes and its end, and for what it hands each agent |
+- change
+  file: docs/forms/the-round-record.md
+  section: The round record
+  from: A wrong sentence an agent reads and acts on is `should`.
+  to: A wrong sentence that leaves a decision or a *Done when* item of the issue unmet is `must`, as `skills/code-review/SKILL.md` *The record* grades it; any other wrong sentence an agent reads and acts on is `should`.
 
 ## Removes
 
