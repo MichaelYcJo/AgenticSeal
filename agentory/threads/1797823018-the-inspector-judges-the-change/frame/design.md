@@ -178,7 +178,9 @@ The tree as read at `671b0812e`.
     `tests/text/test_a_moved_rule_leaves_its_definition.py`,
     `tests/text/test_review_axes.py` and a docstring of
     `tests/skills/test_chain_check.py`; `tests/skills/test_gate_records.py`
-    takes S4's cases.
+    takes S4's cases, and the build adds
+    `tests/text/test_a_records_commit_stands_at_a_point_where_a_committed_tree_is_read.py`,
+    which pins the sentence on a spawn of the inspector that H3 rewrites.
 13. **`README.md` and `README.ko.md`**: the inspector's row of the agent
     table, and the paragraph on the broad gate and the verdict, say the
     inspector reads the change against the issue and the tree.
