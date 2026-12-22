@@ -292,8 +292,9 @@ def test_the_pull_requests_half_cites_the_rule():
 
 def test_a_cancelled_check_at_the_pull_request_is_read_by_its_run_first():
     """S8 of #2135: the exit 1 row cites the owner for a cancelled check,
-    before any log, and states what a job no runner took gets there. Seen red
-    with that part of the row taken out."""
+    before any log, and states what a job no runner took gets there, and what
+    a failed check whose job needs that job gets. Seen red with each part of
+    the row taken out."""
     text = flat("skills", "code-review", "gate-to-pull-request.md")
     row = text[text.index("| 1 | a check on HEAD failed") :]
     row = row[: row.index("| 2 | ")]
@@ -305,4 +306,10 @@ def test_a_cancelled_check_at_the_pull_request_is_read_by_its_run_first():
         "for a job no runner took reruns once and runs the wait again, and at a "
         "second time says so in its report, does not treat the pull request as "
         "checked and does not return the work to the loop",
+        "takes a named check of that run that failed and whose job needs the "
+        "job no runner took, the check `Test runner` names among them, as part "
+        "of the same state, so it opens no log of it and counts neither its "
+        "first nor its second failure as a failure of the work",
+        "does not rerun where that section withholds the rerun for another "
+        "failed job",
     )
