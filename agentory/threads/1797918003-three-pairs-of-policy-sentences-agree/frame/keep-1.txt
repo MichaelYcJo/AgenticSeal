@@ -1,0 +1,7 @@
+tests/evals/test_noninferiority.py:            "every grader holds and Sonnet spent 5.0 USD, below 10.0",
+tests/evals/test_noninferiority.py:            "every grader holds and Sonnet spent 5.0 USD, below 10.0",
+tests/evals/test_noninferiority.py:            ({"new_spend": 10.0}, "not below Opus's 10.0"),
+tests/evals/test_noninferiority.py:            ({"new_spend": None}, "Sonnet spent None USD"),
+tests/evals/test_noninferiority.py:            == ("sonnet\nevery grader holds and Sonnet spent 5.0 USD, below 10.0\n")
+tests/evals/test_noninferiority.py:    """A model record's numbers: the Sonnet side half the spend, and short on
+tests/evals/test_noninferiority.py:    one run of a reach grader the Opus side lacks, so its own verdict fails
