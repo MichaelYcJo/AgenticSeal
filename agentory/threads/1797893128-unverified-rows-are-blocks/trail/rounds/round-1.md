@@ -45,6 +45,12 @@ Rewrite each sentence at the locations to the block's terms, with no change to a
       "# Each text that tells a party what to write in the `answerer:` value or how to read an ..."
 ```
 
+```aicd
+verdict: fixed c2b639ce5
+answer: Each listed sentence, the further ones `git grep -i cell` found in the same files (test names among them) and, in the added `location:` path, the row's "cell" and "column" now name the block's `answerer:`, `closure:` or `item:` line, with no assertion changed; after the last commit the two evidence commands print 97 and 34 lines, each a variable or parameter named `cell`, a `Status`, plan or question table's cell, a historical record's cell or a conversion from the old form; old test names stay only in three other work items' records of past runs; `agentic range agentory/threads/1797893128-unverified-rows-are-blocks --from ec50f1f89` at c2b639ce5 wrote 1499 lines, read to the end as the 1495 lines at b68d00dad plus a diff of the two files; `git grep -i -E '\bsecond cell\b|\bItem cell\b|the row.s cell\b'` outside `agentory/` and CHANGELOG.md prints nothing; these searches are a sample, and a sentence stating cells in other words is left to the next round.
+location: `tests/text/test_a_moved_rule_leaves_its_definition.py`
+```
+
 ### 2. The open-row row of the script table says `--nothing` without `--why` is refused at exit 1, and the command exits 2
 
 ```aicd
@@ -61,6 +67,11 @@ In the `agentic open-row` row of docs/running/what-a-script-gates.md, take
 "`--nothing` without `--why` or over a memo that holds a row block" out of the exit-1 list as
 "`--nothing` over a memo that holds a row block", and add after the list:
 "; refuses at exit 2, as argparse does, `--nothing` without `--why`"
+```
+
+```aicd
+verdict: fixed b68d00dad
+answer: The `agentic open-row` row now lists `--nothing` over a memo that holds a row block at exit 1 and `--nothing` without `--why` at exit 2, as `open_row.py` and its docstring give them; `git grep -- --nothing` outside `agentory/`, `tests/` and CHANGELOG.md shows no other text giving it another exit code.
 ```
 
 ## Confirmations
