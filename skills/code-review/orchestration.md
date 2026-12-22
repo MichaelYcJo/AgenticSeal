@@ -647,22 +647,53 @@ item reads only its own branch's run.
 
 **A dispatched run passes where it completed with the conclusion `success`
 and lists a job of the key's name that concluded `success`**, as `gh run
-view <run> --json conclusion,jobs` reads them. A run that fails is read as
-the row of exit 1 of the table in
+view <run> --json conclusion,jobs` reads them. On a run that failed, the
+orchestrator first lists the jobs of the newest attempt that neither succeeded
+nor were skipped, and opens a log only after it:
+
+```
+gh api --paginate 'repos/{owner}/{repo}/actions/runs/<run>/jobs?per_page=100' --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | {name, conclusion, runner_id, steps: (.steps | length)}'
+```
+
+No runner took a job whose `conclusion` is `cancelled`, whose `runner_id` is
+the number 0 and whose `steps` is 0, and a `runner_id` of null is another
+state. A job cancelled while queued, by a person or a newer run, holds the
+same three values and is treated the same, at the cost of one rerun. Such a
+job names no defect of the work, so no log of it is opened, it goes to no fix
+pass, and it counts as no return of `skills/verify/orchestration.md` *The
+broad gate*'s *Three returns and stop*. Where every listed job is such a job
+or needs one, directly or through another job, by the `needs:` of the
+workflow file, the orchestrator opens no log, reruns once with `gh run rerun
+<run> --failed`, waits on the same run again with `gh run watch <run>
+--exit-status`, and holds the inspector until that wait ends. A failed job
+that does not need it has its log read and judged as the next paragraph
+gives: where it goes to a fix pass, the run is not rerun, since the dispatch
+after the pass runs every leg again, and where the diff does not reach the
+failing file, the one `gh run rerun <run> --failed` serves both jobs. A leg
+that the rerun gave a runner and that failed there is read as a first failure
+of that leg, so the rerun for want of a runner does not use up the one rerun
+of a failure in a file the diff does not reach. Where the rerun's list again
+holds a job no runner took, the orchestrator reruns no more for it, names the
+job in its report, and does not hold the inspector on it. Where `gh` refuses
+the list, the failed jobs' logs are read as the next paragraph gives. Where
+`gh` refuses the rerun and the run is already running again, as where the
+repository's own workflow reran it, the orchestrator waits on that attempt,
+and where `gh` refuses it otherwise, it names the job in its report and does
+not hold the inspector on it.
+
+**Every other failure of the run is read as a failed check of the pull
+request is**, by the row of exit 1 of the table in
 `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request* reads a failed check: the orchestrator
-reads its failed jobs' logs, reruns a failure in a file the diff does not
-reach once with `gh run rerun <run> --failed`, and takes a job no runner
-took as naming no defect of the work. A job that no runner takes a second
-time is named in the report, and the inspector is not held on it. A failure
-for a defect of the work goes to a fix pass before any inspection: the fix
-pass of the round in progress where that pass is still to be spawned, and
-otherwise a repair of its own. That repair takes no close block, a round
-reads it unless the row *No fix that no round reads* of
-`skills/core/SKILL.md` *Judgment is not licence to skip a party* gives it
-to the inspector, and the orchestrator dispatches again after it. The
-failure is a return of `skills/verify/orchestration.md` *The broad gate*'s
-*Three returns and stop*.
+preflight to the open pull request*: the orchestrator reads its log and
+reruns a failure in a file the diff does not reach once with `gh run rerun
+<run> --failed`. A failure for a defect of the work goes to a fix pass before
+any inspection: the fix pass of the round in progress where that pass is still
+to be spawned, and otherwise a repair of its own. That repair takes no close
+block, a round reads it unless the row *No fix that no round reads* of
+`skills/core/SKILL.md` *Judgment is not licence to skip a party* gives it to
+the inspector, and the orchestrator dispatches again after it. The failure is
+a return of `skills/verify/orchestration.md` *The broad gate*'s *Three returns
+and stop*.
 
 **Where no run can be read, and once the pull request is open, no dispatched
 run holds the inspector.** Where `gh` refuses the dispatch, no run of the

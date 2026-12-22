@@ -112,7 +112,80 @@ def test_what_a_passing_run_is_and_how_a_failure_is_read():
         "name that concluded `success`",
         "the row of exit 1 of the table",
         "`gh run rerun <run> --failed`",
-        "a job no runner took as naming no defect of the work",
+    )
+
+
+def test_the_jobs_are_listed_before_a_log_and_a_job_no_runner_took_is_rerun_once():
+    """S2 of #2135. The orchestrator lists the run's jobs before it opens a
+    log, reads the three values of a job no runner took, and where every
+    listed job is such a job or needs one it opens no log, reruns once, waits on the same
+    run and holds the inspector. Seen red with the paragraph taken out."""
+    _has(
+        _passes(),
+        "first lists the jobs of the newest attempt that neither succeeded nor "
+        "were skipped, and opens a log only after it",
+        "gh api --paginate 'repos/{owner}/{repo}/actions/runs/<run>/jobs?per_page=100' "
+        """--jq '.jobs[] | select(.conclusion != "success" and .conclusion != """
+        """"skipped") | {name, conclusion, runner_id, steps: (.steps | length)}'""",
+        "No runner took a job whose `conclusion` is `cancelled`, whose "
+        "`runner_id` is the number 0 and whose `steps` is 0, and a `runner_id` "
+        "of null is another state",
+        "Where every listed job is such a job or needs one, directly or through "
+        "another job, by the `needs:` of the workflow file, the orchestrator "
+        "opens no log, reruns once with `gh run rerun <run> --failed`, waits on "
+        "the same run again with `gh run watch <run> --exit-status`, and holds "
+        "the inspector until that wait ends",
+    )
+
+
+def test_a_second_leg_no_runner_took_is_named_and_holds_no_inspector():
+    """S3 of #2135."""
+    _has(
+        _passes(),
+        "Where the rerun's list again holds a job no runner took, the "
+        "orchestrator reruns no more for it, names the job in its report, and "
+        "does not hold the inspector on it",
+    )
+
+
+def test_another_failed_job_is_read_and_one_rerun_can_serve_both():
+    """S4 of #2135."""
+    _has(
+        _passes(),
+        "A failed job that does not need it has its log read and judged as the "
+        "next paragraph gives",
+        "where it goes to a fix pass, the run is not rerun, since the dispatch "
+        "after the pass runs every leg again",
+        "the one `gh run rerun <run> --failed` serves both jobs",
+    )
+
+
+def test_the_rerun_for_want_of_a_runner_is_apart_from_the_others_and_no_return():
+    """S5 and S6 of #2135."""
+    _has(
+        _passes(),
+        "is read as a first failure of that leg, so the rerun for want of a "
+        "runner does not use up the one rerun of a failure in a file the diff "
+        "does not reach",
+        "Such a job names no defect of the work, so no log of it is opened, it "
+        "goes to no fix pass, and it counts as no return of "
+        "`skills/verify/orchestration.md` *The broad gate*'s *Three returns and "
+        "stop*",
+    )
+
+
+def test_what_the_list_cannot_tell_and_a_refused_list_or_rerun():
+    """S7 of #2135."""
+    _has(
+        _passes(),
+        "A job cancelled while queued, by a person or a newer run, holds the "
+        "same three values and is treated the same, at the cost of one rerun",
+        "Where `gh` refuses the list, the failed jobs' logs are read",
+        "Where `gh` refuses the rerun and the run is already running again, as "
+        "where the repository's own workflow reran it, the orchestrator waits "
+        "on that attempt",
+        "where `gh` refuses it otherwise, it names the job in its report and "
+        "does not hold the inspector on it",
     )
 
 
@@ -215,3 +288,27 @@ def test_the_pull_requests_half_cites_the_rule():
     start = text.index("**Run `agentic pr-body <item> --records` on the working tree")
     spawn = text[start : text.index("**Where `agentory/config.json` names a", start)]
     _has(spawn, f"waits on the dispatched run that {CITED}")
+
+
+def test_a_cancelled_check_at_the_pull_request_is_read_by_its_run_first():
+    """S8 of #2135: the exit 1 row cites the owner for a cancelled check,
+    before any log, and states what a job no runner took gets there, and what
+    a failed check whose job needs that job gets. Seen red with each part of
+    the row taken out."""
+    text = flat("skills", "code-review", "gate-to-pull-request.md")
+    row = text[text.index("| 1 | a check on HEAD failed") :]
+    row = row[: row.index("| 2 | ")]
+    _has(
+        row,
+        "for a named check that was cancelled and whose line does not say that "
+        f"no runner took its job, reads that check's run by {CITED} before any "
+        "log",
+        "for a job no runner took reruns once and runs the wait again, and at a "
+        "second time says so in its report, does not treat the pull request as "
+        "checked and does not return the work to the loop",
+        "takes a named check of that run that failed and whose job needs the "
+        "job no runner took, the check `Test runner` names among them, as part "
+        "of the same state, so it opens no log of it and counts neither its "
+        "first nor its second failure as a failure of the work",
+        "does not rerun where that section withholds the rerun for another failed job",
+    )

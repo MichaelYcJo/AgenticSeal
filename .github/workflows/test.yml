@@ -319,7 +319,8 @@ jobs:
   # passed. `.github/scripts/broad_gate_job.py` judges the results: it passes
   # where `lint` succeeded, `pytest` succeeded or was skipped on a version
   # move, and `pytest-wide` succeeded or was skipped on a pull request into a
-  # release branch. A leg that failed, timed out or was cancelled fails it.
+  # release branch. A leg that failed, timed out, was cancelled or was taken by
+  # no runner fails it.
   # The values go in through `env`, since a branch name is the author's.
   broad-gate:
     name: broad gate

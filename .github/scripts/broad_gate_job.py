@@ -7,18 +7,23 @@
 The job runs on every run of the workflow, a cancelled one among them, and
 this script judges the results of the jobs it needs, which the step passes in
 the environment: `LINT`, `PYTEST` and `PYTEST_WIDE`, each a job's `result`
-(`success`, `failure`, `cancelled` or `skipped`), `VERSION_SKIP`, the
+(`success`, `failure`, `cancelled`, `skipped` or `abandoned`), `VERSION_SKIP`, the
 `skip` output of the `version-only` job (`true` where it judged a version
 move, otherwise empty or `false`), and `BASE_REF`, the pull request's base
 branch, empty on any other event. The branch name is read from the
 environment and never written into the step's command line, since a name is
 a value the pull request's author chose.
 
+`abandoned` is the value the job has read where no runner took one of a needed
+job's jobs. GitHub's documentation does not list it, so only the wording of
+that job's line rests on it.
+
 The run passes exactly where `lint` succeeded, `pytest` succeeded or was
 skipped on a run where `VERSION_SKIP` is `true`, and `pytest-wide` succeeded
 or was skipped on a pull request whose base starts with `release/`. Every
-other result fails it, a leg that failed, timed out or was cancelled among
-them, and so does a result the environment does not hold. The result of
+other result fails it, a leg that failed, timed out, was cancelled or was
+taken by no runner among them, and so does a result the environment does not
+hold. The result of
 `version-only` itself decides nothing: where it failed, its output is empty,
 the `pytest` legs run, and they decide.
 
@@ -46,6 +51,15 @@ import sibling  # noqa: E402
 console = sibling.load("lib/console.py")
 
 RELEASE_BASES = "release/"
+NOT_TAKEN = "abandoned"
+
+
+def _line(job, result):
+    """The line that names JOB and the RESULT that keeps the run from passing."""
+    line = f"{job}: {result or 'no result'}"
+    if result == NOT_TAKEN:
+        line += " (not taken: no runner took at least one of its jobs)"
+    return line
 
 
 def failing(lint, pytest, pytest_wide, version_skip, base_ref):
@@ -54,14 +68,14 @@ def failing(lint, pytest, pytest_wide, version_skip, base_ref):
     passed, "" where it passed none."""
     why = []
     if lint != "success":
-        why.append(f"lint: {lint or 'no result'}")
+        why.append(_line("lint", lint))
     if not (pytest == "success" or (pytest == "skipped" and version_skip == "true")):
-        why.append(f"pytest: {pytest or 'no result'}")
+        why.append(_line("pytest", pytest))
     if not (
         pytest_wide == "success"
         or (pytest_wide == "skipped" and base_ref.startswith(RELEASE_BASES))
     ):
-        why.append(f"pytest-wide: {pytest_wide or 'no result'}")
+        why.append(_line("pytest-wide", pytest_wide))
     return why
 
 
