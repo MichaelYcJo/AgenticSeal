@@ -155,10 +155,8 @@ def _simulate(crafters, t, at_commit, start):
         off, noticed = 0, None
         for i, c in enumerate(a["calls"]):
             if i in a["compacted"]:
-                off, noticed = (
-                    0,
-                    None,
-                )  # the run's own compaction: the simulated crafter follows the run from here
+                # the run's own compaction: the simulated crafter follows the run from here
+                off, noticed = 0, None
             eff = max(c["ctx"] - off, min(c["ctx"], b_ctx)) if off else c["ctx"]
             run += c["ctx"]
             sim += eff
