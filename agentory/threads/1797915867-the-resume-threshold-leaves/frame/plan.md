@@ -11,7 +11,7 @@
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | The orchestrator resumes an agent for a fix pass, a verifying round or a later inspection with no context threshold and no read before it, and the cost document agrees: *Scope* 1 to 6 | `bin/test tests/text tests/skills -q`; *Done when* 1 by `git grep -n -E '806,241\|806 241\|cost --segments <the implementer' -- . ':!agentory/threads' ':!CHANGELOG.md' ':!docs/experiments'` printing no line at HEAD, and by the rewritten cases of `tests/text/test_a_later_round_resumes_its_agent.py` and `tests/text/test_the_rules_have_one_owner.py` reading `skills/code-review/orchestration.md` and `docs/running/measuring-a-run.md` in the tree, each seen red with its new sentence taken out | |
+| 1 | nothing | The orchestrator resumes an agent for a fix pass, a verifying round or a later inspection with no context threshold and no read before it, and the cost document agrees: *Scope* 1 to 6 | `bin/test tests/text tests/skills -q`; *Done when* 1 by `git grep -n -E '806,241\|806 241\|cost --segments <the implementer' -- . ':!agentory/threads' ':!CHANGELOG.md' ':!docs/experiments'` printing no line at HEAD, and by the rewritten cases of `tests/text/test_a_later_round_resumes_its_agent.py` and `tests/text/test_the_rules_have_one_owner.py` reading `skills/code-review/orchestration.md` and `docs/running/measuring-a-run.md` in the tree, each seen red with its new sentence taken out | 5fa27de67 |
 
 ## Overlap with the release
 
