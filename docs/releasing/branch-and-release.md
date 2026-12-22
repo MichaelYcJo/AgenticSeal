@@ -336,12 +336,13 @@ resolution changed a path outside the work item's records, no broad run, since t
 again where the resolution changed a path other than the work item's closing records, which `docs/forms/the-inspection.md` *The inspection* lists. There are no bypass actors
 and no override, so the rule applies to the owner too. A required check
 that is red is answered by the commit that turns it green, except where no
-hosted runner took the `lint` job, a `pytest` leg or the `division` job that
-hands the Windows shards their durations file: the `broad gate` check stays
-red, and a rerun of the failed jobs answers it. For `lint` and a `pytest` leg
-its log names the job as `not taken: no runner took at least one of its
-jobs`. Where no runner took `division`, the Windows shards fail at their
-download, and the log names `pytest: failure`. Where the check
+hosted runner took the `lint` job or a `pytest` leg: the `broad gate` check
+stays red, its log names that job as `not taken: no runner took at least one
+of its jobs`, and a rerun of the failed jobs answers it. The `division` job,
+which hands the Windows shards their durations file, is one more exception:
+where no hosted runner took it, the shards fail at their download, the log
+names `pytest: failure` and no job as not taken, and a rerun of the failed
+jobs answers it. Where the check
 refused correct work, it is answered by fixing the check, never by passing
 it. The settings are outside the tree:
 `gh api repos/<owner>/<repo>/rulesets/<id>` reads them, and no case reads
