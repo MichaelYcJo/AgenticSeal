@@ -14,7 +14,7 @@
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | The measure of the context at which a handover to a fresh crafter pays, with its probe, kept under `docs/experiments/`, and the issue's *Asked* 1 and 2 answered as measured and not built. *Scope* item 1 | `bin/test tests/docs -q`, with each other test file the phase changes or that reads a path it changes. *Done when* 1: the probe run from its place in the tree, over the transcripts' directory the handoff names, prints the totals of E1 of `frame/design.md` *Scope*, and the build takes that run. The posting on the issue is the orchestrator's, as *Scope* item 2 states. *Done when* 2 and 3 are not delivered, as *Scope* *Out* states | |
+| 1 | nothing | The measure of the context at which a handover to a fresh crafter pays, with its probe, kept under `docs/experiments/`, and the issue's *Asked* 1 and 2 answered as measured and not built. *Scope* item 1 | `bin/test tests/docs -q`, with each other test file the phase changes or that reads a path it changes. *Done when* 1: the probe run from its place in the tree, over the transcripts' directory the handoff names, prints the totals of E1 of `frame/design.md` *Scope*, and the build takes that run. The posting on the issue is the orchestrator's, as *Scope* item 2 states. *Done when* 2 and 3 are not delivered, as *Scope* *Out* states | 0b795bec7 |
 
 ## Overlap with the release
 
