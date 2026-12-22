@@ -1,0 +1,12 @@
+# Questions for the planner: a long crafter hands over at a commit (#2114)
+
+Judgments the issue left open that the tree or the probe answered, so nobody reopens them:
+
+- The threshold, and the measure it comes from: `frame/grounding.md` *Facts* R1.
+- Whether a hook can put a notice in front of a crafter: `frame/grounding.md` *Facts* R4.
+- What produces the cost of a long crafter: `frame/grounding.md` *Facts* R2.
+- Whether the probe extends `agentic cost`: `frame/grounding.md` *Facts* R7.
+
+| # | Summary | Question | Who can answer | Options & what each implies | Default until answered | Status |
+|---|---|---|---|---|---|---|
+| Q1 | Whether the handover is built when the measure shows a priced loss at its threshold | The measure gives a threshold of 250,000 tokens. At it, a hand-back at the next commit would have saved 2.36 M tokens of context summed over the eight crafters, 2.9 % of theirs and 0.8 % of the run's, and cost 0.17 M more priced tokens, 1.2 %. It would not have reached the crafter of #2038's phase 1, which made no commit before the harness compacted it (`frame/design.md` *Scope* E5 and E6). The tree and the probe give these sizes. They do not say how the owner's plan counts a cache read, what a crafter that takes over mid-phase holds at its first edit, or what the orchestrator's extra turn costs (`frame/design.md` *Not established*), and no probe a subagent can run shows the second and third, since each needs a crafter spawned in the middle of a phase. How large a saving outweighs a hook, a rule of the crafter and a step of the orchestrator is the owner's weighing under `skills/core/SKILL.md` *The rule a mechanism is kept against*. Is the handover built? | a person | **End at the measure**: the frame as written, one phase. The document and its probe are kept, the threshold is posted, and the issue's *Asked* 1 and 2 are answered as measured and not built. **Build the handover as the issue asks**: a framer draws the hook, the hand-back's list and the orchestrator's step at 250,000 tokens in a fold, after a `claude -p` probe of the two hook facts not established. The measure expects the figures of E6. **Build it with the hand-back at the notice**: as the option before, with the crafter committing its work in progress within two calls of the notice. The measure expects the figures of E7, 5.09 M saved for 0.30 M more priced tokens on the median start, and a commit of unfinished work on the branch | **End at the measure** | answered 2026-12-22 by the owner: **End at the measure** |
