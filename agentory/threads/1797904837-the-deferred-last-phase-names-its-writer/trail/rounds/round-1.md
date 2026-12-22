@@ -32,6 +32,11 @@ code* names. The orchestrator chooses which work item carries the move.
 
 The case at `tests/text/test_a_change_reads_its_sentences_against_the_code.py:292` reads the sentence between "The party that writes that work item's changelog entry" and "The orchestrator chooses which". It should also hold "the commit that carries it is the one" and the citation, and it should still assert that no "crafter" stands in the sentence. Before it is committed, it is seen red with the new clause deleted. Rewrap the lines to 88 columns, which `tests/behaviour/test_docs_line_wrap.py` holds.
 
+```aicd
+verdict: fixed b155f1adb
+answer: The sentence on the version's move now takes the round's exception, worded to the deferred case (`Where the orchestrator defers the last rows of *Phases* after the phase before them closed and the branch already holds the entry without the move`), and cites the paragraph of `skills/implement/sentences-against-the-code.md`; the case holds it and went red with the clause deleted. The `evidence:` search prints `agents/crafter.md:37`, which stands since a crafter adds the fragment; `skills/implement/sentences-against-the-code.md:42-43`, which is the source; `templates/records/sdd-plan.md:29`, which asks a framer before any deferral for the phase that carries a move (`frame/grounding.md` F5); `tests/skills/test_gate_records.py:1184`, a fixture of another work item's plan row; and lines of the case file, which pin these sentences. `trail/phases/phase-1.md` states what its phase built at its Status commit and stays.
+```
+
 ### 2. No case holds the rewriting commit that the *Deferred after a closed phase* row promises
 
 ```aicd
@@ -52,6 +57,11 @@ Why it matters: the row *Deferred after a closed phase* of `frame/design.md` *Us
 
 This tuple item replaces the existing item that ends "in the commit that adds the fragment" in `test_a_deferred_last_phase_has_the_orchestrator_write_the_fragment`. It is seen red with "in the commit that rewrites it" deleted.
 
+```aicd
+verdict: fixed b155f1adb
+answer: The case `test_a_deferred_last_phase_has_the_orchestrator_write_the_fragment` now holds the rewriting-commit clause, with the round's paste-ready item. The mutant replacing "in the commit that rewrites it" with "in a later commit" is red, so none survives.
+```
+
 ### 3. The changelog says every other text that names the writer cites one of two files, and two texts do not
 
 ```aicd
@@ -68,6 +78,11 @@ Why it matters: the fragment's last sentence says "the other texts that name the
 ```
 
 This replaces the sentence that opens "`skills/implement/sentences-against-the-code.md` states this". No other sentence of the fragment states the universal (`git grep -n -F "other texts" -- agentory/threads/1797904837-the-deferred-last-phase-names-its-writer/changelog.md` prints line 3 alone).
+
+```aicd
+verdict: fixed b155f1adb
+answer: The fragment's last sentence is replaced by the round's paste-ready text, which names the texts that cite instead of claiming every other one does. `agents/proofer.md:150` and `agents/crafter.md:37` stand as true statements of the writer (`frame/grounding.md` F5).
+```
 
 ## Confirmations
 
