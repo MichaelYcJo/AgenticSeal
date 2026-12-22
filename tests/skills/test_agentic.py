@@ -3779,6 +3779,7 @@ class Test_main:
             ("close", "skills/implement/scripts/close_blocks.py"),
             ("close-row", "skills/implement/scripts/close_row.py"),
             ("open-row", "skills/implement/scripts/open_row.py"),
+            ("status-cell", "skills/implement/scripts/status_cell.py"),
         ],
     )
     def test_accepts_each_tool_and_hands_its_script_every_argument(
@@ -3897,6 +3898,21 @@ class Test_main:
             "open-row write one open row block into a work item's gaps.md from "
             "its kind and coordinate, refusing a coordinate that does not "
             "resolve, or write the `unverified: none` block" in shown
+        )
+
+    def test_the_status_cell_line_names_what_it_writes_and_refuses(
+        self, capsys, tmp_path
+    ):
+        """#2101: `agentic --help` lists `status-cell` and says what it writes
+        and what it refuses (contract rule 14)."""
+        with pytest.raises(SystemExit):
+            AGENTIC.main(["--help"], cwd=str(tmp_path))
+        shown = " ".join(capsys.readouterr().out.split())
+        assert (
+            "status-cell write the Status cell of a phase's row of a work item's "
+            "plan.md from a commit or an issue, refusing a table its reader "
+            "refuses, a phase the table does not hold once and a value that does "
+            "not resolve" in shown
         )
 
     def test_the_range_line_names_the_records_a_fix_pass_prints_whole(

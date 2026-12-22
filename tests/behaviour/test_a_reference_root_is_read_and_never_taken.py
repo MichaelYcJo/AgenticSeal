@@ -115,6 +115,11 @@ SHIPPED = {
         "reads the one work item's gaps.md it is named, git's status and HEAD, "
         "and the worktrees git lists",
     ),
+    "agentic status-cell": (
+        NO_WALK,
+        "reads the one work item's frame/plan.md it is named, and HEAD and the "
+        "commit it is given through git",
+    ),
     "agentic open-row": (
         NO_WALK,
         "reads the one work item's gaps.md and frame/plan.md it is named, the "

@@ -197,6 +197,12 @@ TOOLS = {
         "coordinate, refusing a coordinate that does not resolve, or write the "
         "`unverified: none` block",
     ),
+    "status-cell": (
+        "skills/implement/scripts/status_cell.py",
+        "write the Status cell of a phase's row of a work item's plan.md from a "
+        "commit or an issue, refusing a table its reader refuses, a phase the "
+        "table does not hold once and a value that does not resolve",
+    ),
     "close-row": (
         "skills/implement/scripts/close_row.py",
         "run a command and close a row block of a work item's gaps.md on it, "
