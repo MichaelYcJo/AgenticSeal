@@ -23,11 +23,18 @@ agentic mutate docs/experiments/2026-12-22-at-what-context-a-handover-to-a-fresh
 red: the cases failed against the mutation (exit 1) (0.5s)
 ```
 
-**Mutation claim.** The nine mutants break the once-per-message count, the pass over a line that is no JSON, the hand-back with calls left, the commit as the hand-back point, the shed context, the compaction's reset of the shed context and of the notice, the lacking-item refusal and the argument check. The probe imports nothing of the tree, so no seam was broken beside them. `<scratch>` is the build's scratch directory:
+**Mutation claim.** The nine mutants break the once-per-message count, the pass over a line that is no JSON, the hand-back as a whole (`and False:` in place of its calls-left condition), the commit as the hand-back point, the shed context, the compaction's reset of the shed context and of the notice, the lacking-item refusal and the argument check. The probe imports nothing of the tree, so no seam was broken beside them. `<scratch>` is the build's scratch directory:
 
 ```
 agentic mutate docs/experiments/2026-12-22-at-what-context-a-handover-to-a-fresh-crafter-pays/probe.py --replace <each of the nine pairs> --tests "bin/test tests/docs/test_2026_12_22_at_what_context_a_handover_to_a_fresh_crafter_pays_probe.py -x -q -p no:xdist" --out <scratch>/mutants
 agentic mutate: 9 mutants, 9 red, 0 SURVIVED, 0 with no verdict (36.7s)
+```
+
+**The hand-back's two conditions, after the inspection.** The nine mutants above did not remove the calls-left condition, and with it removed every case passed, as `inspection.md` records; the condition that the context is still above the threshold survived too. A case for each was added, a commit at the crafter's last call and a context that falls under the threshold before two calls pass:
+
+```
+agentic mutate docs/experiments/2026-12-22-at-what-context-a-handover-to-a-fresh-crafter-pays/probe.py --replace ' and i + 1 < len(a["calls"])' '' --replace 'if due and eff > t * 1000 and' 'if due and' --tests "bin/test tests/docs/test_2026_12_22_at_what_context_a_handover_to_a_fresh_crafter_pays_probe.py -q -p no:xdist"
+agentic mutate: 2 mutants, 2 red, 0 SURVIVED, 0 with no verdict (3.2s)
 ```
 
 **Runs.** `bin/test tests/docs -q` passed 71 cases. `tests/text/test_no_passage_is_pasted_into_a_second_file.py` passed 5 cases on this branch, which does not hold #2113's document; a read of the two documents against each other leaves only the six work item names shared as a long run. The `Fast checks` command exited 0 before the records commit.

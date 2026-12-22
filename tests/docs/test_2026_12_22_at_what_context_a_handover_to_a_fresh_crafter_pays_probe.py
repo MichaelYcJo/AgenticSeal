@@ -186,6 +186,25 @@ class Test_main:
         assert done.returncode == 0, done.stderr
         assert _row(done.stdout, "F4", 250).startswith("| 250 | 0 (0) | [] |")
 
+    def test_refuses_a_hand_back_at_the_last_call(self, tmp_path):
+        """M3: the only commit after the notice is the crafter's last call, so
+        no call is left for a fresh crafter."""
+        root = _crafter(tmp_path, 50, (60, EDIT), 260, (270, COMMIT))
+        done = _run(root, 0, ITEM)
+        assert done.returncode == 0, done.stderr
+        assert _row(done.stdout, "F4", 250).startswith("| 250 | 0 (0) | [] |")
+
+    def test_refuses_a_hand_back_once_the_context_fell_under_the_threshold(
+        self, tmp_path
+    ):
+        """S3: the context passes the threshold once and falls under it with no
+        compaction, so two calls after the notice there is nothing to hand
+        back."""
+        root = _crafter(tmp_path, 50, (60, EDIT), 260, 240, 240, 240)
+        done = _run(root, 0, ITEM)
+        assert done.returncode == 0, done.stderr
+        assert _row(done.stdout, "F6", 250).startswith("| 250 | 0 (0) | [] |")
+
     def test_refuses_a_probe_repository_and_a_grep_as_a_commit(self, tmp_path):
         """M3: a commit in a repository the same command inits, a `git grep`
         for the word, `commit-tree` and a quoted `git commit` are no hand-back
