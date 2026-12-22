@@ -21,7 +21,7 @@ Out of scope: `agentic cost --segments` and its `context` column stay, since `do
 |---|---|---|
 | A fix pass after round 1 | Given a crafter that built the last phase and whose session still exists, when round 1 leaves a finding open, then the orchestrator resumes that crafter for the fix pass, and no text has it run a command before the resume | the rewritten pins of `tests/text/test_the_rules_have_one_owner.py` and `tests/text/test_a_later_round_resumes_its_agent.py` read the section in the tree |
 | A verifying round | Given the proofer that wrote round 1's record, when the verifying round follows the fix pass, then the orchestrator resumes that proofer, and a fresh proofer is owed only in the bullets that stay | the same pins |
-| The two documents agree | Given `docs/running/measuring-a-run.md` and the orchestration section, when a reader looks for what reads the largest context, then both say the column is measured and gates nothing | a case reading both files in the tree |
+| The two documents agree | Given `docs/running/measuring-a-run.md` and the orchestration section, when a reader looks for what reads the largest context, then `docs/running/measuring-a-run.md` says the column is measured and gates nothing, and the orchestration section states no read of it before a resume | a case reading both files in the tree |
 | No sentence states the removed fact | Given the tree after the change, when `git grep` searches for `806,241` and for the read before a resume, then it prints no line outside the dated records Scope item 6 names | the search of *Done when* 1, run at HEAD |
 
 ## User flow
