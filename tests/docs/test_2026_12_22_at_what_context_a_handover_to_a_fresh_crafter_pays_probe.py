@@ -187,13 +187,14 @@ class Test_main:
 
     def test_refuses_a_probe_repository_and_a_grep_as_a_commit(self, tmp_path):
         """M3: a commit in a repository the same command inits, a `git grep`
-        for the word, and `commit-tree` are no hand-back point past the
-        threshold."""
+        for the word, `commit-tree` and a quoted `git commit` are no hand-back
+        point past the threshold."""
         commands = (
             "git init -q r && cd r && git commit -q --allow-empty -m a",
             "git -C r init -q; git -C r commit -q --allow-empty -m a",
             "git grep -n 'commit' -- docs",
             "git commit-tree HEAD -m a",
+            "grep -rn 'git commit' docs",
         )
         for index, command in enumerate(commands):
             step = (270, ("Bash", {"command": command}))
