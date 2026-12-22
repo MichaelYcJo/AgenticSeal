@@ -99,6 +99,14 @@ def test_the_probe_says_so_where_no_transcript_names_a_work_item(tmp_path):
     assert "no agent transcript there names one of the work items" in done.stderr
 
 
+def test_the_probe_refuses_no_work_item_and_a_name_that_is_not_one(tmp_path):
+    none = _run(_transcripts(tmp_path))
+    assert none.returncode == 2, none.stderr
+    bare = _run(tmp_path / "project", "nodash")
+    assert bare.returncode == 2, bare.stderr
+    assert "`nodash` is not `<number>-<words>`" in bare.stderr
+
+
 def test_the_probe_names_no_path_of_one_machine():
     source = "\n".join(_lines(SCRIPT))
     assert not re.search(r"/Users/|/home/|[A-Z]:\\\\|\.claude/projects/-", source)
