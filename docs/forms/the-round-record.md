@@ -25,8 +25,10 @@ is neither `must` nor `should` as one it did not read.
 verifying round* states that stop. What this round confirmed holds is a `confirms:` entry of
 `## Confirmations`, and what it could not judge a row of `## Not judged`
 with who answers it; neither is a finding. A wrong sentence that leaves a
-decision or a *Done when* item of the issue unmet is `must`, as
-`skills/code-review/SKILL.md` *The record* grades it; any other wrong
+decision or a *Done when* item of the issue unmet is `must`, and so is a
+sentence of the change that another sentence of the tree, outside the work
+item's records, contradicts, as `skills/code-review/SKILL.md` *The record*
+grades each; any other wrong
 sentence an agent reads and acts on is `should`. So is a wrong sentence of a work item's own
 record that a later step acts on; the records a later step acts on are the
 list of `agents/proofer.md` *Rules*, in the rule that opens **A round

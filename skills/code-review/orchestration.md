@@ -345,7 +345,13 @@ round unless the row *No fix that no round reads* of `skills/core/SKILL.md`
 *Judgment is not licence to skip a party* gives that pass to the inspector.
 Every other finding takes a home that costs no round, or a fix that the
 same row gives to the inspector. This paragraph is the one statement of
-that rule, and each other text cites it.
+that rule, and each other text cites it. A finding showing that a sentence
+of the change and another sentence of the tree say different things is a
+`must` by `skills/code-review/SKILL.md` *The record*, so it is fixed in the
+work item's own pull request and never closed `deferred`: the issue's change
+ends with no two sentences that disagree. The person gave that correction on
+2026-12-21, after a round of #2082 had closed two such findings `deferred
+#2084`.
 
 - **The default.** Before any fix of a round, the orchestrator appends to
   each open `should` that the exception below does not hold its close

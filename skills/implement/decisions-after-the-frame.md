@@ -57,6 +57,15 @@ coordinates, the commits since the frame's commit. A decision that changes what 
 phase builds rewrites that phase's row of *Phases* where its cells change, so the
 phase's spawn reads the rewritten row.
 
+**A row whose answer the frame now states is not written.** Before it writes a row of
+*Judgments of the run*, the orchestrator asks whether the row's answer is a sentence it
+has just written into a frame file. Where it is, the commit's body above holds the
+decision and its record, and the row would be the second statement of one fact. A
+rewrite in place takes no row whatever asked for it: a builder's hand-back, a round's
+finding, the inspector's verdict, or a merge of the base that changed the frame. A row
+about the same event that states a judgment the frame holds nowhere, such as what a
+merge owed, stands, and holds no account of the rewrite beside it.
+
 **A plan written under an earlier release keeps its correction rows.** The
 orchestrator rewrites in place each statement such a row corrects before
 its next spawn, and leaves the rows; the settle reads each row of

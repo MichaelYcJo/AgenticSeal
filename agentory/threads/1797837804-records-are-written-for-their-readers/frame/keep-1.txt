@@ -1,2 +1,0 @@
-tests/behaviour/test_the_gate_asks_the_range_ci_will_ask.py:# way, and `plan.md` *Technical context* counts that line among the four
-tests/skills/test_unstarted_job.py:gave on 2026-12-09 (`frame/design.md` *Grounding* G4)."""

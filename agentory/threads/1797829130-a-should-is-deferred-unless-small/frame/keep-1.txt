@@ -1,2 +1,0 @@
-docs/layout/the-record-layout.md:| `trail/rounds/round-N.md` | what one review round read, found and closed |
-evals/scripts/rule_cases.py:  proofer  one review of a diff with one defect against its spec: the
