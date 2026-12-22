@@ -13,7 +13,8 @@ A row with no `timestamp` is left out, as the reading leaves it: a harness
 also writes rows that hold a request it sent, with the messages of the
 conversation so far, and no stamp.
 
-Only the usage numbers are read out of the transcript, and nothing is written.
+Of the transcript, only a sum of usage numbers leaves this module, and nothing
+is written.
 `hooks/spawn-marks-orchestrator.py` loads it beside `lib/session_mark.py`.
 
 Standard library only, and Python 3.9 syntax: that hook runs on whatever

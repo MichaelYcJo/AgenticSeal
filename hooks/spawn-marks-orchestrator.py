@@ -7,14 +7,13 @@ A run puts its batch before it spawns a framer or a crafter
 (`agents/framer.md` *Rules*), so a session that spawns one of the plugin's
 agents has its batch behind it. The mark is `lib/session_mark.py`'s: an empty
 file for the session under the clone's common git directory, which the other
-hook reads by its presence. To decide on the mark this hook reads exactly
-three things of the payload: that it holds no `agent_id`, which only a hook
-that fires inside a subagent carries, so a subagent's own spawn marks
-nothing; the `tool_input`'s `subagent_type`, which must read `agentic:`
-followed by the name of a definition under the plugin's `agents/`; and the
-`session_id`, which must name a file (`lib/session_mark.py#NAMEABLE`). It
-writes the mark only where the `cwd` stands in a repository that holds a
-records root.
+hook reads by its presence. To decide on the mark this hook reads of the
+payload: whether it holds an `agent_id`, which only a hook that fires inside a
+subagent carries, so a subagent's own spawn marks nothing; the `tool_input`'s
+`subagent_type`, which must read `agentic:` followed by the name of a
+definition under the plugin's `agents/`; the `session_id`, which must name a
+file (`lib/session_mark.py#NAMEABLE`); and the `cwd`, which must stand in a
+repository that holds a records root.
 
 **At the call that makes the mark it prints the session's context once**
 (#2118). It reads the payload's `transcript_path` and, of the transcript that

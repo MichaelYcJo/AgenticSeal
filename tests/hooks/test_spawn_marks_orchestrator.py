@@ -236,9 +236,9 @@ def test_the_hook_exits_0_where_the_marks_directory_cannot_be_made(tmp_path):
 
 
 def test_the_first_spawn_prints_the_context_of_the_newest_model_call(tmp_path):
-    """#2118 S9, S12, S13. One object, two members, no permission decision;
-    the newest call's context; and no new file under the repository but the
-    mark."""
+    """#2118 S9, S12, S13, S14. One object, two members, no permission
+    decision; the newest call's context, from a transcript that does not yet
+    hold the spawning message; and no new file but the mark."""
     repo = opted_in(tmp_path / "repo")
     path = transcript(tmp_path / "s.jsonl", 900_000, 198_203)
     held = (tmp_path / "s.jsonl").read_bytes()

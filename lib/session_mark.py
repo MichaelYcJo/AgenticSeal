@@ -6,7 +6,9 @@ the plugin's agents has its batch behind it, because the caller asks the
 routing batch before it spawns a framer or a crafter
 (`agents/framer.md` *Rules*), or it continues a run whose batch another
 session put. A session that opens a new request has spawned nothing, so it is
-refused nothing for another worktree's run.
+refused nothing for another worktree's run. The call that makes the mark is
+the session's first such spawn, at which the writing hook prints the
+session's context.
 
 The mark is an empty file named for the session, in `MARKS_DIR` under the
 clone's common git directory, which every linked worktree of the clone
