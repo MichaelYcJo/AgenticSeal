@@ -2,7 +2,7 @@
 
 ## What this phase found
 
-**The frame held where the build met it.** Whether the harness takes H1 as a report is Q1 of `frame/questions.md`, which no case of the tree reaches (`gaps.md`).
+**Departure: row S13 of `frame/design.md` says the hook reads the usage numbers of the transcript and nothing else of it.** `lib/session_context.py#newest` also looks at whether a row has a `timestamp`, to pass over the request rows phase 1 found, and takes only the sum of the usage numbers out of the file. Whether the harness takes H1 as a report is Q1 of `frame/questions.md`, which no case of the tree reaches (`gaps.md`).
 
 **A gap of the frame, filled: what `lib/session_context.py` counts as a field's number.** It sums the `CONTEXT_FIELDS` values that are whole numbers and no `bool`. `session_cost.py#count` also takes a finite float, which no transcript of the harness holds. Only the hook's figure stands on this, and the proofer reads it.
 
