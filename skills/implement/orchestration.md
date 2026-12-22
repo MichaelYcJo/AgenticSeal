@@ -267,11 +267,11 @@ missed costs a round trip. On a run whose `Automation` row does not read
 `no`, the run does not stop at that line: it leaves what the need holds
 back for the person, as `docs/running/the-run.md` *The run* states, and
 the line reaches the person undelivered at the end of the run.
-A model that
-`docs/running/the-agent-set.md` *One contract every agent receives, and one
-definition each* gives an agent only on the person's yes, in the paragraph
-opening **Each agent's model is stated here**, is one of the approvals the
-batch asks for.
+Where the run would give an agent
+a model that `docs/running/the-agent-set.md` *One contract every agent
+receives, and one definition each* gives only on the person's yes, in the
+paragraph opening **Each agent's model is stated here**, that yes is one of
+the approvals the batch asks for.
 
 **A request that names several issues, such as a milestone or a release, has
 one batch, and the batch covers every one of them.** The orchestrator asks it

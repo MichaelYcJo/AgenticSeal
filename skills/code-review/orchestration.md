@@ -3,7 +3,7 @@
 This file is the orchestrator's: the session that spawns the proofer and the
 crafter for each round, verifies what they report and opens the pull request.
 It holds the procedure for **running** a review run: spawning each phase's
-crafter, obtaining a fix pass, ending the run, saying when the pull request
+crafter, obtaining a fix pass, ending the rounds, saying when the pull request
 opens, and verifying the proofer's report. The steps from the preflight to
 the open pull request are `skills/code-review/gate-to-pull-request.md`'s, a
 merge of the base into the branch is

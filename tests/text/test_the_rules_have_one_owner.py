@@ -2855,7 +2855,7 @@ def paragraph_holding(parts, words):
 def test_what_a_held_byte_costs_is_the_cores_statement():
     """#2120 S1. The core says each byte a spawn's context holds is paid for
     on each later model call, and each other place that argues from the fact
-    cites that paragraph and states no frequency of its own."""
+    cites that paragraph."""
     core = paragraph_holding(
         ("skills", "core", "SKILL.md"), "**A document is cut by who opens it"
     )
