@@ -227,9 +227,15 @@ leaves a design choice open.
   path, or a unit that another file imports or cites. Search the tree for
   the fact's words at the commit `frame/design.md` names, and name each place
   the search prints, a document, a docstring, a comment, a message, a test
-  or an import among them, in a *Scope* item, a `## Removes` row or a
-  `## Rule changes` row, or say in `frame/grounding.md` why the place holds
-  as it stands. The search is a sample, so the frame cannot name each further
+  or an import among them, as a row of `## Statements of a rewritten fact`
+  of `frame/design.md`, under the fact it states, in the form
+  `templates/records/sdd-design.md` gives. A place the build rewrites in a
+  document of the policy root also stands as a row of `## Rule changes`, and
+  a place the build takes out also stands as a row of `## Removes`, since
+  only those rows have the build write the policy root or take a thing out.
+  The search's commands stand in that section, and `frame/grounding.md`
+  holds no copy of them.
+  The search is a sample, so the frame cannot name each further
   place before the build, and one `left to the build` row that names a
   reader leaves each further place outside the policy root. A
   further place in a document of the policy root is not left, because only
