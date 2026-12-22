@@ -23,8 +23,8 @@ pr-wait` reads the check's result, and so does a run on a platform this
 machine lacks that the checks of the work item's own pull request take,
 its row spelt `` the pull request checks, `<path>` ``, which `agentic
 pr-wait` reads once the pull request opens, unless a dispatched run of
-`skills/code-review/orchestration.md` before the broad run answered it and
-closed its row. A promise whose cell gives its run to a later act has no
+`skills/code-review/orchestration.md` answered it and closed its row before
+the inspector's spawn. A promise whose cell gives its run to a later act has no
 run here: the orchestrator closes none of its row, spelt
 `a later act, phase <N>`, which stays open naming the act and the party
 the cell names, as `skills/code-review/SKILL.md` *A promise is read four
@@ -139,7 +139,7 @@ A row is out when it stands at its destination below:
 
 | Remaining item | Destination |
 |---|---|
-| Doable within this pull request | done now, by the party that builds the work item, and reviewed by a verifying round before the broad run where rounds run, unless the inspector reads its fix, by the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*. Only a `must`, or an item whose fix the inspector reads by that row of the core, is done now, and every other item takes a home that costs no round, as `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round* states |
+| Doable within this pull request | done now, by the party that builds the work item, and reviewed by a verifying round before the broad run where rounds run, unless the inspector reads its fix, by the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*. Only a `must`, or an item whose fix the inspector reads by that row of the core, is done now, and every other item takes a home that costs no round, as `skills/code-review/orchestration.md` *Orchestrator: the rounds end with a verifying round* states |
 | Waiting on prerequisite work | `agentory/follow-up.md` |
 | Needs a decision | the policy document's open-questions section, written there directly in the work item's pull request (`skills/implement/SKILL.md` *Document layout*) |
 

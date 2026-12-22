@@ -389,7 +389,7 @@ class TestDefinition:
             # The one home for who draws, by its paragraph's opening.
             "the paragraph opening **Where `frame/design.md` `## User flow` says "
             "the work changes a flow** of `skills/code-review/orchestration.md` "
-            "*Orchestrator: the run ends with a verifying round*",
+            "*Orchestrator: the rounds end with a verifying round*",
         ):
             assert fact in step, f"step 2 no longer says {fact!r}"
         # The drawing comes before the `--records` run that reads its lines.
@@ -472,11 +472,11 @@ class TestDefinition:
         ), clause
         assert "`agentic pr-wait` reads once the pull request opens" in clause, clause
         assert (
-            "unless a dispatched run of `skills/code-review/orchestration.md` before the broad run answered it"
+            "unless a dispatched run of `skills/code-review/orchestration.md` answered it and closed its row before the inspector's spawn"
             in clause
         ), clause
         assert (
-            "unless the dispatched run of `skills/code-review/orchestration.md` before the broad run answered it"
+            "unless the dispatched run of `skills/code-review/orchestration.md`, read before the inspector's spawn, answered it"
             in sentence
         ), sentence
         # The two sentences that make a platform's run a person's row read a

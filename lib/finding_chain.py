@@ -1,7 +1,7 @@
 """The chain each finding of a work item's round records ends, and the
 notice for a chain that has reached its third finding.
 
-`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
+`skills/code-review/orchestration.md` *Orchestrator: the rounds end with a
 verifying round* is where the orchestrator reads the notice, and
 `skills/code-review/scripts/chain_check.py#records` prints it under
 `--worktree`. This module reads two lines of a finding's block, `reopens:`

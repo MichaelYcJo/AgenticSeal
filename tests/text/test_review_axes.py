@@ -445,7 +445,7 @@ def test_the_orchestrator_reads_a_recurs_line_as_a_signal_and_routes_nothing():
     with the row's key and each fact below removed in turn, each failing at
     its own assertion. How the orchestrator weighs the signal is the
     proofer's to read."""
-    run = section(read(ORCH), "## Orchestrator: the run ends with a verifying round")
+    run = section(read(ORCH), "## Orchestrator: the rounds end with a verifying round")
     row = next(
         line
         for line in run.split("\n")
@@ -483,7 +483,7 @@ def test_the_orchestrator_stops_the_fixes_at_a_chains_third_finding():
     `tests/text/test_the_stop_at_a_chains_third_finding_holds.py` holds the
     rows it writes and what `agentic close` refuses."""
     chain = load_lib_module("finding_chain.py", "finding_chain_for_review_axes")
-    run = section(read(ORCH), "## Orchestrator: the run ends with a verifying round")
+    run = section(read(ORCH), "## Orchestrator: the rounds end with a verifying round")
     row = next(
         line
         for line in run.split("\n")
@@ -581,7 +581,7 @@ def test_a_should_is_deferred_unless_its_fix_is_small():
     ends = next(
         " ".join(p.split())
         for p in read(ORCH).split("\n\n")
-        if p.startswith("The run does not end on the condition")
+        if p.startswith("The rounds do not end on the condition")
     )
     assert "takes the rule of the paragraph opening **A `should` is deferred" in ends
 

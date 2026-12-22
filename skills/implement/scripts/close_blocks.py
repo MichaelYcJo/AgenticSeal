@@ -47,7 +47,7 @@ is named on stderr as not read, and decides nothing.
 
 **The stop at a chain's third finding** is judged by
 `lib/chain_stop.py#judge`, which `skills/code-review/orchestration.md`
-*Orchestrator: the run ends with a verifying round* states as a rule. For the
+*Orchestrator: the rounds end with a verifying round* states as a rule. For the
 blocks it would place, the command hands it every `round-<N>.md` of the
 record's directory, read through the same round reader; the `severity:` word
 of each finding a block closes; and, where the record stands in a work item's

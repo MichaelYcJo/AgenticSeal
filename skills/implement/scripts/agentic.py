@@ -203,6 +203,11 @@ TOOLS = {
         "commit or an issue, refusing a table its reader refuses, a phase the "
         "table does not hold once and a value that does not resolve",
     ),
+    "replace": (
+        "skills/implement/scripts/record_replace.py",
+        "replace one exact text in a work item's record and name the places that "
+        "still hold its words, refusing a text that does not stand there once",
+    ),
     "close-row": (
         "skills/implement/scripts/close_row.py",
         "run a command and close a row block of a work item's gaps.md on it, "

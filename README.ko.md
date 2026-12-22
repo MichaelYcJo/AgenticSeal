@@ -307,7 +307,7 @@ pull request 의 검사로 돕니다.
 | **framer** (서브에이전트) | `core`, `agent-contract` | 아무도 만들기 전에 작업 항목의 설계, 계획, 질문을 쓰고, 코드는 쓰지 않는다 ([`agents/framer.md`](agents/framer.md)) |
 | **crafter** (서브에이전트) | `core`, `agent-contract` | 프레임에 맞춰 단계 하나를 만들거나, 리뷰 회차 하나를 놓고 fix pass 를 한 번 돈다 ([`agents/crafter.md`](agents/crafter.md)) |
 | **proofer** (서브에이전트) | `core`, `agent-contract` | 커밋된 diff 를 리뷰한다. 이슈와 코드에 비추어 먼저 보고 프레임에 비추어 그다음에 보며, 회차마다 회차 기록을 쓴다 ([`agents/proofer.md`](agents/proofer.md)) |
-| **inspector** (서브에이전트, Opus) | `core`, `agent-contract` | broad gate 와 함께 돌며 변경을 이슈와 트리에 견주어 읽고, 판정 전에 gate 의 기록을 읽은 뒤(`Test runner` 가 CI 검사를 가리키면 옆에서 도는 gate 도 기록도 없다), 판정인 `inspection.md` 를 쓴다 ([`agents/inspector.md`](agents/inspector.md)) |
+| **inspector** (서브에이전트) | `core`, `agent-contract` | broad gate 와 함께 돌며 변경을 이슈와 트리에 견주어 읽고, 판정 전에 gate 의 기록을 읽은 뒤(`Test runner` 가 CI 검사를 가리키면 옆에서 도는 gate 도 기록도 없다), 판정인 `inspection.md` 를 쓴다 ([`agents/inspector.md`](agents/inspector.md)) |
 | 스킬 | — | 에이전트가 첫 호출부터 갖는 스킬은 왼쪽 열에 있다. `code-review`, `commit-pr-convention`, `implement`, `settle`, `verify`, `writing-style` 은 작업이 요구할 때 세션이 알아서 로드하고, 에이전트는 각 스킬을 그것을 가리키는 단계에서 연다. 나머지는 사용자가 이름을 불러 실행하며, 아래 *명령* 에 있다 |
 | 코어 | — | `skills/core/SKILL.md` 다. 모든 에이전트가 미리 받고, `agentory/` 루트가 있는 저장소의 세션마다 플러그인의 `SessionStart` 훅이 출력한다. 다만 환경에 Owlery 의 `OWLERY_CHAIN` 이 있는 세션은 뺀다. 그래서 사용자의 `CLAUDE.md` 에는 아무것도 쓰지 않는다. 응답 언어는 정하지 않는다 |
 
@@ -347,10 +347,10 @@ MCP 서버 하나를 에이전트 하나에만 열려면 그 서버를 `agentic-
 다시 내립니다. 회차마다
 `trail/rounds/round-N.md` 가 남고, crafter 는 지적마다 고쳤다(fixed), 근거를
 들어 받아들이지 않았다(rejected), 정해 둔 곳으로 넘겼다(deferred) 가운데
-하나로 닫습니다. 실행은 마지막 수정과 작업 항목의 기록을 다시 읽는 검증
+하나로 닫습니다. 회차는 마지막 수정과 작업 항목의 기록을 다시 읽는 검증
 회차로 끝납니다. 마지막 수정이 기록만 건드렸거나 개수로 보아 작으면, 검증
 회차 대신 inspector 가 그 수정을 읽습니다
-(`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
+(`skills/code-review/orchestration.md` *Orchestrator: the rounds end with a
 verifying round*). `should` 는 고치는 양이 작을 때만 그 실행에서
 고치고, 그 수정은 inspector 가 읽거나 열린 `must` 가 있으면 그 `must` 의 수정이
 부르는 검증 회차가 읽습니다. 그렇지 않으면 이슈로 넘기므로, `should` 의 수정만
@@ -443,7 +443,10 @@ Claude Code 가 자기 이벤트에 맞춰 돌리는 플러그인의 훅입니�
   `hooks/spawn-marks-orchestrator.py` 를 돌립니다. 메인 세션이 `agentory/`
   루트가 있는 저장소에서 플러그인의 에이전트를 띄우면, 위의 훅이 있는지만
   보는 빈 파일을 `<git-common-dir>/agentic-session-marks/` 아래에 세션 이름으로
-  씁니다. 아무것도 찍지 않고 아무것도 거절하지 않습니다.
+  씁니다. 그 파일을 쓰는 호출에서는 Claude Code 가 호출에 담아 주는 세션
+  transcript 의 usage 숫자도 읽어, 세션이 지금 들고 있는 컨텍스트가 몇
+  토큰인지 사용자와 세션에 한 번 알려 줍니다. 아무것도 거절하지 않고, 그
+  밖에는 아무것도 찍지 않습니다.
 - **`PostToolUse`** 는 세션이나 서브에이전트의 `Edit` 호출마다 그 뒤에
   `hooks/edit-leaves-copies.py` 를 돌립니다. 고친 파일이 `agentory/` 루트 아래
   작업 항목의 기록이고 그 `trail/` 밖에 있으며 `inspection.md` 가 아니면,
@@ -476,9 +479,9 @@ fix pass 마다 디렉터리를 하나씩 따로 씁니다. 에이전트는 자�
 
 훅은 모두 사용자의 코드나 경로, 프롬프트를 어디로도 보내지 않습니다.
 `SessionStart` 훅이 찍는 것, `PreToolUse` 훅이 호출을 거절하며 내놓는 이유,
-`PostToolUse` 훅이 알려 주는 자리는 세션이 연 파일처럼 그 세션의 컨텍스트에
-들어갈 뿐입니다. 다음 부수 효과는
-밝혀 둡니다. 검수자가 `cleared` 로 읽히는 `inspection.md` 에 한 번 돌리는
+`Agent` 훅이 찍는 한 줄, `PostToolUse` 훅이 알려 주는 자리는 세션이 연
+파일처럼 그 세션의 컨텍스트에 들어갈 뿐입니다. 다음 부수 효과는 밝혀 둡니다.
+검수자가 `cleared` 로 읽히는 `inspection.md` 에 한 번 돌리는
 `agentic stamp --inspection` 은 도장에 들어갈 값을
 `<git-common-dir>/agentic-stamp/` 아래에 쓰고, 도장 훅은 그린 뒤 그 파일의
 이름을 바꿀 뿐 지우지 않습니다. 감사한 커밋이 작업 항목 브랜치에 없어 거절된
@@ -495,7 +498,7 @@ fix pass 마다 디렉터리를 하나씩 따로 씁니다. 에이전트는 자�
 | 무엇이 | 어디로 | 무엇을 보내나 | 언제 |
 |---|---|---|---|
 | `/agentic:update` ([`skills/update/SKILL.md`](skills/update/SKILL.md)) | GitHub | `claude plugin marketplace update` 가 마켓플레이스가 받아 둔 이 저장소의 사본을 새로 받고, `claude plugin update` 가 그 사본에서 설치한다. 그다음 토큰 없이 `curl` 을 한 번 보내, 그 사본을 받아 온 저장소의 릴리스 목록을 GitHub 공개 API 에서 읽는다 | 사용자가 명령을 실행할 때 |
-| `agentic cost --post` ([`docs/running/measuring-a-run.md`](docs/running/measuring-a-run.md)) | 사용자 저장소의 pull request 와 이슈. 사용자의 `gh` 로그인으로 닿는다 | `--work-item` 을 붙이면 `gh pr list` 로 작업 항목의 `routing.md` 가 적은 브랜치의 pull request 를 찾아, 열린 것 중 가장 최근 것에, 열린 것이 없으면 머지된 것 중 가장 최근 것에, 그것도 없으면 닫힌 것 중 가장 최근 것에 `gh pr comment` 로 댓글을 하나 단다. `--label` 을 붙이면 `gh issue list` 로 그 라벨이 붙은 이슈를 찾고, 열린 이슈 하나에 `gh issue comment` 로 댓글을 하나 단다. 댓글은 `<!-- agentic-cost-reading -->` 줄로 시작하고, orchestrator 가 쓴 문장과 에이전트의 수치가 들어가고, 수치를 읽은 트랜스크립트는 하나하나 경로가 아니라 파일 이름으로만 적힌다. `--work-item` 을 붙이면 작업 항목의 디렉터리와 브랜치도 적히고, 세그먼트를 띄운 프롬프트가 함께 적은 다른 작업 항목의 디렉터리 이름도 적힌다. 다른 작업 항목은 기록 디렉터리와, 푸시했든 하지 않았든 모든 로컬 브랜치에서 읽는다. 명령의 글은 들어가지 않는다. 가장 오래 걸린 호출은 초와 종류로만 적힌다. `--work-item` 을 붙이면 올리든 올리지 않든 먼저 `gh api --paginate` 로 그 pull request 나 이슈의 댓글을 모두 읽는다. 이슈를 새로 열지는 않고, `--work-item` 도 `--label` 도 없으면 올릴 곳이 없어 거절한다 | `--work-item` 을 붙여, 작업 항목의 실행이 끝날 때 orchestrator 가 돌린다. 릴리스 때도, 릴리스 pull request 가 머지되기 전에, 그 릴리스에 담긴 작업 항목마다 다시 돌린다. 사용자가 직접 쳐도 돈다. 브랜치에 pull request 가 없거나, 그 라벨이 붙었던 이슈가 저장소에 한 번도 없었거나, `gh` 가 없으면 아무것도 올리지 않는다 |
+| `agentic cost --post` ([`docs/running/measuring-a-run.md`](docs/running/measuring-a-run.md)) | 사용자 저장소의 pull request 와 이슈. 사용자의 `gh` 로그인으로 닿는다 | `--work-item` 을 붙이면 `gh pr list` 로 작업 항목의 `routing.md` 가 적은 브랜치의 pull request 를 찾아, 열린 것 중 가장 최근 것에, 열린 것이 없으면 머지된 것 중 가장 최근 것에, 그것도 없으면 닫힌 것 중 가장 최근 것에 `gh pr comment` 로 댓글을 하나 단다. `--label` 을 붙이면 `gh issue list` 로 그 라벨이 붙은 이슈를 찾고, 열린 이슈 하나에 `gh issue comment` 로 댓글을 하나 단다. 댓글은 `<!-- agentic-cost-reading -->` 줄로 시작하고, orchestrator 가 쓴 문장과 수치가 들어가고, 수치를 읽은 트랜스크립트는 하나하나 경로가 아니라 파일 이름으로만 적힌다. `--work-item` 을 붙이면 수치에는 에이전트뿐 아니라 그 작업 항목의 세그먼트를 띄운 세션의 호출도 들어가며, 이 값은 그 세션 자신의 트랜스크립트에서 읽는다. `--work-item` 을 붙이면 작업 항목의 디렉터리와 브랜치도 적히고, 세그먼트를 띄운 프롬프트가 함께 적은 다른 작업 항목의 디렉터리 이름도 적힌다. 다른 작업 항목은 기록 디렉터리와, 푸시했든 하지 않았든 모든 로컬 브랜치에서 읽는다. 명령의 글은 들어가지 않는다. 가장 오래 걸린 호출은 초와 종류로만 적힌다. `--work-item` 을 붙이면 올리든 올리지 않든 먼저 `gh api --paginate` 로 그 pull request 나 이슈의 댓글을 모두 읽는다. 이슈를 새로 열지는 않고, `--work-item` 도 `--label` 도 없으면 올릴 곳이 없어 거절한다 | `--work-item` 을 붙여, 작업 항목의 실행이 끝날 때 orchestrator 가 돌린다. 릴리스 때도, 릴리스 pull request 가 머지되기 전에, 그 릴리스에 담긴 작업 항목마다 다시 돌린다. 사용자가 직접 쳐도 돈다. 브랜치에 pull request 가 없거나, 그 라벨이 붙었던 이슈가 저장소에 한 번도 없었거나, `gh` 가 없으면 아무것도 올리지 않는다 |
 | `--inspecting` 없이 돌리는 `chain_check.py`, 곧 orchestrator 와 proofer 가 `--worktree` 로 읽는 실행 ([`skills/code-review/scripts/chain_check.py`](skills/code-review/scripts/chain_check.py)) | 사용자 저장소의 pull request. 사용자의 `gh` 로그인으로 닿는다 | `gh pr view --json isDraft` 로 브랜치의 pull request 가 draft 인지 묻는다. `agentic gate` 는 이 검사를 `--inspecting` 을 붙여 돌리므로, pull request 의 상태를 읽지 않고 `gh` 에 아무것도 묻지 않는다 | 그런 실행이 GitHub Actions 밖에서 돌 때마다. `gh` 가 PATH 에 없으면 묻지 않는다 |
 | `agentic settle` ([`skills/settle/SKILL.md`](skills/settle/SKILL.md)) | 사용자 저장소의 릴리스와 pull request. 사용자의 `gh` 로그인으로 닿는다 | 저장소의 릴리스를 `gh api --paginate` 로 읽는다. local 모드에서는 브랜치마다 한 번씩 `gh pr list --head <branch> --state merged` 도 보낸다 | 릴리스는, 릴리스된 작업 항목의 디렉터리에 changelog 가 있고 그 디렉터리를 지우려 할 때 릴리스 노트를 찾으려고 읽는다. pull request 는 local 모드에서 어느 브랜치가 머지되었는지 알려고 읽는다 |
 | AICD 프로세스 자체의 단계 ([`skills/code-review/orchestration.md`](skills/code-review/orchestration.md), [`skills/code-review/gate-to-pull-request.md`](skills/code-review/gate-to-pull-request.md)) | 사용자 저장소. 사용자의 `git` 과 `gh` 로그인으로 닿는다 | 이슈와 그 댓글, 최신 릴리스 노트를 읽는다. 작업 항목의 브랜치를 push 하고, `gh pr create` 로 pull request 를 열고, 그 본문을 고쳐 쓰고, 상태와 검사 결과를 읽고, GitHub Actions 워크플로 실행을 시작하기도 한다. 사용자가 릴리스 브랜치로의 머지를 맡겼다면 `agentic pr-merge` 가 저장소의 기본 브랜치와, GitHub 가 base 와 head 를 비교한 결과를 읽고, `gh pr merge` 로 pull request 를 그 브랜치에 squash 머지한다. 커밋하기 전에, 그리고 언어를 묻는 두 질문 옆에 보여 주려고 최근 pull request 목록을 본다. 릴리스 뒤에 작업 항목을 정리(settle)할 때 측정이 필요한 것이 있으면 이슈를 열기도 한다 | 이슈는 실행마다 읽는다. push 와 pull request 는 라우팅이 pull request 를 연다고 답한 곳에서만 일어나고, 머지는 작업 항목의 `routing.md` 가 `Merge` `the orchestrator` 로 읽히는 곳에서만 일어난다 |
@@ -518,7 +521,7 @@ pull request 의 글을 올립니다. 그 일을 하려고 있는 단계입니�
 | `agentic unverified .` | `unverified` 라벨이 열어 둔 행을, 어느 작업 항목에 있고 누가 답하기로 했는지와 함께 나열한다 (`docs/checks/the-unverified-record.md`) |
 | `agentic cost --latest` | 세션의 시간이 어디에 쓰였는지 트랜스크립트에서 읽어 알려 준다 (`skills/verify/SKILL.md` *The cost of a run that repeats*) |
 | `agentic cost --segments <트랜스크립트>` | 실행의 세그먼트마다, 다시 이어 받은 에이전트의 트랜스크립트는 조각마다, 그 에이전트 자신의 트랜스크립트에서 읽은 행을 하나씩 찍는다 (`docs/running/measuring-a-run.md`) |
-| `agentic cost --work-item <디렉터리>` | 작업 항목의 세그먼트 가운데 pull request 의 어느 댓글도 이름을 적지 않은 것마다 행을 하나씩 찍는다. 세그먼트는 그 에이전트를 띄운 프롬프트가 작업 항목의 디렉터리나 브랜치를 적었는지로 찾는다. `--post --says <파일>` 을 붙이면 그 행들을 올린다 (`skills/verify/orchestration.md` *Measure the run, and feed the flow log*) |
+| `agentic cost --work-item <디렉터리>` | 작업 항목의 세그먼트 가운데 pull request 의 어느 댓글도 이름을 적지 않은 것마다 행을 하나씩 찍는다. 세그먼트는 그 에이전트를 띄운 프롬프트가 작업 항목의 디렉터리나 브랜치를 적었는지로 찾는다. 작업 항목을 적은 세그먼트를 띄운 세션마다(어느 댓글이 이미 이름을 적은 세그먼트만 띄운 세션도 포함해), 작업 항목을 처음 적은 spawn 부터 마지막으로 적은 호출까지의 호출과 그 첫 spawn 때의 context 도 함께 찍는다. `--post --says <파일>` 을 붙이면 그 행들을 올린다 (`skills/verify/orchestration.md` *Measure the run, and feed the flow log*) |
 | `agentic settle [--apply]` | 릴리스된 작업 항목의 커밋이 바꾼 정책 문서의 절을 절마다 병합 순서대로 보여 주고, `--apply` 를 주면 정리가 끝난 디렉터리를 지운다 (`skills/settle/SKILL.md` *The settling session's procedure*) |
 | `agentic fold [--ceiling <n>]` | 정책서마다 한 번에 읽히는 크기인지와 색인이 그 문서를 가리키는지를 `agentory/config.json` 의 `Document token ceiling` 키와 `Policy root` 키에 견주어 확인한다 (`templates/setup/config.md` *The fold's values*) |
 | `agentic rules <doc>` · `agentic rules --check` | 문서의 절마다 `check:` 줄이 가리키는 테스트를 찍거나, 대상이 사라진 줄을 하나씩 짚고 0 이 아닌 값으로 끝난다 (`skills/settle/rule-changes.md` *A rule has one shape*) |

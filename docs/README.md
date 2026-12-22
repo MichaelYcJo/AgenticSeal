@@ -36,7 +36,7 @@ the one section its definition, the contract or a skill it opens sends it to.
 
 | File | The question it answers |
 |---|---|
-| `docs/running/the-run.md` | the orchestrator's rules for the review chain's run, the rounds it owes and its end, and for what it hands each agent |
+| `docs/running/the-run.md` | the orchestrator's rules for the review chain's run, the rounds it owes and how they end, and for what it hands each agent |
 | `docs/running/the-agent-set.md` | how the rules are split between the agents a work item spawns |
 | `docs/running/the-routing-declaration.md` | what each routing answer owes at the pull request |
 | `docs/running/the-broad-gate.md` | who takes the one broad run, what it runs, and what it may say |

@@ -408,10 +408,12 @@ no working directory, so a read of that file is such a read.
 
 ## 24 Print a search's paths before its lines, open a file at its section
 
-A command's output stays in your context and is paid for on every later turn, and
-it was most of what each role read through its tools. A search over more than one
-file and a file opened at a section take the forms below, each of which names what
-the step reads from it, and you read the whole of what a form prints.
+A command's output stays in your context, paid for as `skills/core/SKILL.md` *A
+document is cut by who opens it and at which step, so a party opens only what
+its step needs* states, and it was most of what each role read through its
+tools. A search over more than one file and a file opened at a section take the
+forms below, each of which names what the step reads from it, and you read the
+whole of what a form prints.
 
 - **A search over more than one file prints its paths first**: `git grep -l '<words>'`,
   or `git grep -c '<words>'` where the count in each file is what the step reads.

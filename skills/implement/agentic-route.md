@@ -123,7 +123,7 @@ whole range, so a split shrinks
 what each round of each part reads; a verifying round run by a fresh
 proofer costs close to a finding round for the same reason
 (`skills/code-review/orchestration.md`
-*Orchestrator: the run ends with a verifying round*). Each extra work item
+*Orchestrator: the rounds end with a verifying round*). Each extra work item
 costs a broad run, an inspection and a pull request, which a small part
 does not repay. The name families of one rename stay phases of one work
 item: the keep file of `skills/verify/SKILL.md` *An absence claim is only
