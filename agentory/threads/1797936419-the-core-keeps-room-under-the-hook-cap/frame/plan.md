@@ -42,3 +42,4 @@ This pull request carries no version move.
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
 | 2026-12-22 | What did the reading of the frame against the issue propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject | the frame as the framer handed it back, committed with this row | `skills/implement/frame-reading.md` *The frame is read against the issue at the spawn* |
+| 2026-12-22 | Which prefix the pull request's title takes: `fix:`. | A session whose plugin root is long, or the next sentence added to the core, made the hook print no core; the change gives the core room again and moves a rule to the step that uses it, a correction of existing behaviour rather than a new one. | `skills/commit-pr-convention/SKILL.md` |
