@@ -93,8 +93,9 @@ printed. A file named in the cell, a pathspec that excludes the file, or a
 pattern narrowed past the kept line would hide that second line.
 `frame/design.md` gives the reason for each kind of kept line, as a table
 of kinds where many lines share one, and names the lines a later phase
-changes or removes by that phase's *Scope* items. It does not copy the
-lines.
+changes or removes by the facts, each an `R<n>` of its
+`## Statements of a rewritten fact`, that the phase's *Delivers* cell cites.
+It does not copy the lines.
 
 The commands below run from the repository's top level, because `git grep` run
 from a subdirectory searches that subdirectory alone and prints paths
@@ -297,7 +298,9 @@ with no file and the PID gone, the run was killed before its last act. No call
 waits on a run while another call waits on it, and no wait waits on a line of
 the run's output, which a run that dies first never prints. No call reads the
 run's output before the run has ended, as its file or its PID's absence shows:
-each such call pays the party's whole context again. The party opens the
+each such call is one more model call that pays for the party's context, as
+`skills/core/SKILL.md` *A document is cut by who opens it and at which step,
+so a party opens only what its step needs* states. The party opens the
 output after that, for its failing lines or for why the run died.
 
 **A test file reads a path when its cases open it, import it or load it,

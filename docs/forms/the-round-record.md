@@ -16,12 +16,12 @@ check: tests/skills/test_chain_check.py
 
 **A finding's `verdict:` decides it, and the orchestrator acts on its severity.** A finding with no close block is open; the fix pass's close block answers it with `fixed <commit>`, `rejected` (the finding does not hold, and `answer:` says why) or `deferred <home>`. `severity:` is `must` (fix before merge) or `should` (fixed in the
 run only where its fix is small, and otherwise deferred to an issue, as
-`skills/code-review/orchestration.md` *Orchestrator: the run ends with
+`skills/code-review/orchestration.md` *Orchestrator: the rounds end with
 a verifying round* states); the agents judge the word, and one command reads it:
 past the stop of a chain's third finding, `agentic close` refuses a `fixed`
 close of a finding whose word is `should`, spelt so, and names a word that
 is neither `must` nor `should` as one it did not read.
-`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
+`skills/code-review/orchestration.md` *Orchestrator: the rounds end with a
 verifying round* states that stop. What this round confirmed holds is a `confirms:` entry of
 `## Confirmations`, and what it could not judge a row of `## Not judged`
 with who answers it; neither is a finding. A wrong sentence that leaves a
@@ -159,7 +159,7 @@ came back (#1724). The check reads the line's shape and whether an earlier
 record holds the finding it names, and `lib/finding_chain.py` joins it,
 with the `reopens:` lines, into the chain of findings whose third finding
 `chain_check.py --worktree` names, which stops the fixes
-(`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
+(`skills/code-review/orchestration.md` *Orchestrator: the rounds end with a
 verifying round*, the paragraph opening **A chain of findings that reaches
 its third finding stops the fixes**). That the two findings share a unit is judged
 by the proofer alone. The line answers no close, so it stands beside the

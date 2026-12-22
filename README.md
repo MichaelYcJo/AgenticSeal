@@ -307,7 +307,7 @@ cost of inference.
 | **framer** (subagent) | `core`, `agent-contract` | Writes the work item's design, plan and questions before anybody builds, and writes no code ([`agents/framer.md`](agents/framer.md)) |
 | **crafter** (subagent) | `core`, `agent-contract` | Builds one phase against the frame, or runs one fix pass over a review round ([`agents/crafter.md`](agents/crafter.md)) |
 | **proofer** (subagent) | `core`, `agent-contract` | Reviews the committed diff, against the issue and the code first and against the frame second, and writes a round record for each round ([`agents/proofer.md`](agents/proofer.md)) |
-| **inspector** (subagent, Opus) | `core`, `agent-contract` | Reads the change against the issue and the tree beside the broad gate, and the gate's record before its verdict, or with no gate beside it where `Test runner` names a CI check, and writes the verdict, `inspection.md` ([`agents/inspector.md`](agents/inspector.md)) |
+| **inspector** (subagent) | `core`, `agent-contract` | Reads the change against the issue and the tree beside the broad gate, and the gate's record before its verdict, or with no gate beside it where `Test runner` names a CI check, and writes the verdict, `inspection.md` ([`agents/inspector.md`](agents/inspector.md)) |
 | Skills | — | The skills an agent holds from its first call are in the column to the left. These a session loads on its own when the work calls for them, and an agent opens each at the step that names it: `code-review`, `commit-pr-convention`, `implement`, `settle`, `verify`, `writing-style`. The rest you invoke by name, under *Commands* |
 | Core | — | `skills/core/SKILL.md`. Every agent preloads it, and the plugin's `SessionStart` hook prints it into each session in a repository with an `agentory/` root, except one whose environment holds Owlery's `OWLERY_CHAIN`, so nothing is written into your `CLAUDE.md`. It sets no response language |
 
@@ -347,11 +347,11 @@ and the earlier round records. A verifying round resumes the proofer whose
 round it answers, in the cases `skills/code-review/orchestration.md` gives,
 and the resumed proofer reaches each verdict again at the new target. Each round writes
 `trail/rounds/round-N.md`, and the crafter closes each finding as fixed,
-rejected with its grounds, or deferred to a named home. The run ends with a
+rejected with its grounds, or deferred to a named home. The rounds end with a
 verifying round, which reads the last fixes and the work item's records again,
 unless those fixes touched the records alone or are small by count, and the
 inspector reads them instead (`skills/code-review/orchestration.md`
-*Orchestrator: the run ends with a verifying round*). A `should` with a small
+*Orchestrator: the rounds end with a verifying round*). A `should` with a small
 fix is fixed in the run, and the inspector reads that fix, or the verifying
 round of an open `must` beside it; every other `should` goes to an issue, so
 no round stands only to read a `should`'s fix.
@@ -448,7 +448,10 @@ your settings.**
   the plugin's agents in a repository that holds an `agentory/` root, it
   writes an empty file named for the session under
   `<git-common-dir>/agentic-session-marks/`, which the hook above reads by
-  its presence. It prints nothing and refuses nothing.
+  its presence. At the call that writes that file it also reads the usage
+  numbers of the session's transcript, which Claude Code names in the call,
+  and prints once how many tokens of context the session holds, to you and
+  to the session. It refuses nothing, and prints nothing else.
 - **`PostToolUse`**, after each `Edit` call of the session or a subagent,
   runs `hooks/edit-leaves-copies.py`. Where the edited file is a work
   item's record under an `agentory/` root, outside its `trail/` and other than
@@ -481,9 +484,10 @@ repair of it.
 
 No hook sends your code, your paths or your prompts anywhere: what the
 `SessionStart` hook prints, the reason the `PreToolUse` hook refuses a call
-with, and the places the `PostToolUse` hook names, go into the session's
-own context, as a file the session opens does. These side effects are
-worth stating outright: the inspector's `agentic stamp --inspection`, run once on
+with, the line the `Agent` hook prints, and the places the `PostToolUse` hook
+names, go into the session's own context, as a file the session opens does.
+These side effects are worth stating outright: the inspector's
+`agentic stamp --inspection`, run once on
 an `inspection.md` reading `cleared`, writes the stamp's values under
 `<git-common-dir>/agentic-stamp/`, which the stamp's hook renames once
 drawn and nothing prunes, and a `cleared` refused because its audited commit
@@ -501,7 +505,7 @@ it, or, in the last row, in your CI on a pull request.
 | What | Reaches | Sends | When |
 |---|---|---|---|
 | `/agentic:update` ([`skills/update/SKILL.md`](skills/update/SKILL.md)) | GitHub | `claude plugin marketplace update` pulls the marketplace's clone of this repository, and `claude plugin update` installs from that clone. Then one `curl`, with no token, reads the list of releases from GitHub's public API for the repository the clone came from | when you run the command |
-| `agentic cost --post` ([`docs/running/measuring-a-run.md`](docs/running/measuring-a-run.md)) | your repository's pull requests and issues, through your `gh` login | with `--work-item`, `gh pr list` for the pull requests of the branch the work item's `routing.md` names, then one `gh pr comment` on the newest open one, else the newest merged, else the newest closed. With `--label`, `gh issue list` for the issues carrying that label, then one `gh issue comment` on the one open issue with it. The comment opens with the line `<!-- agentic-cost-reading -->` and holds the orchestrator's sentence and the agent's numbers, and names each transcript the numbers were read from by its file name, never by its path. With `--work-item`, it also names the work item's directory and branch, and the directory of each other work item a segment's spawn prompt also names, read from the records directory and from every local branch, pushed or not. It holds no command text: its slowest calls are listed by seconds and family alone. With `--work-item`, posting or not, it first reads every comment of that pull request or issue with `gh api --paginate`. It never opens an issue, and with neither `--work-item` nor `--label` it posts nowhere and is refused | with `--work-item`, when a work item's run ends, where the orchestrator runs it, and again at a release, before the release pull request merges, for each work item it ships; and whenever you type it. Nothing is posted where the branch has no pull request, where no issue of your repository has ever carried the label, or where `gh` is missing |
+| `agentic cost --post` ([`docs/running/measuring-a-run.md`](docs/running/measuring-a-run.md)) | your repository's pull requests and issues, through your `gh` login | with `--work-item`, `gh pr list` for the pull requests of the branch the work item's `routing.md` names, then one `gh pr comment` on the newest open one, else the newest merged, else the newest closed. With `--label`, `gh issue list` for the issues carrying that label, then one `gh issue comment` on the one open issue with it. The comment opens with the line `<!-- agentic-cost-reading -->` and holds the orchestrator's sentence and the numbers, and names each transcript the numbers were read from by its file name, never by its path. With `--work-item`, the numbers cover the calls of each session that spawned a segment of the work item as well as the agents, read from that session's own transcript. With `--work-item`, it also names the work item's directory and branch, and the directory of each other work item a segment's spawn prompt also names, read from the records directory and from every local branch, pushed or not. It holds no command text: its slowest calls are listed by seconds and family alone. With `--work-item`, posting or not, it first reads every comment of that pull request or issue with `gh api --paginate`. It never opens an issue, and with neither `--work-item` nor `--label` it posts nowhere and is refused | with `--work-item`, when a work item's run ends, where the orchestrator runs it, and again at a release, before the release pull request merges, for each work item it ships; and whenever you type it. Nothing is posted where the branch has no pull request, where no issue of your repository has ever carried the label, or where `gh` is missing |
 | `chain_check.py` run without `--inspecting`, as the orchestrator's and the proofer's `--worktree` reads run it ([`skills/code-review/scripts/chain_check.py`](skills/code-review/scripts/chain_check.py)) | your repository's pull request, through your `gh` login | `gh pr view --json isDraft`, to learn whether the branch's pull request is a draft. `agentic gate` runs the check with `--inspecting`, which reads no pull request's state and asks `gh` nothing | each such run outside GitHub Actions, where `gh` is on the PATH |
 | `agentic settle` ([`skills/settle/SKILL.md`](skills/settle/SKILL.md)) | your repository's releases and pull requests, through your `gh` login | `gh api --paginate` of the repository's releases. In local mode, also `gh pr list --head <branch> --state merged`, once per branch | the releases, when a released work item's directory holds a changelog and is about to be removed, to find its release note. The pull requests in local mode, to learn which branches merged |
 | the AICD process's own steps ([`skills/code-review/orchestration.md`](skills/code-review/orchestration.md), [`skills/code-review/gate-to-pull-request.md`](skills/code-review/gate-to-pull-request.md)) | your repository, through your `git` and your `gh` login | reads the issue with its comments, and the latest release note. Pushes the work item's branch, opens the pull request with `gh pr create`, rewrites its body, reads its state and checks, and may start a GitHub Actions workflow run. Where you delegated the merge into a release branch, `agentic pr-merge` reads the repository's default branch and GitHub's compare of the base with the head, and squash-merges the pull request into that branch with `gh pr merge`. Lists recent pull requests before a commit, and beside the two language questions. At a settle, may open an issue for a measurement | the issue is read in every run. The push and the pull request happen only where the routing answers that a pull request opens, and the merge only where the work item's `routing.md` reads `Merge` `the orchestrator` |
@@ -525,7 +529,7 @@ after `!` in a session, or ask the session to run it.
 | `agentic unverified .` | lists the rows the `unverified` labels left open, in which work item, and who was named to answer each (`docs/checks/the-unverified-record.md`) |
 | `agentic cost --latest` | says where a session's minutes went, from its transcript (`skills/verify/SKILL.md` *The cost of a run that repeats*) |
 | `agentic cost --segments <transcript>` | gives one row per segment of a run, and one per slice of a resumed agent's transcript, read from that agent's own transcript (`docs/running/measuring-a-run.md`) |
-| `agentic cost --work-item <dir>` | gives one row per segment of a work item that no comment on its pull request names, found by its spawn prompt naming the work item's directory or branch; with `--post --says <file>` it posts them (`skills/verify/orchestration.md` *Measure the run, and feed the flow log*) |
+| `agentic cost --work-item <dir>` | gives one row per segment of a work item that no comment on its pull request names, found by its spawn prompt naming the work item's directory or branch, and for each session that spawned a segment naming the work item, a segment a comment already names among them, the calls from its first spawn naming the work item to its last call naming it, with the context at that first spawn; with `--post --says <file>` it posts them (`skills/verify/orchestration.md` *Measure the run, and feed the flow log*) |
 | `agentic settle [--apply]` | lists the sections of the policy documents the released work items' commits changed, by section and in merge order, and with `--apply` removes the settled directories (`skills/settle/SKILL.md` *The settling session's procedure*) |
 | `agentic fold [--ceiling <n>]` | checks that each policy document is short enough to read whole and that its index names it, against the `Document token ceiling` and `Policy root` keys of `agentory/config.json` (`templates/setup/config.md` *The fold's values*) |
 | `agentic rules <doc>` · `agentic rules --check` | prints a document's sections with the tests their `check:` lines name, or exits non-zero naming each line whose target is gone (`skills/settle/rule-changes.md` *A rule has one shape*) |

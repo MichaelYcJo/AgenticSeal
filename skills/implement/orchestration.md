@@ -68,12 +68,17 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    at the spawn* for that reading once the framer hands the frame back, and
    again for a finding or a `withheld` reason whose cause is a frame that
    departs from the issue. The proofer's rounds follow the build's last
-   phase. Before a round, the orchestrator opens
+   phase. At that phase's close, and after each fix pass, the orchestrator
+   takes what `skills/code-review/orchestration.md` *Orchestrator: the pull
+   request opens once the work item is cleared* gives on dispatching the
+   repository's CI. Before a round, the orchestrator opens
    `skills/implement/before-the-preflight.md` for a leftover a hand-back
    names, or a finding it defers, whose row is bound for a place outside
    the work item's directory. Once the last round leaves no finding open,
    or once the build's last phase has closed where `routing.md` answers
    `Review` with `straight to the PR` and no round runs, the orchestrator
+   waits on a dispatched run of the repository's CI as that section of
+   `skills/code-review/orchestration.md` gives, then
    takes its runs on the real path, as
    `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
    real path* states.
@@ -87,7 +92,7 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    among them, the orchestrator obtains it next, before the run below:
    who draws it and how it is committed are the paragraph opening
    **Where `frame/design.md` `## User flow` says the work changes a flow**
-   of `skills/code-review/orchestration.md` *Orchestrator: the run ends
+   of `skills/code-review/orchestration.md` *Orchestrator: the rounds end
    with a verifying round*. It then reads `changelog.md` whole, each
    sentence as `skills/implement/sentences-against-the-code.md` *The
    sentences the change wrote* states, and rewrites in place each sentence
@@ -161,7 +166,7 @@ reader reads the tree a commit holds, and the points are these:
   before a verifying round's spawn, or, where no round follows the pass, in
   the commit before the preflight. The read of whether a round follows the
   pass takes the working tree (`skills/code-review/orchestration.md`
-  *Orchestrator: the run ends with a verifying round*).
+  *Orchestrator: the rounds end with a verifying round*).
 - A script that reads HEAD: the commit before `agentic gate --preflight`
   holds every record written since the last point, and the gate's record
   with `inspection.md` reach the branch in one commit before the push, as
@@ -243,6 +248,10 @@ the rules of `skills/writing-style/SKILL.md` *에이전트와 검사가 읽는 �
 label (`docs/running/the-run.md` *The handoff*), and each instruction names
 who acts, on which file, and what counts as done.
 
+**Each spawn runs on the model the agent set states for its agent**, in
+`docs/running/the-agent-set.md` *One contract every agent receives, and one
+definition each*, the paragraph opening **Each agent's model is stated here**.
+
 ## Orchestrator: what needs a person is asked in one batch, before the first edit
 
 **Collect what needs a person before the first edit, and ask it in one batch.**
@@ -258,6 +267,11 @@ missed costs a round trip. On a run whose `Automation` row does not read
 `no`, the run does not stop at that line: it leaves what the need holds
 back for the person, as `docs/running/the-run.md` *The run* states, and
 the line reaches the person undelivered at the end of the run.
+Where the run would give an agent
+a model that `docs/running/the-agent-set.md` *One contract every agent
+receives, and one definition each* gives only on the person's yes, in the
+paragraph opening **Each agent's model is stated here**, that yes is one of
+the approvals the batch asks for.
 
 **A request that names several issues, such as a milestone or a release, has
 one batch, and the batch covers every one of them.** The orchestrator asks it

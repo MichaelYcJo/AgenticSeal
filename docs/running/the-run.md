@@ -5,8 +5,23 @@ each agent; an agent opens the section its definition cites.
 
 ## The run
 
-**A run ends with a verifying round.** It is spawned after the last fixes are committed. Here and in every other text of the plugin, a sentence that calls a verifying round, a fix pass or an inspection after the work item's first spawned, and neither calls it fresh nor sets it against a resume, means the start that `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* gives it, a resume or a fresh spawn. A fix pass is followed by none where its reader is the inspector, by the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*. It answers every finding the round before closed, on the lines `skills/code-review/SKILL.md` *Earlier rounds* defines.
-check: run-ends-with-verifying-round
+**The rounds end with a verifying round.** It is spawned after the last fixes are committed. Where the run itself ends is stated in `skills/verify/orchestration.md` *Measure the run, and feed the flow log*, in the paragraph opening **The run ends when the work item's last segment has handed back**. Here and in every other text of the plugin, a sentence that calls a verifying round, a fix pass or an inspection after the work item's first spawned, and neither calls it fresh nor sets it against a resume, means the start that `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* gives it, a resume or a fresh spawn. A fix pass is followed by none where its reader is the inspector, by the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*. It answers every finding the round before closed, on the lines `skills/code-review/SKILL.md` *Earlier rounds* defines.
+check: rounds-end-with-verifying-round
+
+**A request's run starts in a fresh or a cleared session, and the clear comes
+before the request and its batch.** The orchestrator pays for its context as
+`skills/core/SKILL.md` *A document is cut by who opens it and at which step,
+so a party opens only what its step needs* states for a spawn, so what a
+session held before the request is paid through the whole run (#2118). The
+plugin's `PreToolUse` hook on `Agent`, `hooks/spawn-marks-orchestrator.py`,
+reports the session's context once, at the session's first spawn of one of
+the plugin's agents. The orchestrator goes on, asks the person nothing about
+the figure, and says it once in what it next tells the person. A clear after
+the batch is not this rule's clear. It moves the run to another session, so
+it is a hand-over, taken as `skills/implement/orchestration.md`
+*Orchestrator: the order inside a ticket* states in the paragraph opening
+**Where a work item stands**.
+check: tests/text/test_a_request_starts_in_a_fresh_session.py
 
 **A round after a work item's first is owed and never weighed: a
 `must`'s fix pass owes one, as a merge of the base and a design change
@@ -16,7 +31,7 @@ round unless the row *No fix that no round reads* of
 the pass to the inspector. A `should` is fixed in the run only where
 its fix is small, read by the inspector or, beside an open `must`, by the
 verifying round that `must`'s fix pass owes, and otherwise goes to an
-issue, as `skills/code-review/orchestration.md` *Orchestrator: the run ends
+issue, as `skills/code-review/orchestration.md` *Orchestrator: the rounds end
 with a verifying round* states in the paragraph that opens **A `should`
 is deferred unless its fix is small**. While a `should` bought a round,
 21 of this repository's 32 rounds after a work item's first, and 93 of
@@ -47,7 +62,7 @@ rows below; the cheapest home that fits is the one to take, and a new
 issue is taken only where no open issue owns the ground. A `must` takes rung
 1. A `should` takes rung 1 only where its fix is small, and rung 2 or rung
 3 otherwise, as
-`skills/code-review/orchestration.md` *Orchestrator: the run ends with
+`skills/code-review/orchestration.md` *Orchestrator: the rounds end with
 a verifying round* states once, in the paragraph that opens **A
 `should` is deferred unless its fix is small**, and past a chain's
 third finding in the paragraph that opens **A chain of findings that

@@ -26,6 +26,19 @@ orchestrator's model time and reported as its own number**, because time
 spent waiting for another agent is not time spent thinking.
 check: tests/skills/test_session_cost.py
 
+**A work item's reading holds its orchestrator.** A session pays for its
+whole context as `skills/core/SKILL.md` *A document is cut by who opens it
+and at which step, so a party opens only what its step needs* states for a
+spawn, so a reading of the agents alone leaves out a party of the run. For
+each session that spawned a segment of the work item, the reading takes
+that session's calls from the first spawn whose input names the work item
+to the last call whose input names it, both included, with the context the
+session carried at that first spawn. Where a spawn inside that window names
+another work item, the reading names that item. No script divides the
+window: what share of it is this work item's is the judgment of the session
+that writes what the reading says.
+check: tests/skills/test_orchestrator_window.py tests/skills/test_session_cost.py
+
 **A run's report is one comparison table.** Tokens are summed over the
 transcript given **and** every subagent transcript beneath it, so the total
 is the run's rather than the parent's. One table, one shape, for every run: a
@@ -35,15 +48,13 @@ check: tests/skills/test_session_cost.py tests/text/test_a_segment_feeds_the_flo
 
 **A segment's reading carries the largest context any one of its turns
 read.** A turn's context is the input side of its one model call: the
-tokens sent fresh, the tokens written to the cache and the tokens read
-from it, each message counted once. A resumed agent pays its whole
-earlier context again on every turn, so its largest turn is the number
-that tells a resume worth taking from one that is not, and the
-orchestrator reads it before it resumes an implementer for a fix pass, a
-proofer for a verifying round or an inspector for an inspection after the
-work item's first.
-It is measured, and it gates nothing.
-check: tests/skills/test_session_cost.py
+tokens sent fresh, the tokens written to the cache and the tokens read from
+it, each message counted once. A resumed agent carries the context of its
+earlier turns into its new ones and pays for it as `skills/core/SKILL.md` *A
+document is cut by who opens it and at which step, so a party opens only
+what its step needs* states, so its largest turn shows how far that cost
+grew. It is measured, and it gates nothing: no resume waits on it.
+check: tests/skills/test_session_cost.py tests/text/test_a_later_round_resumes_its_agent.py
 
 ## What a measurement must survive, and what it must not invent
 
@@ -149,7 +160,7 @@ non-zero. **It never opens an issue**, because opening one is not a
 session's act: two sessions posting at once would both read zero and both
 create one. A posted reading opens with the line
 `<!-- agentic-cost-reading -->`, which the release note's gathering reads,
-and names each transcript it was read from, by file name, on a
+and names each segment transcript it was read from, by file name, on a
 `# <file name>` line inside its fence. It reads those lines on the
 destination's comments and posts the readings of the work item's segments
 that no comment names, so the release's run after the run's own comment
@@ -159,6 +170,15 @@ whose prompt names several work items is counted for each, and the reading
 names it beside the other work items it names, because which run it belongs
 to is a judgment about the prompt and not a match a script reads.
 check: tests/skills/test_session_cost.py tests/skills/test_reading_pull.py
+
+**A posted reading carries the orchestrator's block beside its segment
+rows.** It carries the block wherever it carries a segment row and never
+alone. The block names the session's transcript in its own lines and never
+on a `# <file name>` line, the form a posted segment is named in, so no
+later run takes a session for a posted segment. A later comment carries the
+block over the whole window again, because the window may have grown since
+the comment before it.
+check: tests/skills/test_session_cost.py tests/skills/test_orchestrator_window.py
 
 **A network write a person or a session starts is a place `README.md`
 *What runs on your machine* names, and nothing runs it by itself.** The
