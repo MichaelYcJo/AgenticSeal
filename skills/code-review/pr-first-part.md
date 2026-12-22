@@ -111,4 +111,5 @@ orchestrator rewrites the quote and each rendering that stood on it, and
 commits them before it runs `agentic pr-body` again.** A quote of `pr.md`
 whose sentence changed is rewritten where `agentic pr-body` refuses it, or
 earlier where a hand-back names it, or where the plugin's `PostToolUse` hook,
-`hooks/edit-leaves-copies.py`, or `agentic replace` names it after the edit of its source.
+`hooks/edit-leaves-copies.py`, or `agentic replace` names it after the edit of its
+source.

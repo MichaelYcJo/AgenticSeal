@@ -76,6 +76,12 @@ class Test_located:
 
 
 class Test_read_as:
+    def test_accepts_a_record_and_gives_no_reason(self, tmp_path):
+        """#2119. A record the look reads comes with an empty reason."""
+        real = design(tmp_path / "real")
+        path = real / "frame" / "design.md"
+        assert look.read_as(str(path)) == ((str(real), "frame/design.md"), "")
+
     def test_refuses_a_relative_path_and_says_it_is_not_absolute(self, tmp_path):
         """#2119, A7. The command names why a path is no record."""
         design(tmp_path)

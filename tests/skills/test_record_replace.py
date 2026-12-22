@@ -30,7 +30,7 @@ AFTER = BEFORE.replace("no longer stand", "do not stand")
 SPAN = "pr.md whose words no longer stand in the"
 
 
-def design(sentence):
+def design_record(sentence):
     """A `frame/design.md` whose fifth line is SENTENCE."""
     return f"# Design\n\n## Scope\n\n{sentence}\n"
 
@@ -84,7 +84,8 @@ def run(capsys, record, body):
 def records(tmp_path):
     """A work item whose design states `BEFORE` once and whose plan quotes it."""
     return item(
-        tmp_path, {"frame/design.md": design(BEFORE), "frame/plan.md": quoted(BEFORE)}
+        tmp_path,
+        {"frame/design.md": design_record(BEFORE), "frame/plan.md": quoted(BEFORE)},
     )
 
 
@@ -95,7 +96,7 @@ class Test_main:
         record = records / "frame" / "design.md"
         code, out, err = run(capsys, record, stdin_of(BEFORE, AFTER))
         assert (code, err) == (0, ""), err
-        assert record.read_bytes() == design(AFTER).encode()
+        assert record.read_bytes() == design_record(AFTER).encode()
         assert (records / "frame" / "plan.md").read_bytes() == quoted(BEFORE).encode()
         lines = out.split("\n")
         assert lines[0] == (
@@ -110,12 +111,14 @@ class Test_main:
         """A3: over two copies of one set of records, the hook after an `Edit`
         and the command name the same places in the same order."""
         files = {
-            "frame/design.md": design(BEFORE),
+            "frame/design.md": design_record(BEFORE),
             "frame/plan.md": quoted(BEFORE),
             "pr.md": quoted(BEFORE) + quoted(BEFORE),
         }
         by_command = item(tmp_path / "command", files)
-        by_hook = item(tmp_path / "hook", {**files, "frame/design.md": design(AFTER)})
+        by_hook = item(
+            tmp_path / "hook", {**files, "frame/design.md": design_record(AFTER)}
+        )
         code, out, _ = run(
             capsys, by_command / "frame" / "design.md", stdin_of(BEFORE, AFTER)
         )
@@ -137,7 +140,7 @@ class Test_main:
 
     def test_accepts_and_says_no_record_holds_the_words(self, tmp_path, capsys):
         """A4."""
-        directory = item(tmp_path, {"frame/design.md": design(BEFORE)})
+        directory = item(tmp_path, {"frame/design.md": design_record(BEFORE)})
         code, out, err = run(
             capsys, directory / "frame" / "design.md", stdin_of(BEFORE, AFTER)
         )
@@ -147,8 +150,8 @@ class Test_main:
     @pytest.mark.parametrize(
         ("text", "old", "times"),
         [
-            (design(BEFORE), "words that stand nowhere", 0),
-            (design(BEFORE) + design(BEFORE), BEFORE, 2),
+            (design_record(BEFORE), "words that stand nowhere", 0),
+            (design_record(BEFORE) + design_record(BEFORE), BEFORE, 2),
             ("# T\n\naaa\n", "aa", 2),
         ],
         ids=["no place", "two places", "two overlapping places"],
@@ -199,7 +202,7 @@ class Test_main:
         """A7: exit 1, why on stderr, nothing written."""
         path = records.joinpath(*rel.split("/"))
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(design(BEFORE), encoding="utf-8")
+        path.write_text(design_record(BEFORE), encoding="utf-8")
         before = path.read_bytes()
         code, out, err = run(capsys, path, stdin_of(BEFORE, AFTER))
         assert (code, out) == (1, "")
@@ -208,11 +211,13 @@ class Test_main:
 
     def test_refuses_a_root_that_does_not_open_with_the_marker(self, tmp_path, capsys):
         """A7: a `threads/` under an unmarked directory is no work item."""
-        directory = item(tmp_path, {"frame/design.md": design(BEFORE)}, marked=False)
+        directory = item(
+            tmp_path, {"frame/design.md": design_record(BEFORE)}, marked=False
+        )
         record = directory / "frame" / "design.md"
         code, _, err = run(capsys, record, stdin_of(BEFORE, AFTER))
         assert code == 1 and "opens with the marker" in err, err
-        assert record.read_bytes() == design(BEFORE).encode()
+        assert record.read_bytes() == design_record(BEFORE).encode()
 
     def test_refuses_a_path_through_a_link(self, records, capsys):
         """A7: a link on the way down to the file, nothing written."""
@@ -220,14 +225,18 @@ class Test_main:
         symlink_or_skip(records / "frame", link)
         code, _, err = run(capsys, link / "design.md", stdin_of(BEFORE, AFTER))
         assert code == 1 and "a link stands on the path" in err, err
-        assert (records / "frame" / "design.md").read_bytes() == design(BEFORE).encode()
+        assert (records / "frame" / "design.md").read_bytes() == design_record(
+            BEFORE
+        ).encode()
 
     def test_accepts_a_relative_path(self, records, capsys, monkeypatch):
         """A7: a relative path is read from the directory the command runs in."""
         monkeypatch.chdir(records / "frame")
         code, _, err = run(capsys, "design.md", stdin_of(BEFORE, AFTER))
         assert (code, err) == (0, "")
-        assert (records / "frame" / "design.md").read_bytes() == design(AFTER).encode()
+        assert (records / "frame" / "design.md").read_bytes() == design_record(
+            AFTER
+        ).encode()
 
     def test_refuses_a_record_that_is_not_there(self, records, capsys):
         """A8: exit 2, the file named."""
@@ -324,14 +333,14 @@ class Test_main:
         body = stdin_of(BEFORE, AFTER).replace(b"\n", b"\r\n")
         code, _, err = run(capsys, record, body)
         assert (code, err) == (0, ""), err
-        assert record.read_bytes() == design(AFTER).encode()
+        assert record.read_bytes() == design_record(AFTER).encode()
 
     def test_accepts_and_counts_the_places_over_the_limit(self, tmp_path, capsys):
         """A11: the places that fit are listed and the rest counted."""
         directory = item(
             tmp_path,
             {
-                "frame/design.md": design(BEFORE),
+                "frame/design.md": design_record(BEFORE),
                 "frame/plan.md": quoted(BEFORE) * 300,
             },
         )
@@ -361,10 +370,16 @@ class Test_split:
         """H2: which line end belongs to the form and which to a text."""
         assert REPLACE.split(text) == (old, new, "")
 
+    def test_refuses_a_stdin_with_no_line_between_the_texts(self):
+        assert REPLACE.split("a\nb\n") == (None, None, REPLACE.NO_WITH)
+
 
 class Test_standing:
     def test_accepts_and_counts_overlapping_places(self):
         assert REPLACE.standing("aaaa", "aa") == [0, 1, 2]
+
+    def test_refuses_to_find_a_text_that_does_not_stand(self):
+        assert REPLACE.standing("aaaa", "b") == []
 
 
 test_census = census_case(TARGET)
