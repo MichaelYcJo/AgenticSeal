@@ -176,6 +176,9 @@ COVERED = [
     # The fix pass's procedure, cut from `skills/implement/SKILL.md` and
     # `agents/crafter.md` in #1471, wrapped as it was.
     "skills/implement/fix-pass.md",
+    # The builder's two reads of what a change wrote and what it removed
+    # (#2090), written wrapped, so it goes in at birth.
+    "skills/implement/sentences-against-the-code.md",
     # Wrapped from its first line, so it goes in at birth rather than waiting
     # for the sweep that would otherwise be needed to bring it under.
     "skills/commit-pr-convention/SKILL.md",

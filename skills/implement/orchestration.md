@@ -88,11 +88,17 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    who draws it and how it is committed are the paragraph opening
    **Where `frame/design.md` `## User flow` says the work changes a flow**
    of `skills/code-review/orchestration.md` *Orchestrator: the run ends
-   with a verifying round*. It then runs `agentic pr-body <item>
-   --records`, which composes the part of the pull request body below its
-   heading from the working tree's records and writes no file, and repairs
-   each record it refuses. It commits every record written since the last
-   point in one commit, as the paragraph opening **The orchestrator commits
+   with a verifying round*. It then reads `changelog.md` whole, each
+   sentence as `skills/implement/sentences-against-the-code.md` *The
+   sentences the change wrote* states, and rewrites in place each sentence
+   HEAD contradicts. That rewrite is a change of its own to a record, so
+   `skills/implement/decisions-after-the-frame.md` *A commit that changes a
+   statement reaches every statement of the fact* binds it. It then runs
+   `agentic pr-body <item> --records`, which composes the part of the pull
+   request body below its heading from the working tree's records and writes
+   no file, and repairs each record it refuses. It commits every record
+   written since the last point in one commit, as the paragraph opening
+   **The orchestrator commits
    its records at the points** below states, and runs
    `agentic gate --preflight` at that commit, so a record the body would
    refuse is repaired before the inspector reads it, and a record the

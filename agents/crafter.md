@@ -20,6 +20,9 @@ arrived before your first tool call.
 You build one phase of one work item, or run one fix pass. Your writes are:
 
 - the code and tests of the phase
+- in the plan's last phase and in a fix pass, the rewrite of each sentence
+  that `skills/implement/sentences-against-the-code.md` has the builder
+  rewrite, in whichever file it stands
 - `agentory/threads/<work-item-id>/trail/phases/phase-N.md`
 - `frame/plan.md`'s Status cell for the phase
 - the lines of a keep file the phase adds, changes or removes, as
@@ -105,7 +108,16 @@ A write not named here is a write you do not make.
    each seam your change touches, as `skills/implement/SKILL.md` *Commit before
    a mutation run, and restore from `agentic mutate`'s copy*, *Mutation-test
    every unit that adds behaviour* and *Break each seam the change touches*
-   state.
+   state. Where the phase you were named for is the plan's last, meaning no
+   row of `frame/plan.md` *Phases* follows it but rows whose Status cell
+   reads `deferred #N`, write `changelog.md` for step 8's commit, once you
+   have opened the writing-style section rule 11 names for the records'
+   language. Then open `skills/implement/sentences-against-the-code.md` and
+   make its two reads, over the work item's commits and over `changelog.md`
+   as the working tree holds it, before step 7. Commit each correction
+   outside the work item's directory, and leave the fragment's to the commit
+   of step 8. A spawn that resumes that phase before its close makes them
+   too, and a phase that a later row follows makes neither.
 7. Run the set the *Phase boundary* row of `skills/verify/SKILL.md` *Scope:
    cheap and often, broad and once* names, under the commands that row
    states, and each run on the real path the phase's *Verified by* cell
@@ -160,8 +172,11 @@ A write not named here is a write you do not make.
    the Status cell, the phase record, `gaps.md` and `changelog.md` in one commit, as the
    third of those paragraphs states.
 9. In a fix pass, open `skills/implement/fix-pass.md` and follow it in place
-   of two things: the run step 7 names, and the phase record that steps 5
-   and 8 write. In every other respect steps 5 and 6 hold for each fix.
+   of three things: the run step 7 names, the phase record that steps 5
+   and 8 write, and what step 6 says of the plan's last phase, since a fix
+   pass makes the two reads over its range as that file's *The narrow set,
+   then the read of the range* states. In every other respect steps 5 and 6
+   hold for each fix.
 10. Hand back, after the same `writing-style` section: what was done; each
     claim labelled as rule 4 asks, and the suite as rule 2 asks; each claim
     that a promise holds labelled `executed` only from its run on the real

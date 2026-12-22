@@ -372,8 +372,9 @@ def test_the_account_of_the_read_quotes_its_commands_where_each_builder_writes_i
 
 def test_a_phase_closes_without_the_read_of_its_range():
     """#1926, design A7. A phase's builder runs no `agentic range` and
-    writes no account: the round that follows reads the phase's diff and
-    records in its own context. What a builder does with a statement HEAD
+    reads no range file. Since #2090 the plan's last phase makes the two
+    reads of `skills/implement/sentences-against-the-code.md` over the work
+    item's commits. What a builder does with a statement HEAD
     contradicts stays stated for it in `skills/implement/SKILL.md`, since
     the orchestrator rewrites in place each frame statement a
     hand-back names, and the paragraph opening **A name is not folded**
@@ -390,8 +391,12 @@ def test_a_phase_closes_without_the_read_of_its_range():
     )
     said = flat(paragraph)
     for fact in (
-        # A phase makes no read of its range.
-        "A phase closes with no read of its range",
+        # A phase makes no read of its range, and the last phase makes the
+        # two reads of the file that holds them (#2090).
+        "A phase reads no range file",
+        "The plan's last phase makes the two reads of "
+        "`skills/implement/sentences-against-the-code.md`",
+        "a phase that a later row follows makes neither",
         # The section that holds the read for a fix pass.
         "`skills/implement/fix-pass.md` *The narrow set, then the read of the range*",
         # The files the builder fixes a contradicted statement in.

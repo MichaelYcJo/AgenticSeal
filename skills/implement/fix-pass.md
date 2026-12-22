@@ -36,6 +36,13 @@ The fix pass writes no probe again for what a round record's `## Probes`
 holds, and runs a recorded probe again only to see whether its fix closed
 the finding.
 
+Where the pass makes the repair an inspector's `withheld` verdict asks for,
+the repair changes the words the reason names, and it adds no clause the
+reason did not name. Every other statement of that fact is corrected as
+contract rule 19 states. `skills/code-review/gate-to-pull-request.md`
+*Orchestrator: from the preflight to the open pull request* states that of
+the repair.
+
 ## A paste-ready fix is read before it is applied
 
 A paste-ready fix is the proofer's claim and not the fix, and a spawn prompt or a
@@ -226,7 +233,9 @@ checks` key's command once over the tree and acts on its result, as
 `skills/verify/SKILL.md` *Scope: cheap and often, broad and once* states.
 
 **Then the builder reads its range, and the records it writes, whole
-against HEAD.** After its last commit it runs
+against HEAD.** It reads each sentence its hunks add or rewrite as
+`skills/implement/sentences-against-the-code.md` *The sentences the change
+wrote* states. After its last commit it runs
 `agentic range <item> --from <commit> --out <file>`. `<item>` is the work
 item's directory, `<commit>` the commit the round record's `target:` line
 names, or the commit the `target:` line of the newest `inspection.md` block
@@ -260,11 +269,13 @@ a closed set, and reading it whole is contract rule 12's second method, so
 none of it is handed on as a sample. The lines the bound kept out of a hunk
 are not in that set: the builder opens the path at HEAD for them only where
 it cannot tell without them what a printed statement says or which unit it
-belongs to. Then the builder finds the other places across the tree that
-state each rule its range reworded or removed, by `git grep` on its words
-and by its `check:` target, and corrects each or says in the account why it
-stands; that list is a sample, and the account calls it one and says where
-the part it did not reach stands. What the pass did not finish goes to
+belongs to. Then the builder searches the tree with `git grep` for each fact
+its range removed or changed, as
+`skills/implement/sentences-against-the-code.md` *Each fact the change
+removed or changed* states, and corrects each sentence or says in the
+account why it stands; that list is a sample, and the account calls it one
+and says where the part it did not reach stands. What the pass did not
+finish goes to
 `gaps.md` `## Not done` with why. Neither that nor the part a sample did not
 reach is the proofer's share.
 
