@@ -6,7 +6,8 @@
 unverified: 1
 item: Done when 1, a frame that holds the list: a framer started from a plugin directory that is a clone of the branch, on a work item whose change rewrites a fact, writes the section with its searches and statements (A2); no run on the real path was taken
 answerer: before the preflight: the orchestrator takes the framer run, since it spawns an agent, at skills/implement/before-the-preflight.md *Orchestrator: the runs on the real path*
-state: open
+state: closed
+closure: recorded in `frame/plan.md`
 ```
 
 ```aicd
@@ -20,6 +21,13 @@ state: open
 unverified: 3
 item: The full suite, the repository-wide lint and the typecheck of the Broad gate command
 answerer: the broad run: the orchestrator, once, after the build and any rounds
+state: open
+```
+
+```aicd
+unverified: 4
+item: Done when 1, a frame that holds the list: the first framer drawn after the release, on a work item whose change rewrites a fact, writes the section with its searches and statements (A2)
+answerer: a later act, phase 1: the orchestrator of the first run after the release reads that frame's section at its reading of the frame
 state: open
 ```
 
