@@ -1002,8 +1002,8 @@ cannot be declared.
 
 **Only a person writes a check's name, after confirming that the check runs
 what the `Broad gate` command runs.** No party of a run writes it or
-proposes it: this plugin reads no workflow file and no ruleset, so it cannot
-tell whether a CI that reports a check of that name runs the whole suite,
+proposes it: this plugin judges no workflow's steps and reads no ruleset, so
+it cannot tell whether a CI that reports a check of that name runs the whole suite,
 and a wrong name lets a pull request merge with no broad run anywhere. The
 default is `local`, and the recorded run stands until a person changes it.
 

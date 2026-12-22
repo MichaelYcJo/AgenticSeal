@@ -608,35 +608,102 @@ merge of the base into the branch* holds to its own rule. What a `Broad gate`
 command that reads the records misses then is `templates/setup/config.md`
 *Broad gate*'s.
 
-**Where the work's risk is platform-specific, run the other platforms before
-the broad run.** Line endings, the shell and the Python version are such
-risks. The run is a dispatch of the repository's workflow that runs its
-tests on the other platforms. The orchestrator reads in that workflow's
-file whether it declares `workflow_dispatch`, as `skills/verify/SKILL.md`
-*The answerer has to exist* reads a trigger. Under `stop before the pull
-request` the orchestrator pushes nothing, dispatches nothing and names the
-platform risk in the hand-back, for whoever opens the pull request.
+**The repository's CI is dispatched on the work item's branch before the
+inspector, so a failing leg is read before the verdict.** Under `stop
+before the pull request` the orchestrator pushes nothing and dispatches
+nothing, whatever `Test runner` reads. A dispatched run cannot have a pull
+request's merge commit, and it does not start the `hygiene` workflow, which
+starts only on a `pull_request` event. The result of a dispatched run is
+recorded as `skills/implement/before-the-preflight.md` *Orchestrator: the
+runs on the real path* records each run the orchestrator takes: each
+`gaps.md` row the run answered closes through `agentic close-row` on the
+command that read the run's result, which is `gh run watch <run>
+--exit-status`, a command that waits for the run to complete and exits
+non-zero where it failed. A platform on which the run reached none of a
+row's cases, a case it lists as skipped there among them, stays open in a
+row of its own, a person's row of `frame/questions.md`, where the
+orchestrator's machine lacks that platform too. The dispatch writes no
+record of its own.
+
+**Where `Test runner` names a check, files decide whether to dispatch, and
+no judgment of risk does.** The key names a check where it holds any value
+but `local`, and an absent key reads as `local`. The orchestrator reads the
+files under `.github/workflows/` for a job of the key's name, which is the
+job's `name:`, or its key where it has none. Where exactly one of those
+files defines such a job, that file declares `workflow_dispatch`, as
+`skills/verify/SKILL.md` *The answerer has to exist* reads a trigger, and
+`routing.md` reads `Destination` `open the pull request`, the orchestrator
+pushes the work item's branch and runs `gh workflow run <that workflow>
+--ref <branch>` at HEAD: once the build's last phase closes, and again once
+each fix pass ends, whether a verifying round follows the pass or not.
+Where no file defines the job, more than one does, or the file that does
+declares no `workflow_dispatch`, the orchestrator dispatches nothing and
+names that in its report, and the pull request's checks are the first full
+run.
+
+**The newest dispatched run is waited on before the runs on the real path,
+and has passed before each spawn of the inspector.** The orchestrator
+finds it with `gh run list --workflow <that workflow> --branch <branch>
+--event workflow_dispatch --json databaseId,headSha`, which is also how a
+session that resumes after a stop finds it, and it dispatches again where
+none stands at HEAD. It waits with `gh run watch <run> --exit-status`
+before it takes the runs on the real path that
+`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket*, step 2, places. Before it spawns the inspector, that run has passed
+at HEAD, or at a commit that only commits changing files under
+`agentory/threads/<work-item-id>/` follow, which `git diff --name-only
+<run's commit> HEAD` lists. Where a later commit changes another path, such
+as the orchestrator's own fix of a `should`, a row committed to
+`agentory/follow-up.md` or a merge of the base, the orchestrator dispatches
+again and waits before the spawn. A run that a newer dispatch on the same
+branch has superseded is left to finish and decides nothing, and each work
+item reads only its own branch's run.
+
+**A dispatched run passes where it completed with the conclusion `success`
+and lists a job of the key's name that concluded `success`**, as `gh run
+view <run> --json conclusion,jobs` reads them. A run that fails is read as
+the row of exit 1 of the table in
+`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+preflight to the open pull request* reads a failed check: the orchestrator
+reads its failed jobs' logs, reruns a failure in a file the diff does not
+reach once with `gh run rerun <run> --failed`, and takes a job no runner
+took as naming no defect of the work. A job that no runner takes a second
+time is named in the report, and the inspector is not held on it. A failure
+for a defect of the work goes to a fix pass before any inspection: the fix
+pass of the round in progress where that pass is still to be spawned, and
+otherwise a repair of its own. That repair takes no close block, a round
+reads it unless the row *No fix that no round reads* of
+`skills/core/SKILL.md` *Judgment is not licence to skip a party* gives it
+to the inspector, and the orchestrator dispatches again after it. The
+failure is a return of `skills/verify/orchestration.md` *The broad gate*'s
+*Three returns and stop*.
+
+**Where no run can be read, and once the pull request is open, no dispatched
+run holds the inspector.** Where `gh` refuses the dispatch, no run of the
+branch at HEAD can be found, or the run lists no job of the key's name or
+lists it skipped, the orchestrator says so in its report and spawns the
+inspector without holding it on that run, and `agentic pr-wait` stays the
+gate at the pull request. Once the pull request has opened, the
+orchestrator dispatches nothing, since a repair's push starts the pull
+request's own checks, and the inspector's next spawn waits for `agentic
+pr-wait <N>` to exit 0 at the pushed HEAD.
+
+**Where `Test runner` reads `local` or is absent, dispatch only where the
+work's risk is platform-specific, before the broad run.** Line endings, the
+shell and the Python version are such risks. The run is a dispatch of the
+repository's workflow that runs its tests on the other platforms. The
+orchestrator reads in that workflow's file whether it declares
+`workflow_dispatch`, as above. Under `stop before the pull request` it names
+the platform risk in the hand-back, for whoever opens the pull request.
 Under `open the pull request`, where that workflow declares
 `workflow_dispatch`, the orchestrator pushes the branch once the build's
 last phase closes, runs `gh workflow run <that workflow> --ref <branch>`,
-and reads that run's result before it takes the broad run. A dispatched
-run cannot have a pull request's merge commit, and it does not start the
-`hygiene` workflow, which starts only on a `pull_request` event. A leg
-that fails there is a defect like any a round finds, and it is repaired
-before the runs on the real path that `skills/implement/orchestration.md`
-*Orchestrator: the order inside a ticket*, step 2, places. Its result is
-recorded as `skills/implement/before-the-preflight.md` *Orchestrator: the
-runs on the real path* records each run the orchestrator takes, before the
-broad run: each `gaps.md` row the run answered closes through `agentic
-close-row` on the command that read the run's result, such as `gh run view
-<run> --exit-status`, which exits non-zero where the run failed, and
-a platform on which the run reached none of a row's cases, a case it lists
-as skipped there among them, stays open in a row of its own, a person's
-row of `frame/questions.md`, where the orchestrator's machine lacks that
-platform too. Under `open the
-pull request`, where the repository has no such workflow, or that workflow
-declares no `workflow_dispatch`, the orchestrator dispatches nothing and
-names the platform risk in its hand-back.
+and reads that run's result before it takes the broad run. A leg that fails
+there is a defect like any a round finds, and it is repaired before the
+runs on the real path. Under `open the pull request`, where the repository
+has no such workflow, or that workflow declares no `workflow_dispatch`, the
+orchestrator dispatches nothing and names the platform risk in its
+hand-back.
 
 **An orchestrator whose context has compacted works from the round record,
 not from its summary.** A compacted context holds a summary of what it

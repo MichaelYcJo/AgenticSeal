@@ -182,7 +182,10 @@ reading sends to the implement and review loop, not the review chain's
 rounds. A `new` file of a failed gate run is a return, a failure of the check
 `Test runner` names that sends the work back to the loop, as
 `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request* gives, is one too, and so is the
+preflight to the open pull request* gives, is one too, so is a failure of
+the dispatched run that `skills/code-review/orchestration.md`
+*Orchestrator: the pull request opens once the work item is cleared* sends
+to a fix pass, and so is the
 inspector's `withheld` over a file a gate run read `failing in
 one run of two`, where the diff reaches that file or the code its tests
 exercise (`skills/verify/one-run-of-two.md`). Before it reads

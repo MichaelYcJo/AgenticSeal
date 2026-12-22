@@ -68,12 +68,17 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    at the spawn* for that reading once the framer hands the frame back, and
    again for a finding or a `withheld` reason whose cause is a frame that
    departs from the issue. The proofer's rounds follow the build's last
-   phase. Before a round, the orchestrator opens
+   phase. At that phase's close, and after each fix pass, the orchestrator
+   takes what `skills/code-review/orchestration.md` *Orchestrator: the pull
+   request opens once the work item is cleared* gives on dispatching the
+   repository's CI. Before a round, the orchestrator opens
    `skills/implement/before-the-preflight.md` for a leftover a hand-back
    names, or a finding it defers, whose row is bound for a place outside
    the work item's directory. Once the last round leaves no finding open,
    or once the build's last phase has closed where `routing.md` answers
    `Review` with `straight to the PR` and no round runs, the orchestrator
+   waits on a dispatched run of the repository's CI as that section of
+   `skills/code-review/orchestration.md` gives, then
    takes its runs on the real path, as
    `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
    real path* states.
