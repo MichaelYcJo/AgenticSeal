@@ -2859,7 +2859,10 @@ def test_what_a_held_byte_costs_is_the_cores_statement():
     core = paragraph_holding(
         ("skills", "core", "SKILL.md"), "**A document is cut by who opens it"
     )
-    assert "Every spawn pays for each held byte, read or printed, on each later model call." in core
+    assert (
+        "Every spawn pays for each held byte, read or printed, on each later model call."
+        in core
+    )
     citing = (
         (CONTRACT, "A command's output stays in your context"),
         (AGENT_SET, "**A spawn's payload is measurable"),
