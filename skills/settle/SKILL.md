@@ -241,8 +241,8 @@ could not read and an open row are all shown.
    settled with its group. Where two designs of a group quote one text, the
    section keeps what each adds, and where the two cannot both stand, the code
    decides between them, as it decides where the code has moved past a
-   decision. The rest of the document stays as it was, and no marker is
-   written.
+   decision. This step leaves the rest of the document as it was, and writes no
+   marker.
 5. Open `## Rule changes` of each work item listed to read whole, and write
    by hand a rule it states that the policy root does not hold, an operation
    in the form designs took before builds wrote their rules among them, as
@@ -261,7 +261,7 @@ could not read and an open row are all shown.
    is of its kind (`skills/implement/orchestration.md` *Orchestrator: where a
    decision or a lesson is written*). Where that section already states the
    correction, or the code has moved past it, the settling session writes
-   nothing into the section and names the row in step 11 with that reason.
+   nothing into the section and names the row in step 12 with that reason.
    *The judgments earlier
    settles removed* holds the plans the two newest removing commits
    deleted. Where a kind the settling session reads may have come before
@@ -325,14 +325,56 @@ could not read and an open row are all shown.
    the pull request body naming each with its kind and what closed it.
 7. Where the tree does not decide, take a default and write it down for the
    pull request body.
-8. Run each rule's `check:` targets over what the settling session wrote, and change
+8. Read the facts steps 4 and 5 read for a fact that more than one rule file
+   states, keep each such fact in its home, and turn each other statement into a
+   citation of the home. A rule file is a file
+   `agentic rules --check` reads (`skills/settle/scripts/rules.py#rule_files`).
+   The facts are the decisions steps 4 and 5 read: each rule a group's designs
+   state in `## Rule changes`, each decision a promoted document adds to a
+   group, each rule step 5 writes by hand, and each section step 5 rewrites
+   from a recurring kind of judgment. For each such fact, run the search
+   contract rule 19 states, from the repository's top, and read each line it
+   prints.
+
+   A line becomes a citation of the home, by the home's path and, in italics,
+   the heading the home's statement stands under, where it states the fact and
+   stands in a rule file other than the home. This step rewrites no line of any
+   other file, such as a docstring, a test, `README.md` or a record under
+   `agentory/threads/`, and where a new citation breaks a pin, step 11 changes
+   the pin. A `.ko.md` edition is no second statement: it follows its English
+   edition in the same commit. A sentence that states a named moment stays, as
+   contract rule 19 states.
+
+   The home is one of the rule files in which the search printed a line that
+   states the fact. So every citation this step makes points to a statement of
+   the fact, and this step writes no statement into a file that held none. Among
+   those files, the home is the one that the party acting on the fact opens at
+   the step where it acts on it, as `skills/core/SKILL.md` *The first value:
+   efficient development through the AICD process* cuts documents. Where two
+   parties act on the fact from different files among them, the home is the one
+   that states the form or the rule the two share. Where that leaves no single
+   file, as for a fact no party acts on, the home is the one that the policy
+   root's index, `<policy root>/README.md`, names for the question the fact
+   answers. Where neither test decides, as where the file a test names states
+   none of the fact, take one of those files as a default, as step 7 states.
+   Where two statements of
+   one fact say different things, write the home as the code bears it out, as
+   step 4 decides between two designs, and turn the other statement into a
+   citation of it. This step puts no question to the person.
+
+   A session that resumes a settle stopped part way through this step reads the
+   citations already made from the settle branch's commits and its uncommitted
+   changes, for the list step 12 asks, and judges again each statement left,
+   because a settle keeps no log (*A settle is not a work item*).
+   check: tests/text/test_settle_reads_before_it_removes.py
+9. Run each rule's `check:` targets over what the settling session wrote, and change
    what a failure shows still standing on the old fact. The step is done when every
    `check:` target passes. It does not look for the other checks that read what the
    settling session wrote, such as a line-length check, a pin on a sentence it rewrote,
    or a check that reads the corpus: a search of the tests' text finds a module only by
-   how it spells a path, so no such search lists them all, and step 10 runs every one.
-9. Run `agentic settle --apply`, with no `--from`, which it refuses.
-10. Run the repository's `Broad gate` command. It is the one run that reads
+   how it spells a path, so no such search lists them all, and step 11 runs every one.
+10. Run `agentic settle --apply`, with no `--from`, which it refuses.
+11. Run the repository's `Broad gate` command. It is the one run that reads
     every check. Where a case fails because a pin under `tests/` or a copy
     such as a README row still states the old fact, change that pin or
     copy, and name each in the pull request body. Where a check that reads
@@ -340,7 +382,7 @@ could not read and an open row are all shown.
     corpus* says. Run the failing modules until they pass, then run the
     `Broad gate` command again. The step is done when the `Broad gate`
     command passes with no edit after it.
-11. Open the pull request. Its body lists, per group, the decision and its
+12. Open the pull request. Its body lists, per group, the decision and its
     grounds (the work item ids in merge order, the superseded decisions,
     the code coordinate, and the path of each promoted document), each
     rule a design stated that the policy root did not hold with how it was
@@ -357,7 +399,15 @@ could not read and an open row are all shown.
     directories the first question's answer named, or says the answer was
     "none" and whether the session took it for want of a way to ask. It
     lists every proposal row with its place, its proposal, its grounds and
-    the person's mark.
+    the person's mark. It lists each fact step 8 found stated in more than one
+    rule file: the fact, in one sentence; the file kept as its home, with the
+    heading; each statement turned into a citation, by its path and heading;
+    and each statement found and left standing, by its path, with why it
+    stands. The list says that the read started from the facts steps 4 and 5
+    read, the released work items' decisions and those of each promoted
+    document, so a copy of any other fact was not read.
+    Where step 8 found no fact stated twice, or steps 4 and 5 read no
+    decision, one sentence says which.
 
 ## Directories a person names
 
