@@ -30,6 +30,11 @@
 | The sentences the diff adds or rewrites outside the work item's directory, read against HEAD | `README.md`, `README.ko.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/running/measuring-a-run.md`, `docs/running/the-run.md`, `docs/running/what-a-script-gates.md`, `skills/verify/orchestration.md`, the docstrings and help of `hooks/spawn-marks-orchestrator.py`, `lib/session_context.py`, `lib/session_mark.py`, `skills/verify/scripts/orchestrator_window.py` and `skills/verify/scripts/session_cost.py` | holds: each states what the code does; the window closes at the last answered call naming the work item, as `orchestrator_window.py#bounds` reads it, and the block prints only beside a segment row, as `docs/running/measuring-a-run.md:171-173` states |
 | `changelog.md` against HEAD and the issue body | `changelog.md:3-12` | does not hold for `changelog.md:5`, which states the order of *Asked* 3's row above; the first two bullets and both rows of *Process changes* hold against HEAD |
 | The rows of `routing.md` against the diff | `routing.md` | holds: a framer, a crafter and the review chain fit a change to a command's output, a hook's output and the run's text |
+| *(f0919aeed)* The withheld block's ground (a), *Asked* 3, with the owner's answer below it | `Answered 2026-12-22 by the owner` below the block at 712f82d4c, also posted on #2118; `docs/running/the-run.md:11-21` at HEAD | holds: the owner answers that the clear comes before the request and its batch, as the paragraph states, and that a clear after the batch is a hand-over, and sets aside *Asked* 3's premise that the batch's answers stand in `routing.md` before the clear; the paragraph is unchanged since 712f82d4c and states that order |
+| *(f0919aeed)* The withheld block's ground (c), `changelog.md:5` | `changelog.md:5` at HEAD, against the owner's answer and `docs/running/the-run.md:11-21` | holds: `git -C <root> diff --ignore-submodules=none 712f82d4c..HEAD -- agentory/threads/1797918241-a-runs-reading-holds-the-orchestrator/` prints no line of `changelog.md`; its sentence states the order HEAD states and the owner's answer settles, and no other sentence of `changelog.md` states the clear |
+| *(f0919aeed)* Commits after the verdict at 712f82d4c | `git -C <root> log --ignore-submodules=none --no-merges --name-only 712f82d4c..HEAD ^d052c4558`, which exits 0 | holds: a407a4b78 touches `inspection.md` alone and 429791c42 touches `inspection.md` and `frame/plan.md` alone, no path under `trail/rounds/`; no claim's coordinate is touched, so none was re-run |
+| *(f0919aeed)* The merge of the base at f0919aeed | `git -C <root> show --cc f0919aeed`; the paths the base changed from 4f2479e40 to d052c4558 set against the paths the branch changes | holds: the combined diff prints no hunk and no path differs from both parents; the base's commits touch no path the branch changes |
+| *(f0919aeed)* The chain at HEAD | `python3 skills/code-review/scripts/chain_check.py --baseline d052c4558 --root <root> --inspecting` | holds: exit 0; it names no close owing a confirmation, and its notices are the behind-HEAD inspection this block answers and the withheld verdict above |
 
 No note.
 
@@ -39,3 +44,8 @@ Verdict: withheld reason: ground (a), #2118 Asked 3 grounds its rule on a flow i
 ```
 
 Answered 2026-12-22 by the owner: the clear comes before the request and its batch, as docs/running/the-run.md states; a clear after the batch is a hand-over. Asked 3's premise that the batch's answers stand in routing.md before the clear does not hold, since a later work item's routing.md is written when that item starts, so the rule delivers Asked 3 with no new record.
+
+```aicd
+target: f0919aeed4b748090d0315e42ef41a520114b35d against d052c4558f7945e39b44cd0b11351ee280caa9f2
+Verdict: cleared
+```
