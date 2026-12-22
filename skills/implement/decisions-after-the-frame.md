@@ -62,12 +62,8 @@ phase's spawn reads the rewritten row.
 has just written into a frame file. Where it is, the commit's body above holds the
 decision and its record, and the row would be the second statement of one fact. A
 rewrite in place takes no row whatever asked for it: a builder's hand-back, a round's
-finding, the inspector's verdict, or a merge of the base that changed the frame. Such
-rows recurred after this paragraph's rule stood: in 0.67.0 a merge row of #2082 also
-said `## Rule changes` was rewritten, in 0.68.0 a row of #2038 named the two statements
-phase 1 found HEAD contradicts and a row of #2090 named the party *Scope* item 2 now
-names, and in the 0.68.1 run two rows of #2097 recorded rewrites of *Scope* item 1. A
-row about the same event that states a judgment the frame holds nowhere, such as what a
+finding, the inspector's verdict, or a merge of the base that changed the frame. A row
+about the same event that states a judgment the frame holds nowhere, such as what a
 merge owed, stands, and holds no account of the rewrite beside it.
 
 **A plan written under an earlier release keeps its correction rows.** The
