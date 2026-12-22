@@ -32,6 +32,22 @@ The tree as read at `<commit>`.
 |---|---|
 | <the decision in one sentence, with no text of the document> | <the backticked path of the document, then the heading the build writes it into in italics> |
 
+## Statements of a rewritten fact
+
+<one block for each rewritten fact, which is a fact of the tree that a *Scope* item, a handover, a `## Rule changes` row or a `## Removes` row changes, moves or removes. Each block opens with a `### R<n>` heading, `<n>` counted from 1 in the order of the headings, and a phase's *Delivers* cell and every other place cite the fact in that spelling. Under the heading stand, in this order, the line naming what changes the fact, the fenced search and the table. A row's *Statement* cell names one statement the search printed, the one the changing item writes among them: its backticked path, then the heading it stands under in italics where the file has headings, then the sentence's opening words in quotes. Its *The build* cell opens with one of three words: `rewritten`; `removed`, followed by the coordinate of its `## Removes` row; or `stands`, followed by why the statement holds once the work leaves the fact as it does. Where the search printed no statement but the one the changing item writes, the line `The search printed no other statement.` stands in place of the table. Where the work rewrites no fact, the section holds the no-change block of `skills/settle/rule-changes.md` *The no-change block* alone>
+
+### R1 <what the fact is about>
+
+<the *Scope* item, handover or row that changes the fact, in one line>
+
+```
+<each search command as it ran from the repository's top at the commit this file names>
+```
+
+| Statement | The build |
+|---|---|
+| <the backticked path, then the heading in italics, then the opening words in quotes> | <`rewritten`, or `removed` or `stands` with what follows it> |
+
 ## Removes
 
 | Removes | Coordinate | Where it lands, or why it can go |

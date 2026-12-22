@@ -27,7 +27,13 @@ It also looks for a fact of `skills/implement/framing.md` *Each fact of the
 checklist is stated, or left to the build in so many words* that the work
 meets and the frame neither states nor leaves, and for a `left to the build` row
 whose reader is another program or a person outside the run, which that
-rule does not allow. For each *Done when* item that names an instance, a
+rule does not allow. In `frame/design.md` `## Statements of a rewritten
+fact` it looks for three things: a fact that a *Scope* item, a handover, a
+`## Rule changes` row or a `## Removes` row changes and the section does not
+hold; a statement of a held fact that a search of the orchestrator's own, on
+the fact's names and words, prints and the fact's table does not name; and a
+`stands` row whose reason the fact, as the work leaves it, makes false.
+For each *Done when* item that names an instance, a
 figure, or a form the result must not take, it finds the scenario of
 `frame/design.md` *User scenarios & acceptance* or the `Verified by` cell
 of `frame/plan.md` *Phases* that holds that same instance, figure or form,
