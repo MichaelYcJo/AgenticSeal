@@ -310,6 +310,5 @@ def test_a_cancelled_check_at_the_pull_request_is_read_by_its_run_first():
         "job no runner took, the check `Test runner` names among them, as part "
         "of the same state, so it opens no log of it and counts neither its "
         "first nor its second failure as a failure of the work",
-        "does not rerun where that section withholds the rerun for another "
-        "failed job",
+        "does not rerun where that section withholds the rerun for another failed job",
     )
