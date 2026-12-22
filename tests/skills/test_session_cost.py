@@ -7219,9 +7219,9 @@ class Test_family:
 # --- #945: the largest context any one turn read ----------------------------
 #
 # A resumed agent pays its whole earlier context again on every turn, so its
-# largest turn is what tells a resume worth taking from one that is not. The
-# column reads every assistant message once, with all three input fields,
-# beside `load`'s `turns` rather than through it.
+# largest turn shows how far that cost grew. It is measured and gates
+# nothing. The column reads every assistant message once, with all three
+# input fields, beside `load`'s `turns` rather than through it.
 
 
 def context_turn(second, uid, message_id=None, **usage):
