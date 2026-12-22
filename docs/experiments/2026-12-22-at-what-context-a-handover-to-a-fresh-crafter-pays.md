@@ -156,7 +156,7 @@ under the 364,000 tokens the run reached.
 ## What it did not establish
 
 - **What a crafter taking over mid-phase holds at its first edit.** The
-  simulation takes the start of a crafter that began a phase, from three.
+  simulation takes the start of a crafter that began a phase, from four.
 - **What the handover costs beyond tokens of the crafters.** The orchestrator
   reads one more hand-back and writes one more spawn, and the new crafter loses
   what the first one knew.
