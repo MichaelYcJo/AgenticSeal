@@ -42,15 +42,16 @@ this, because they name reads and not how an agent grouped them.
 6. **What a step's reads print can pass what the harness shows inline.** The
    records that step 5 of `agents/proofer.md` names came to between 14 KB and
    69 KB for the six work items, and in the session that framed #2113 a command
-   output of 45.5 KB was saved by the harness and not shown. The bound's value belongs to the harness and was
-   not measured.
+   output of 45.5 KB was saved by the harness and not shown. The measured
+   proofers printed those records in two to four calls of `cat`. The bound's
+   value belongs to the harness and was not measured.
 
 The issue's second ask, a command that prints what a step names, is answered as
 measured and not built. The owner answered on 2026-12-22 that the work ends at
 this measure: a saving of at most 2.5 % of the context summed, that of the three
-steps of item 4, does not outweigh a new command, its cases and four longer step texts. The issue's *Done when* 2
-reads the effect of that command after its release, so with no command built
-there is no release to read it after.
+steps of item 4, does not outweigh a new command, its cases and four longer step
+texts. The issue's *Done when* 2 reads the effect of that command after its
+release, so with no command built there is no release to read it after.
 
 ## Method
 
