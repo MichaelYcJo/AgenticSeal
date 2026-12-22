@@ -326,7 +326,7 @@ could not read and an open row are all shown.
 7. Where the tree does not decide, take a default and write it down for the
    pull request body.
 8. Read the facts the released work items decided for a fact that more than one
-   rule file states, keep each such fact in one of those files, its home, and
+   rule file states, keep each such fact in one file, its home, and
    turn each other statement into a citation of the home. A rule file is a file
    `agentic rules --check` reads (`skills/settle/scripts/rules.py#rule_files`).
    The facts are the decisions steps 4 and 5 read: each rule a group's designs

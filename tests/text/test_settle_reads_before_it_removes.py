@@ -347,7 +347,7 @@ def test_step_8_turns_a_second_statement_into_a_citation():
     for sentence in (
         "Read the facts the released work items decided for a fact that more "
         "than one rule file states",
-        "keep each such fact in one of those files, its home, and turn each "
+        "keep each such fact in one file, its home, and turn each "
         "other statement into a citation of the home",
         "The facts are the decisions steps 4 and 5 read",
         "run the search contract rule 19 states, from the repository's top",
