@@ -2730,7 +2730,7 @@ class Test_apply:
             text
         )
         assert text.endswith(
-            "\nremoved 3 directories; kept 0 with a row to close and 0 whose note "
+            "\nremoved 3 directories; kept 0 with a row to close or a memo to repair and 0 whose note "
             "lacks its entry\n"
         )
 
@@ -2806,6 +2806,7 @@ class Test_apply:
         # The lead line repairs the memo and counts no row the reader did
         # not count, a closed old row among them.
         assert "its closing memo cannot be read as rows; repair it" in text, text
+        assert "kept 1 with a row to close or a memo to repair" in text, text
         assert "open row" not in text.split("open in gaps.md")[0], text
 
     def test_apply_names_a_fence_like_a_block_and_decides_nothing(self, drawn):
@@ -2913,7 +2914,7 @@ class Test_apply:
             f"    not read: {not_read(name, 'trail/gaps.md', 'gaps.md')}\n"
         ) in text, text
         assert text.endswith(
-            "\nremoved 4 directories; kept 0 with a row to close and 0 whose note "
+            "\nremoved 4 directories; kept 0 with a row to close or a memo to repair and 0 whose note "
             "lacks its entry\n"
         ), text
 
@@ -2943,7 +2944,7 @@ class Test_apply:
             f"    not read: {not_read(name, 'frame/gaps.md', 'gaps.md')}\n"
         ) in text, text
         assert text.endswith(
-            "\nremoved 3 directories; kept 1 with a row to close and 0 whose note "
+            "\nremoved 3 directories; kept 1 with a row to close or a memo to repair and 0 whose note "
             "lacks its entry\n"
         ), text
 
@@ -3041,7 +3042,7 @@ class Test_apply:
         # The note was read and carried the entry: no reason for not reading it.
         assert "no note read" not in text, text
         assert text.endswith(
-            "\nremoved 1 directory; kept 0 with a row to close and 0 whose note "
+            "\nremoved 1 directory; kept 0 with a row to close or a memo to repair and 0 whose note "
             "lacks its entry\n"
         ), text
 
@@ -3169,7 +3170,7 @@ class Test_apply:
             f"    open in gaps.md: {OPEN_SAID}\n"
         ) in text, text
         assert text.endswith(
-            "\nremoved 0 directories; kept 1 with a row to close and 0 whose note "
+            "\nremoved 0 directories; kept 1 with a row to close or a memo to repair and 0 whose note "
             "lacks its entry\n"
         ), text
         assert gh.calls() == [], gh.calls()
@@ -3218,7 +3219,7 @@ class Test_apply:
             "that added its `changelog.md`\n"
         ) in text, text
         assert text.endswith(
-            "\nremoved 3 directories; kept 0 with a row to close and 0 whose "
+            "\nremoved 3 directories; kept 0 with a row to close or a memo to repair and 0 whose "
             "note lacks its entry\n"
         ), text
         assert gh.calls() == [], gh.calls()
@@ -3924,7 +3925,7 @@ class Test_main:
         ) in text, text
         assert "removed agentory/threads/1700000002-b/\n" in text, text
         assert text.endswith(
-            "\nremoved 1 directory; kept 0 with a row to close and 1 whose note "
+            "\nremoved 1 directory; kept 0 with a row to close or a memo to repair and 1 whose note "
             "lacks its entry\n"
         ), text
         assert gh.calls() == [RELEASES_CALL], gh.calls()

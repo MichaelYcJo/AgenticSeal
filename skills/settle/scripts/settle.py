@@ -2069,7 +2069,8 @@ def apply(found, root, out):
         write_after(root, policy, out)
     out.write(
         f"\nremoved {console.plural(removed, 'directory', 'directories')}; kept {kept} "
-        f"with a row to close and {kept_for_note} whose note lacks its entry\n"
+        f"with a row to close or a memo to repair and {kept_for_note} whose note "
+        "lacks its entry\n"
     )
     return 1 if kept or kept_for_note else 0
 
