@@ -255,7 +255,7 @@ def test_the_plan_template_gives_the_kept_correction_its_opening():
 def test_the_settle_writes_a_kept_correction_though_no_other_row_is_its_kind():
     """S10 and S11. Step 5 writes the row into the section its `Judged
     against` cell names in the first settle that reads it, writes nothing
-    where the section states it or the code moved past it, and step 11 names
+    where the section states it or the code moved past it, and step 12 names
     the row in the pull request body with what the settle did."""
     steps = section(read(SETTLE), "## The settling session's procedure")
     lines = steps.split("\n")
@@ -278,11 +278,11 @@ def test_the_settle_writes_a_kept_correction_though_no_other_row_is_its_kind():
             "kind",
             "Where that section already states the correction, or the code "
             "has moved past it, the settling session writes nothing into the "
-            "section and names the row in step 11 with that reason",
+            "section and names the row in step 12 with that reason",
         ),
     )
     _holds(
-        step(11),
+        step(12),
         (
             "each row that keeps a correction the person gave with what the "
             "settle did with it",
