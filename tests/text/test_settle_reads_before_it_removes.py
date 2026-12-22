@@ -12,6 +12,7 @@ read it are its S11.
 """
 
 import os
+import re
 
 import pytest
 from conftest import ROOT, load_module, section
@@ -323,5 +324,50 @@ def test_step_5_opens_the_rule_changes_of_each_design_listed_to_read_whole():
         "Open `## Rule changes` of each work item listed to read whole",
         "write by hand a rule it states that the policy root does not hold",
         "an operation in the form designs took before builds wrote their rules",
+    ):
+        assert sentence in step, sentence
+
+
+def _procedure_step(n):
+    """The one step of the settling session's procedure numbered `n`, flattened,
+    from its own first line to the next step's."""
+    steps = section(skill(), "## The settling session's procedure")
+    starts = list(re.finditer(r"(?m)^(\d+)\. ", steps))
+    index = [int(m.group(1)) for m in starts].index(n)
+    end = starts[index + 1].start() if index + 1 < len(starts) else len(steps)
+    return flat(steps[starts[index].start() : end])
+
+
+def test_step_8_turns_a_second_statement_into_a_citation():
+    """#2112, rows A1 and A2. Step 8 reads the facts the released work items
+    decided, starting from the decisions steps 4 and 5 read, searches each by
+    contract rule 19, keeps it in its home and cites the home elsewhere. Which
+    file is the home and which line is rewritten are the proofer's to read."""
+    step = _procedure_step(8)
+    for sentence in (
+        "Read the facts the released work items decided for a fact that more "
+        "than one rule file states",
+        "keep each such fact in one of those files, its home, and turn each "
+        "other statement into a citation of the home",
+        "The facts are the decisions steps 4 and 5 read",
+        "run the search contract rule 19 states, from the repository's top",
+    ):
+        assert sentence in step, sentence
+
+
+def test_the_pull_request_step_lists_what_step_8_found():
+    """#2112, row A6 and handover H1. The pull request's step asks for the list
+    of the facts stated in more than one rule file, and for one sentence where
+    there is none. The next settle's pull request is the run on the real path."""
+    step = _procedure_step(12)
+    assert step.startswith("12. Open the pull request."), step
+    for sentence in (
+        "It lists each fact step 8 found stated in more than one rule file",
+        "the file kept as its home, with the heading",
+        "each statement turned into a citation, by its path and heading",
+        "each statement found and left standing, by its path, with why it stands",
+        "a copy of a fact none of them decided was not read",
+        "Where step 8 found no fact stated twice, or steps 4 and 5 read no "
+        "decision, one sentence says which",
     ):
         assert sentence in step, sentence
