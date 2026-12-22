@@ -138,14 +138,18 @@ class Test_main:
         assert len(named) == 3, named
         assert [line for line in out.split("\n") if line.startswith("- ")] == named
 
-    def test_accepts_and_says_no_record_holds_the_words(self, tmp_path, capsys):
-        """A4."""
+    def test_accepts_and_says_the_look_found_no_place(self, tmp_path, capsys):
+        """A4: the line says what the look searched and what it does not look
+        for, and does not say that no copy is left."""
         directory = item(tmp_path, {"frame/design.md": design_record(BEFORE)})
         code, out, err = run(
             capsys, directory / "frame" / "design.md", stdin_of(BEFORE, AFTER)
         )
         assert (code, err) == (0, "")
         assert out.split("\n")[1] == REPLACE.NONE, out
+        assert "the look found no place" in REPLACE.NONE
+        assert "in other words or beside other words is not looked for" in REPLACE.NONE
+        assert "no record" not in REPLACE.NONE
 
     @pytest.mark.parametrize(
         ("text", "old", "times"),

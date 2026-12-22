@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """agentic replace: replace one exact text in a work item's record, and name
-the places in the item's records that still hold the words it replaced.
+the places the stale-copies look finds still holding the words it replaced.
 
   agentic replace <record> <<'EOF'
   the old text
@@ -25,8 +25,10 @@ the new text is matched and written as `\\r\\n`. That one place is
 replaced, every other byte stays as it stood, and the record is written
 through a file beside it, so it stands whole, as it was or as replaced. Then
 the look of `lib/stale_copies.py`, the one the `PostToolUse` hook runs after
-an `Edit`, names each place in the item's records that still holds the words
-replaced. The places are for the writer to judge and change no exit code.
+an `Edit`, names each place in the item's records that it finds still holding
+the words replaced. A copy in other words or beside other words is not looked
+for, and the line printed where the look finds no place says so. The places are
+for the writer to judge and change no exit code.
 
 Exit 0: the record holds the new text. Exit 1: a refusal, with nothing
 written and each cause on its own stderr line: a record the look does not
@@ -81,8 +83,10 @@ NAMING = (
     "the records of work item {item}, outside `trail/` and `inspection.md`:"
 )
 NONE = (
-    "agentic replace: no record of the work item outside `trail/` and "
-    "`inspection.md` holds the words it replaced"
+    "agentic replace: the look found no place in the records of the work item "
+    "outside `trail/` and `inspection.md` that holds the replaced words with the "
+    "words beside them; a copy in other words or beside other words is not "
+    "looked for"
 )
 
 
@@ -135,8 +139,10 @@ def parser():
     parser = argparse.ArgumentParser(
         prog="agentic replace",
         description="Replace one exact text in a work item's record, and name "
-        "each place in the item's records that still holds the words it "
-        "replaced. Stdin holds the old text, a line `" + WITH + "`, then the "
+        "each place the stale-copies look finds in the item's records still "
+        "holding the words it replaced. Stdin holds the old text, a line `"
+        + WITH
+        + "`, then the "
         "new text. Refuses, and writes nothing, where the old text does not "
         "stand in the record at one place, or the file is no record the look "
         "reads.",
