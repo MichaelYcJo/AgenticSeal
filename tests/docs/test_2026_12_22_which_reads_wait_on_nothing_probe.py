@@ -68,6 +68,10 @@ def _transcripts(tmp_path):
         *_call("m3", 3, _read("u3", "docs/unnamed.md")),
         _result("u3"),
     ]
+    return _write(tmp_path, lines)
+
+
+def _write(tmp_path, lines):
     session = tmp_path / "project" / "session" / "subagents"
     session.mkdir(parents=True)
     transcript = session / "agent-one.jsonl"
@@ -90,6 +94,37 @@ def test_the_probe_reads_the_directory_and_the_work_items_it_is_given(tmp_path):
     # 3 model calls from 4 lines; the second read joins the first one's run,
     # and the third, whose path stood nowhere, does not.
     row = "| proofer (1) | 3 | 3 | 1.00 | 6.0 | 3 | 1 | 2 | 1 | 2.0 | 33.3 % |"
+    assert row in done.stdout.splitlines(), done.stdout
+
+
+def test_the_looser_count_splits_first_reads_from_the_rest(tmp_path):
+    record = "agentory/threads/1700000000-an-item/"
+    removal = {"type": "tool_use", "id": "x", "name": "Bash"}
+    calls = [
+        [_read("u1", record + "frame/design.md")],
+        [removal | {"input": {"command": "rm x"}}],
+        # first read, after a call that is no read and so outside any run
+        [_read("u3", record + "frame/plan.md")],
+        # read again
+        [_read("u4", record + "frame/design.md")],
+        # a call that also reads the tree: its read counts as seen
+        [_read("u5", record + "frame/questions.md"), _read("u6", "lib/x.py")],
+        [_read("u7", record + "frame/questions.md")],
+        # a path a command that is no read names is not read yet
+        [removal | {"input": {"command": f"rm {record}gaps.md"}}],
+        [_read("u9", record + "gaps.md")],
+    ]
+    lines = [{"type": "user", "message": {"content": "Review 1700000000-an-item."}}]
+    for n, blocks in enumerate(calls, 1):
+        lines += _call(f"m{n}", n, *blocks)
+    done = _run(_write(tmp_path, lines), "1700000000-an-item", "--repo", tmp_path)
+    assert done.returncode == 0, done.stderr
+    # Beyond the stretch's first: calls 3 and 8 read a new path (11 M), calls 4
+    # and 6 do not (10 M).
+    row = (
+        "| proofer | all | 5 the work item records | 1 | 7 | 5 | 4 | 21.00 | 5250"
+        " | 2 | 11.00 | 2 | 10.00 |"
+    )
     assert row in done.stdout.splitlines(), done.stdout
 
 

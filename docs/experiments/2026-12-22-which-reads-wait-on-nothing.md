@@ -20,22 +20,32 @@ this, because they name reads and not how an agent grouped them.
    call is counted once for each `message.id`, since Claude Code writes one
    transcript line for each content block and each line repeats the call's
    `usage`.
-2. **Runs of reads that wait on nothing hold at most 247 model calls beyond
-   each run's first, 35.6 M tokens, 12.3 % of the context summed.** A run is two
+2. **Runs of reads that wait on nothing hold 247 model calls beyond each
+   run's first, 35.6 M tokens, 12.3 % of the context summed.** A run is two
    or more model calls in a row that only read, where each path, searched word
    and commit of every later call already stood in the agent's context before
-   the run's first call. Such a run could have been one call. The figure is an
-   upper bound: a name that stood in the context does not show that the agent
-   could have known it wanted that read.
+   the run's first call. Such a run could have been one call. The figure is no
+   upper bound on reads that waited on nothing: a name that stood in the context
+   does not show that the agent could have known it wanted that read, which
+   makes it high, and a read that follows a call that is no read is outside the
+   run, which makes it low.
 3. **Most of those calls read files no step names.** 177 of the 247 read code,
    tests, documents and searches that no step's text names, and 70 read what a
    step names.
-4. **A command named in the steps where such calls gather can save at most
-   2.5 % of the context summed.** The steps that made two such calls or more for
-   each agent are proofer step 5, proofer step 6 and the framer's reads of the
-   implement skill, the templates and the writing-style section. Together they
-   hold 40 calls and 7.35 M tokens. All 70 calls of the reads a step names, the
-   steps with fewer among them, hold 10.5 M tokens, 3.6 %.
+4. **The runs of reads a step names hold 2.5 % of the context summed in the
+   three steps where they gather, and 3.6 % over every step.** The steps that
+   made two such calls or more for each agent are proofer step 5, proofer step 6
+   and the framer's reads of the implement skill, the templates and the
+   writing-style section. Their runs hold 40 calls beyond a run's first and
+   7.35 M tokens. All 70 such calls of the reads a step names, the steps with
+   fewer among them, hold 10.5 M tokens, 3.6 %. A run counts only calls in a
+   row, so these figures do not bound what a command printing a step's files
+   would save. A stretch of work is what an agent does between two prompts.
+   Calls beyond a stretch's first that read a step-named file the stretch had
+   not read before, in a run or not, hold 67 calls and 10.55 M tokens in those
+   three steps, 3.6 %, and 105 calls and 15.8 M tokens over every step, 5.4 %.
+   Whether a command saves such a call depends on where the step's text calls
+   it, and a file printed earlier is carried by every call in between.
 5. **In the reads of the tree, the name a call stood on came most often from an
    earlier result**, so a command that takes its list from a step's text has no
    name for those reads.
@@ -48,10 +58,11 @@ this, because they name reads and not how an agent grouped them.
 
 The issue's second ask, a command that prints what a step names, is answered as
 measured and not built. The owner answered on 2026-12-22 that the work ends at
-this measure: a saving of at most 2.5 % of the context summed, that of the three
-steps of item 4, does not outweigh a new command, its cases and four longer step
-texts. The issue's *Done when* 2 reads the effect of that command after its
-release, so with no command built there is no release to read it after.
+this measure. The figure put to the owner was 2.5 % of the context summed, held
+by the runs of the three steps of item 4, and the owner judged that it does not
+outweigh a new command, its cases and four longer step texts. The issue's
+*Done when* 2 reads the effect of that command after its release, so with no
+command built there is no release to read it after.
 
 ## Method
 
@@ -140,9 +151,10 @@ work*.
 
 The probe also prints a looser count, which takes every model call that holds
 only one step's reads, beyond the first in each stretch of work: 159 calls and
-24 M tokens over the reads a step names. It counts a later look-up in a file
-already read, which depends on what the agent met in between, so it is not what
-a command saves.
+24 M tokens over the reads a step names. Of those, 105 calls and 15.8 M tokens
+read a step-named file for the first time in the stretch, and item 4 gives what
+they hold in its three steps. The other 54 calls and 8.3 M tokens read no
+step-named file that the stretch had not read before.
 
 ### Where the name of a read came from
 
@@ -158,7 +170,7 @@ Tool calls inside runs, by where their target was first named:
 - **The sort of a read is a heuristic.** Which verbs open a shell command,
   which step a file belongs to and which words a call stood on are guessed from
   names. The totals of item 1 are read from `usage`; the figures past them are
-  bounds, not counts.
+  estimates, and no upper or lower bound.
 - **Why the parties differ.** The crafters made more tool calls for each model
   call than the other parties and ran on another model. The measure does not
   separate the model from the steps.

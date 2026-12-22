@@ -14,7 +14,8 @@ clone whose definitions and skills are read with `git show`, by default the
 one this file stands in.
 
 A read is sorted by heuristics (which verbs a shell command opens with, which
-names its input holds), so a figure past the totals is a bound, not a count.
+names its input holds), so a figure past the totals is an estimate, and no
+upper or lower bound.
 """
 
 import argparse
@@ -517,6 +518,7 @@ def main(argv=None):
         run = None
         A = C()
         stepcalls = collections.defaultdict(list)
+        seen = collections.defaultdict(set)
         first = True
 
         def close(run, party=party, wid=wid, A=A):
@@ -595,6 +597,7 @@ def main(argv=None):
                 for s, cs in stepcalls.items():
                     flush(party, segkind, s, cs, m2)
                 stepcalls = collections.defaultdict(list)
+                seen = collections.defaultdict(set)
                 segn += 1
                 segkind = "spawn" if segn == 0 else segkind_of(x)
                 Kprompt += "\n" + x
@@ -622,7 +625,25 @@ def main(argv=None):
                 )
                 for s in steps_here:
                     if s != TREE:
-                        stepcalls[s].append((c["ctx"], isread and len(steps_here) == 1))
+                        # The step's paths this call's reads name. A call
+                        # that names none the stretch had not read counts as
+                        # a re-read.
+                        named = {
+                            p
+                            for n, i, _ in c["tools"]
+                            if n in ("Read", "Grep", "Glob")
+                            or (n == "Bash" and bash_is_read(i.get("command", "")))
+                            for k, p in targets(n, i)
+                            if k == "path" and step_of(party, "x", {"command": p}) == s
+                        }
+                        stepcalls[s].append(
+                            (
+                                c["ctx"],
+                                isread and len(steps_here) == 1,
+                                bool(named - seen[s]),
+                            )
+                        )
+                        seen[s] |= named
                         for n, i, _ in c["tools"]:
                             for k, p in targets(n, i):
                                 if (
@@ -706,12 +727,12 @@ def main(argv=None):
     for p in PARTIES:
         print(p, dict(sorted(runlen[p].items())))
     print(
-        "\n## M2 reads a step names: model calls that made them\n| party | segment | step | agent segments that made the reads | model calls holding such a read | of them, calls that hold only that step's reads | such calls beyond the first, per segment summed | context of those calls, M tokens | mean context of such a call, k tokens |\n|---|---|---|---|---|---|---|---|---|"
+        "\n## M2 reads a step names: model calls that made them\n| party | segment | step | agent segments that made the reads | model calls holding such a read | of them, calls that hold only that step's reads | such calls beyond the first, per segment summed | context of those calls, M tokens | mean context of such a call, k tokens | of those beyond the first, calls that read a step-named file first in the stretch | their context, M tokens | the other such calls | their context, M tokens |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|"
     )
     for k in sorted(m2, key=lambda k: (PARTIES.index(k[0]), k[1], k[2])):
         d = m2[k]
         print(
-            f"| {k[0]} | {k[1]} | {k[2]} | {d['segs']} | {d['calls']} | {d['whole']} | {d['extra']} | {d['extra_ctx'] / 1e6:.2f} | {d['extra_ctx'] / max(d['extra'], 1) / 1e3:.0f} |"
+            f"| {k[0]} | {k[1]} | {k[2]} | {d['segs']} | {d['calls']} | {d['whole']} | {d['extra']} | {d['extra_ctx'] / 1e6:.2f} | {d['extra_ctx'] / max(d['extra'], 1) / 1e3:.0f} | {d['new']} | {d['new_ctx'] / 1e6:.2f} | {d['again']} | {d['again_ctx'] / 1e6:.2f} |"
         )
     print("\n## M2 files by step (agents that read each)")
     for k in sorted(stepfiles, key=lambda k: (PARTIES.index(k[0]), k[1])):
@@ -737,11 +758,14 @@ def flush(party, segkind, s, cs, m2):
         d = m2[key]
         d["segs"] += 1
         d["calls"] += len(cs)
-        whole = [c for c, w in cs if w]
+        whole = [(c, new) for c, w, new in cs if w]
         d["whole"] += len(whole)
         if len(whole) > 1:
             d["extra"] += len(whole) - 1
-            d["extra_ctx"] += sum(whole[1:])
+            d["extra_ctx"] += sum(c for c, _ in whole[1:])
+            for c, new in whole[1:]:
+                d["new" if new else "again"] += 1
+                d["new_ctx" if new else "again_ctx"] += c
 
 
 main()
