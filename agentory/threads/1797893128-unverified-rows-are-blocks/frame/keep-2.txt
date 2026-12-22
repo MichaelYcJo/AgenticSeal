@@ -1,0 +1,13 @@
+agentory/follow-up.md:| Item | Who must answer |
+agentory/follow-up.md:| Target | Who must answer |
+docs/checks/the-unverified-record.md:`| Item | Who must answer |`, the head of the table a memo held before its
+lib/gaps.py:HEAD = "| Item | Who must answer |"
+skills/implement/SKILL.md:`| Item | Who must answer |`, the head of a table of rows, and nothing reads
+tests/lib/test_gaps.py:HEAD = "| Item | Who must answer |"
+tests/skills/test_close_row.py:            ("## Not done", "| Item | Who must answer |\n\n## Not done", "the head"),
+tests/skills/test_open_row.py:    "## Not verified\n\n| Item | Who must answer |\n|---|---|\n"
+tests/skills/test_settle.py:            "## Not verified\n\n| Item | Who must answer |\n|---|---|\n"
+tests/skills/test_unverified_check.py:            line = handle.read().splitlines().index("| Item | Who must answer |") + 1
+tests/skills/test_unverified_check.py:        assert f"gaps.md:{line}  `| Item | Who must answer |` is the head" in out, out
+tests/skills/test_unverified_check.py:| Item | Who must answer |
+tests/text/test_the_person_is_told_where_each_issue_stands.py:        "The Who must answer cell names you.",

@@ -1049,12 +1049,17 @@ class Test_gate:
             repo,
             f"{ITEM}/gaps.md",
             "# overview\n\n## Not verified\n\n"
-            "| Item | Who must answer |\n|---|---|\n| a | b | c |\n",
+            "```aicd\nunverified: 1\nitem: a\nanswerer: b\nstate: Open\n```\n",
         )
         commit(repo, "a memo its reader refuses")
         check = gate.gate_check
         arms_answered(monkeypatch, check.SUITE, check.CHAIN_NAME, check.MODE_NAME)
-        refused = f"{ITEM}/gaps.md:7: 3 cells, expected 2"
+        ((line, why),) = (
+            conftest.load_lib_module("gaps.py", "gaps_for_the_gate")
+            .check_file(str(repo / ITEM / "gaps.md"))
+            .errors
+        )
+        refused = f"{ITEM}/gaps.md:{line}: {why}"
         for preflight, head in ((True, "PREFLIGHT FAILED   "), (False, "BROAD GATE ")):
             keep = tmp_path / f"out-{preflight}"
             assert gate.gate(namespace(repo, keep, preflight=preflight)) == 1

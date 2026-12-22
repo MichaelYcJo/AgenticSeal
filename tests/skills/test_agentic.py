@@ -3882,9 +3882,9 @@ class Test_main:
             AGENTIC.main(["--help"], cwd=str(tmp_path))
         shown = " ".join(capsys.readouterr().out.split())
         assert (
-            "close-row run a command and close a row of a work item's gaps.md on "
-            "it, writing the command and the commit it ran at, refusing a run "
-            "that exits non-zero or moves HEAD" in shown
+            "close-row run a command and close a row block of a work item's "
+            "gaps.md on it, writing the command and the commit it ran at, "
+            "refusing a run that exits non-zero or moves HEAD" in shown
         )
 
     def test_the_open_row_line_names_what_it_writes_and_refuses(self, capsys, tmp_path):
@@ -3894,9 +3894,9 @@ class Test_main:
             AGENTIC.main(["--help"], cwd=str(tmp_path))
         shown = " ".join(capsys.readouterr().out.split())
         assert (
-            "open-row write one open row of a work item's gaps.md from its kind "
-            "and coordinate, refusing a coordinate that does not resolve, or "
-            "write the no-change block" in shown
+            "open-row write one open row block into a work item's gaps.md from "
+            "its kind and coordinate, refusing a coordinate that does not "
+            "resolve, or write the `unverified: none` block" in shown
         )
 
     def test_the_range_line_names_the_records_a_fix_pass_prints_whole(

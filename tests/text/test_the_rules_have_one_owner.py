@@ -1555,7 +1555,6 @@ def test_the_framer_reads_the_bounded_sources_for_every_work_item_and_the_rest_f
         # The paths the framer opens for every work item.
         "`agentory/follow-up.md`",
         "`<policy root>/README.md`",
-        "`agentory/parity.json`",
         # The work items read beside those the spawn names.
         "the issue orders this work against",
     ):
@@ -1953,7 +1952,7 @@ def test_the_closing_memo_holds_what_a_fix_pass_with_no_close_block_writes():
             "### 4. The closing memo holds only what the diff cannot show",
         )
     )
-    memo = memo[: memo.index("**`## Not verified` is read by a machine")]
+    memo = memo[: memo.index("**A row of the memo is one `aicd` block")]
     row = next(
         line
         for line in read(*IMPLEMENT).splitlines()
@@ -2019,7 +2018,7 @@ def test_a_second_rung_work_item_holds_a_plan_of_its_judgments_alone():
     skill = read(*IMPLEMENT)
     start = skill.index("On the ladder's second rung")
     memo = flattened(
-        skill[start : skill.index("**`## Not verified` is read by a machine", start)]
+        skill[start : skill.index("**A row of the memo is one `aicd` block", start)]
     )
     for fact in (
         "stands in place of `plan.md`'s phases and alternatives, and not in "

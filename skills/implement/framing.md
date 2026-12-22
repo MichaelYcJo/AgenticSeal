@@ -29,10 +29,6 @@ other party acts from it, so it addresses the framer as you.
      documents that govern the work's subject and for each document of
      `## Rule changes` (`agents/framer.md` *A design states its rule
      changes*);
-   - `agentory/parity.json` where it is declared, which puts the original
-     between the ticket and the code, and with it
-     `skills/legacy-parity/SKILL.md` *The original's coordinates*, whose
-     list of the original's output surface your `frame/design.md` holds;
    - each other open work item of the release that your spawn prompt names
      or the issue orders this work against, for `frame/plan.md` *Overlap
      with the release*: each one's issue, and its frame where it stands,

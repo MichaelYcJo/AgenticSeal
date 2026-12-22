@@ -1,6 +1,4 @@
-"""What a review round reads beside its diff: the comparison's record, the
-original's resolution order and the list of the original's output surface in
-`legacy-parity`, with the framer's step that sends it to that list, an
+"""What a review round reads beside its diff: an
 earlier round's `executed` line, and since #1703 the frame's promises, the
 records a later step acts on, the kind a finding takes, and where the
 orchestrator sends a finding of each kind. Since #1721 and #1724 it holds
@@ -23,15 +21,8 @@ nothing about whether a round walked an axis.
 import re
 
 from conftest import load_lib_module, read, section
-from test_the_record_is_written_in_words import PARITY_REVIEW, PARITY_WORDS
 
-# No TARGET: its cases hold what a review round reads across the parity skill, the review skill and its orchestrator's half, the fix pass's file, the round record's form, a first frame's method, and the framer's and the proofer's definitions.
-
-# The reader of `routing.md`, whose `REVIEW_ANSWERS` a comparison's record is
-# keyed by.
-routing = load_lib_module("routing.py", "agentic_routing_for_review_axes")
-
-PARITY = "skills/legacy-parity/SKILL.md"
+# No TARGET: its cases hold what a review round reads across the review skill and its orchestrator's half, the fix pass's file, the round record's form, a first frame's method, and the framer's and the proofer's definitions.
 
 
 def prose(rel, heading):
@@ -57,154 +48,9 @@ def step(rel, n):
     return " ".join(" ".join(lines[start:end]).split())
 
 
-def test_the_list_of_the_originals_surface_has_one_home_and_one_writer():
-    """#15, the scenario *The frame lists the surface*: in a migration the
-    design's `## The original's output surface` lists the original's output
-    surface, and the
-    framer writes it.
-
-    The comparison started at the coordinates the design cited, so an item
-    nobody cited was compared by nobody: a port shipped two of its
-    original's thirteen response items missing, and a person found them by
-    hand after the migration was called done."""
-    body = prose(PARITY, "## The original's coordinates")
-    # The path and the heading of the list's home, which the framer writes
-    # and the tracer and the proofer open.
-    assert "`frame/design.md` `## The original's output surface`" in body, (
-        f"{PARITY} *The original's coordinates* names no home for the list"
-    )
-    # The party that writes the list, and the act. The section names the
-    # framer a second time, where the original does not resolve for it, so
-    # the party alone would hold with the writer gone.
-    assert "framer writes the list" in body, (
-        f"{PARITY} *The original's coordinates* names no writer for the list"
-    )
-
-
-def test_the_framer_is_sent_to_the_section_that_asks_for_the_list():
-    """#15, the scenario *The frame lists the surface*, the framer's half:
-    the order of a first frame names the parity config at its step 2, in
-    `skills/implement/framing.md` since #1772, and the section that says
-    what `## The original's output surface` lists is the one it is sent to there. The config
-    alone says that the original ranks between the ticket and the code, and
-    nothing of what the frame lists."""
-    said = step("skills/implement/framing.md", 2)
-    # The citation the framer resolves to the section above.
-    assert f"`{PARITY}` *The original's coordinates*" in said, (
-        "`skills/implement/framing.md` step 2 does not send the framer to the list"
-    )
-
-
-def test_the_guide_names_the_originals_surface_as_a_place_for_a_unit_of_code():
-    """#1702, design *Scope* item 21, round 1's finding 5. The guide's
-    coordinate holds no line number and named a unit of code in two places,
-    while a migration's `## The original's output surface` lists each item of the original's output
-    surface by its coordinate at the baseline, which the tracer opens. The
-    coordinate paragraph names that place and cites the section that gives
-    its form. Why the baseline is outside the guide's reason is the
-    proofer's to read."""
-    text = read("agents/framer.md")
-    lead = "A coordinate in a frame names the file"
-    paragraph = " ".join(text[text.index(lead) :].split("\n\n", 1)[0].split())
-    for fact in (
-        # The config whose presence opens the third place.
-        "`agentory/parity.json`",
-        # The section the framer resolves for the coordinate's form there.
-        f"`{PARITY}` *The original's coordinates*",
-    ):
-        assert fact in paragraph, f"the coordinate paragraph no longer names {fact!r}"
-    # The count the guide's table and paragraph stated before the third
-    # place, which left the original's surface no coordinate.
-    assert "the two places" not in " ".join(text.split()), (
-        "`agents/framer.md` still names a unit of code in two places only"
-    )
-
-
-def test_an_item_the_port_lacks_differs_and_the_walk_stands_in_the_round():
-    """#15, the scenarios *The dropped field is a finding* and *The walk is
-    readable next round*: an item the original sends and the port does not
-    takes one of the four verdict words, `differs` by default, and each item
-    walked stands in the round record, so the next round opens the walk
-    instead of enumerating the surface again."""
-    rel, heading = PARITY_REVIEW
-    body = prose(rel, heading)
-    named = [w for w in re.findall(r"`(\w+)`", body) if w in PARITY_WORDS]
-    # The verdict word an absent item takes, named outside the block of
-    # labels, which the proofer gives the item in the round record.
-    assert "differs" in named, f"{rel} {heading} gives an absent item no verdict"
-    # The record and its section where each walked item stands, which the
-    # next round opens.
-    for home in ("round record", "`## Confirmations`"):
-        assert home in body, f"{rel} {heading} does not name {home!r} for the walk"
-
-
-def test_an_item_the_list_and_the_port_both_lack_is_located_in_both():
-    """#15, round 1's second finding: an item the original sends that the
-    design's list and the port both lack is the issue's own case, since
-    nobody listed it and so nobody built it. Its one finding is located in
-    `frame/design.md`, and in the port's entry point as well where nothing
-    grounds leaving the item out, so a fix that adds the item to the list
-    alone does not close a `differs` finding."""
-    rel, heading = PARITY_REVIEW
-    body = prose(rel, heading)
-    for part in (
-        # The round record's field that says where a finding shows, which the
-        # proofer writes and the chain check reads.
-        "`location:`",
-        # The path the finding is located in, which the fix pass opens.
-        "`frame/design.md`",
-    ):
-        assert part in body, (
-            f"{rel} {heading} does not locate an item both lack with {part!r}"
-        )
-
-
-def test_the_record_of_a_comparison_names_its_writer():
-    """T5 of #970 (C5 of #2): the record of a comparison is written by the
-    party that compared, and the tracer and the crafter write none.
-
-    The section said *you*, so a crafter or a tracer opening the skill read
-    itself as the writer of a record its definition does not name. #1027
-    removed the parity mark and gave the comparison under `straight to the
-    PR` to the inspector (`questions.md` Q1's default), so the writers are the
-    proofer in each round record and the inspector in `inspection.md`. #1198
-    put each line in a block: the round block, and the verdict block each
-    run of the inspector appends."""
-    text = read("skills", "legacy-parity", "SKILL.md")
-    # The heading `agents/proofer.md` and `skills/implement/orchestration.md`
-    # cite in italics.
-    body = " ".join(section(text, "## Recording the comparison").split())
-    for fact in (
-        # The `Review` answers `lib/routing.py#REVIEW_ANSWERS` accepts, each a
-        # row's first cell, which a reader matches against `routing.md`.
-        *(f"| {answer} |" for answer in routing.REVIEW_ANSWERS),
-        # The file the inspector appends the line to.
-        "`inspection.md`",
-    ):
-        assert fact in body, f"the record of a comparison lost {fact!r}"
-
-
-def test_the_resolution_order_ends_with_the_caller_asking():
-    """S4 of #970, the skill's half (round 1, finding 1): the order ends with
-    the caller asking and recording, and a reader that cannot ask returns
-    `original not found`. T3 holds the tracer's half; this is the text every
-    reader of the skill opens, and the base's wording made the reader ask.
-    The order and who asks are the proofer's to read."""
-    text = read("skills", "legacy-parity", "SKILL.md")
-    body = " ".join(section(text, "## The migration config").split())
-    for fact in (
-        # The path of the file the declaration lives in, which a reader opens.
-        "`~/.claude/agentic/parity-paths.json`",
-        # The words a reader that cannot ask returns, which its caller reads
-        # as no original resolved.
-        "`original not found`",
-    ):
-        assert fact in body, f"the resolution order lost {fact!r}"
-
-
 REVIEW = "skills/code-review/SKILL.md"
 PROOFER = "agents/proofer.md"
-# The file the proofer opens at step 7 where the run prints a line for the
+# The file the proofer opens at step 6 where the run prints a line for the
 # `File length` key or the diff changes that key, which holds the two rules
 # on the key.
 FILE_LENGTH = "skills/code-review/file-length.md"
@@ -217,7 +63,7 @@ RECORDS_LEAD = (
 
 # The leads of the proofer's rules on a subject's placement and on the lines
 # the pull request check prints for the `File length` key (#1727), which
-# step 7 cites.
+# step 6 cites.
 PLACEMENT_LEAD = "A round reads where the diff put each subject the frame placed."
 GREW_LEAD = "A file the change grew past the guide is read for its subjects."
 LIMIT_LEAD = (
@@ -301,7 +147,7 @@ def test_a_round_reads_the_frame_as_head_holds_it():
     orchestrator rewrites a nit in place. Shown red against the definition
     before #2065. Whether the round reads a statement as its reader would is
     the proofer's to read."""
-    six = step(PROOFER, 6)
+    six = step(PROOFER, 5)
     assert "correction rows" not in six, six
     rule = led(PROOFER, RECORDS_LEAD)
     for fact in (
@@ -826,7 +672,7 @@ def test_the_proofer_finds_each_refusal_of_the_key_and_each_exception_nobody_dec
         # The refusal of a file past the limit, located at the file.
         "past the key's `limit`",
         "located at that file",
-        # The bound of step 7 that the refusal falls outside.
+        # The bound of step 6 that the refusal falls outside.
         "never a refusal the round leaves standing",
         # The entry a diff adds, and the three places of the frame that
         # decide one.
@@ -837,8 +683,8 @@ def test_the_proofer_finds_each_refusal_of_the_key_and_each_exception_nobody_dec
         assert fact in rule, f"{FILE_LENGTH} *{LIMIT_LEAD}* lost {fact!r}"
 
 
-def test_step_seven_sends_each_line_on_the_key_to_the_rules_that_weigh_it():
-    """#1727, *Scope* item 9: the proofer's step 7 runs the pull request
+def test_step_six_sends_each_line_on_the_key_to_the_rules_that_weigh_it():
+    """#1727, *Scope* item 9: the proofer's step 6 runs the pull request
     check over its record, and the lines the check prints for the `File
     length` key are not lines of the record. The step sends the proofer to
     the file that holds the rules that weigh them, where the run prints one,
@@ -848,7 +694,7 @@ def test_step_seven_sends_each_line_on_the_key_to_the_rules_that_weigh_it():
     `tests/text/test_a_moved_rule_leaves_its_definition.py`. Seen red against
     the step before the path was written, and by `agentic mutate` with each
     fact below broken in turn."""
-    said = step(PROOFER, 7)
+    said = step(PROOFER, 6)
     for fact in (
         # The file that holds the two rules, and the first condition on
         # which the step opens it.
@@ -857,7 +703,7 @@ def test_step_seven_sends_each_line_on_the_key_to_the_rules_that_weigh_it():
         # The one refusal of the record the round leaves standing.
         "the one refusal of your record you leave standing",
     ):
-        assert fact in said, f"{PROOFER} step 7 lost {fact!r}"
+        assert fact in said, f"{PROOFER} step 6 lost {fact!r}"
 
 
 def test_the_round_template_shows_the_one_subject_line():
@@ -903,12 +749,6 @@ NITS_HEADER = "| What differs | Location |"
 # from the frame that changes no behaviour is otherwise a nit.
 PLACEMENT_LEAD = "A round reads where the diff put each subject the frame placed."
 PLACEMENT = f"`{PROOFER}` *{PLACEMENT_LEAD[:-1]}*"
-# S12: the one part of `frame/design.md` a round opens in stage 1, where
-# `agentory/parity.json` is declared.
-ORIGINAL_LIST = (
-    "the list of the original's output surface in `frame/design.md` "
-    "`## The original's output surface`"
-)
 
 
 def steps(rel):
@@ -948,11 +788,9 @@ def test_a_round_reads_the_issue_and_the_code_before_the_records():
     both before the one step that opens the frame, the phase records,
     `gaps.md`, `changelog.md` and the earlier round records, which no
     earlier step names. `routing.md` is read with the issue, since it
-    names the branch, and of `frame/design.md` an earlier step names only
-    the list S12 opens. The review skill's stage 1 is the change against the
+    names the branch. The review skill's stage 1 is the change against the
     issue and the code, asks the three questions of the issue's Asked 1,
-    and holds the policy documents and the original in a migration, the
-    label `skills/legacy-parity/SKILL.md` *Parity review* cites; stage 2
+    and holds the policy documents; stage 2
     reads the frame only after it. Seen red against the definition and the
     skill before the order was turned. How each step words it is the
     proofer's to read."""
@@ -966,12 +804,7 @@ def test_a_round_reads_the_issue_and_the_code_before_the_records():
     records = next(i for i, s in enumerate(said) if "`frame/plan.md`" in s)
     assert issue < review < records, (issue, review, records)
     assert "`routing.md`" in said[issue], f"{PROOFER} reads no `routing.md` first"
-    # `frame/design.md` stands earlier only with the list of S12.
-    early = [
-        n + 1
-        for n, s in enumerate(said[:records])
-        if "`frame/design.md`" in s.replace(ORIGINAL_LIST, "")
-    ]
+    early = [n + 1 for n, s in enumerate(said[:records]) if "`frame/design.md`" in s]
     assert early == [], f"{PROOFER} steps {early} open `frame/design.md` before stage 2"
     assert "`frame/design.md`" in said[records], (
         f"{PROOFER} step {records + 1} lost `frame/design.md`"
@@ -995,9 +828,8 @@ def test_a_round_reads_the_issue_and_the_code_before_the_records():
         "whether what worked before still works",
         "whether the behaviour is unchanged",
         "whether the tests protect the change",
-        # What does not come from the frame, H4's label among it.
+        # What does not come from the frame.
         "the policy documents",
-        "`skills/legacy-parity/SKILL.md` *Parity review*",
         "the defects the plan did not foresee",
         "untouched files",
     ):
@@ -1186,50 +1018,6 @@ def test_a_difference_in_the_records_alone_is_a_nit():
         "holds no nit",
     ):
         assert fact in bullet, f"{REVIEW} *The record* nit bullet lost {fact!r}"
-
-
-def test_a_migration_opens_the_original_list_in_stage_one():
-    """#1924, S12, *Scope* items 1 and 5, and H4: where
-    `agentory/parity.json` is declared, a round opens the list of the
-    original's output surface in `frame/design.md`
-    `## The original's output surface` in stage 1,
-    the one part of the frame it opens before stage 1 is answered. The
-    proofer's step that reads the issue excepts the list beside
-    `routing.md`, the step that compares with the original opens it, and
-    the review skill's order names it beside `routing.md`. The nit's bullet
-    keeps a difference from the original a finding located in
-    `frame/design.md`, with the verdict `skills/legacy-parity/SKILL.md`
-    *Parity review* gives it, and the proofer's rule on the records a later
-    step acts on says the same. Seen red against the definition and the
-    skill before the exception was written (`round-1#3`, `round-2#1`). What
-    the list holds is the framer's, by `skills/legacy-parity/SKILL.md` *The
-    original's coordinates*."""
-    said = steps(PROOFER)
-    issue = next(s for s in said if "`gh issue view <N>`" in s)
-    parity = next(
-        s
-        for s in said
-        if s.split(" ", 1)[1].startswith("Where `agentory/parity.json` is declared")
-    )
-    for where, text in (("the step that reads the issue", issue), ("step 5", parity)):
-        assert ORIGINAL_LIST in text, f"{PROOFER} {where} does not name the list"
-    assert "`agentory/parity.json`" in issue, (
-        f"{PROOFER} opens the list where no migration is declared"
-    )
-    body = section(read(REVIEW), "## Two stages, in order")
-    order = " ".join(body[: body.index("\n1. **")].split())
-    for fact in ("`routing.md` excepted", "`agentory/parity.json`", ORIGINAL_LIST):
-        assert fact in order, f"{REVIEW} *Two stages, in order* lost {fact!r}"
-    bullet = nit_bullet()
-    for fact in (
-        "A difference from the original in a migration is no nit",
-        "located in `frame/design.md`",
-        "`skills/legacy-parity/SKILL.md` *Parity review*",
-    ):
-        assert fact in bullet, f"{REVIEW} *The record* nit bullet lost {fact!r}"
-    assert "a difference from the original in a migration a finding" in led(
-        PROOFER, RECORDS_LEAD
-    ), f"{PROOFER} *{RECORDS_LEAD}* makes a difference from the original a nit"
 
 
 def test_the_round_template_holds_the_nits_section():

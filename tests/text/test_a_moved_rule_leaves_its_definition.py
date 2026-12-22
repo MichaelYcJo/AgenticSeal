@@ -10,9 +10,9 @@ holds the measurement that chose it.
 
 What this module holds is what that check does not read. An act moved out of
 `agents/crafter.md` to another file does not come back into it. Each kept
-application still names what it cites. And the rules the proofer, the crafter
-and the tracer kept from their rewrites (#957, #967, #970) still name what
-their readers resolve.
+application still names what it cites. And the rules the proofer and the
+crafter kept from their rewrites (#957, #967) still name what their readers
+resolve.
 
 A definition MAY cite a rule by its number and say what the rule means for
 its own role, in its own words -- that is the application form, and phases 3
@@ -30,7 +30,7 @@ from conftest import ROOT, read, section
 from conftest import flattened as flat
 from conftest import opening as opening_of
 
-# No TARGET: its cases hold the acts and the applications each definition under agents/ keeps, and the rules the proofer, the crafter and the tracer kept from their rewrites.
+# No TARGET: its cases hold the acts and the applications each definition under agents/ keeps, and the rules the proofer and the crafter kept from their rewrites.
 
 
 # --- an act that moved to another file does not stay behind ------------------
@@ -372,8 +372,9 @@ def test_the_account_of_the_read_quotes_its_commands_where_each_builder_writes_i
 
 def test_a_phase_closes_without_the_read_of_its_range():
     """#1926, design A7. A phase's builder runs no `agentic range` and
-    writes no account: the round that follows reads the phase's diff and
-    records in its own context. What a builder does with a statement HEAD
+    reads no range file. Since #2090 the plan's last phase makes the two
+    reads of `skills/implement/sentences-against-the-code.md` over the work
+    item's commits. What a builder does with a statement HEAD
     contradicts stays stated for it in `skills/implement/SKILL.md`, since
     the orchestrator rewrites in place each frame statement a
     hand-back names, and the paragraph opening **A name is not folded**
@@ -390,8 +391,12 @@ def test_a_phase_closes_without_the_read_of_its_range():
     )
     said = flat(paragraph)
     for fact in (
-        # A phase makes no read of its range.
-        "A phase closes with no read of its range",
+        # A phase makes no read of its range, and the last phase makes the
+        # two reads of the file that holds them (#2090).
+        "A phase reads no range file",
+        "The plan's last phase makes the two reads of "
+        "`skills/implement/sentences-against-the-code.md`",
+        "a phase that a later row follows makes neither",
         # The section that holds the read for a fix pass.
         "`skills/implement/fix-pass.md` *The narrow set, then the read of the range*",
         # The files the builder fixes a contradicted statement in.
@@ -676,7 +681,7 @@ def test_the_crafter_hands_back_each_choice_it_took_and_each_gap_it_filled():
 
 
 # The citation a crafter writes into the row of a run it hands the
-# orchestrator, as words of the row's cell: the section that says which runs
+# orchestrator, as words of the row's `answerer:` line: the section that says which runs
 # are the orchestrator's and how it closes each row, cut from the order of
 # `skills/implement/orchestration.md` in #2032.
 RUNS_CITATION = (
@@ -704,18 +709,18 @@ def test_the_crafter_hands_a_run_it_does_not_take_to_the_orchestrator():
 
 def assert_the_row_carries_the_citation(sentence, where, column, cites, reader):
     """The sentence in WHERE that writes a promise's row of `gaps.md` names
-    the row's COLUMN, gives the citation of the order's section as words of
-    that cell after the orchestrator's name (CITES), says for which READER
+    the row's line (COLUMN), gives the citation of the order's section as
+    words of that line after the orchestrator's name (CITES), says for which READER
     it stands there, and attaches the section to no act of the writer's
     own. Each text writes the row in its own words, which the passage check
     of `tests/text/test_no_passage_is_pasted_into_a_second_file.py` asks of
     a definition and a skill, so the words are the caller's."""
-    # The column of `templates/records/sdd-gaps.md` the citation stands in.
-    assert column in sentence, f"{where} no longer names the row's column"
+    # The line of `templates/records/sdd-gaps.md`'s block the citation stands in.
+    assert column in sentence, f"{where} no longer names the row's line"
     cell = sentence.index(column)
-    # The cell names the orchestrator and holds the citation as its words.
+    # The line names the orchestrator and holds the citation as its words.
     assert cites in sentence[cell:], (
-        f"{where} no longer writes the citation into the row's cell"
+        f"{where} no longer writes the citation into the row's line"
     )
     names = sentence.index(cites, cell)
     # Who the citation is for: the party that closes the row and the party
@@ -735,13 +740,13 @@ def test_step_7_writes_the_order_citation_into_the_row_it_hands_the_orchestrator
     """#1702, design *Scope* item 43. Step 7 had the crafter write the row
     "as" the order's section "states", and a crafter spawned from it opened
     `skills/implement/orchestration.md` to learn how. The step gives the
-    citation as words of the row's cell, for the orchestrator that closes
+    citation as words of the row's `answerer:` line, for the orchestrator that closes
     the row, whom #2066 left as its one reader."""
     assert_the_row_carries_the_citation(
         crafter_step(7),
         "step 7",
-        column="whose `Who must answer` cell names who takes the run",
-        cites=f"the cell names the orchestrator and cites {RUNS_CITATION}",
+        column="whose `answerer:` line names who takes the run",
+        cites=f"that line names the orchestrator and cites {RUNS_CITATION}",
         reader="the section where the orchestrator takes the run and closes the row",
     )
 
@@ -758,7 +763,7 @@ def test_the_fix_pass_writes_the_order_citation_into_the_row_it_hands_the_orches
     assert_the_row_carries_the_citation(
         paragraph,
         "the fix pass's sentence",
-        column="whose `Who must answer` cell names the party that takes the run",
+        column="whose `answerer:` line names the party that takes the run",
         cites=f"the orchestrator, followed by the citation of {RUNS_CITATION}",
         reader="which tells the orchestrator that closes the row",
     )
@@ -982,36 +987,6 @@ def test_the_implement_skill_and_the_orchestrators_half_say_the_crafter_opens_th
     ), "the orchestrator's half no longer names the parts of the definition"
 
 
-# --- the tracer's own rules from its rewrite (#970) --------------------------
-
-TRACER = os.path.join(ROOT, "agents", "tracer.md")
-
-# The rule S4 of #970 names, by its lead. Of the tracer's other rules,
-# `tests/behaviour/test_a_probe_that_commits_says_so.py` reads one, and the
-# orchestrator reads the rest at each tracer report.
-GUESSED = "**A guessed original proves nothing.**"
-
-
-def test_the_tracer_opens_the_parity_skill_and_returns_original_not_found():
-    """T3 of #970: the tracer opens `legacy-parity` at step 1, and where no
-    original resolves it returns `original not found` instead of asking.
-
-    No case runs the tracer (#957's Q3), so a trim could drop either with
-    every grader green. The second is S4: the skill's resolution order ends
-    with the caller asking the user, and a subagent has nobody to ask."""
-    text = read(TRACER)
-    rules = section(text, "## Rules")
-    guessed = next((p for p in rules.split("\n\n") if p.startswith(GUESSED)), "")
-    # The words `original not found`, the code span, which the tracer returns
-    # and its caller reads as no original resolved.
-    assert "return `original not found` naming what was tried, and no findings" in flat(
-        guessed
-    ), "the rule no longer says what the tracer returns where no original resolves"
-    order = flat(section(text, "## Order of work"))
-    # The path of the skill the tracer opens at step 1.
-    assert order.startswith("1. Open `skills/legacy-parity/SKILL.md`")
-
-
 # --- the first part of #1772: text one step acts on stands in the file that
 # step opens -------------------------------------------------------------------
 
@@ -1212,7 +1187,7 @@ def test_the_proofer_keeps_no_rule_a_file_it_opens_holds():
 
 def test_the_proofer_names_each_file_it_opens_and_when():
     """Scope items 3, 4 and 10 of #1772. The rule on a verifying round names
-    the merge round's file and the condition that opens it, and step 7 names
+    the merge round's file and the condition that opens it, and step 6 names
     the file of the `File length` rules and the two conditions that open it:
     the run prints a line for the key, or the diff the round reviews changes
     the key, which is where an entry added to its `exceptions` prints no
@@ -1233,18 +1208,18 @@ def test_the_proofer_names_each_file_it_opens_and_when():
         "the rule on a verifying round does not say when the proofer opens it"
     )
     order = section(proofer, "## Order of work")
-    step_7 = flat(order[order.index("7. Write the record") :])
-    assert "`skills/code-review/file-length.md`" in step_7, (
-        "step 7 does not name the file of the `File length` rules"
+    step_6 = flat(order[order.index("6. Write the record") :])
+    assert "`skills/code-review/file-length.md`" in step_6, (
+        "step 6 does not name the file of the `File length` rules"
     )
-    assert "Where the run prints one" in step_7, (
-        "step 7 does not say when the proofer opens that file"
+    assert "Where the run prints one" in step_6, (
+        "step 6 does not say when the proofer opens that file"
     )
     # The second condition: an entry the diff adds to the key's `exceptions`
     # makes the run print no line, and the rule that judges such an entry
     # stands in that file.
-    assert "or where the diff the round reviews changes that key" in step_7, (
-        "step 7 does not open the file where the diff changes the key, so an "
+    assert "or where the diff the round reviews changes that key" in step_6, (
+        "step 6 does not open the file where the diff changes the key, so an "
         "entry the run prints no line for goes unjudged"
     )
     opening = flat(read(FILE_LENGTH).split("\n\n", 2)[1])
@@ -1262,7 +1237,7 @@ def test_each_file_the_proofer_opens_names_its_reader_and_the_step():
     file."""
     for path, step in (
         (MERGE_ROUND, "rule on a verifying round"),
-        (FILE_LENGTH, "step 7"),
+        (FILE_LENGTH, "step 6"),
     ):
         opening = flat(read(path).split("\n\n", 2)[1])
         assert opening.startswith("The proofer opens this file"), (
@@ -1288,7 +1263,9 @@ def test_each_reader_of_a_window_case_names_the_file_and_the_condition():
     condition that opens it; the inspector's step also says what a case found
     acting before its state gives, and that a verifying round reads the pass."""
     order = section(read(PROOFER), "## Order of work")
-    step_4 = flat(order[order.index("4. Review the target") : order.index("5. Where")])
+    step_4 = flat(
+        order[order.index("4. Review the target") : order.index("5. Then read")]
+    )
     assert f"`{WHEN_A_CASE_ACTS_CITED}`" in step_4, (
         "step 4 of `agents/proofer.md` does not name the file of the reading"
     )

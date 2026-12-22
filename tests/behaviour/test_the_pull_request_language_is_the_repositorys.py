@@ -840,14 +840,13 @@ def _round_record_grammar():
 
 
 def _round_record_fields():
-    """What a round record carries: its grammar. Two lines are owed only
-    where their condition holds, `original:` in a repository that declares
-    `agentory/parity.json` and `reopens:` on a finding that raises an earlier
+    """What a round record carries: its grammar. One line is owed only where
+    its condition holds, `reopens:` on a finding that raises an earlier
     close, so the template's one finding shows the other relation,
-    `regression:`, and neither of these. The headings only the parties read
+    `regression:`, and not this one. The headings only the parties read
     are the proofer's to read (#1319)."""
     fields = _chain().FIELDS
-    left_out = (fields.ORIGINAL, fields.REOPENS)
+    left_out = (fields.REOPENS,)
     return [key for key in _round_record_grammar() if key not in left_out]
 
 
@@ -990,8 +989,9 @@ def _literal_strings():
         body.OPERATIONAL,
         body.NOT_DONE,
         unverified.HEADING,
-        unverified.CLOSED,
-        *unverified.HEADER,
+        unverified.fields.OPEN,
+        unverified.fields.CLOSED,
+        unverified.fields.NONE_ID,
         *answerer.OPENINGS,
         *closed_row.OPENINGS,
         chain.FIELDS.INFO,
@@ -1034,7 +1034,7 @@ def test_the_exclusion_list_holds_every_string_a_checker_matches(literal):
     # BARE substring is satisfied by a longer entry that contains it —
     # `fixed` was held by `agreed, fixed` alone, and deleting the standalone
     # entry left this case green (round 2). A literal that holds a backtick,
-    # as an opening of the `Who must answer` cell does (#2050), stands in
+    # as an opening of the `answerer:` value does (#2050), stands in
     # double backticks, as the section spells it.
     span = f"`` {literal} ``" if "`" in literal else f"`{literal}`"
     assert span in flattened(section(read(*TEMPLATE), GOVERNS_NOTHING)), (

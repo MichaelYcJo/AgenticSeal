@@ -168,13 +168,12 @@ every repository, whatever either key says:
   a URL.
 - **The field names, section headings and vocabulary a checker reads
   literally**: the info string `aicd` that opens each block of a round
-  record, an `inspection.md` and a `trail/gate.md`, and every key of those
-  blocks and every fixed word of their values, whose one spelling is
-  `lib/fields.py`, which `chain_check.py` and the stamp read them
-  through; a round record's `## Findings` heading, which `chain_check.py`
-  reads; a `gaps.md`'s `## Not verified` heading with its `Item` and
-  `Who must answer` columns, or its no-change block `- nothing` with
-  `why:`, and its `## Not done` heading; a `frame/plan.md`'s `## Phases`
+  record, an `inspection.md`, a `trail/gate.md` and a `gaps.md`, and every
+  key of those blocks and every fixed word of their values, whose one
+  spelling is `lib/fields.py`, which `chain_check.py`, the stamp and
+  `lib/gaps.py` read them through; a round record's `## Findings` heading,
+  which `chain_check.py` reads; a `gaps.md`'s `## Not verified` and
+  `## Not done` headings; a `frame/plan.md`'s `## Phases`
   and `## Operational impact` headings and a `frame/design.md`'s
   `## Removes` heading, which `agentic pr-body` copies a section under, as
   it does those two of `gaps.md`; the label `check:` of a check line in a rule
@@ -185,20 +184,20 @@ every repository, whatever either key says:
   `### Process changes` heading, under which the release note lifts each
   fragment's rows into one table.
   A translated field name is not a translation, it is a broken gate.
-- **The markers and anchors.** The word `closed` that opens a closed
-  `## Not verified` row, the openings of the `Who must answer` cell of an
-  open row, `a later act, phase <N>`, `the broad run`,
-  `` the pull request checks, `<path>` `` and `before the preflight`, which
-  `lib/answerer.py` reads, the openings of the second cell of a closed row,
-  `` ran `<command>` at `<commit>` `` and `` recorded in `<path>` ``, which
-  `lib/closed_row.py` reads, the line `## From the records` that opens the
-  part of a pull request body `agentic pr-body` copies from the records, and
-  the anchor table's header cells `Pact`, `Clause` and `Hash`.
+- **The markers and anchors.** The values `open` and `closed` of a `gaps.md`
+  block's `state:` line and `none` of its `unverified:` line, the openings of
+  the `answerer:` value of an open row, `a later act, phase <N>`, `the broad
+  run`, `` the pull request checks, `<path>` `` and `before the preflight`,
+  which `lib/answerer.py` reads, the openings of the `closure:` value of a
+  closed row, `` ran `<command>` at `<commit>` `` and `` recorded in `<path>`
+  ``, which `lib/closed_row.py` reads, the line `## From the records` that
+  opens the part of a pull request body `agentic pr-body` copies from the
+  records, and the anchor table's header cells `Pact`, `Clause` and `Hash`.
 - **Code.** Identifiers, comments, docstrings, file names, and test function
   names.
 - **The keys of this file**, and the members of `File length`'s and
   `Small change`'s objects, which a reader matches by their spelling
-  rather than reads as prose, as it matches the keys of `parity.json`.
+  rather than reads as prose.
 - **The response language**, what a session says to the person it works
   for. That is a person's setting, not a repository's, and it stays in the
   user's own configuration. Two people working in one repository can want different

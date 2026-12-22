@@ -42,11 +42,10 @@ retired numbers are 8, 16 and 20. A new rule takes the number after the
 highest one used, retired or not.
 check: tests/text/test_every_agent_reads_the_contract.py tests/text/test_the_agent_contract_holds_the_universal_rules.py
 
-**The agents are the framer, the crafter, the proofer, the inspector and the
-tracer, and each name says its part of one order.** The framer designs the
-work, the crafter builds it, the proofer finds its defects, the inspector inspects
-the work and gives the final verdict, and the tracer, outside that order, traces
-what an original codebase does for a migration. The crafter is named for the
+**The agents are the framer, the crafter, the proofer and the inspector, and each
+name says its part of one order.** The framer designs the work, the crafter builds
+it, the proofer finds its defects, and the inspector inspects the work and gives the
+final verdict. The crafter is named for the
 Software Craftsmanship movement, and the proofer for the proof impression a
 seal maker strikes to find a defect before the seal is used. An agent's name
 is its definition's file name under `agents/` and the word every spawn, mark
@@ -196,6 +195,27 @@ chose it, and a phase's result that waits on such a state, as states
 outside the branch. Whether a sentence states the fact is the reader's
 judgment, so no script reads for one.
 
+**The builder reads each sentence its change wrote against what the sentence
+describes, and searches the tree for each fact the change removed or
+changed, at the close of the plan's last phase and in each fix pass, so that
+a round that follows reads each correction before the inspector meets the
+sentence.** A row of *Phases* that the run defers to an issue is no later
+row, and where the orchestrator defers the last rows after the phase before
+them closed with neither read, the orchestrator makes both reads as the
+builder. The orchestrator reads the changelog fragment against HEAD before the
+inspector's spawn. In release 0.67.0 of this repository every `withheld`
+verdict stood on a sentence of these kinds, most of them sentences the diff
+did not touch, and each cost an inspector's run and a repair (#2090). The
+two reads stand in `skills/implement/sentences-against-the-code.md`.
+check: tests/text/test_a_change_reads_its_sentences_against_the_code.py
+
+**A repair of a `withheld` reason changes the words the reason names and
+adds no clause the reason did not name.** A clause a repair adds is a new
+sentence that no reader has judged, and the next verdict can withhold on it.
+Contract rule 19 still reaches each other statement of the same fact, so the
+rule narrows what a repair adds and not what it corrects.
+check: tests/text/test_a_change_reads_its_sentences_against_the_code.py
+
 ## What each party writes, and when
 
 **A review round is one file the proofer writes, the fix pass writes two lines
@@ -205,10 +225,6 @@ top.**
 `docs/forms/the-round-record.md`, `docs/checks/the-pull-request-check.md`
 and `docs/forms/the-inspection.md` hold what each of those files carries.
 check: tests/skills/test_chain_check.py
-
-No case runs the tracer. That a spawn opens `legacy-parity` first, returns
-facts and no verdict, and returns `original not found` where the original
-does not resolve is read from `agents/tracer.md`, not observed.
 
 **The last party audits the others, and is independent of them.** The
 inspector's reference is the issue body and the tree, so a phase record
@@ -369,12 +385,8 @@ for asking a person a question, delivered to a party that cannot ask anybody
 anything, and paid once per spawn.
 check: tests/skills/test_payload_meter.py tests/behaviour/test_a_section_marked_for_one_role_reaches_only_that_role.py
 
-**`Implementation` is answered by whether the work is finding out or writing down, on
-the axis of replaceability.** Finding out what an original did, in a repository that
-declares `agentory/parity.json`, goes to `tracer`: a large input and a small output is
-what a subagent boundary is for, and since the orchestrator then takes those facts and
-writes the code itself, the row reads `the session`. Writing down stays with the
-orchestrator, because a delegate re-buys the context the orchestrator holds; the row
+**`Implementation` is answered on the axis of replaceability.** The build stays with
+the orchestrator, because a delegate re-buys the context the orchestrator holds; the row
 reads `crafter` where the build is more than the orchestrator can hold beside the run, a
 judgment the **Implementation** bullet of `skills/implement/agentic-route.md` *Under
 agentic* has it read off the phases of the plan and never off a count of lines or files
@@ -412,5 +424,8 @@ not in four definitions. A search or a diff whose every line a step judges stays
 whole, since a step that loses a line it acted on is worse than the bytes saved. A
 narrow test run and the plugin's scripts get no form: they were a few per cent of
 command output. Rule 23's item on a long output stays beside rule 24, since its cause
-is a file the harness saves outside the three directories.
-check: tests/text/test_the_agent_contract_holds_the_universal_rules.py
+is a file the harness saves outside the three directories. A section of a file is read
+with `agentic section`, a command of the plugin, since no shell form knows a fenced
+block: a `## ` line quoted in one ends the `sed -n` range there, so an agent sent to
+read a section of a user's document that quotes one acts on part of it (#2095).
+check: tests/text/test_the_agent_contract_holds_the_universal_rules.py tests/skills/test_section_read.py

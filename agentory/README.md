@@ -90,7 +90,6 @@ agentory/
 ├── config.json          what this repository says about itself, one key per
 │                        item. `templates/setup/config.md` in the plugin
 │                        documents every key and what an absent key means
-├── parity.json          migration config, only where one is declared
 ├── pact.md              the pact, only in the repository that holds one
 ├── follow-up.md         schedulable items in a repository with no tracker
 └── threads/<work-item-id>/  one work item, whole

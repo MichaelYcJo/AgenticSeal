@@ -38,7 +38,7 @@ the one section its definition, the contract or a skill it opens sends it to.
 |---|---|
 | `docs/running/the-run.md` | the orchestrator's rules for the review chain's run, the rounds it owes and its end, and for what it hands each agent |
 | `docs/running/the-agent-set.md` | how the rules are split between the agents a work item spawns |
-| `docs/running/the-review-and-parity-arms.md` | what each routing answer owes at the pull request, and what the parity arm wants of a change in a migration |
+| `docs/running/the-routing-declaration.md` | what each routing answer owes at the pull request |
 | `docs/running/the-broad-gate.md` | who takes the one broad run, what it runs, and what it may say |
 | `docs/running/what-a-script-gates.md` | which gates a script holds and which an agent holds, what each script reads, and what it does with what it did not read |
 | `docs/running/measuring-a-run.md` | what a segment of a run measures, how a reading that moved is judged, and where the reading goes |

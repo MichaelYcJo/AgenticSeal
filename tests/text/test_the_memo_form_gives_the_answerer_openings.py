@@ -1,10 +1,10 @@
-"""The closing memo's form names the kinds of the `Who must answer` cell and
+"""The closing memo's form names the kinds of the `answerer:` value and
 the command that writes it (#2065, `frame/design.md` *Scope* item 11): the
 form's home, `skills/implement/SKILL.md` *4. The closing memo holds only what
 the diff cannot show*, names each kind as a value of `--answer` of `agentic
 open-row` and teaches no spelling, which `lib/answerer.py` holds, and the
-template's placeholder for the cell cites that section. The builder's texts
-that tell a party what to write in the cell name the command and each kind it
+template's placeholder for the value cites that section. The builder's texts
+that tell a party what to write in it name the command and each kind it
 takes, and the texts that tell a party how to read an open row name the
 openings as the module spells them (#2050, S13, *Scope* items 6 to 8); the
 inspector's step 4 is `tests/behaviour/test_the_inspector_inspects.py`'s."""
@@ -57,18 +57,18 @@ def test_the_forms_home_names_each_kind_and_the_command_and_spells_no_opening():
 
 
 def test_the_templates_placeholder_cites_the_forms_home():
-    """S12: the second cell of the template's row cites the section, and
-    stays a placeholder the memo's reader refuses."""
+    """S12: the `answerer:` value of the template's block cites the section,
+    and stays a placeholder the memo's reader refuses."""
     template = read("templates", "records", "sdd-gaps.md")
-    row = next(line for line in template.splitlines() if line.startswith("| <what"))
-    cell = row.strip().strip("|").split(" | ")[1].strip()
+    row = next(line for line in template.splitlines() if line.startswith("answerer: "))
+    cell = row[len("answerer: ") :]
     assert re.fullmatch(r"<[^>]*>", cell), cell
     assert f"*{HEADING[len('### ') :]}*" in cell, cell
     assert "`skills/implement/SKILL.md`" in cell, cell
 
 
-# Each text that tells a party what to write in the cell or how to read an
-# open row: its file, the words that open and close the passage, and the
+# Each text that tells a party what to write in the `answerer:` value or how
+# to read an open row: its file, the words that open and close the passage, and the
 # openings the passage names, as `frame/design.md` *Scope* items 6 to 8 give
 # them.
 PARTIES = (

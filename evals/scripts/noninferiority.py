@@ -72,7 +72,7 @@ gitcmd = sibling.load("lib/gitcmd.py")
 console = sibling.load("lib/console.py")
 meter = sibling.load("skills/verify/scripts/payload_meter.py")
 SUITE = "evals/behaviour"
-AGENTS = ("proofer", "crafter", "framer", "inspector", "tracer")
+AGENTS = ("proofer", "crafter", "framer", "inspector")
 CLT_GIT = "/Library/Developer/CommandLineTools/usr/bin/git"
 # The three counts of a model's `modelUsage` entry a run read.
 READ_COUNTS = ("inputTokens", "cacheCreationInputTokens", "cacheReadInputTokens")

@@ -2,14 +2,17 @@
 
 ## Scope confirmation
 
-<second-rung work only: the one line that stands in place of the plan's phases and alternatives, beside a `frame/plan.md` that holds its title and *Judgments of the run* alone; delete otherwise>
+Second-rung work only: <the one line that stands in place of the plan's phases and alternatives, beside a `frame/plan.md` that holds its title and *Judgments of the run* alone>; delete otherwise.
 
 ## Not verified
 
-| Item | Who must answer |
-|---|---|
-| <what was not verified> | <the kind of the row, which `skills/implement/SKILL.md` *4. The closing memo holds only what the diff cannot show* gives and `agentic open-row` writes, then who or what can answer it> |
+```aicd
+unverified: 1
+item: <what was not verified>
+answerer: <the kind of the row, which `skills/implement/SKILL.md` *4. The closing memo holds only what the diff cannot show* gives and `agentic open-row` writes, then who or what can answer it>
+state: open
+```
 
 ## Not done
 
-<what was within reach and deliberately not taken, with its grounds; for a fix pass that appends no close block, also the account of its read and each gap of the frame it filled; or "nothing">
+Write here what was within reach and deliberately not taken, with its grounds; for a fix pass that appends no close block, also the account of its read and each gap of the frame it filled; or "nothing".

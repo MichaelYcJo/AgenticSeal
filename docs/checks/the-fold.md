@@ -40,9 +40,13 @@ re-homed as an issue, or as an `agentory/follow-up.md` row in a repository
 with no tracker. A row that fits more than one kind takes the first
 that fits, in this order, so only a measurement something on record
 needs opens an issue, since an issue no record waits on is read only to
-be closed. Each is closed in the record, `closed` with what closed it, and
-`agentic settle --apply` removes a directory only once its record holds no open row
-in the working tree. The settle's pull request body carries every closure,
+be closed. Each is closed in the record, `state: closed` and a `closure:`
+line saying what closed it, and `agentic settle --apply` removes a directory
+only once its record holds no open row in the working tree. A directory
+whose memo is of the old form stays until its rows are rewritten as blocks. A
+fence like a block in a memo is named by the dry run and by `--apply` and
+decided by the settling session, as a file named like a record is, and
+`--apply` decides nothing on it. The settle's pull request body carries every closure,
 an issue carries every re-homed row, and git keeps the record. A released
 work item that wrote no `frame/design.md` states no rule and goes the same way.
 A file in its directory with the name of a record the settle reads, a
