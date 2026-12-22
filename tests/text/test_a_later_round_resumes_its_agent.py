@@ -98,7 +98,7 @@ def test_the_steps_that_start_the_acts_cite_the_rule():
     preflight paragraph cite the rule's paragraph."""
     cite = f"the paragraph opening **{RULE}**"
     ending = flattened(
-        section(read(ORCH), "## Orchestrator: the run ends with a verifying round")
+        section(read(ORCH), "## Orchestrator: the rounds end with a verifying round")
     )
     assert cite in ending, f"{ORCH}: the verifying round's spawn cites no rule"
     spawn = led(GATE, "Every spawn of the inspector follows the preflight")

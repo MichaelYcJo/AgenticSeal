@@ -175,7 +175,7 @@ needs a unit the frame does not name waits, as *A fix that needs a unit the
 frame does not name waits for the fold* states. Where one path takes an
 open set of inputs, one case holds the path, and the `answer:` states the
 rule the path decides by and lists no shapes, as
-`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
+`skills/code-review/orchestration.md` *Orchestrator: the rounds end with a
 verifying round* has a fix state a rule, since a list of an open set gains
 a shape at each pass. A finding the pass closes `rejected`, or leaves
 to another home, owes no list. The close's `answer:` names each path into

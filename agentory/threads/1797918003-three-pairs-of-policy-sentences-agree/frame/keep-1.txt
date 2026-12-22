@@ -1,3 +1,7 @@
+docs/running/the-agent-set.md:**Each agent's model is stated here.** The framer runs on Opus at the least. It
+docs/running/the-agent-set.md:and the inspector run on Opus. The inspector's model is set by the
+docs/running/the-agent-set.md:because Fable costs much more. The crafter runs on Sonnet. It runs on Opus only
+docs/running/the-agent-set.md:runs on Fable only where the person said yes to that in the run's batch,
 tests/evals/test_noninferiority.py:            "every grader holds and Sonnet spent 5.0 USD, below 10.0",
 tests/evals/test_noninferiority.py:            "every grader holds and Sonnet spent 5.0 USD, below 10.0",
 tests/evals/test_noninferiority.py:            ({"new_spend": 10.0}, "not below Opus's 10.0"),
@@ -5,3 +9,9 @@ tests/evals/test_noninferiority.py:            ({"new_spend": None}, "Sonnet spe
 tests/evals/test_noninferiority.py:            == ("sonnet\nevery grader holds and Sonnet spent 5.0 USD, below 10.0\n")
 tests/evals/test_noninferiority.py:    """A model record's numbers: the Sonnet side half the spend, and short on
 tests/evals/test_noninferiority.py:    one run of a reach grader the Opus side lacks, so its own verdict fails
+tests/text/test_the_rules_have_one_owner.py:        "It runs on Fable only where the person said yes to that in the run's batch",
+tests/text/test_the_rules_have_one_owner.py:        "It runs on Opus only where a phase leaves real judgment to the builder",
+tests/text/test_the_rules_have_one_owner.py:        "The crafter runs on Sonnet.",
+tests/text/test_the_rules_have_one_owner.py:        "The framer runs on Opus at the least.",
+tests/text/test_the_rules_have_one_owner.py:        "The proofer and the inspector run on Opus.",
+tests/text/test_the_rules_have_one_owner.py:MODEL_NAME = re.compile(r"\b(Opus|Sonnet|Fable)\b")

@@ -37,8 +37,10 @@ orchestrator hands the fresh crafter the phase records the earlier phases
 wrote, `trail/phases/phase-N.md`, and a brief in the shape of
 `docs/running/the-run.md` *The handoff*: coordinates rather than prose,
 each fact labelled. A phase record is written to carry what one phase found
-to the next, and a resumed crafter pays its whole earlier context again on
-every turn to hold what the record already holds.
+to the next, and a resumed crafter would pay for the context of its earlier
+turns, as `skills/core/SKILL.md` *A document is cut by who opens it and at
+which step, so a party opens only what its step needs* states, to hold what
+the record already holds.
 
 **Where `routing.md` answers `Implementation` with `the session`, the
 orchestrator builds each phase itself, as the builder of
@@ -69,7 +71,7 @@ items run side by side resume none of each other's. A fresh spawn is owed
 in these cases, and in no other:
 
 - A finding round is a fresh proofer: the work item's first round, and the
-  first round that reviews a new design, which *Orchestrator: the run ends
+  first round that reviews a new design, which *Orchestrator: the rounds end
   with a verifying round* below names.
 - An agent the harness can no longer resume, on a new day or another
   machine.
@@ -245,7 +247,7 @@ leaves the round's first question unanswered.
 ticket* names, which is where the orchestrator opens it. The same step
 states how the orchestrator holds the core.
 
-## Orchestrator: the run ends with a verifying round
+## Orchestrator: the rounds end with a verifying round
 
 A round's findings are closed after it ends, by whoever writes the fixes. Every
 round but the last has a reader for those fixes: the round that follows, which
@@ -257,7 +259,7 @@ gives to the inspector: no round follows that pass, and the chain check,
 the last record. "The check" below in this file means that script, and
 "the pull request's check" keeps its own name.
 
-So a run ends with a **verifying round**, and three things define it.
+So the rounds end with a **verifying round**, and three things define it.
 
 | Property | What |
 |---|---|
@@ -276,7 +278,7 @@ holds, "a verifying round is owed", a round reads the pass, and the
 orchestrator starts it, as the paragraph opening **A verifying round and an
 inspection after the work item's first each resume one agent** of
 *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the
-implementer* above gives, since the run does not end on a fix that the row
+implementer* above gives, since the rounds do not end on a fix that the row
 *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
 licence to skip a party* gives to a round; that line gives the count of the
 commits after the record, or why the check has none. Where it names a
@@ -468,7 +470,7 @@ coordinate*, whether or not the orchestrator's prompt names it. The
 orchestrator routes nothing on the line, and weighs the unit's return as
 this paragraph weighs a mechanism's edges.
 
-The run does not end on the condition that a round found nothing, since no
+The rounds do not end on the condition that a round found nothing, since no
 number of rounds is sure to meet it. A verifying round that raises a
 `should` finding the crafter closes `rejected`, with its grounds, has
 opened nothing needing a fix.
@@ -483,7 +485,7 @@ its fix is small**, by its severity: a `must` gets its fix pass, and one more
 verifying round unless the core's row gives that pass to the inspector; a
 round carrying a `regression:` line is routed as the section below says,
 and where the work item returns to its framer the run goes on with the
-redesign. The run ends
+redesign. The rounds end
 only on a round whose record holds no finding without a close block, no
 `rejected` one, and no `fixed` one the core's row gives to a round, and
 whose `target:` commit is HEAD, or is followed only by commits the core's
