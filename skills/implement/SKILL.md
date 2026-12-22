@@ -446,7 +446,11 @@ read of the range* states. The plan's last phase makes the two reads of
 wrote* and *Each fact the change removed or changed*, before its runs, and a
 phase that a later row follows makes neither. A row the run defers to an
 issue is no later row, and that file states who makes the two reads where
-the last rows are deferred after the phase before them closed. Where the build or a read
+the last rows are deferred after the phase before them closed. A phase whose
+*Delivers* cell cites a fact of `frame/design.md` `## Statements of a
+rewritten fact` rewrites that fact's statements as
+`skills/implement/sentences-against-the-code.md` *The statements the frame
+lists* states. Where the build or a read
 shows the builder a statement HEAD contradicts, the builder fixes it where
 it stands in a file the builder writes: the code, tests and documents of the
 work, each file holding a sentence those two reads rewrite, `gaps.md`,
