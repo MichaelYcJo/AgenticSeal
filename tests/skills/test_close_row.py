@@ -236,6 +236,11 @@ class Test_main:
 
     def test_keeps_the_line_ends_of_a_crlf_memo(self, repo, capsys):
         crlf = MEMO.replace("\n", "\r\n")
+        # A Windows git's `core.autocrlf` would store the CRLF as LF, leaving
+        # nothing to commit.
+        subprocess.run(
+            ["git", "-C", str(repo), "config", "core.autocrlf", "false"], check=True
+        )
         (repo / ITEM / "gaps.md").write_text(crlf, encoding="utf-8", newline="")
         commit_everything(repo, "crlf")
         code, memo, _out, err = run(repo, capsys)
