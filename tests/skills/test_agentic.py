@@ -3780,6 +3780,7 @@ class Test_main:
             ("close-row", "skills/implement/scripts/close_row.py"),
             ("open-row", "skills/implement/scripts/open_row.py"),
             ("status-cell", "skills/implement/scripts/status_cell.py"),
+            ("replace", "skills/implement/scripts/record_replace.py"),
         ],
     )
     def test_accepts_each_tool_and_hands_its_script_every_argument(
@@ -3913,6 +3914,18 @@ class Test_main:
             "plan.md from a commit or an issue, refusing a table its reader "
             "refuses, a phase the table does not hold once and a value that does "
             "not resolve" in shown
+        )
+
+    def test_the_replace_line_names_what_it_writes_and_refuses(self, capsys, tmp_path):
+        """#2119: `agentic --help` lists `replace` and says what it writes and
+        what it refuses (contract rule 14)."""
+        with pytest.raises(SystemExit):
+            AGENTIC.main(["--help"], cwd=str(tmp_path))
+        shown = " ".join(capsys.readouterr().out.split())
+        assert (
+            "replace one exact text in a work item's record and name the places "
+            "that still hold its words, refusing a text that does not stand there "
+            "once" in shown
         )
 
     def test_the_range_line_names_the_records_a_fix_pass_prints_whole(

@@ -7,8 +7,11 @@ find (#1612). Contract rule 19 asks the writer to look for what stood on
 the old fact; this look runs that search on the records, and leaves the
 judgment of each place to the writer. `hooks/edit-leaves-copies.py` runs it
 after an `Edit` call, and states what it reads of the call and how it fails.
+`skills/implement/scripts/record_replace.py`, `agentic replace`, runs it
+after the replacement it makes itself.
 
-It answers three questions. `located` says which record a path names: the
+It answers three questions. `located` says which record a path names, and
+`read_as` says the same with why a path names none: the
 path is absolute and stands at `<root>/threads/<id>/<file>`, where
 `<root>/README.md` opens with a marker of `lib/optin.py#MARKERS`, and
 `<file>` ends in `.md`, stands outside `trail/` and is not `inspection.md`,
@@ -57,7 +60,7 @@ marker read of `lib/optin.py#marked`, bounded at the marker's length and the
 two characters a line end can take, and printed nowhere: the root's
 `README.md` where it is itself a link, as every hook and gated command reads
 it, and the `README.md` beside a directory named `threads` that stands below
-a link on the path, which `located` reads on its way up before it meets the
+a link on the path, which `read_as` reads on its way up before it meets the
 link. The module writes nothing, starts no process and reaches no network.
 """
 
@@ -90,41 +93,63 @@ INSPECTION = "inspection.md"
 # The rule the text cites for what the writer does with a place.
 RULE = "`skills/agent-contract/SKILL.md` rule 19"
 
+# Why `read_as` reads no record in a path.
+NOT_ABSOLUTE = "the path is not absolute"
+NO_WORK_ITEM = (
+    "it stands in no `threads/<id>/` of a records root whose `README.md` opens "
+    "with the marker"
+)
+ROOT_IS_LINK = "the records root is a link"
+NOT_MARKDOWN = "its name does not end in `.md`"
+IN_TRAIL = "it stands under the work item's `" + TRAIL + "/`"
+IS_INSPECTION = "it is the inspector's `" + INSPECTION + "`"
+LINKED = "a link stands on the path from the records root down to it"
+
 
 def located(path):
     """`(item, rel)` for the absolute PATH of a record the look reads: the
     work item's directory and the record's `/`-joined path under it; None
     where PATH is another file, or has a link anywhere from the root down to
     it. The file itself need not stand."""
+    return read_as(path)[0]
+
+
+def read_as(path):
+    """`((item, rel), "")` where `located` answers PATH, and `(None, why)`
+    where it does not, `why` being one of the sentences above."""
     if not os.path.isabs(path):
-        return None
+        return None, NOT_ABSOLUTE
     path = os.path.normpath(path)
     rel = []
     here = path
     while True:
         parent = os.path.dirname(here)
         if parent == here:
-            return None
+            return None, NO_WORK_ITEM
         rel.insert(0, os.path.basename(here))
         if os.path.basename(parent) == optin.WORK_ITEMS:
             root = os.path.dirname(parent)
             # A root that is a link is not opened: `optin.marked` reads its
             # `README.md`, which the link can place outside the repository.
             if os.path.islink(root):
-                return None
+                return None, ROOT_IS_LINK
             if optin.marked(root):
                 inner = "/".join(rel[1:])
-                if not (inner.endswith(".md") and _read(inner)):
-                    return None
+                if not inner:
+                    return None, NO_WORK_ITEM
+                if not inner.endswith(".md"):
+                    return None, NOT_MARKDOWN
+                if not _read(inner):
+                    return None, IS_INSPECTION if inner == INSPECTION else IN_TRAIL
                 item = os.path.join(parent, rel[0])
-                return None if _linked(item, inner) else (item, inner)
+                return (None, LINKED) if _linked(item, inner) else ((item, inner), "")
         here = parent
 
 
 def _linked(item, rel):
     """True where a link stands at the `threads/` over ITEM, at ITEM, or at
     any component of the `/`-joined REL under it, the file among them.
-    `located` has refused a root that is a link, ahead of `optin.marked`,
+    `read_as` has refused a root that is a link, ahead of `optin.marked`,
     which opens the root's `README.md`. This guard answers before the first
     record is opened: `open` follows such a link at the file and at every
     directory over it, and `os.walk` follows the item's directory it starts

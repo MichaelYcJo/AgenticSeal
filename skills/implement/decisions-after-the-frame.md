@@ -31,7 +31,8 @@ states, and a row whose ground the build found false is a gap, which is a
 decision.
 
 Where the decision leaves no design choice open, the orchestrator rewrites in place,
-with `Edit`, each statement of the decision's fact in every section of every frame file:
+with `Edit` or with `agentic replace`, each statement of the decision's fact in every
+section of every frame file:
 `frame/design.md`, including `## Rule changes`, `## Removes` and its pact anchor table,
 which `agentic pact` reads (`docs/layout/the-pact.md` *The pact anchor*);
 `frame/grounding.md`; `frame/plan.md`, including a row of *Phases*, whose Status cell
@@ -40,7 +41,10 @@ file set* states, *Operational impact* and the prefix row of *Judgments of the r
 whose `Judgment` cell opens with `Which prefix the pull request's title takes:` and
 which `agentic pr-body` quotes; `frame/questions.md`; and a keep file, whose lines the
 party `skills/verify/SKILL.md` *An absence claim is only as good as the search behind
-it* names writes. Git keeps the text each rewrite replaced. No row of *Judgments of the
+it* names writes. Each of the two names the places in the work item's records that still
+hold the replaced words, `hooks/edit-leaves-copies.py` after an `Edit` and `agentic
+replace` in its own output, and the orchestrator reads each named place and rewrites each
+one that states the decision's fact. Git keeps the text each rewrite replaced. No row of *Judgments of the
 run* is written as a correction of the frame, and no reader reads a row as one
 (`skills/implement/SKILL.md` *Document layout*). The commit's body holds the decision as
 made, the record it came from, which is a finding as `round-<N>#<n>`, a phase record, a
