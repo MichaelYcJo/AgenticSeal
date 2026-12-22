@@ -51,18 +51,18 @@ def _path(common, session_id):
 
 def mark(common, session_id):
     """Mark SESSION_ID for the clone whose common git directory is COMMON,
-    and say whether the mark stands afterwards.
+    and say whether this call made the mark.
 
-    Opening for append makes the same file where several spawns of one
-    session arrive at once and leaves a mark already there as it is, so no
-    call is the first. False where the session or the directory cannot be
-    written."""
+    The file is opened for exclusive creation, so where several spawns of one
+    session arrive at once, one call makes it and the others find it there.
+    False for those, for a mark already standing, which is left as it is, and
+    where the session or the directory cannot be written."""
     path = _path(common, session_id)
     if not path:
         return False
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "a", encoding="utf-8"):
+        with open(path, "x", encoding="utf-8"):
             pass
     except OSError:
         return False

@@ -443,7 +443,10 @@ Claude Code 가 자기 이벤트에 맞춰 돌리는 플러그인의 훅입니�
   `hooks/spawn-marks-orchestrator.py` 를 돌립니다. 메인 세션이 `agentory/`
   루트가 있는 저장소에서 플러그인의 에이전트를 띄우면, 위의 훅이 있는지만
   보는 빈 파일을 `<git-common-dir>/agentic-session-marks/` 아래에 세션 이름으로
-  씁니다. 아무것도 찍지 않고 아무것도 거절하지 않습니다.
+  씁니다. 그 파일을 쓰는 호출에서는 Claude Code 가 호출에 담아 주는 세션
+  transcript 의 usage 숫자도 읽어, 세션이 지금 들고 있는 컨텍스트가 몇
+  토큰인지 사용자와 세션에 한 번 알려 줍니다. 아무것도 거절하지 않고, 그
+  밖에는 아무것도 찍지 않습니다.
 - **`PostToolUse`** 는 세션이나 서브에이전트의 `Edit` 호출마다 그 뒤에
   `hooks/edit-leaves-copies.py` 를 돌립니다. 고친 파일이 `agentory/` 루트 아래
   작업 항목의 기록이고 그 `trail/` 밖에 있으며 `inspection.md` 가 아니면,
@@ -476,9 +479,9 @@ fix pass 마다 디렉터리를 하나씩 따로 씁니다. 에이전트는 자�
 
 훅은 모두 사용자의 코드나 경로, 프롬프트를 어디로도 보내지 않습니다.
 `SessionStart` 훅이 찍는 것, `PreToolUse` 훅이 호출을 거절하며 내놓는 이유,
-`PostToolUse` 훅이 알려 주는 자리는 세션이 연 파일처럼 그 세션의 컨텍스트에
-들어갈 뿐입니다. 다음 부수 효과는
-밝혀 둡니다. 검수자가 `cleared` 로 읽히는 `inspection.md` 에 한 번 돌리는
+`Agent` 훅이 찍는 한 줄, `PostToolUse` 훅이 알려 주는 자리는 세션이 연
+파일처럼 그 세션의 컨텍스트에 들어갈 뿐입니다. 다음 부수 효과는 밝혀 둡니다.
+검수자가 `cleared` 로 읽히는 `inspection.md` 에 한 번 돌리는
 `agentic stamp --inspection` 은 도장에 들어갈 값을
 `<git-common-dir>/agentic-stamp/` 아래에 쓰고, 도장 훅은 그린 뒤 그 파일의
 이름을 바꿀 뿐 지우지 않습니다. 감사한 커밋이 작업 항목 브랜치에 없어 거절된

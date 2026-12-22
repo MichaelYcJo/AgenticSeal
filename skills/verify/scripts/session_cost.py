@@ -110,7 +110,8 @@ LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
 # `lib/sibling.py` loads every other module this command reads:
 # `deferral_check.py` at import, for the runner words `FAMILIES` reads,
 # `lib/console.py` at import, for the stream answer `__main__` opens with,
-# and each other module of `lib/` at its first use (`lib_module`). An
+# `lib/session_context.py` at import, for `CONTEXT_FIELDS`, and each other
+# module of `lib/` at its first use (`lib_module`). An
 # absent one is its sentence and exit 2, since a copy of this script taken
 # without its siblings is a broken plugin copy, where nothing ran. Where it
 # is absent itself, the refusal is the same sentence about it, spelt here
@@ -135,6 +136,10 @@ RUNNERS = sibling.load("skills/verify/scripts/deferral_check.py").RUNNERS
 # reads nothing beside the standard library as it loads, so it adds no way
 # to fail before the answer that the load above does not already have.
 console = sibling.load("lib/console.py")
+# The `usage` keys one model call's input is spread over, which the hook that
+# reports a session's context reads too. `largest_context` sums them per
+# message.
+CONTEXT_FIELDS = sibling.load("lib/session_context.py").CONTEXT_FIELDS
 
 
 def projects_dir():
@@ -200,15 +205,6 @@ FIELDS = (
     ("output", "output_tokens"),
     ("cache_write", "cache_creation_input_tokens"),
     ("cache_read", "cache_read_input_tokens"),
-)
-
-# The `usage` keys one model call's input is spread over: the tokens sent
-# fresh, the tokens written to the cache and the tokens read from it.
-# `largest_context` sums them per message.
-CONTEXT_FIELDS = (
-    "input_tokens",
-    "cache_creation_input_tokens",
-    "cache_read_input_tokens",
 )
 
 
@@ -3215,7 +3211,8 @@ KEY_EDGE = "A-Za-z0-9_-"
 def lib_module(name):
     """`lib/<name>.py` beside this plugin's `skills/`, loaded on first use,
     so a reading that is not `--work-item` and asks no git or `gh` command
-    loads no module of `lib/` but `sibling.py` and `console.py`."""
+    loads no module of `lib/` but `sibling.py`, `console.py` and
+    `session_context.py`."""
     return sibling.load(f"lib/{name}.py")
 
 

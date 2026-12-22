@@ -448,7 +448,10 @@ your settings.**
   the plugin's agents in a repository that holds an `agentory/` root, it
   writes an empty file named for the session under
   `<git-common-dir>/agentic-session-marks/`, which the hook above reads by
-  its presence. It prints nothing and refuses nothing.
+  its presence. At the call that writes that file it also reads the usage
+  numbers of the session's transcript, which Claude Code names in the call,
+  and prints once how many tokens of context the session holds, to you and
+  to the session. It refuses nothing, and prints nothing else.
 - **`PostToolUse`**, after each `Edit` call of the session or a subagent,
   runs `hooks/edit-leaves-copies.py`. Where the edited file is a work
   item's record under an `agentory/` root, outside its `trail/` and other than
@@ -481,9 +484,10 @@ repair of it.
 
 No hook sends your code, your paths or your prompts anywhere: what the
 `SessionStart` hook prints, the reason the `PreToolUse` hook refuses a call
-with, and the places the `PostToolUse` hook names, go into the session's
-own context, as a file the session opens does. These side effects are
-worth stating outright: the inspector's `agentic stamp --inspection`, run once on
+with, the line the `Agent` hook prints, and the places the `PostToolUse` hook
+names, go into the session's own context, as a file the session opens does.
+These side effects are worth stating outright: the inspector's
+`agentic stamp --inspection`, run once on
 an `inspection.md` reading `cleared`, writes the stamp's values under
 `<git-common-dir>/agentic-stamp/`, which the stamp's hook renames once
 drawn and nothing prunes, and a `cleared` refused because its audited commit
