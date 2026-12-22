@@ -7,7 +7,7 @@ The tree as read at `884ccd5a0`.
 In:
 
 1. A command, `agentic status-cell`, writes the Status cell of one phase's row of `frame/plan.md` *Phases*, as H1 states, with the results of the rows A1 to A9 of *User scenarios & acceptance*. It lives in a module of its own, `skills/implement/scripts/status_cell.py`, and `skills/implement/scripts/agentic.py`'s table of subcommands wires it in, as it wires `agentic open-row`.
-2. `agents/crafter.md` *Order of work* step 8 has the crafter write its phase's Status cell with the command, before the commit that closes the phase. The crafter's other statements of the cell, in *Job* and in steps 6 and 8, keep their content.
+2. `agents/crafter.md` *Order of work* step 8 has the crafter write its phase's Status cell with the command, before the commit that closes the phase. The crafter's *Job* lets it repair the row a refusal of the command names, as item 3 states; its other statements of the cell, in steps 6 and 8, keep their content.
 3. `skills/implement/SKILL.md` *3. The SDD file set*, the paragraph opening **`plan.md`'s Phases table is the task list**, states that every party that writes a Status cell, the builder with the commit and the party that defers a phase with `deferred #N`, writes it with the command, and that where the command refuses the table, the party repairs the row the refusal names and runs the command again.
 4. `docs/running/what-a-script-gates.md` *The checks* gains the command's row, as the row of `## Rule changes` states.
 
