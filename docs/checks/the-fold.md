@@ -28,7 +28,7 @@ check: a-settle-is-no-deletion
 
 **A released work item leaves at the settle whatever it wrote, and the
 settling session decides every open row of its record before it goes.** An
-open `## Not verified` row is a claim with an answerer, and the rule it
+open row of the closing memo is a claim with an answerer, and the rule it
 qualifies reached users in the code with the release, so holding the
 directory back stops nothing. The settling session reads each row against
 the tree. A row naming a unit the tree no longer holds is moot; a row
