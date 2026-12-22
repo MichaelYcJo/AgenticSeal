@@ -44,49 +44,33 @@ every turn to hold what the record already holds.
 orchestrator builds each phase itself, as the builder of
 `skills/implement/SKILL.md` *Procedure*, and spawns no crafter for it.**
 
-**A fix pass resumes the implementer only while the implementer's largest
-per-turn context is below 806,241 tokens, and is a fresh `crafter` spawn
-otherwise.** The implementer is the orchestrator where `routing.md` answers
-`Implementation` with `the session`. In every other route it is the crafter
-that made the work item's last build phase or fix pass, also where a fix
-the orchestrator wrote after the last round came later. Before the fix
-pass, the orchestrator runs
-`agentic cost --segments <the implementer's agent-*.jsonl>` on the
-implementer's own transcript, the file the harness's task output named, and
-reads the largest value of its `context` column. Below the threshold, the
-orchestrator resumes the implementer, whose context already holds the files
-it wrote, the tests it ran and the grounds it recorded. At the threshold or
-above it, the orchestrator spawns a fresh crafter and hands it the round record
-and the phase records. The column reads the largest turn, so a compaction
-that shrank the implementer's context does not lower the reading: the
-orchestrator then spawns fresh where a resume was possible, which costs
-calls and never a wrong tree.
+**A fix pass resumes the implementer, and is a fresh `crafter` spawn only
+in the cases the next paragraph names.** The implementer is the orchestrator
+where `routing.md` answers `Implementation` with `the session`. In every
+other route it is the crafter that made the work item's last build phase or
+fix pass, also where a fix the orchestrator wrote after the last round came
+later. A resumed implementer's context already holds the files it wrote,
+the tests it ran and the grounds it recorded.
 
-A fix pass also takes a fresh spawn where the implementer's session no
-longer exists, on a new day or another machine, and where the work item's
-cost reading has been posted, by the last case of the paragraph below. The
-orchestrator hands it the same records. An orchestrator in a new session
-reads the routing from the work item's `routing.md` and asks nothing again
-before the spawn.
+A fix pass takes a fresh spawn where the implementer's session no longer
+exists, on a new day or another machine, and where the work item's cost
+reading has been posted, by the last case of the paragraph below. The
+orchestrator hands the fresh crafter the round record and the phase records.
+An orchestrator in a new session reads the routing from the work item's
+`routing.md` and asks nothing again before the spawn.
 
 **A verifying round and an inspection after the work item's first each
-resume one agent, under the fix pass's threshold.** The threshold and the
-command that reads it are those of the paragraph opening **A fix pass
-resumes the implementer** above. A verifying round resumes the proofer
-that wrote the round record the round answers. An inspection after the work
-item's first, by `skills/code-review/gate-to-pull-request.md` or by
+resume one agent.** A verifying round resumes the proofer that wrote the
+round record the round answers. An inspection after the work item's first,
+by `skills/code-review/gate-to-pull-request.md` or by
 `skills/code-review/merge-of-the-base.md`, resumes the inspector that ran
 last for the work item. Each agent belongs to the work item, so two work
-items run side by side resume none of each other's. Before the act, the
-orchestrator reads that agent's largest per-turn context as that paragraph
-reads the implementer's, with the same command on the agent's own
-transcript, and resumes the agent only while that context is below the
-threshold. A fresh spawn is owed in these cases, and in no other:
+items run side by side resume none of each other's. A fresh spawn is owed
+in these cases, and in no other:
 
 - A finding round is a fresh proofer: the work item's first round, and the
   first round that reviews a new design, which *Orchestrator: the run ends
   with a verifying round* below names.
-- An agent whose largest context is at the threshold or above it.
 - An agent the harness can no longer resume, on a new day or another
   machine.
 - A fix pass, a verifying round or an inspection after the work item's cost
@@ -103,8 +87,8 @@ check: tests/text/test_a_later_round_resumes_its_agent.py
 
 **Where `routing.md` answers `Implementation` with `the session`, the
 orchestrator makes each fix pass itself, by
-`skills/implement/fix-pass.md`.** The implementer's resume threshold and
-fresh spawn above do not apply. The orchestrator appends the close blocks of its own
+`skills/implement/fix-pass.md`.** The implementer's resume and fresh spawn
+above do not apply. The orchestrator appends the close blocks of its own
 pass, as `skills/implement/fix-pass.md` *The close blocks, last* states.
 
 **Every close block the orchestrator writes reaches the record through
@@ -229,9 +213,8 @@ hand-back that leaves a finding open for the fold, as
 name waits for the fold* has it, ends no pass: the orchestrator sends the
 finding to the framer, commits the fold, or the
 row that records the framer's rejection, and resumes the fix pass, or
-spawns it fresh where the paragraphs opening **A fix pass resumes the
-implementer** and **A fix pass also takes a fresh spawn** above give a fresh
-spawn. **On the hand-back that leaves no
+spawns it fresh where the paragraph opening **A fix pass takes a fresh
+spawn** above gives a fresh spawn. **On the hand-back that leaves no
 finding open for a fold, and at the end of its own pass where it leaves
 none open, the orchestrator reads whether a round
 follows the pass on the working tree, and changes none of the round record's
@@ -608,35 +591,114 @@ merge of the base into the branch* holds to its own rule. What a `Broad gate`
 command that reads the records misses then is `templates/setup/config.md`
 *Broad gate*'s.
 
-**Where the work's risk is platform-specific, run the other platforms before
-the broad run.** Line endings, the shell and the Python version are such
-risks. The run is a dispatch of the repository's workflow that runs its
-tests on the other platforms. The orchestrator reads in that workflow's
-file whether it declares `workflow_dispatch`, as `skills/verify/SKILL.md`
-*The answerer has to exist* reads a trigger. Under `stop before the pull
-request` the orchestrator pushes nothing, dispatches nothing and names the
-platform risk in the hand-back, for whoever opens the pull request.
+**A dispatch of the repository's CI on the work item's branch reads a
+failing leg before the inspector's verdict.** Under `stop
+before the pull request` the orchestrator pushes nothing and dispatches
+nothing, whatever `Test runner` reads. A dispatched run cannot have a pull
+request's merge commit, and it does not start the `hygiene` workflow, which
+starts only on a `pull_request` event. The result of a dispatched run is
+recorded as `skills/implement/before-the-preflight.md` *Orchestrator: the
+runs on the real path* records each run the orchestrator takes: each
+`gaps.md` row the run answered closes through `agentic close-row` on the
+command that read the run's result, which is `gh run watch <run>
+--exit-status`, a command that waits for the run to complete and exits
+non-zero where it failed. A platform on which the run reached none of a
+row's cases, a case it lists as skipped there among them, stays open in a
+row of its own, a person's row of `frame/questions.md`, where the
+orchestrator's machine lacks that platform too. The dispatch writes no
+record of its own.
+
+**Where `Test runner` names a check, files decide whether to dispatch, and
+no judgment of risk does.** The key names a check where it holds any value
+but `local`, and an absent key reads as `local`. The orchestrator reads the
+files under `.github/workflows/` for a job of the key's name, which is the
+job's `name:`, or its key where it has none. Where exactly one of those
+files defines such a job, that file declares `workflow_dispatch`, as
+`skills/verify/SKILL.md` *The answerer has to exist* reads a trigger, and
+`routing.md` reads `Destination` `open the pull request`, the orchestrator
+pushes the work item's branch and runs `gh workflow run <that workflow>
+--ref <branch>` at HEAD: once the build's last phase closes, and again once
+each fix pass ends, whether a verifying round follows the pass or not.
+Where no file defines the job, more than one does, or the file that does
+declares no `workflow_dispatch`, the orchestrator dispatches nothing and
+names that in its report, and the pull request's checks are the first full
+run.
+
+**The newest dispatched run is waited on before the runs on the real path,
+and gates each spawn of the inspector.** The orchestrator
+finds it with `gh run list --workflow <that workflow> --branch <branch>
+--event workflow_dispatch --json databaseId,headSha`, which is also how a
+session that resumes after a stop finds it, and it dispatches again where
+none stands at HEAD. It waits with `gh run watch <run> --exit-status`
+before it takes the runs on the real path that
+`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket*, step 2, places. Before it spawns the inspector, that run has passed
+at HEAD, or at a commit that only commits changing files under
+`agentory/threads/<work-item-id>/` follow, which `git diff --name-only
+<run's commit> HEAD` lists, unless a paragraph below leaves the inspector
+unheld on it. Where a later commit changes another path, such
+as the orchestrator's own fix of a `should`, a row committed to
+`agentory/follow-up.md` or a merge of the base, the orchestrator dispatches
+again and waits before the spawn. A run that a newer dispatch on the same
+branch has superseded is left to finish and decides nothing, and each work
+item reads only its own branch's run.
+
+**A dispatched run passes where it completed with the conclusion `success`
+and lists a job of the key's name that concluded `success`**, as `gh run
+view <run> --json conclusion,jobs` reads them. A run that fails is read as
+the row of exit 1 of the table in
+`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+preflight to the open pull request* reads a failed check: the orchestrator
+reads its failed jobs' logs, reruns a failure in a file the diff does not
+reach once with `gh run rerun <run> --failed`, and takes a job no runner
+took as naming no defect of the work. A job that no runner takes a second
+time is named in the report, and the inspector is not held on it. A failure
+for a defect of the work goes to a fix pass before any inspection: the fix
+pass of the round in progress where that pass is still to be spawned, and
+otherwise a repair of its own. That repair takes no close block, a round
+reads it unless the row *No fix that no round reads* of
+`skills/core/SKILL.md` *Judgment is not licence to skip a party* gives it
+to the inspector, and the orchestrator dispatches again after it. The
+failure is a return of `skills/verify/orchestration.md` *The broad gate*'s
+*Three returns and stop*.
+
+**Where no run can be read, and once the pull request is open, no dispatched
+run holds the inspector.** Where `gh` refuses the dispatch, no run of the
+branch at HEAD can be found, or the run lists no job of the key's name or
+lists it skipped, the orchestrator says so in its report and spawns the
+inspector without holding it on that run, and `agentic pr-wait` stays the
+gate at the pull request. Where `Test runner` names a check and the pull
+request has opened, the orchestrator dispatches nothing, since a repair's
+push starts the pull request's own checks. The inspector's next spawn waits
+for the run of the workflow that defines the job at the pushed HEAD to pass:
+the orchestrator finds it with `gh run list --workflow <that file> --commit
+<HEAD> --event pull_request --json databaseId`, waits with `gh run watch
+<run> --exit-status`, and reads a pass and a failure as a dispatched run's
+above. Where no single file defines the job, or no such run is found, the
+inspector is not held on it. The spawn does not wait for `agentic pr-wait
+<N>` to exit 0, since the pull request's check of the records refuses the
+lapsed inspection and the body until the inspector has cleared HEAD and the
+body is written again. `agentic pr-wait <N>` runs once the inspection and the
+body's write are pushed, as
+`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+preflight to the open pull request* gives.
+
+**Where `Test runner` reads `local` or is absent, dispatch only where the
+work's risk is platform-specific, before the broad run.** Line endings, the
+shell and the Python version are such risks. The run is a dispatch of the
+repository's workflow that runs its tests on the other platforms. The
+orchestrator reads in that workflow's file whether it declares
+`workflow_dispatch`, as above. Under `stop before the pull request` it names
+the platform risk in the hand-back, for whoever opens the pull request.
 Under `open the pull request`, where that workflow declares
 `workflow_dispatch`, the orchestrator pushes the branch once the build's
 last phase closes, runs `gh workflow run <that workflow> --ref <branch>`,
-and reads that run's result before it takes the broad run. A dispatched
-run cannot have a pull request's merge commit, and it does not start the
-`hygiene` workflow, which starts only on a `pull_request` event. A leg
-that fails there is a defect like any a round finds, and it is repaired
-before the runs on the real path that `skills/implement/orchestration.md`
-*Orchestrator: the order inside a ticket*, step 2, places. Its result is
-recorded as `skills/implement/before-the-preflight.md` *Orchestrator: the
-runs on the real path* records each run the orchestrator takes, before the
-broad run: each `gaps.md` row the run answered closes through `agentic
-close-row` on the command that read the run's result, such as `gh run view
-<run> --exit-status`, which exits non-zero where the run failed, and
-a platform on which the run reached none of a row's cases, a case it lists
-as skipped there among them, stays open in a row of its own, a person's
-row of `frame/questions.md`, where the orchestrator's machine lacks that
-platform too. Under `open the
-pull request`, where the repository has no such workflow, or that workflow
-declares no `workflow_dispatch`, the orchestrator dispatches nothing and
-names the platform risk in its hand-back.
+and reads that run's result before it takes the broad run. A leg that fails
+there is a defect like any a round finds, and it is repaired before the
+runs on the real path. Under `open the pull request`, where the repository
+has no such workflow, or that workflow declares no `workflow_dispatch`, the
+orchestrator dispatches nothing and names the platform risk in its
+hand-back.
 
 **An orchestrator whose context has compacted works from the round record,
 not from its summary.** A compacted context holds a summary of what it

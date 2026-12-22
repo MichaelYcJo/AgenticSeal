@@ -35,7 +35,9 @@ a reader should keep separate:
   `AskUserQuestion` call and may refuse that
   call, a second `PreToolUse` hook, which writes an empty file naming the
   session under the common git directory when the session spawns one of
-  the plugin's agents and refuses nothing, and the `PostToolUse`
+  the plugin's agents, reads the usage numbers of the transcript that call
+  names to print the session's context once, and refuses nothing, and the
+  `PostToolUse`
   hook, which reads a work item's records after each `Edit` call of one of
   them and names, in the session's context, the places that still hold the
   words the edit replaced. `hooks/hooks.json`

@@ -8,6 +8,19 @@ each agent; an agent opens the section its definition cites.
 **A run ends with a verifying round.** It is spawned after the last fixes are committed. Here and in every other text of the plugin, a sentence that calls a verifying round, a fix pass or an inspection after the work item's first spawned, and neither calls it fresh nor sets it against a resume, means the start that `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* gives it, a resume or a fresh spawn. A fix pass is followed by none where its reader is the inspector, by the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*. It answers every finding the round before closed, on the lines `skills/code-review/SKILL.md` *Earlier rounds* defines.
 check: run-ends-with-verifying-round
 
+**A request's run starts in a fresh or a cleared session, and the clear comes
+before the request and its batch.** The orchestrator pays again for the
+context it carries on each call it makes, so what a session held before the
+request is paid through the whole run (#2118). The plugin's `PreToolUse` hook
+on `Agent`, `hooks/spawn-marks-orchestrator.py`, reports the session's context
+once, at the session's first spawn of one of the plugin's agents. The
+orchestrator goes on, asks the person nothing about the figure, and says it
+once in what it next tells the person. A clear after the batch is not this
+rule's clear. It moves the run to another session, so it is a hand-over, taken
+as `skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket* states in the paragraph opening **Where a work item stands**.
+check: tests/text/test_a_request_starts_in_a_fresh_session.py
+
 **A round after a work item's first is owed and never weighed: a
 `must`'s fix pass owes one, as a merge of the base and a design change
 do, and a `should` buys none.** A fix pass is followed by its verifying

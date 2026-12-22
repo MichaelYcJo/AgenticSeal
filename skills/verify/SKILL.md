@@ -93,8 +93,9 @@ printed. A file named in the cell, a pathspec that excludes the file, or a
 pattern narrowed past the kept line would hide that second line.
 `frame/design.md` gives the reason for each kind of kept line, as a table
 of kinds where many lines share one, and names the lines a later phase
-changes or removes by that phase's *Scope* items. It does not copy the
-lines.
+changes or removes by the facts, each an `R<n>` of its
+`## Statements of a rewritten fact`, that the phase's *Delivers* cell cites.
+It does not copy the lines.
 
 The commands below run from the repository's top level, because `git grep` run
 from a subdirectory searches that subdirectory alone and prints paths

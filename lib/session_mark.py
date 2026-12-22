@@ -6,7 +6,9 @@ the plugin's agents has its batch behind it, because the caller asks the
 routing batch before it spawns a framer or a crafter
 (`agents/framer.md` *Rules*), or it continues a run whose batch another
 session put. A session that opens a new request has spawned nothing, so it is
-refused nothing for another worktree's run.
+refused nothing for another worktree's run. The call that makes the mark is
+the session's first such spawn, at which the writing hook prints the
+session's context.
 
 The mark is an empty file named for the session, in `MARKS_DIR` under the
 clone's common git directory, which every linked worktree of the clone
@@ -51,18 +53,18 @@ def _path(common, session_id):
 
 def mark(common, session_id):
     """Mark SESSION_ID for the clone whose common git directory is COMMON,
-    and say whether the mark stands afterwards.
+    and say whether this call made the mark.
 
-    Opening for append makes the same file where several spawns of one
-    session arrive at once and leaves a mark already there as it is, so no
-    call is the first. False where the session or the directory cannot be
-    written."""
+    The file is opened for exclusive creation, so where several spawns of one
+    session arrive at once, one call makes it and the others find it there.
+    False for those, for a mark already standing, which is left as it is, and
+    where the session or the directory cannot be written."""
     path = _path(common, session_id)
     if not path:
         return False
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "a", encoding="utf-8"):
+        with open(path, "x", encoding="utf-8"):
             pass
     except OSError:
         return False

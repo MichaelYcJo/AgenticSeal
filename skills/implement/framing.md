@@ -132,12 +132,16 @@ such as an old spelling a rename leaves nowhere, in a *Verified by* cell of
 `plan.md` or a *Verifiable how* cell of `frame/design.md`. Before you write
 the cell, you run the search from the repository's top level at the commit
 `frame/design.md` names, and you account for each line it prints: a line the
-build removes, or changes so that the search no longer matches it, is named
-by a *Scope* item or a `## Removes` row, and a line the design keeps is a
-line of a keep file. The search's form, what a keep file holds and whether
-the search can fail are stated in `skills/verify/SKILL.md` *An absence
-claim is only as good as the search behind it*. The run goes into
-`## Facts` of `frame/grounding.md`, labelled `executed`, with its command.
+build removes, or changes so that the search no longer matches it, is a row
+of `## Statements of a rewritten fact` of `frame/design.md` under the fact it
+states, and also a `## Removes` row where the build takes it out, as the
+checklist item opening **Another place that states, cites or reads what the
+work changes** below gives it, and a line the design keeps is a line of a
+keep file. The search's form, what a keep file holds and whether the search
+can fail are stated in `skills/verify/SKILL.md` *An absence claim is only as
+good as the search behind it*. The command stands in the cell, and in the
+fenced block of each fact whose statements it printed, and
+`frame/grounding.md` holds no copy of the run.
 
 **A phase is verified by its suites, and each promise by a run on the real
 path.** A phase's *Verified by* cell names the command of each suite the
@@ -227,9 +231,15 @@ leaves a design choice open.
   path, or a unit that another file imports or cites. Search the tree for
   the fact's words at the commit `frame/design.md` names, and name each place
   the search prints, a document, a docstring, a comment, a message, a test
-  or an import among them, in a *Scope* item, a `## Removes` row or a
-  `## Rule changes` row, or say in `frame/grounding.md` why the place holds
-  as it stands. The search is a sample, so the frame cannot name each further
+  or an import among them, as a row of `## Statements of a rewritten fact`
+  of `frame/design.md`, under the fact it states, in the form
+  `templates/records/sdd-design.md` gives. A place the build rewrites in a
+  document of the policy root also stands as a row of `## Rule changes`, and
+  a place the build takes out also stands as a row of `## Removes`, since
+  only those rows have the build write the policy root or take a thing out.
+  The search's commands stand in that section, and `frame/grounding.md`
+  holds no copy of them.
+  The search is a sample, so the frame cannot name each further
   place before the build, and one `left to the build` row that names a
   reader leaves each further place outside the policy root. A
   further place in a document of the policy root is not left, because only

@@ -684,18 +684,16 @@ def test_every_link_names_the_owner(rule):
 FIX_PASS = "## Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer"
 
 
-def test_the_fix_pass_reads_the_implementers_context_before_it_resumes():
-    """S5 of #945. The threshold is a measurement of the 0.22.0 run that
-    no code reads, and the section is its one home; this holds what lets an
-    orchestrator act on the section: the command that reads the
-    implementer's context and the column it reads, the section a fold of the
-    records follows, and the record the commit of the closes holds."""
+def test_the_fix_pass_resumes_the_implementer_and_names_its_records():
+    """S5 of #945, and #2117. The section is the one home of the fix pass's
+    resume; this holds what lets an orchestrator act on the section: the
+    resume with no read before it, the section a fold of the records follows,
+    and the record the commit of the closes holds."""
     fix_pass = flattened(section(read(*ORCH), FIX_PASS))
     for fact in (
-        # The command the orchestrator runs over the implementer's transcript.
-        "`agentic cost --segments <the implementer's agent-*.jsonl>`",
-        # The column of its output the orchestrator reads.
-        "`context`",
+        # The resume, and the one place its fresh spawns are named.
+        "**A fix pass resumes the implementer, and is a fresh `crafter` spawn "
+        "only in the cases the next paragraph names.**",
         # The section the orchestrator resolves for how it corrects a file
         # that holds a statement the fix pass named (round 2 of #1318), cut
         # from the order of `skills/implement/orchestration.md` in #2032.
@@ -1023,8 +1021,8 @@ def test_a_decision_after_the_frame_is_written_into_the_frame_in_place():
     judgment, numbered as rows of that work item's `frame/design.md` D1.
 
     #2065, design H1 and S1: the decision is written by rewriting in place,
-    with `Edit`, each statement of its fact in every section of every frame
-    file, no row of *Judgments of the run* states it again, and the commit's
+    with `Edit` or with `agentic replace`, each statement of its fact in every
+    section of every frame file, no row of *Judgments of the run* states it again, and the commit's
     body holds the decision as made, the record it came from and the
     document judged against. Shown red against the section before #2065.
 
@@ -1045,8 +1043,14 @@ def test_a_decision_after_the_frame_is_written_into_the_frame_in_place():
         "**A decision made after the frame is committed is written into the "
         "frame in place.**",
         # The rewrite, in every section of every frame file (H1).
-        "rewrites in place, with `Edit`, each statement of the decision's fact "
-        "in every section of every frame file",
+        "rewrites in place, with `Edit` or with `agentic replace`, each "
+        "statement of the decision's fact in every section of every frame file",
+        # Each tool names the places still holding the replaced words, and the
+        # orchestrator reads them (#2119).
+        "each of the two names the places in the work item's records that still "
+        "hold the replaced words",
+        "the orchestrator reads each named place and rewrites each one that "
+        "states the decision's fact",
         "Git keeps the text each rewrite replaced.",
         # The parts of the frame a decision rewrites in place, a row of
         # *Phases* among them, so a decision on an earlier phase reaches the
@@ -2458,6 +2462,39 @@ def pr_md_owner():
     lead = "**The pull request body's first part is the work item's `pr.md`"
     start = text.index(lead)
     return flattened(text[start : text.index("\n\n**Where `config.json`", start)])
+
+
+def test_a_changed_quote_is_named_by_the_hook_or_by_agentic_replace():
+    """#2119, design A14. The orchestrator rewrites a quote whose source
+    changed, and either of two looks names it after the edit of the source:
+    the `PostToolUse` hook after an `Edit`, and `agentic replace`."""
+    text = flattened(read(*PR_FIRST_PART))
+    fact = (
+        "`hooks/edit-leaves-copies.py`, or `agentic replace` names it after the "
+        "edit of its source"
+    )
+    assert fact in text
+
+
+def test_the_policy_states_what_agentic_replace_does_and_that_it_gates_nothing():
+    """#2119, design A15. *The checks* holds the command's row, with what it
+    reads and refuses and that it gates nothing, and the section's `check:`
+    line names the command's cases."""
+    checks = section(read("docs", "running", "what-a-script-gates.md"), "## The checks")
+    row = [
+        line for line in checks.split("\n") if line.startswith("| `agentic replace` (")
+    ]
+    assert len(row) == 1, row
+    for fact in (
+        "`skills/implement/scripts/record_replace.py`",
+        "`lib/stale_copies.py`",
+        "does not stand in the record at one place",
+        "writing nothing",
+        "gates nothing",
+    ):
+        assert fact in row[0], fact
+    held = [line for line in checks.split("\n") if line.startswith("check:")]
+    assert any("tests/skills/test_record_replace.py" in line for line in held), held
 
 
 def test_the_owner_lists_the_lines_pr_md_holds_and_no_other_quote():

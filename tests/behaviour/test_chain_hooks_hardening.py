@@ -88,7 +88,9 @@ def test_the_plugin_registers_its_hooks_and_writes_none_into_git():
     `hooks/ask-under-automation.py`, `hooks/edit-leaves-copies.py`,
     `hooks/spawn-marks-orchestrator.py`, `hooks/wait-for-spawned-agents.py`,
     `lib/core.py`, `lib/owl_chain.py`,
-    `lib/session_mark.py`, `lib/worktree_runs.py`,
+    `lib/session_mark.py`, `lib/worktree_runs.py`, `lib/session_context.py`
+    (whose `CONTEXT_FIELDS` `skills/verify/scripts/session_cost.py` then
+    states itself), `tests/lib/test_session_context.py`,
     `lib/routing.py#own_declarations`, `lib/routing.py#orchestrator_lines`,
     `tests/hooks/test_core_start.py`,
     `tests/hooks/test_ask_under_automation.py`,
