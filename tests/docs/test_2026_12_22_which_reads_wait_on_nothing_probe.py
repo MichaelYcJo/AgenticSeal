@@ -14,10 +14,8 @@ over a fixture transcript, and the document it stands under.
 import json
 import os
 import re
-import subprocess
-import sys
 
-from conftest import ROOT, census_case
+from conftest import ROOT, census_case, run_script
 
 TARGET = "docs/experiments/2026-12-22-which-reads-wait-on-nothing/probe.py"
 test_census = census_case(TARGET)
@@ -80,16 +78,10 @@ def _write(tmp_path, lines):
     return tmp_path / "project"
 
 
-def _run(*args):
-    return subprocess.run(
-        [sys.executable, "-I", SCRIPT, *map(str, args)],
-        capture_output=True,
-        encoding="utf-8",
-    )
-
-
 def test_the_probe_reads_the_directory_and_the_work_items_it_is_given(tmp_path):
-    done = _run(_transcripts(tmp_path), "1700000000-an-item", "--repo", tmp_path)
+    done = run_script(
+        SCRIPT, _transcripts(tmp_path), "1700000000-an-item", "--repo", tmp_path
+    )
     assert done.returncode == 0, done.stderr
     # 3 model calls from 4 lines; the second read joins the first one's run,
     # and the third, whose path stood nowhere, does not.
@@ -117,7 +109,9 @@ def test_the_looser_count_splits_first_reads_from_the_rest(tmp_path):
     lines = [{"type": "user", "message": {"content": "Review 1700000000-an-item."}}]
     for n, blocks in enumerate(calls, 1):
         lines += _call(f"m{n}", n, *blocks)
-    done = _run(_write(tmp_path, lines), "1700000000-an-item", "--repo", tmp_path)
+    done = run_script(
+        SCRIPT, _write(tmp_path, lines), "1700000000-an-item", "--repo", tmp_path
+    )
     assert done.returncode == 0, done.stderr
     # Beyond the stretch's first: calls 3 and 8 read a new path (11 M), calls 4
     # and 6 do not (10 M).
@@ -129,15 +123,17 @@ def test_the_looser_count_splits_first_reads_from_the_rest(tmp_path):
 
 
 def test_the_probe_says_so_where_no_transcript_names_a_work_item(tmp_path):
-    done = _run(_transcripts(tmp_path), "1700000000-another", "--repo", tmp_path)
+    done = run_script(
+        SCRIPT, _transcripts(tmp_path), "1700000000-another", "--repo", tmp_path
+    )
     assert done.returncode == 1
     assert "no agent transcript there names one of the work items" in done.stderr
 
 
 def test_the_probe_refuses_no_work_item_and_a_name_that_is_not_one(tmp_path):
-    none = _run(_transcripts(tmp_path))
+    none = run_script(SCRIPT, _transcripts(tmp_path))
     assert none.returncode == 2, none.stderr
-    bare = _run(tmp_path / "project", "nodash")
+    bare = run_script(SCRIPT, tmp_path / "project", "nodash")
     assert bare.returncode == 2, bare.stderr
     assert "`nodash` is not `<number>-<words>`" in bare.stderr
 
@@ -146,7 +142,7 @@ def test_the_probe_names_no_path_of_one_machine():
     source = "\n".join(_lines(SCRIPT))
     assert not re.search(r"/(Users|home)/|[A-Z]:\\\\|\.claude/projects/-", source)
     # Both arguments are required, so no default stands in for them.
-    assert _run().returncode == 2
+    assert run_script(SCRIPT).returncode == 2
 
 
 def test_the_document_holds_the_sections_the_directory_names():

@@ -1,0 +1,3 @@
+### Added
+
+- **What fills the context of the session that orchestrates a run is measured, and no kind of it is cut (#2133).** `docs/experiments/2026-12-22-what-fills-the-orchestrators-context.md` holds the figures, the method and what they do not establish, with `probe.py` in the directory of the same name. Over the run of 0.69.0, the orchestrator's own output held 28.4 % of the context summed, and no other kind held more than 24.0 %. A compaction at 250,000 tokens would have saved 11.0 % of the window's priced tokens in a replay. That is a setting of the person's, and its cost in rounds was not measured. Of the cuts weighed, the largest single one a text of the plugin could make saves at most 2.0 %, and no text a party acts on changes.

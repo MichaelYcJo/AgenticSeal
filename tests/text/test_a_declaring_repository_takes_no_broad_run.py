@@ -226,6 +226,21 @@ def test_the_policy_documents_say_what_a_declaring_repository_does():
     )
 
 
+def test_the_policy_says_what_answers_a_leg_no_runner_took():
+    """S9 of #2135. A red required check is answered by a commit, except where
+    no hosted runner took a job: the `broad gate` check stays red, its log
+    names the job as not taken, and a rerun answers it. Seen red with the
+    exception taken out."""
+    _has(
+        flat("docs", "releasing", "branch-and-release.md"),
+        "A required check that is red is answered by the commit that turns it "
+        "green, except where no hosted runner took the `lint` job or a `pytest` "
+        "leg: the `broad gate` check stays red, its log names that job as "
+        "`not taken: no runner took at least one of its jobs`, and a rerun of "
+        "the failed jobs answers it",
+    )
+
+
 def test_the_setup_writes_local_and_names_no_check():
     """*Scope* item 13 of #2067. The bootstrap writes `"Test runner": "local"`
     beside the `Broad gate` key, asks whether a check of the pull-request
