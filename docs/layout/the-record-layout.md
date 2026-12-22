@@ -74,13 +74,13 @@ gives: one row per change, holding the date, the change, one line of why,
 and a link to the issue comment or commit it came from. The party that
 writes the fragment writes the table with it: the last phase's crafter where
 a crafter builds the work item (`agents/crafter.md` *Job*), and the
-orchestrator where the session does. One case is neither of these: where the
+orchestrator where the session does. The one exception is a work item whose
 orchestrator defers the last rows of `frame/plan.md` *Phases* after the phase
-before them closed, the writer is the one
+before them closed: there the writer is the one
 `skills/implement/sentences-against-the-code.md` *implement, the sentences read
-against the code* names for it. A row written with its change leaves no write
-for the end of the release, and the next framer reads what the way of working
-became and why.
+against the code* names for that case. A row written with its change leaves no
+write for the end of the release, and the next framer reads what the way of
+working became and why.
 check: tests/text/test_a_change_reads_its_sentences_against_the_code.py
 
 **The release note lifts every process row into one table.** Under the

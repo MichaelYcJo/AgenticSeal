@@ -235,15 +235,15 @@ def test_a_deferred_last_phase_has_the_orchestrator_write_the_fragment():
         (
             "before the round that reads them, or, where no round runs, before "
             "the preflight",
-            "The orchestrator, as the builder that closes the build, then also "
-            "writes the work item's `changelog.md`, at the same moment and before "
-            "the two reads",
+            "The orchestrator, as the builder that closes the build, also writes "
+            "the work item's `changelog.md` in that case, at the same moment and "
+            "before the two reads",
             "the first read takes it as the working tree holds it",
             "the orchestrator writes the `### Process changes` table where "
             "`docs/layout/the-record-layout.md` *A change writes fragments, never "
             "a shared file* asks for one",
-            "the version's move in the commit that adds the fragment",
-            "where `frame/plan.md` *Operational impact* names one",
+            "Where `frame/plan.md` *Operational impact* names a version move, the "
+            "orchestrator makes it in the commit that adds the fragment",
         ),
         "the deferred case",
     )
@@ -269,9 +269,10 @@ def test_the_policy_names_the_deferred_writer_by_citing_the_two_reads():
         (
             "the last phase's crafter where a crafter builds the work item",
             "the orchestrator where the session does",
-            "One case is neither of these",
-            "after the phase before them closed, the writer is the one "
-            f"{CITED} *implement, the sentences read against the code* names for it",
+            "The one exception is a work item whose orchestrator defers the last rows",
+            "after the phase before them closed: there the writer is the one "
+            f"{CITED} *implement, the sentences read against the code* names for "
+            "that case",
         ),
         "*A change writes fragments, never a shared file*",
     )
