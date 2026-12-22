@@ -374,13 +374,16 @@ round writes, are among what stays English.
 - A finding is a defect. `must` is a policy clause or a promise the
   change breaks, a decision or a *Done when* item of the issue the change
   does not meet, on which `agents/inspector.md` withholds as ground (a)
-  whatever the severity, or a defect to fix before merge; `should` is a defect the
+  whatever the severity, a sentence the change wrote that says otherwise
+  than another sentence the tree holds outside the work item's records, or
+  a defect to fix before merge; `should` is a defect the
   release would ship, a tool doing something wrong or telling a person
   something wrong; whether its fix is made in the run is the
   orchestrator's, as `skills/code-review/orchestration.md` *Orchestrator: the
   run ends with a verifying round* states in the paragraph opening **A
   `should` is deferred unless its fix is small**. Unless it leaves the issue
-  unmet as above, a wrong sentence an agent reads and acts on is `should`,
+  unmet or two sentences disagreeing as above, a wrong sentence an agent
+  reads and acts on is `should`,
   as is a sentence of a record a later step acts on whose reader, acting on
   it, would do something wrong; a sentence that only reads badly is no
   finding.

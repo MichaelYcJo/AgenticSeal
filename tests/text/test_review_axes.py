@@ -559,9 +559,18 @@ def test_a_should_is_deferred_unless_its_fix_is_small():
         "severity" in record
     )
     assert (
-        "Unless it leaves the issue unmet as above, a wrong sentence an agent "
-        "reads and acts on is `should`" in record
+        "Unless it leaves the issue unmet or two sentences disagreeing as above, "
+        "a wrong sentence an agent reads and acts on is `should`" in record
     )
+    assert (
+        "a sentence the change wrote that says otherwise than another sentence "
+        "the tree holds outside the work item's records" in record
+    )
+    deferred = " ".join(read(ORCH).split())
+    assert (
+        "is a `must` by `skills/code-review/SKILL.md` *The record*, so it is fixed "
+        "in the work item's own pull request and never closed `deferred`"
+    ) in deferred
     form = " ".join(read("docs/forms/the-round-record.md").split())
     assert (
         "A wrong sentence that leaves a decision or a *Done when* item of the issue "
