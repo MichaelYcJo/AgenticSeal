@@ -17,9 +17,10 @@ import re
 import subprocess
 import sys
 
-from conftest import ROOT
+from conftest import ROOT, census_case
 
 TARGET = "docs/experiments/2026-12-22-which-reads-wait-on-nothing/probe.py"
+test_census = census_case(TARGET)
 
 EXPERIMENTS = os.path.join(ROOT, "docs", "experiments")
 NAME = "2026-12-22-which-reads-wait-on-nothing"

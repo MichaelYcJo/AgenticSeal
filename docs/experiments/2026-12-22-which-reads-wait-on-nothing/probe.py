@@ -25,6 +25,8 @@ import subprocess
 
 REPO = ""
 ITEMS = ()
+# exempt from root_name: matches the records root inside a transcript's paths, not this repository's root
+RECORDS = "agentory/threads/"
 
 
 def text_of(c):
@@ -245,16 +247,16 @@ def known(tok, kind, K, wid):
     if tok in K:
         return True
     if kind == "path":
-        if wid and tok.startswith(f"agentory/threads/{wid}/"):
-            rest = tok[len(f"agentory/threads/{wid}/") :]
+        if wid and tok.startswith(f"{RECORDS}{wid}/"):
+            rest = tok[len(f"{RECORDS}{wid}/") :]
             if not rest or rest in K:
                 return True
-        if tok.startswith("agentory/threads/") and tok.count("/") <= 2:
+        if tok.startswith(RECORDS) and tok.count("/") <= 2:
             return True
         if tok in (
             ".",
-            "agentory",
-            "agentory/threads",
+            RECORDS.split("/")[0],
+            RECORDS.rstrip("/"),
             "tests",
             "skills",
             "docs",
@@ -282,7 +284,7 @@ def known(tok, kind, K, wid):
 
 
 def pclass(p):
-    if p.startswith("agentory/threads/"):
+    if p.startswith(RECORDS):
         return "records"
     if p.endswith(".md") and p.split("/")[0] in (
         "skills",
@@ -625,7 +627,7 @@ def main(argv=None):
                                     k == "path"
                                     and step_of(party, "x", {"command": p}) == s
                                 ):
-                                    g = re.sub(r"agentory/threads/[^/]+", "<item>", p)
+                                    g = re.sub(RECORDS + r"[^/]+", "<item>", p)
                                     g = re.sub(r"(round|phase)-\d+", r"\1-<N>", g)
                                     stepfiles[(party, s)][g].add(b)
                 if isread:
