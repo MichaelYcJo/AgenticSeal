@@ -43,3 +43,4 @@ The spawn names no other open work item of the release, and the issue orders thi
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
 | 2026-12-23 | What did the reading of the frame against the issue propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject | the frame as the framer handed it back, committed with this row. The issue left the choice between its two options open, and the orchestrator folded the frame's A1, A2 and A3 and the rerun of `frame/grounding.md` F2 and F3 into its body before this commit | `skills/implement/frame-reading.md` *The frame is read against the issue at the spawn* |
+| 2026-12-23 | Which prefix the pull request's title takes: `fix:`. | The workflow let `broad gate` pass over cases no Windows shard ran, and the change takes away what produced that state; it adds no command, key or option a user of the plugin sees. | `skills/commit-pr-convention/SKILL.md` |
