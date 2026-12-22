@@ -83,7 +83,8 @@ def _crafter(tmp_path, *steps):
     return tmp_path / "project"
 
 
-def _run(*args):
+def _handover_probe(*args):
+    """Run the handover probe with ARGS as its command line."""
     return subprocess.run(
         [sys.executable, "-I", SCRIPT, *map(str, args)],
         capture_output=True,
@@ -118,7 +119,7 @@ class Test_module:
         first = _call("m", 0, usage={"input_tokens": 10})
         second = _call("m", 0, usage=whole)
         root = _crafter(tmp_path, first, "{not json", second)
-        done = _run(root, 0, ITEM)
+        done = _handover_probe(root, 0, ITEM)
         assert done.returncode == 0, done.stderr
         assert "calls 1 context summed 6000\n" in done.stdout
 
@@ -146,7 +147,7 @@ class Test_main:
         for index, command in enumerate(forms):
             step = (270, ("Bash", {"command": command}))
             root = _crafter(tmp_path / str(index), 50, (60, EDIT), 260, step, 280)
-            done = _run(root, 0, ITEM)
+            done = _handover_probe(root, 0, ITEM)
             assert done.returncode == 0, done.stderr
             row = _row(done.stdout, "F4", 250)
             assert row.startswith("| 250 | 1 (1) | [1] |"), command
@@ -154,7 +155,7 @@ class Test_main:
     def test_accepts_a_commit_past_the_threshold_as_one_handover(self, tmp_path):
         """S3: the context passes 250k, then a commit with a call left."""
         root = _crafter(tmp_path, 50, (60, EDIT), 260, (270, COMMIT), 280)
-        done = _run(root, 0, ITEM)
+        done = _handover_probe(root, 0, ITEM)
         assert done.returncode == 0, done.stderr
         assert _row(done.stdout, "F4", 250).startswith("| 250 | 1 (1) | [1] |")
 
@@ -163,7 +164,7 @@ class Test_main:
     ):
         """S3: the first commit comes after the run's compaction."""
         root = _crafter(tmp_path, 50, (60, EDIT), 260, COMPACTION, 80, (90, COMMIT), 99)
-        done = _run(root, 0, ITEM)
+        done = _handover_probe(root, 0, ITEM)
         assert done.returncode == 0, done.stderr
         assert _row(done.stdout, "F4", 250).startswith("| 250 | 0 (0) | [] |")
 
@@ -174,7 +175,7 @@ class Test_main:
         root = _crafter(
             tmp_path, 50, (60, EDIT), 260, (270, COMMIT), 280, COMPACTION, 100, 110
         )
-        done = _run(root, 0, ITEM)
+        done = _handover_probe(root, 0, ITEM)
         assert done.returncode == 0, done.stderr
         assert "| +0.16 M " in _row(done.stdout, "F4", 250)
 
@@ -182,7 +183,7 @@ class Test_main:
         """M3: the call that first passes the threshold commits, and no later
         call does, so no hand-back falls."""
         root = _crafter(tmp_path, 50, (60, EDIT), (260, COMMIT), 270, 280)
-        done = _run(root, 0, ITEM)
+        done = _handover_probe(root, 0, ITEM)
         assert done.returncode == 0, done.stderr
         assert _row(done.stdout, "F4", 250).startswith("| 250 | 0 (0) | [] |")
 
@@ -190,7 +191,7 @@ class Test_main:
         """M3: the only commit after the notice is the crafter's last call, so
         no call is left for a fresh crafter."""
         root = _crafter(tmp_path, 50, (60, EDIT), 260, (270, COMMIT))
-        done = _run(root, 0, ITEM)
+        done = _handover_probe(root, 0, ITEM)
         assert done.returncode == 0, done.stderr
         assert _row(done.stdout, "F4", 250).startswith("| 250 | 0 (0) | [] |")
 
@@ -201,7 +202,7 @@ class Test_main:
         compaction, so two calls after the notice there is nothing to hand
         back."""
         root = _crafter(tmp_path, 50, (60, EDIT), 260, 240, 240, 240)
-        done = _run(root, 0, ITEM)
+        done = _handover_probe(root, 0, ITEM)
         assert done.returncode == 0, done.stderr
         assert _row(done.stdout, "F6", 250).startswith("| 250 | 0 (0) | [] |")
 
@@ -219,7 +220,7 @@ class Test_main:
         for index, command in enumerate(commands):
             step = (270, ("Bash", {"command": command}))
             root = _crafter(tmp_path / str(index), 50, (60, EDIT), 260, step, 280)
-            done = _run(root, 0, ITEM)
+            done = _handover_probe(root, 0, ITEM)
             assert done.returncode == 0, done.stderr
             row = _row(done.stdout, "F4", 250)
             assert row.startswith("| 250 | 0 (0) | [] |"), command
@@ -228,14 +229,14 @@ class Test_main:
         """S3: the notice before the compaction is gone, so the hand-back two
         calls after a notice has no call to fall at."""
         root = _crafter(tmp_path, 50, (60, EDIT), 260, COMPACTION, 100, 260, 265)
-        done = _run(root, 0, ITEM)
+        done = _handover_probe(root, 0, ITEM)
         assert done.returncode == 0, done.stderr
         assert _row(done.stdout, "F6", 250).startswith("| 250 | 0 (0) | [] |")
 
     def test_refuses_a_work_item_that_no_transcript_names(self, tmp_path):
         """S4: the item is named and no table is printed."""
         root = _crafter(tmp_path, 50)
-        done = _run(root, 0, ITEM, "1700000001-absent-item")
+        done = _handover_probe(root, 0, ITEM, "1700000001-absent-item")
         assert done.returncode == 1
         assert "1700000001-absent-item" in done.stderr
         assert done.stdout == ""
@@ -243,7 +244,7 @@ class Test_main:
     def test_refuses_a_command_line_without_its_arguments(self, tmp_path):
         """S4: each shorter command line, and an mtime that is no number."""
         for args in ((), (tmp_path,), (tmp_path, 0), (tmp_path, "now", ITEM)):
-            done = _run(*args)
+            done = _handover_probe(*args)
             assert done.returncode == 2, args
             assert "usage:" in done.stderr
             assert done.stdout == ""
