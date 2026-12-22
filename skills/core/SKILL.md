@@ -62,9 +62,9 @@ reads has one reading, by the rules `skills/writing-style/SKILL.md`
 *에이전트와 검사가 읽는 글은 한 가지로만 읽히게 쓴다* states.
 
 **A document is cut by who opens it and at which step, so a party opens
-only what its step needs.** Every spawn pays for each held byte, read or
-printed, on each later model call. A form two parties exchange has one
-home that both cite. Text no agent acts on, such as a hook's edge cases,
+only what its step needs.** Every spawn pays for each byte its context
+holds on each later model call. A form two parties exchange has one home
+that both cite. Text no agent acts on, such as a hook's edge cases,
 stands in the code's docstring or in a document only a person opens. A
 skill's `SKILL.md` holds what every invocation needs. A supporting file
 opens by naming the party that opens it and the step, and the text that

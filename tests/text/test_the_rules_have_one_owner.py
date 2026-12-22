@@ -2860,7 +2860,7 @@ def test_what_a_held_byte_costs_is_the_cores_statement():
         ("skills", "core", "SKILL.md"), "**A document is cut by who opens it"
     )
     assert (
-        "Every spawn pays for each held byte, read or printed, on each later model call."
+        "Every spawn pays for each byte its context holds on each later model call."
         in core
     )
     citing = (
