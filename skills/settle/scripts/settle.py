@@ -901,7 +901,8 @@ ROWS_HEADING = (
     "open rows: every open row of every released record's closing memo, for "
     "the\nsettling session to decide as moot, answered, a measurement no record "
     "asks for,\nor a measurement to re-home, and close with `state: closed` and "
-    "a `closure:` line:"
+    "a `closure:` line,\nand every memo that cannot be read as rows, to repair as "
+    "its line says before its rows are decided:"
 )
 FENCES_HEADING = (
     "not read: each fence in a closing memo that opens like an `aicd` block and "
@@ -1986,6 +1987,23 @@ def closed_rows(records, directory, reader):
     ]
 
 
+def kept_why(rows):
+    """Why `--apply` keeps a directory ROWS holds, the entries
+    `lib/gaps.py#open_record_rows` gives: a memo the reader cannot count is
+    repaired as its entry's line says, and is never told to close rows the
+    reader did not count; open rows are closed."""
+    again = "and run `agentic settle --apply` again"
+    if any(not item for _name, _said, item in rows):
+        return (
+            "its closing memo cannot be read as rows; repair it as the line "
+            f"below says, then decide its rows, {again}"
+        )
+    return (
+        f"its record holds {console.plural(len(rows), 'open row')}; close each "
+        f"(`state: closed` with a `closure:` line) {again}"
+    )
+
+
 def apply(found, root, out):
     """Remove each released directory whose record holds no open row in the
     working tree and, where the root is shared, whose published note, where
@@ -2025,11 +2043,7 @@ def apply(found, root, out):
         ]
         if rows:
             kept += 1
-            out.write(
-                f"kept {directory}/: its record holds "
-                f"{console.plural(len(rows), 'open row')}; close each (`state: closed` "
-                "with a `closure:` line) and run `agentic settle --apply` again\n"
-            )
+            out.write(f"kept {directory}/: {kept_why(rows)}\n")
             for name, said, _item in rows:
                 out.write(f"    open in {name}: {said}\n")
             out.write("".join(unread))

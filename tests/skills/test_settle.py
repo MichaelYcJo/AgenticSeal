@@ -2803,6 +2803,10 @@ class Test_apply:
             "    open in gaps.md: cannot be read (line 3: `| Item | Who must "
             "answer |` is the head of the table"
         ) in text, text
+        # The lead line repairs the memo and counts no row the reader did
+        # not count, a closed old row among them.
+        assert "its closing memo cannot be read as rows; repair it" in text, text
+        assert "open row" not in text.split("open in gaps.md")[0], text
 
     def test_apply_names_a_fence_like_a_block_and_decides_nothing(self, drawn):
         """A5: the fence is named at its line under the directory's line, and
@@ -4803,6 +4807,9 @@ class Test_module:
             "to re-home" in flat(settle.ROWS_HEADING)
         )
         assert "close with `state: closed` and a `closure:` line" in flat(
+            settle.ROWS_HEADING
+        )
+        assert "every memo that cannot be read as rows, to repair" in flat(
             settle.ROWS_HEADING
         )
         # The judgments heading the dry run prints, read the same way.
