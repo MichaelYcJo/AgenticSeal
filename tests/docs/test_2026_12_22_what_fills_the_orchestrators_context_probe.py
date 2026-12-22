@@ -18,7 +18,7 @@ import json
 import os
 import re
 
-from conftest import ROOT, census_case, run_probe
+from conftest import ROOT, census_case, run_script
 
 TARGET = "docs/experiments/2026-12-22-what-fills-the-orchestrators-context/probe.py"
 test_census = census_case(TARGET)
@@ -103,13 +103,15 @@ def test_a_call_on_several_lines_counts_once(tmp_path):
         *_call(1, 1_000_000, "r1", 100, "One.", "Two.", "Three."),
     ]
     lines = [json.dumps(x) for x in rows]
-    done = run_probe(SCRIPT, _write(tmp_path, [lines[0], "no JSON {", *lines[1:]]), END)
+    done = run_script(
+        SCRIPT, _write(tmp_path, [lines[0], "no JSON {", *lines[1:]]), END
+    )
     assert done.returncode == 0, done.stderr
     assert "calls 1 context summed 1000000" in done.stdout.splitlines()[0]
 
 
 def test_a_compaction_drops_the_hand_back_and_the_split_adds_up(tmp_path):
-    done = run_probe(SCRIPT, _transcript(tmp_path, _compacted()), END)
+    done = run_script(SCRIPT, _transcript(tmp_path, _compacted()), END)
     assert done.returncode == 0, done.stderr
     out = done.stdout
     assert "sum of the split 4200000 against usage 4200000 difference" in out
@@ -119,7 +121,9 @@ def test_a_compaction_drops_the_hand_back_and_the_split_adds_up(tmp_path):
 
 
 def test_the_probe_says_so_where_no_call_stands_up_to_the_timestamp(tmp_path):
-    done = run_probe(SCRIPT, _transcript(tmp_path, _compacted()), "2025-12-31T00:00:00")
+    done = run_script(
+        SCRIPT, _transcript(tmp_path, _compacted()), "2025-12-31T00:00:00"
+    )
     assert done.returncode == 1, done.stderr
     assert "no model call up to 2025-12-31T00:00:00" in done.stderr
     assert done.stdout == ""
@@ -127,7 +131,7 @@ def test_the_probe_says_so_where_no_call_stands_up_to_the_timestamp(tmp_path):
 
 def test_the_probe_says_how_it_is_run_where_an_argument_is_missing(tmp_path):
     for args in ((), (_transcript(tmp_path, _compacted()),)):
-        done = run_probe(SCRIPT, *args)
+        done = run_script(SCRIPT, *args)
         assert done.returncode == 2, done.stderr
         assert done.stderr.startswith("usage: probe.py ")
         assert done.stdout == ""
@@ -140,7 +144,7 @@ def test_the_probe_names_no_path_of_one_machine():
 
 
 def test_the_probe_prints_no_line_of_the_transcript(tmp_path):
-    done = run_probe(SCRIPT, _transcript(tmp_path, _compacted()), END)
+    done = run_script(SCRIPT, _transcript(tmp_path, _compacted()), END)
     assert done.returncode == 0, done.stderr
     for words in (SENTENCE, "Start the run.", "Working.", "being continued"):
         assert words not in done.stdout, done.stdout

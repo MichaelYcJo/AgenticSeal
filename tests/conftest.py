@@ -804,7 +804,7 @@ def census_case(target):
     return test_census
 
 
-def run_probe(script, *args):
+def run_script(script, *args):
     """A probe under `docs/experiments/`, run isolated as its document types
     it."""
     return subprocess.run(

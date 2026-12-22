@@ -15,7 +15,7 @@ import json
 import os
 import re
 
-from conftest import ROOT, census_case, run_probe
+from conftest import ROOT, census_case, run_script
 
 TARGET = "docs/experiments/2026-12-22-which-reads-wait-on-nothing/probe.py"
 test_census = census_case(TARGET)
@@ -79,7 +79,7 @@ def _write(tmp_path, lines):
 
 
 def test_the_probe_reads_the_directory_and_the_work_items_it_is_given(tmp_path):
-    done = run_probe(
+    done = run_script(
         SCRIPT, _transcripts(tmp_path), "1700000000-an-item", "--repo", tmp_path
     )
     assert done.returncode == 0, done.stderr
@@ -109,7 +109,7 @@ def test_the_looser_count_splits_first_reads_from_the_rest(tmp_path):
     lines = [{"type": "user", "message": {"content": "Review 1700000000-an-item."}}]
     for n, blocks in enumerate(calls, 1):
         lines += _call(f"m{n}", n, *blocks)
-    done = run_probe(
+    done = run_script(
         SCRIPT, _write(tmp_path, lines), "1700000000-an-item", "--repo", tmp_path
     )
     assert done.returncode == 0, done.stderr
@@ -123,7 +123,7 @@ def test_the_looser_count_splits_first_reads_from_the_rest(tmp_path):
 
 
 def test_the_probe_says_so_where_no_transcript_names_a_work_item(tmp_path):
-    done = run_probe(
+    done = run_script(
         SCRIPT, _transcripts(tmp_path), "1700000000-another", "--repo", tmp_path
     )
     assert done.returncode == 1
@@ -131,9 +131,9 @@ def test_the_probe_says_so_where_no_transcript_names_a_work_item(tmp_path):
 
 
 def test_the_probe_refuses_no_work_item_and_a_name_that_is_not_one(tmp_path):
-    none = run_probe(SCRIPT, _transcripts(tmp_path))
+    none = run_script(SCRIPT, _transcripts(tmp_path))
     assert none.returncode == 2, none.stderr
-    bare = run_probe(SCRIPT, tmp_path / "project", "nodash")
+    bare = run_script(SCRIPT, tmp_path / "project", "nodash")
     assert bare.returncode == 2, bare.stderr
     assert "`nodash` is not `<number>-<words>`" in bare.stderr
 
@@ -142,7 +142,7 @@ def test_the_probe_names_no_path_of_one_machine():
     source = "\n".join(_lines(SCRIPT))
     assert not re.search(r"/(Users|home)/|[A-Z]:\\\\|\.claude/projects/-", source)
     # Both arguments are required, so no default stands in for them.
-    assert run_probe(SCRIPT).returncode == 2
+    assert run_script(SCRIPT).returncode == 2
 
 
 def test_the_document_holds_the_sections_the_directory_names():
