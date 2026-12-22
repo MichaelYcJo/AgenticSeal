@@ -87,8 +87,15 @@ def _priced(c):
 
 
 def _is_commit(c):
+    """A call whose Bash command runs `git commit`, options before `commit` among
+    them, in a command that makes no repository with `git init`, as a probe's
+    repository is made."""
+    arg = r"""(?:"[^"]*"|'[^']*'|\S)+"""
+    git = rf"(?:^|[\s;&|(/])git(?:\s+(?:(?:-[Cc]|--git-dir|--work-tree)\s+{arg}|-\S+))*\s+"
     return any(
-        n == "Bash" and re.search(r"\bgit\b[^|;&\n]*\bcommit\b", i.get("command", ""))
+        n == "Bash"
+        and re.search(git + r"commit(?![-\w])", i.get("command", ""))
+        and not re.search(git + r"init(?![-\w])", i.get("command", ""))
         for n, i in c["tools"]
     )
 
@@ -168,7 +175,7 @@ def _simulate(crafters, t, at_commit, start):
             elif noticed is None:
                 noticed = i
             due = noticed is not None and (
-                _is_commit(c) if at_commit else i >= noticed + GRACE
+                (i > noticed and _is_commit(c)) if at_commit else i >= noticed + GRACE
             )
             if due and eff > t * 1000 and i + 1 < len(a["calls"]):
                 left.append(len(a["calls"]) - 1 - i)

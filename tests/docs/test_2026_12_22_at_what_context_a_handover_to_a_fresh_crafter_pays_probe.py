@@ -130,6 +130,26 @@ class Test_module:
 
 
 class Test_main:
+    def test_accepts_each_form_of_a_commit_as_the_hand_back_point(self, tmp_path):
+        """M3: `git commit` behind each option the command may carry, and
+        `git` called by a path."""
+        forms = (
+            "git commit -m x",
+            "git -c user.name=a commit -m x",
+            'git -C "a b" commit -m x',
+            "git --no-pager commit -m x",
+            "git --git-dir d commit -m x",
+            "bin/git commit -m x",
+            "git add a.py && git commit -m x",
+        )
+        for index, command in enumerate(forms):
+            step = (270, ("Bash", {"command": command}))
+            root = _crafter(tmp_path / str(index), 50, (60, EDIT), 260, step, 280)
+            done = _run(root, 0, ITEM)
+            assert done.returncode == 0, done.stderr
+            row = _row(done.stdout, "F4", 250)
+            assert row.startswith("| 250 | 1 (1) | [1] |"), command
+
     def test_accepts_a_commit_past_the_threshold_as_one_handover(self, tmp_path):
         """S3: the context passes 250k, then a commit with a call left."""
         root = _crafter(tmp_path, 50, (60, EDIT), 260, (270, COMMIT), 280)
@@ -147,15 +167,41 @@ class Test_main:
         assert _row(done.stdout, "F4", 250).startswith("| 250 | 0 (0) | [] |")
 
     def test_refuses_to_keep_the_shed_context_past_a_compaction(self, tmp_path):
-        """S3: one handover sheds 200k; after the run's own compaction the
+        """S3: one handover sheds 210k; after the run's own compaction the
         simulated crafter holds the run's context again, so only the calls
         before it save."""
         root = _crafter(
-            tmp_path, 50, (60, EDIT), (260, COMMIT), 270, COMPACTION, 100, 110
+            tmp_path, 50, (60, EDIT), 260, (270, COMMIT), 280, COMPACTION, 100, 110
         )
         done = _run(root, 0, ITEM)
         assert done.returncode == 0, done.stderr
-        assert "| +0.15 M " in _row(done.stdout, "F4", 250)
+        assert "| +0.16 M " in _row(done.stdout, "F4", 250)
+
+    def test_refuses_a_commit_in_the_call_that_gives_the_notice(self, tmp_path):
+        """M3: the call that first passes the threshold commits, and no later
+        call does, so no hand-back falls."""
+        root = _crafter(tmp_path, 50, (60, EDIT), (260, COMMIT), 270, 280)
+        done = _run(root, 0, ITEM)
+        assert done.returncode == 0, done.stderr
+        assert _row(done.stdout, "F4", 250).startswith("| 250 | 0 (0) | [] |")
+
+    def test_refuses_a_probe_repository_and_a_grep_as_a_commit(self, tmp_path):
+        """M3: a commit in a repository the same command inits, a `git grep`
+        for the word, and `commit-tree` are no hand-back point past the
+        threshold."""
+        commands = (
+            "git init -q r && cd r && git commit -q --allow-empty -m a",
+            "git -C r init -q; git -C r commit -q --allow-empty -m a",
+            "git grep -n 'commit' -- docs",
+            "git commit-tree HEAD -m a",
+        )
+        for index, command in enumerate(commands):
+            step = (270, ("Bash", {"command": command}))
+            root = _crafter(tmp_path / str(index), 50, (60, EDIT), 260, step, 280)
+            done = _run(root, 0, ITEM)
+            assert done.returncode == 0, done.stderr
+            row = _row(done.stdout, "F4", 250)
+            assert row.startswith("| 250 | 0 (0) | [] |"), command
 
     def test_refuses_a_notice_that_a_compaction_withdrew(self, tmp_path):
         """S3: the notice before the compaction is gone, so the hand-back two
