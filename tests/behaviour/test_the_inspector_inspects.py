@@ -472,11 +472,11 @@ class TestDefinition:
         ), clause
         assert "`agentic pr-wait` reads once the pull request opens" in clause, clause
         assert (
-            "unless a dispatched run of `skills/code-review/orchestration.md` before the broad run answered it"
+            "unless a dispatched run of `skills/code-review/orchestration.md` answered it and closed its row before the inspector's spawn"
             in clause
         ), clause
         assert (
-            "unless the dispatched run of `skills/code-review/orchestration.md` before the broad run answered it"
+            "unless the dispatched run of `skills/code-review/orchestration.md`, read before the inspector's spawn, answered it"
             in sentence
         ), sentence
         # The two sentences that make a platform's run a person's row read a
