@@ -38,6 +38,11 @@ with
         "defers the phase, with `agentic status-cell`",
 ```
 
+```aicd
+verdict: fixed d794d9fc9
+answer: The sentence now reads "a row of *Phases*, whose Status cell this rewrite leaves to `agentic status-cell`, as `skills/implement/SKILL.md` *3. The SDD file set* states", and its pin in tests/text/test_the_rules_have_one_owner.py changed with it, seen red by `agentic red --from 286c06aee` over the document. The paste-ready words ("the orchestrator writes only where it defers the phase") were not applied, since an orchestrator that builds also writes the commit. `git grep -n -i "status cell" -- agents skills docs` after the fix still prints: agents/crafter.md:27 (the builder's write and the repair), :51 (the flow drawing writes none), :114 (reads deferred rows), :174 and :177 (the builder writes with the command and commits it); docs/layout/the-record-layout.md:192 (what a bare commit is read as); docs/running/the-agent-set.md:242 and the-broad-gate.md:211-212 (read the cell); docs/running/what-a-script-gates.md:123 (the gate reads it); skills/code-review/gate-to-pull-request.md:459-460 (the gate reads it) and :472 (the orchestrator repairs what the preflight names, which the round judged consistent); skills/implement/SKILL.md:347, :356, :453, :535, :560, :586 (name the commit in the cell or the builder's commit of it), :576-583 (the task-list paragraph, under other words); agentic-route.md:144 (the crafter fills it); decisions-after-the-frame.md:37 (the fixed sentence); fix-pass.md:331 (reads it); fold-and-reframe.md:45 (the framer writes none); framing.md:277 (reads it); scripts/agentic.py and scripts/status_cell.py (the command); sentences-against-the-code.md:16 (reads it); docs/experiments kinds.tsv:53 (a dated record). trail/phases/phase-1.md said the search at 6cf7486cb found no further place that states how the cell is written, which missed this sentence.
+```
+
 ### 2. A name that a branch and a tag share is refused as "more than one commit" when both refs name the same commit
 
 ```aicd
@@ -62,6 +67,11 @@ AMBIGUOUS = "git reads `{rev}` as a name more than one ref holds, so name the co
 ```
 
 In the row of `docs/running/what-a-script-gates.md:125`, replace `a revision git reads as no commit or as more than one` with `a revision git reads as no commit or as a name more than one ref holds`.
+
+```aicd
+verdict: fixed d794d9fc9
+answer: The refusal now reads "git warns that `<rev>` is ambiguous, so name the commit another way, such as by its hash", with the docstrings, the row of docs/running/what-a-script-gates.md and the case, which now holds a branch and a tag at two commits and at one, seen red by `agentic red --from 286c06aee` over status_cell.py. The paste-ready words ("a name more than one ref holds") were not applied: git also warns where one branch is named as a commit's short hash, shown in a scratch repository, so one ref holds that name. frame/design.md A4 still says "as more than one commit", for the orchestrator to rewrite. trail/phases/phase-1.md says "A revision is read as more than one commit where git warns", which HEAD no longer prints.
+```
 
 ## Confirmations
 
