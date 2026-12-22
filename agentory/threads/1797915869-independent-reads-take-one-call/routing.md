@@ -18,7 +18,7 @@ The owner answered on 2026-12-22 for the milestone titled `release: 0.69.0` (#21
 
 - **Planning `framer`**, Fable, on the owner's answer: the issue asks a measurement first, and what the command prints, which steps name it and for which parties all turn on that measurement, so the design is open.
 - **Implementation `crafter`**, Sonnet.
-- **Review `through the review chain`**: the change adds a command and alters the text that sends parties to their reads.
+- **Review `through the review chain`**: the frame as first drawn added a command and changed the text that sends parties to their reads. The owner's answer of 2026-12-22 to Q1 of `frame/questions.md` ended the work at the measure, and a route is not lowered when the build turns out smaller (`skills/implement/agentic-route.md` *Under agentic*, the paragraph opening **A route is raised when the work outgrows it**).
 - **Automation `yes`**: under `agentic` the orchestrator writes `yes` for every item.
 - **Merge `the orchestrator`**: the owner's answer.
 - **Destination `open the pull request`**: neither the issue nor the answer asks for the branch back.
