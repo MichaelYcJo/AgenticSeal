@@ -46,3 +46,30 @@ Verdict: undecided question: Asked 1 of #2112 says a settle reads the policy roo
 ```
 
 Answered 2026-12-22 by the owner: the decisions steps 4 and 5 read. Step 8 starts from the facts steps 4 and 5 read, the released work items' decisions and each promoted document's, and that narrowed read delivers Asked 1.
+
+## Re-run at `b7b16d0ae`
+
+The re-run audited `b7b16d0ae` against `release/next` at `b58d7278c` and read what came after `6989f6bd0`. Each run below was made in `<root>` and none changed the tree. No clone was needed, since no code or case of the diff changed after `6989f6bd0`. `Test runner` still names `broad gate`, so this re-run read no `trail/gate.md`.
+
+### Claims re-run at `b7b16d0ae`
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The branch's own commits after `6989f6bd0` touch only the work item's records | the newest block's `target:` line | `git -C <root> log --ignore-submodules=none --no-merges --name-only 6989f6bd0..HEAD ^b58d7278c` | holds: exit 0. `e85f99629` touches `inspection.md` alone, and `cc05c29b4` touches `frame/questions.md` and `inspection.md`. Neither touches `trail/rounds/`, so this re-run reads the commits since the block and is not a first run |
+| The merge of the base at `b7b16d0ae` resolved no path by hand | `git log` of the branch | `git -C <root> show --cc --format=%h b7b16d0ae` | holds: it prints the commit's id and no hunk. The base's change from `2a5d61294` to `b58d7278c` (#2111) touches no path of this diff outside its own work item's directory, as `git diff --stat` of each shows |
+| No code, case or document of the diff changed after `6989f6bd0` | this re-run | `git -C <root> diff 6989f6bd0 HEAD -- skills/settle/ tests/text/test_settle_reads_before_it_removes.py tests/text/test_a_correction_the_person_gives_is_kept_in_the_repository.py docs/checks/the-fold.md docs/releasing/release-checklist.md` | holds: empty, so the first run's re-run claims stand at HEAD with nothing to run again |
+| No file that cites the settle's procedure cites a renumbered step by its old number, the base's new files among them | the first run's row of the same claim | the same two `git grep` calls at HEAD (31 files listed) | holds: 12 lines, all in `skills/settle/SKILL.md` and the two test modules of the diff, each naming the step as HEAD numbers it. A sample under contract rules 12 and 19 |
+| No close owes the inspector a confirmation | `trail/rounds/round-2.md`, a verifying round with no finding | `python3 skills/code-review/scripts/chain_check.py --baseline b58d7278c --root <root> --inspecting` | holds: exit 0. No finding is named as owing a confirmation. Its inspection arm prints that the inspection is behind HEAD and reads `undecided`, which this block answers |
+
+### The change against the issue at `b7b16d0ae`
+
+| Item of the issue | Read against | Result |
+|---|---|---|
+| The newest block's question, *Asked* 1's reach, with the answer below it | the `Answered 2026-12-22 by the owner:` line, Q1's Status cell of `frame/questions.md`, `skills/settle/SKILL.md:328-337` and `:406-408` at HEAD, and the issue body's *Asked* 1 as `gh issue view 2112` prints it | holds: the owner answered that the narrowed read delivers *Asked* 1. Step 8 at HEAD reads the facts steps 4 and 5 read, which is the answer's reading, and step 12 still has the body say a copy of any other fact was not read. Q1's Status cell reads `answered 2026-12-22 by the owner`, with the same option. The issue's *Asked* 1 is worded as the first run read it |
+| `changelog.md` statements of the same fact | `changelog.md:3` at HEAD, and `git -C <root> diff --ignore-submodules=none 6989f6bd0..HEAD -- agentory/threads/1797916029-a-settle-turns-second-statements-into-citations/` | holds: the entry still says step 8 reads the decisions steps 4 and 5 read and that a copy of any other fact stays, as the answer decides. The diff since the block touches `frame/questions.md` and `inspection.md` alone, and no sentence of `changelog.md` |
+| The other items of the issue, the sentences of the diff, `routing.md` | the first run's rows, and the empty diff of the code row above | hold as the first run read them: nothing they read changed after `6989f6bd0` |
+
+```aicd
+target: b7b16d0ae against b58d7278c
+Verdict: cleared
+```
