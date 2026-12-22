@@ -37,13 +37,10 @@ check: tests/skills/test_session_cost.py tests/text/test_a_segment_feeds_the_flo
 read.** A turn's context is the input side of its one model call: the
 tokens sent fresh, the tokens written to the cache and the tokens read
 from it, each message counted once. A resumed agent pays its whole
-earlier context again on every turn, so its largest turn is the number
-that tells a resume worth taking from one that is not, and the
-orchestrator reads it before it resumes an implementer for a fix pass, a
-proofer for a verifying round or an inspector for an inspection after the
-work item's first.
-It is measured, and it gates nothing.
-check: tests/skills/test_session_cost.py
+earlier context again on every turn, so its largest turn shows how far
+that cost grew. It is measured, and it gates nothing: no resume waits on
+it.
+check: tests/skills/test_session_cost.py tests/text/test_a_later_round_resumes_its_agent.py
 
 ## What a measurement must survive, and what it must not invent
 

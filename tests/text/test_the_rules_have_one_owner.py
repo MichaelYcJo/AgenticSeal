@@ -684,18 +684,16 @@ def test_every_link_names_the_owner(rule):
 FIX_PASS = "## Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer"
 
 
-def test_the_fix_pass_reads_the_implementers_context_before_it_resumes():
-    """S5 of #945. The threshold is a measurement of the 0.22.0 run that
-    no code reads, and the section is its one home; this holds what lets an
-    orchestrator act on the section: the command that reads the
-    implementer's context and the column it reads, the section a fold of the
-    records follows, and the record the commit of the closes holds."""
+def test_the_fix_pass_resumes_the_implementer_and_names_its_records():
+    """S5 of #945, and #2117. The section is the one home of the fix pass's
+    resume; this holds what lets an orchestrator act on the section: the
+    resume with no read before it, the section a fold of the records follows,
+    and the record the commit of the closes holds."""
     fix_pass = flattened(section(read(*ORCH), FIX_PASS))
     for fact in (
-        # The command the orchestrator runs over the implementer's transcript.
-        "`agentic cost --segments <the implementer's agent-*.jsonl>`",
-        # The column of its output the orchestrator reads.
-        "`context`",
+        # The resume, and the one place its fresh spawns are named.
+        "**A fix pass resumes the implementer, and is a fresh `crafter` spawn "
+        "only in the cases the next paragraph names.**",
         # The section the orchestrator resolves for how it corrects a file
         # that holds a statement the fix pass named (round 2 of #1318), cut
         # from the order of `skills/implement/orchestration.md` in #2032.
