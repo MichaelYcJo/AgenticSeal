@@ -6468,6 +6468,34 @@ class Test_work_item:
         assert Test_emit.named_in_fence(later[0]) == ["agent-b.jsonl"]
         assert "cache read 6,000" in later[0], later[0]
 
+    def test_a_logged_segments_session_keeps_its_block_and_names_the_others(
+        self, monkeypatch, capsys, tmp_path, item
+    ):
+        """S3 and S4 (#2118): the sessions are those of every counted segment,
+        one already in the log among them, and a block lists the work items a
+        spawn in its window names."""
+        self.sibling(item)
+        self.agent(tmp_path, "agent-a", self.BRANCH)
+        self.agent(tmp_path, "agent-b", self.BRANCH, session="s2")
+        self.session(tmp_path)
+        second = self.session(tmp_path, "s2")
+        with open(second, "a", encoding="utf-8") as handle:
+            handle.write(
+                "\n".join(spawn("o", 30, 31, "framer", self.OTHER_BRANCH))
+                + "\n"
+                + spend(40, message_id="m3", blocks=[use("s3", self.NAME)])
+                + "\n"
+                + plain_result(41, "s3")
+                + "\n"
+            )
+        module = _cost()
+        logged = json.dumps([self.comment("# agent-b.jsonl")])
+        self.gh(monkeypatch, module, _listing((42, "OPEN")), pages=(logged,))
+        assert self.main(monkeypatch, tmp_path, module, item) == 0
+        out = capsys.readouterr().out
+        assert "  orchestrator 2  session s2.jsonl\n" in out, out
+        assert f"other work items in the window: {self.OTHER}\n" in out, out
+
     def test_a_session_with_no_transcript_gets_one_line_and_exit_0(
         self, monkeypatch, capsys, tmp_path, item
     ):

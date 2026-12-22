@@ -129,7 +129,11 @@ class Test_session_of:
 
     def test_refuses_a_path_with_no_subagents_directory(self, tmp_path):
         root = str(tmp_path)
-        for parts in (("-p", "s1.jsonl"), ("subagents",), ("subagents", "a.jsonl")):
+        for parts in (
+            ("-p", "s1.jsonl"),
+            ("-p", "s1", "subagents"),
+            ("subagents", "a.jsonl"),
+        ):
             assert WINDOW.session_of(os.path.join(root, *parts), root) is None
 
 
@@ -203,8 +207,8 @@ class Test_messages_of:
 
     def test_accepts_a_message_split_over_rows_once_at_its_largest(self, config):
         rows = [
-            message(0, spawn("t1", NAME), context=400, output=1, key="one"),
-            message(1, use("t2", command="ls"), context=400, output=9, key="one"),
+            message(0, spawn("t1", NAME), context=400, output=9, key="one"),
+            message(1, use("t2", command="ls"), context=400, output=1, key="one"),
             result(2, "t1"),
         ]
         text = shown(config, rows)
