@@ -122,9 +122,7 @@ class Test_module:
         assert done.returncode == 0, done.stderr
         assert "calls 1 context summed 6000\n" in done.stdout
 
-    def test_refuses_to_print_a_path_of_one_machine_or_read_outside_the_directory(
-        self,
-    ):
+    def test_refuses_a_source_that_names_one_machines_path(self):
         """S5: the source names no home directory and no environment."""
         with open(SCRIPT, encoding="utf-8") as handle:
             source = handle.read()

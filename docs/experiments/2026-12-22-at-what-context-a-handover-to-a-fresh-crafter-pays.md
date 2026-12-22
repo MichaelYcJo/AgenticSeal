@@ -121,7 +121,7 @@ number, and 1 where a work item has no transcript or no crafter is found.
 
 ## Results
 
-### Where the crafters' context lies
+### Where the context lies
 
 | Above, thousands of tokens | Agents past it | Their calls above | Share of all context | Crafters past it | Their calls above | Share of theirs |
 |---|---|---|---|---|---|---|
