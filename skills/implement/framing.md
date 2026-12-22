@@ -132,12 +132,16 @@ such as an old spelling a rename leaves nowhere, in a *Verified by* cell of
 `plan.md` or a *Verifiable how* cell of `frame/design.md`. Before you write
 the cell, you run the search from the repository's top level at the commit
 `frame/design.md` names, and you account for each line it prints: a line the
-build removes, or changes so that the search no longer matches it, is named
-by a *Scope* item or a `## Removes` row, and a line the design keeps is a
-line of a keep file. The search's form, what a keep file holds and whether
-the search can fail are stated in `skills/verify/SKILL.md` *An absence
-claim is only as good as the search behind it*. The run goes into
-`## Facts` of `frame/grounding.md`, labelled `executed`, with its command.
+build removes, or changes so that the search no longer matches it, is a row
+of `## Statements of a rewritten fact` of `frame/design.md` under the fact it
+states, and also a `## Removes` row where the build takes it out, as the
+checklist item opening **Another place that states, cites or reads what the
+work changes** below gives it, and a line the design keeps is a line of a
+keep file. The search's form, what a keep file holds and whether the search
+can fail are stated in `skills/verify/SKILL.md` *An absence claim is only as
+good as the search behind it*. The command stands in the cell, and in the
+fenced block of each fact whose statements it printed, and
+`frame/grounding.md` holds no copy of the run.
 
 **A phase is verified by its suites, and each promise by a run on the real
 path.** A phase's *Verified by* cell names the command of each suite the

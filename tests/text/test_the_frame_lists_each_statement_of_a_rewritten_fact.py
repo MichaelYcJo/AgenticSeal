@@ -30,6 +30,9 @@ CRAFTER = os.path.join("agents", "crafter.md")
 FRAMER = os.path.join("agents", "framer.md")
 PROOFER = os.path.join("agents", "proofer.md")
 AGENT_SET = os.path.join("docs", "running", "the-agent-set.md")
+FRAMING = os.path.join("skills", "implement", "framing.md")
+GROUNDING = os.path.join("templates", "records", "sdd-grounding.md")
+KEEP = os.path.join("skills", "verify", "SKILL.md")
 
 
 def test_the_design_template_holds_the_section_and_its_form():
@@ -78,6 +81,33 @@ def test_the_framer_lists_the_statements_in_the_section():
         ),
         "the framer's Job",
     )
+
+
+def test_a_search_cells_lines_stand_in_the_section_too():
+    """Row A2. The rule on a search cell names the same home for a changed
+    line as the checklist item, and neither the grounding template nor the
+    keep-file text sends a framer elsewhere."""
+    rules = said(FRAMING, "## Rules")
+    cell = rules.split("**A search you write into a cell is run")[1]
+    cell = cell.split("**A phase is verified by its suites")[0]
+    holds(
+        cell,
+        (
+            "is a row of `## Statements of a rewritten fact` of "
+            "`frame/design.md` under the fact it states",
+            "also a `## Removes` row where the build takes it out",
+            "`frame/grounding.md` holds no copy of the run",
+        ),
+        "the rule on a search cell",
+    )
+    assert "of a search cell" not in said(GROUNDING, "## Facts")
+    keep = said(KEEP)
+    holds(
+        keep,
+        ("changes or removes by the facts, each an `R<n>`",),
+        "the keep-file text",
+    )
+    assert "changes or removes by that phase's *Scope* items" not in keep
 
 
 def test_the_phase_cites_the_facts_it_rewrites():
