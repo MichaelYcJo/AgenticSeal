@@ -44,3 +44,5 @@ No note.
 target: 6989f6bd0 against 2a5d61294
 Verdict: undecided question: Asked 1 of #2112 says a settle reads the policy root for facts stated in more than one file, while step 8 of skills/settle/SKILL.md at 6989f6bd0 reads only the facts steps 4 and 5 read, the decisions of the released work items and of each promoted document, and step 12 has the pull request say a copy of any other fact was not read: does that narrowed read deliver Asked 1, or must a settle read every document of the policy root, at each settle or in one sweep (the options and their costs are Q1 of frame/questions.md)?
 ```
+
+Answered 2026-12-22 by the owner: the decisions steps 4 and 5 read. Step 8 starts from the facts steps 4 and 5 read, the released work items' decisions and each promoted document's, and that narrowed read delivers Asked 1.
