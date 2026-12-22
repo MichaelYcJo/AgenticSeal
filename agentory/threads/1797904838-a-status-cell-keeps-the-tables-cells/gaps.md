@@ -11,7 +11,7 @@ state: open
 
 ```aicd
 unverified: 2
-item: the full suite and the repository-wide typecheck over the finished tree
+item: the full suite over the finished tree
 answerer: the broad run
 state: open
 ```
