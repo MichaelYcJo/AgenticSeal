@@ -29,7 +29,7 @@ In:
    - The framer runs on Opus at the least. It runs on Fable only where the person said yes to that in the run's batch, because Fable costs much more.
    - The crafter runs on Sonnet. It runs on Opus only where a phase leaves real judgment to the builder, which the orchestrator reads off that phase's row of `frame/plan.md` when it spawns the crafter.
    - The proofer and the inspector run on Opus.
-   - How each model is set: the inspector's by its definition's `model: opus` field, and the others' by the spawn's `model` argument, since their definitions name no model.
+   - How each model is set, as a rule and not as a count of the definitions: a definition's `model:` field sets its agent's model, and the spawn's `model` argument sets it where the definition holds no such field and takes precedence over the field where it holds one; the inspector's definition, `agents/inspector.md`, holds `model: opus`.
 9. **The inspector's paragraph follows item 8.** In `docs/running/the-agent-set.md` *What each party writes, and when*, the paragraph opening **The last party audits the others, and is independent of them.** loses its clause "and it runs on Opus, the level of the agents it audits". If the paragraph names the inspector's model at all, it does so by citing item 8's paragraph (S4).
 10. **README's parties table names no model.** In `README.md` *The parties*, the inspector row's "(subagent, Opus)" becomes "(subagent)", as in the other three rows. The inspector row of `README.ko.md` *누가 무엇을 하나* changes the same way: "(서브에이전트, Opus)" becomes "(서브에이전트)" (S4).
 11. **The orchestrator reaches item 8 at the steps that act on it.** `skills/implement/orchestration.md` cites item 8's paragraph in two places, and states no model in either (S5):
@@ -86,7 +86,7 @@ The work changes no flow a user follows: it rewrites sentences, a heading and a 
 | A run's rounds end with a verifying round, and where the run itself ends is the measurement's statement, which this rule cites | `docs/running/the-run.md`, the heading *The run* |
 | Each agent's model is stated once: the framer on Opus at the least and on Fable only with the person's yes in the batch, the crafter on Sonnet and on Opus only where a phase leaves real judgment to the builder, and the proofer and the inspector on Opus | `docs/running/the-agent-set.md`, the heading *One contract every agent receives, and one definition each* |
 | The inspector's model is the one the models paragraph gives, and the claim that it runs at the level of the agents it audits goes | `docs/running/the-agent-set.md`, the heading *What each party writes, and when* |
-| What a spawn pays for its payload and for a command's output on each model call is the core's statement, which the two paragraphs cite | `docs/running/the-agent-set.md`, the heading *What a spawn costs* |
+| What a spawn pays for its payload and for a command's output on each model call is the core's statement, which the three paragraphs of that section cite | `docs/running/the-agent-set.md`, the heading *What a spawn costs* |
 | What a resumed agent pays on each turn is the core's statement, which the reading of the largest context cites | `docs/running/measuring-a-run.md`, the heading *The unit is a segment, and a segment has its own transcript* |
 
 ## Removes
