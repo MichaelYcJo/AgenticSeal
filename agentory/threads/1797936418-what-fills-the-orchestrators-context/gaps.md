@@ -13,7 +13,8 @@ state: open
 unverified: 2
 item: the new and the moved probe cases on Windows and Linux
 answerer: the pull request checks, `.github/workflows/test.yml`: the job pytest
-state: open
+state: closed
+closure: ran `gh run watch 51049098785 --exit-status` at `9e7f678e1`: every job passed on the run's second attempt, the Windows and the Ubuntu legs on its first
 ```
 
 ## Not done
