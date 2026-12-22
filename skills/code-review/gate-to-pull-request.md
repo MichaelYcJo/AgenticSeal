@@ -82,20 +82,21 @@ it, and the command reads its checks, its one changed file and the
 release's `Merge` rows instead of an inspection. At exit 1 or 2 the
 orchestrator takes what the paragraph above gives a refusal.
 
-**The stated limit: a defect that only one platform shows, in work nobody
-expected to be platform-specific, is found when the pull request opens,
-after the inspector.** It is the limit of the run on the other platforms
-before the broad run, which `skills/code-review/orchestration.md`
-*Orchestrator: the pull request opens once the work item is cleared* has
-the orchestrator take only where the work's risk is platform-specific. Its
-fix is a commit outside the work item's records, so
+**The stated limit: a defect that only one platform shows is found when the
+pull request opens, after the inspector, where no dispatched run is read
+before the inspector.** The paragraphs of
+`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
+once the work item is cleared* that dispatch the repository's CI state in
+which cases that is. Its fix is a commit outside the work item's records, so
 it takes the repair path below: a verifying round on its diff where the
 row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is
 not licence to skip a party* gives it to a round, the runs on the real
 path, the broad run again where one is taken, and the inspector again, which follows the
 preflight as the paragraph opening **Every spawn of the inspector follows the
 preflight** below states. Nothing else is built for it. The pull request
-stays open through that repair, and no run of `agentic pr-body` on its body
+stays open through that repair, the inspector's next spawn waits as that
+section of `skills/code-review/orchestration.md` states for a repair pushed
+to an open pull request, and no run of `agentic pr-body` on its body
 file comes before the repair's inspection.
 Whenever the inspector's next `cleared` verdict is committed while the pull
 request is open, after this repair, a merge from the base or any other
@@ -151,8 +152,8 @@ gate's record that answers it where a gate ran. The pull request's checks row, w
 gives a platform's cases to the checks of this work item's own pull
 request, stays open through the inspection and the pull request, and
 `agentic pr-wait` reads its answer once the pull request opens, unless
-the dispatched run of `skills/code-review/orchestration.md` before the
-broad run answered it and closed its row. Every
+the dispatched run of `skills/code-review/orchestration.md`, read before
+the inspector's spawn, answered it and closed its row. Every
 other row stays as it stands. The command decides nothing.
 `docs/layout/the-record-layout.md` *A change writes fragments, never a shared
 file* names the party that writes that fragment. The preflight and the broad
@@ -164,7 +165,10 @@ exit 0 start `agentic gate --base <base> --record <item>` in the background
 and spawn `inspector` at the same commit**, the audited commit, with the base,
 the work item's directory, the issue and the path of `trail/gate.md` in the
 branch's working tree, where the gate writes, and with no pull request body.
-No other run of the suite and no build runs beside the gate, and the
+Each spawn of the inspector waits on the dispatched run that
+`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
+once the work item is cleared* gives it to wait on. No other run of the
+suite and no build runs beside the gate, and the
 inspector does. The gate takes the one broad pass now that the build and
 any review rounds have ended and, on a run that passed or on one whose
 failures are all in files the base fails too, appends its run block to
