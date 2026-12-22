@@ -85,11 +85,7 @@ the code first* gives. Whoever judges, the orchestrator or an agent, writes
 the decision, its grounds and the document it judged against into the work
 item's records under `agentory/threads/`, where the next session reads it and
 nothing else has to remember it. The guidance improves from that record,
-not from memory: the settle, or a command run by the owner of the
-repository whose release made the judgments, reads them against what they
-cost and caught, rewrites the guidance where a kind of judgment keeps
-costing more than it returns, and writes a source where a judgment had
-none.
+not from memory.
 
 **Asking a person is the most expensive step.** Between two designs that
 catch the same defect, the one that stops to ask a person costs more, and
