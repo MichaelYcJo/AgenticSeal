@@ -4,7 +4,7 @@ The tree as read at `23f3c6bc7`.
 
 ## Scope
 
-The work ends at the measure of the issue's Asked 1, by the owner's answer to Q1 of `frame/questions.md`: a command that prints what a step names could save at most 2.5 % of the context summed (`frame/grounding.md` *Facts* M3), and the owner judged that saving not worth a new command, its cases and four longer step texts.
+The work ends at the measure of the issue's Asked 1, by the owner's answer to Q1 of `frame/questions.md`: a command that prints what a step names could save at most 2.5 % of the context summed in the three steps that the four step texts would have named, and 3.6 % over every read a step names (`frame/grounding.md` *Facts* M3), and the owner judged that saving not worth a new command, its cases and four longer step texts.
 
 In:
 

@@ -4,7 +4,7 @@
 
 | Approach | Failure scenario | Verdict |
 |---|---|---|
-| The work ends at the measure, kept as a dated experiment document with its probe | A later reader wants the command and finds only the figures | chosen: the owner's answer of 2026-12-22 to Q1 of `frame/questions.md`, since the saving is at most 2.5 % of the context summed (`frame/grounding.md` *Facts* M3), and the document keeps the figures and the method so a later issue can weigh the command again without taking the measure twice |
+| The work ends at the measure, kept as a dated experiment document with its probe | A later reader wants the command and finds only the figures | chosen: the owner's answer of 2026-12-22 to Q1 of `frame/questions.md`, since the saving is at most 2.5 % of the context summed in the three steps that the four step texts would have named, and 3.6 % over every read a step names (`frame/grounding.md` *Facts* M3), and the document keeps the figures and the method so a later issue can weigh the command again without taking the measure twice |
 | The measure lands as `docs/experiments/2026-12-22-which-reads-wait-on-nothing.md` with its probe | The probe's sort of a read is a heuristic, and a reader takes its figures as exact | chosen: `docs/experiments/README.md` has a section for what a measurement did not establish |
 | The names of the probe's arguments and how it prints its tables | A later run types other names | left to the build: no later phase, program or script reads the probe's output; the document states the command line it ran |
 
