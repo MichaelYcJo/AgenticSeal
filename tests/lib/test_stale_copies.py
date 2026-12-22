@@ -3,9 +3,9 @@ record replaced: `located`'s order of reads, and why `read_as` reads no record
 in a path.
 
 What the look finds and how it names the places is held through the hook's
-command, by `tests/hooks/test_edit_leaves_copies.py`. The pair here differ by
-whether the root is a link, and a stub of `lib/optin.py` records each root
-`marked` is asked about.
+command, by `tests/hooks/test_edit_leaves_copies.py`. The pair of
+`Test_located` differ by whether the root is a link, and a stub of
+`lib/optin.py` records each root `marked` is asked about.
 """
 
 import types

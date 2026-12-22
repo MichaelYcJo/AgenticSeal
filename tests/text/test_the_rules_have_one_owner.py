@@ -1049,7 +1049,7 @@ def test_a_decision_after_the_frame_is_written_into_the_frame_in_place():
         "statement of the decision's fact in every section of every frame file",
         # Each tool names the places still holding the replaced words, and the
         # orchestrator reads them (#2119).
-        "Each of the two names the places in the work item's records that still "
+        "each of the two names the places in the work item's records that still "
         "hold the replaced words",
         "the orchestrator reads each named place and rewrites each one that "
         "states the decision's fact",

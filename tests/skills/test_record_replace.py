@@ -1,5 +1,4 @@
-"""`skills/implement/scripts/record_replace.py`, `agentic replace`, one class
-per function.
+"""`skills/implement/scripts/record_replace.py`, `agentic replace`.
 
 A case writes a work item's records under its `tmp_path` and runs the
 command's `main` with stdin handed as bytes. A record is read back as bytes, so
@@ -13,7 +12,7 @@ import pathlib
 
 import conftest
 import pytest
-from conftest import load_module, mark_root, symlink_or_skip
+from conftest import census_case, load_module, mark_root, symlink_or_skip
 from test_core_start import start
 
 TARGET = "skills/implement/scripts/record_replace.py"
@@ -366,3 +365,6 @@ class Test_split:
 class Test_standing:
     def test_accepts_and_counts_overlapping_places(self):
         assert REPLACE.standing("aaaa", "aa") == [0, 1, 2]
+
+
+test_census = census_case(TARGET)

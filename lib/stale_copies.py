@@ -10,14 +10,13 @@ after an `Edit` call, and states what it reads of the call and how it fails.
 `skills/implement/scripts/record_replace.py`, `agentic replace`, runs it
 after the replacement it makes itself.
 
-It answers three questions. `located` says which record a path names, and
-`read_as` says the same with why a path names none: the
+It answers three questions. `located` says which record a path names: the
 path is absolute and stands at `<root>/threads/<id>/<file>`, where
 `<root>/README.md` opens with a marker of `lib/optin.py#MARKERS`, and
 `<file>` ends in `.md`, stands outside `trail/` and is not `inspection.md`,
-with no link anywhere from the root down to the file. `places` says where
-the replaced words still stand, and `context` writes the text that names
-those places.
+with no link anywhere from the root down to the file. `read_as` answers the
+same, with why where a path names none. `places` says where the replaced
+words still stand, and `context` writes the text that names those places.
 
 The records searched are the `.md` files of `<root>/threads/<id>/` outside
 `trail/` and other than `inspection.md`, the edited file among them, as they
