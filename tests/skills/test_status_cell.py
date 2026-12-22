@@ -337,5 +337,11 @@ class Test_rewritten:
     def test_accepts_a_row_that_leaves_its_closing_pipe_off(self):
         assert CELL.rewritten("| 1 | a | old\r\n", 2, "new") == "| 1 | a | new\r\n"
 
+    def test_refuses_to_split_a_cell_at_an_escaped_pipe(self):
+        """The column is counted over the pipes the reader splits at, so a
+        cell's escaped pipe is not one of them."""
+        line = "| a\\|b | | c |\n"
+        assert CELL.rewritten(line, 1, "new") == "| a\\|b | new | c |\n"
+
 
 test_census = census_case(TARGET)
