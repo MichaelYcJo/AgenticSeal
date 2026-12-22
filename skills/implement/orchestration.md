@@ -454,9 +454,9 @@ version moves to that name in the first pull request into the branch, and
 every later pull request into the branch leaves it. The party that writes
 that work item's changelog entry moves it, in the commit that adds the
 entry, and `docs/layout/the-record-layout.md` *A change writes fragments,
-never a shared file* names that party. Where the orchestrator defers the last
-rows of *Phases* after the phase before them closed and the branch already
-holds the entry without the move, the commit that carries it is the one
+never a shared file* names that party. Where the last rows of *Phases* are
+deferred once the phase before them has closed, and the branch already holds
+the entry without the move, the commit that carries it is the one
 `skills/implement/sentences-against-the-code.md` *implement, the sentences read
 against the code* names. The orchestrator chooses which work item carries the
 move.
