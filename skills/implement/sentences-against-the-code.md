@@ -1,10 +1,13 @@
 # implement, the sentences read against the code
 
-The builder opens this file at two steps: at the close of the plan's last
-phase (`agents/crafter.md` *Order of work*, step 6, and
-`skills/implement/SKILL.md` *2. Implement test-first, and let each rule name
-its test*), and in each fix pass (`skills/implement/fix-pass.md` *The narrow
-set, then the read of the range*). The orchestrator opens it at step 2 of
+The builder opens this file at three steps: in a phase whose *Delivers* cell
+cites a fact of the frame's `## Statements of a rewritten fact`, at *The
+statements the frame lists* (`agents/crafter.md` *Order of work*, step 5,
+and `skills/implement/SKILL.md` *2. Implement test-first, and let each rule
+name its test*); at the close of the plan's last phase (`agents/crafter.md`
+*Order of work*, step 6, and the same section of `skills/implement/SKILL.md`);
+and in each fix pass (`skills/implement/fix-pass.md` *The narrow set, then the
+read of the range*). The orchestrator opens it at step 2 of
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket*, where it reads `changelog.md`, where it repairs a `withheld`
 reason (`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
@@ -51,6 +54,21 @@ range.
 own commits and no merge of the base, `<start>` being the parent of the work
 item's first commit on its branch.
 
+## The statements the frame lists
+
+**The builder of the phase whose *Delivers* cell cites a fact rewrites the
+statements the frame lists of it.** The facts are those of `frame/design.md`
+`## Statements of a rewritten fact` that the cell cites by `R<n>`. The builder
+rewrites each statement the fact's table marks `rewritten`, takes out each it
+marks `removed`, and reads each it marks `stands` against what the phase
+wrote. A `stands` statement that still states the old fact is rewritten,
+named or written as a gap by where it stands, as the bullets of *Each fact the
+change removed or changed* give such a sentence. It is also a *no* of the
+frame, written in `trail/phases/phase-N.md` under `## What this phase found`,
+as `skills/implement/SKILL.md` *The frame is judged before it is built to*
+states.
+check: tests/text/test_the_frame_lists_each_statement_of_a_rewritten_fact.py
+
 ## The sentences the change wrote
 
 **The builder reads each sentence its change added or rewrote against what
@@ -74,9 +92,9 @@ check: tests/text/test_a_change_reads_its_sentences_against_the_code.py
 changed, and rewrites each sentence that still states the old fact.** A fact
 is such as a count, a name, a path, a value, a heading, a section, a
 behaviour or a rule. The builder lists the facts from its diff and from the
-frame's `## Removes`, `## Rule changes` and *Scope*, and which facts the list
-holds is the builder's reading. In a fix pass the facts are those its range
-removed or changed.
+frame's `## Removes`, `## Rule changes`, `## Statements of a rewritten fact`
+and *Scope*, and which facts the list holds is the builder's reading. In a fix
+pass the facts are those its range removed or changed.
 
 For each fact the builder runs the search of contract rule 19 on each name
 and word the fact carries, from the repository's top. The name of what the
@@ -110,9 +128,10 @@ plan's last phase it stands in `trail/phases/phase-N.md` under
 the search commands as typed in one fenced block, then one line for each
 place the search printed that the build leaves standing, naming the place's
 path and the reason it stands. A place the build rewrote is not named, since
-the phase's commits show it. The round reads the account as a claim, and the
-inspector samples a search claim in it (`agents/inspector.md` step 3). A fix
-pass writes it into the account of its read of the range
+the phase's commits show it, and neither is a place the frame's table names as
+`stands` that the build left as its row says. The round reads the account as a
+claim, and the inspector samples a search claim in it (`agents/inspector.md`
+step 3). A fix pass writes it into the account of its read of the range
 (`skills/implement/fix-pass.md` *The narrow set, then the read of the
 range*). The orchestrator that makes the reads after deferring the last
 rows writes it into the `trail/phases/phase-N.md` of the last phase that
