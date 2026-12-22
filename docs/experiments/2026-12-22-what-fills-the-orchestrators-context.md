@@ -48,12 +48,10 @@ how long it stays there show only in the transcript.
    own output was proposed, and none was measured. The table in *Results* gives
    what each cut would save and cost.
 
-The work of #2133 ends at this measure by default, and no text a party acts on
-changes. Whether a kind is cut was put to the owner on #2133 as Q1 of the work
-item's frame, and it was open when this document was written on 2026-12-22. Its
-options are ending at the measure, compacting earlier, and shortening the
-inspectors' hand-back to the path of `inspection.md`, the verdict, each reason
-and each note.
+The owner ended the work of #2133 at this measure on 2026-12-22, as the answer to
+Q1 of the work item's frame, and no text a party acts on changes. The options not
+taken were compacting earlier, and shortening the inspectors' hand-back to the path
+of `inspection.md`, the verdict, each reason and each note.
 
 ## Method
 
