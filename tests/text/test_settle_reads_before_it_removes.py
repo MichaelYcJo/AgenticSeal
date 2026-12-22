@@ -358,11 +358,18 @@ def test_step_5_states_how_the_guidance_improves_from_the_judgments():
         "read each kind of judgment there against what it cost and what it caught",
         "or keeps costing more than it returns, rewrite the section",
         "Where the judgments of a kind had no source document to stand on, write "
-        "one, into the section of the policy root that answers their question",
+        "one, into the section of the policy root that answers their question, "
+        "or, where no section does, into a new section or a new document that "
+        "the index names",
         "A command run by the owner of the repository whose release made the "
         "judgments may read, rewrite and write the same way outside a settle",
     ):
         assert sentence in step, sentence
+    # The owner reads the new rule in the pull request before the merge.
+    assert (
+        "each source step 5 wrote for a kind of judgment that had none, with its "
+        "place and the judgments it was written from"
+    ) in _procedure_step(12)
 
 
 def test_step_8_turns_a_second_statement_into_a_citation():
