@@ -1,6 +1,6 @@
 # Inspection: 1797893128-unverified-rows-are-blocks
 
-`<clone>` below is a `git clone --no-local` of the worktree at `b6327265b`, under the inspector's scratch directory, with the worktree's `.venv` copied into it. `git -C <clone> status --porcelain` printed nothing before the first run there and after the last, the edited memo of the last probe restored from HEAD. In the rows opening `At 4da01b63c`, `<clone>` is a second such clone, at `4da01b63c`, whose status printed nothing before its first run and after its last.
+`<clone>` below is a `git clone --no-local` of the worktree at `b6327265b`, under the inspector's scratch directory, with the worktree's `.venv` copied into it. `git -C <clone> status --porcelain` printed nothing before the first run there and after the last, the edited memo of the last probe restored from HEAD. In the rows opening `At 4da01b63c`, `<clone>` is a second such clone, at `4da01b63c`, whose status printed nothing before its first run and after its last. In the rows opening `At dd76c39aa`, `<clone>` is a third, at `dd76c39aa`, whose status printed nothing likewise.
 
 ## Claims re-run
 
@@ -28,6 +28,11 @@
 | At `4da01b63c`: 5 mutants of `settle.py` are each killed, the phase 1 claim whose file the fix touched | `trail/phases/phase-1.md` *Seen red and mutation claims*, the fourth `agentic mutate` | the phase's command as written, in `<clone>` at `4da01b63c` | holds: `5 mutants, 5 red, 0 SURVIVED` |
 | At `4da01b63c`: the fix is small by count and alters no format another program reads | `skills/implement/orchestration.md` *A small change*, the counted clause and the second judged clause | `git -C <root> show --numstat --format= 9e0ad3681`; `git -C <root> grep -n -E 'its record holds\|cannot be read as rows\|settle.*--apply' -- . ':!agentory/threads' ':!CHANGELOG.md'` | holds: one counted file, 20 added and 6 deleted, under the 50 the absent `Small change` key gives; the lines are read by the settling session, and no script, hook or workflow parses them, the matches being the settle itself, its cases and prose |
 | At `4da01b63c`: no close is owed to the inspector | `skills/core/SKILL.md` *No fix that no round reads* | `python3 skills/code-review/scripts/chain_check.py --baseline cd4a9cf48 --root <root> --inspecting` | holds: exit 0, no finding owed |
+| At `dd76c39aa`: the commits since the block at `4da01b63c` | the rule of `agents/inspector.md` on a re-run | `git -C <root> log --ignore-submodules=none --no-merges --name-only 4da01b63c..HEAD ^cd4a9cf48`; `git -C <root> diff --ignore-submodules=none 4da01b63c..HEAD -- agentory/threads/1797893128-unverified-rows-are-blocks/` | holds: `e1fe90ff3` touches `inspection.md`, `33b4bb5fa` touches `skills/settle/scripts/settle.py` and `tests/skills/test_settle.py`, and `dd76c39aa` touches `frame/plan.md`; no commit touches `trail/rounds/`, no merge stands, and `changelog.md` is unchanged |
+| At `dd76c39aa`: `--apply`'s summary line names a directory kept for a memo to repair | `33b4bb5fa`; `frame/plan.md` *Judgments of the run*, the row on the summary line | `bin/agentic settle --released-at cd4a9cf48 --apply` in `<clone>` at `dd76c39aa` | holds: exit 1, `removed 0 directories; kept 25 with a row to close or a memo to repair and 0 whose note lacks its entry`, each of the 25 kept with `its closing memo cannot be read as rows` |
+| At `dd76c39aa`: the fix's case was red before it, the first judged clause of `skills/implement/orchestration.md` *A small change* | the same row of `frame/plan.md` | `bin/agentic red --from 33b4bb5fa^ --tests 'bin/test tests/skills/test_settle.py -q -p no:xdist -k test_apply_keeps_a_memo_of_the_old_form_with_why' skills/settle/scripts/settle.py`, and `bin/agentic mutate skills/settle/scripts/settle.py --replace 'with a row to close or a memo to repair and' 'with a row to close and' --tests 'bin/test tests/skills/test_settle.py -q -x -p no:xdist -k Test_apply'`, in `<clone>` | holds: `red` with the path as `e1fe90ff3` holds it, exit 0 at HEAD; the break fails 1 case |
+| At `dd76c39aa`: the fixes after the last round are small by count and alter no format another program reads | `skills/implement/orchestration.md` *A small change*, the counted clause and the second judged clause | `git -C <root> diff --numstat 794fcf956..HEAD -- skills/settle/scripts/settle.py`; `git -C <root> grep -n -E 'row to close\|memo to repair' -- . ':!agentory/threads' ':!CHANGELOG.md'` | holds: one counted file, 22 added and 7 deleted, under 50; the line stands in the settle and its pins alone, and no script reads it |
+| At `dd76c39aa`: no close is owed to the inspector | `skills/core/SKILL.md` *No fix that no round reads* | `python3 skills/code-review/scripts/chain_check.py --baseline cd4a9cf48 --root <root> --inspecting` | holds: exit 0, no finding owed |
 
 ## The change against the issue
 
@@ -47,8 +52,13 @@
 | The rows of `routing.md` against the diff | `routing.md` | holds: the change alters a record's form and its readers, which the review chain and a crafter fit |
 | At `4da01b63c`: `9e0ad3681`, a fix no round read, against the issue's *Done when* 2, keeping such a directory with why | `skills/settle/scripts/settle.py#kept_why`, `#ROWS_HEADING`, `#apply` | holds: a directory whose memo the reader cannot count is kept with the lead line naming the repair and the line beneath it naming why; a counted memo keeps the line on open rows |
 | At `4da01b63c`: the sentences `9e0ad3681` adds, read against the code | the docstring of `kept_why` and `ROWS_HEADING` | holds: each says what the code prints for an entry with no item, which is the one `lib/gaps.py#open_record_rows` gives a memo it cannot count |
+| At `dd76c39aa`: `33b4bb5fa`, a fix no round read, against the issue's *Done when* 2 and the sentences it rewrites | `skills/settle/scripts/settle.py#apply`, its summary line | holds: the summary counts each kept directory, a memo to repair among them, in the words the kept line beside it gives |
 
-No note.
+## Notes
+
+| Record | What HEAD or the issue gives |
+|---|---|
+| `frame/plan.md` *Judgments of the run*, the row on the summary line, "28 lines across both" | `git diff --numstat 794fcf956..HEAD -- skills/settle/scripts/settle.py` gives 22 added and 7 deleted, 29 lines, and the two commits' own counts, 26 and 3, sum to the same; either is under 50, so the clause the row judges holds |
 
 ```aicd
 target: b6327265b against cd4a9cf48
@@ -57,5 +67,10 @@ Verdict: withheld reason: `skills/settle/scripts/settle.py:2029-2031`, the kept 
 
 ```aicd
 target: 4da01b63c against cd4a9cf48
+Verdict: cleared
+```
+
+```aicd
+target: dd76c39aa against cd4a9cf48
 Verdict: cleared
 ```
