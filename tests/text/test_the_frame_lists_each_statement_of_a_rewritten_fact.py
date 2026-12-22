@@ -13,6 +13,7 @@ import os
 import re
 
 from conftest import flattened, read, section
+from test_a_change_reads_its_sentences_against_the_code import holds, said
 
 # No TARGET: its cases hold the texts that state the list of #2111.
 
@@ -29,16 +30,6 @@ CRAFTER = os.path.join("agents", "crafter.md")
 FRAMER = os.path.join("agents", "framer.md")
 PROOFER = os.path.join("agents", "proofer.md")
 AGENT_SET = os.path.join("docs", "running", "the-agent-set.md")
-
-
-def said(path, heading=None):
-    text = read(path)
-    return flattened(section(text, heading) if heading else text)
-
-
-def holds(text, facts, where):
-    for fact in facts:
-        assert fact in text, f"{where} lost {fact!r}"
 
 
 def test_the_design_template_holds_the_section_and_its_form():
