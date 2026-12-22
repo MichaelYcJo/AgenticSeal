@@ -31,4 +31,4 @@ None: no migration, variable, dependency or compatibility break. The version mov
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-22 | Which prefix the pull request's title takes: `fix:`. | The orchestration text had the orchestrator gate each resume on a threshold and a read that `docs/running/measuring-a-run.md` said gates nothing; the change makes the two agree by removing the gate, a correction of existing behaviour rather than a new one. | `skills/commit-pr-convention/SKILL.md` |
