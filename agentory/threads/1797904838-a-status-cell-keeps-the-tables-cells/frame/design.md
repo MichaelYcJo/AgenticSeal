@@ -13,7 +13,7 @@ In:
 
 Out:
 
-- The records arm's `phases` refusal at the preflight (`skills/verify/scripts/gate_records.py`) stays as it stands. It reads every row, so it still refuses a pipe that a hand edit of another cell adds. The framer writes those cells, and the orchestrator rewrites them in place, so no command can write their prose. The command reads the whole table before each write (A3), so such a row is refused at the next phase's close as well.
+- The records arm's `phases` refusal at the preflight (`skills/verify/scripts/gate_records.py`) stays as it stands. It reads every row, so it still refuses a pipe that a hand edit of another cell adds. The framer writes those cells, the orchestrator rewrites them in place, and the crafter repairs the row a refusal of the command names, so no command can write their prose. The command reads the whole table before each write (A3), so such a row is refused at the next phase's close as well.
 - A hook on edits of `frame/plan.md`, a check run by the crafter after a hand edit, a lenient reading of a six-cell row and a Status column moved out of the table are each weighed and dropped in `frame/grounding.md` *Alternatives dropped*.
 - Who writes `changelog.md`, and who defers the last rows of *Phases*, is #2097's work. This work gives the party that writes a `deferred #N` cell its command and nothing more (`frame/plan.md` *Overlap with the release*).
 
