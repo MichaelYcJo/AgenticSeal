@@ -4,7 +4,7 @@ The tree as read at `23f3c6bc7`.
 
 ## Scope
 
-The work ends at the measure of the issue's Asked 1, by the owner's answer to Q1 of `frame/questions.md`: a command that prints what a step names could save about 2.5 % of the context summed in the three steps that the four step texts would have named, by the runs of `frame/grounding.md` *Facts* M3, and about 3.6 % there and 5.6 % over every step once a step-named file first read after a call that is no read is counted too (`trail/rounds/round-1.md` finding 1); no count of them is an upper bound, and the owner judged that saving not worth a new command, its cases and four longer step texts.
+The work ends at the measure of the issue's Asked 1, by the owner's answer to Q1 of `frame/questions.md`: a command that prints what a step names could save about 2.5 % of the context summed in the three steps that the four step texts would have named, by the runs of `frame/grounding.md` *Facts* M3, and about 3.6 % there and 5.4 % over every step once each step-named file's first read in a stretch of work is counted, in a run or not (`trail/rounds/round-1.md` finding 1, as the probe counts it at 85ea764cc); each count is an estimate with no upper or lower bound, and the owner judged that saving not worth a new command, its cases and four longer step texts.
 
 In:
 
