@@ -76,7 +76,8 @@ section states what the code does. Where the section does not state that decisio
 settling session writes it. A section that a commit only rewrapped is listed with the
 others, and the settling session leaves it as it stands. That write leaves the rest of
 the document as it was, and writes no marker. A later step of
-`skills/settle/SKILL.md` *The settling session's procedure* writes other rule files too.
+`skills/settle/SKILL.md` *The settling session's procedure* may write other rule files,
+to turn a second statement into a citation.
 `settle` groups the work items, shows each group's history and removes the directories,
 and writes no policy document.
 check: tests/skills/test_changed_sections.py tests/skills/test_settle.py

@@ -339,18 +339,22 @@ def _procedure_step(n):
 
 
 def test_step_8_turns_a_second_statement_into_a_citation():
-    """#2112, rows A1 and A2. Step 8 reads the facts the released work items
-    decided, starting from the decisions steps 4 and 5 read, searches each by
-    contract rule 19, keeps it in its home and cites the home elsewhere. Which
-    file is the home and which line is rewritten are the proofer's to read."""
+    """#2112, rows A1 to A4. Step 8 reads the facts steps 4 and 5 read, searches
+    each by contract rule 19, keeps it in its home and cites the home elsewhere.
+    The home is a rule file that states the fact, so no citation points to a file
+    that does not. Which of those files it is and which line is rewritten are the
+    proofer's to read."""
     step = _procedure_step(8)
     for sentence in (
-        "Read the facts the released work items decided for a fact that more "
-        "than one rule file states",
-        "keep each such fact in one file, its home, and turn each "
-        "other statement into a citation of the home",
+        "Read the facts steps 4 and 5 read for a fact that more than one rule "
+        "file states",
+        "keep each such fact in its home, and turn each other statement into a "
+        "citation of the home",
         "The facts are the decisions steps 4 and 5 read",
         "run the search contract rule 19 states, from the repository's top",
+        "The home is one of the rule files in which the search printed a line "
+        "that states the fact",
+        "the heading the home's statement stands under",
     ):
         assert sentence in step, sentence
 
@@ -366,7 +370,8 @@ def test_the_pull_request_step_lists_what_step_8_found():
         "the file kept as its home, with the heading",
         "each statement turned into a citation, by its path and heading",
         "each statement found and left standing, by its path, with why it stands",
-        "a copy of a fact none of them decided was not read",
+        "the released work items' decisions and those of each promoted "
+        "document, so a copy of any other fact was not read",
         "Where step 8 found no fact stated twice, or steps 4 and 5 read no "
         "decision, one sentence says which",
     ):

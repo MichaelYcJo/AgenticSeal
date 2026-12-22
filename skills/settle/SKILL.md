@@ -325,9 +325,9 @@ could not read and an open row are all shown.
    the pull request body naming each with its kind and what closed it.
 7. Where the tree does not decide, take a default and write it down for the
    pull request body.
-8. Read the facts the released work items decided for a fact that more than one
-   rule file states, keep each such fact in one file, its home, and
-   turn each other statement into a citation of the home. A rule file is a file
+8. Read the facts steps 4 and 5 read for a fact that more than one rule file
+   states, keep each such fact in its home, and turn each other statement into a
+   citation of the home. A rule file is a file
    `agentic rules --check` reads (`skills/settle/scripts/rules.py#rule_files`).
    The facts are the decisions steps 4 and 5 read: each rule a group's designs
    state in `## Rule changes`, each decision a promoted document adds to a
@@ -336,22 +336,28 @@ could not read and an open row are all shown.
    contract rule 19 states, from the repository's top, and read each line it
    prints.
 
-   A line becomes a citation of the home, by the home's path and its heading in
-   italics, where it states the fact and stands in a rule file other than the
-   home. This step rewrites no line of any other file, such as a docstring, a
-   test, `README.md` or a record under `agentory/threads/`, and where a new
-   citation breaks a pin, step 11 changes the pin. A `.ko.md` edition is no
-   second statement: it follows its English edition in the same commit. A
-   sentence that states a named moment stays, as contract rule 19 states.
+   A line becomes a citation of the home, by the home's path and, in italics,
+   the heading the home's statement stands under, where it states the fact and
+   stands in a rule file other than the home. This step rewrites no line of any
+   other file, such as a docstring, a test, `README.md` or a record under
+   `agentory/threads/`, and where a new citation breaks a pin, step 11 changes
+   the pin. A `.ko.md` edition is no second statement: it follows its English
+   edition in the same commit. A sentence that states a named moment stays, as
+   contract rule 19 states.
 
-   The home is the file that the party acting on the fact opens at the step
-   where it acts on it, as `skills/core/SKILL.md` *The first value: efficient
-   development through the AICD process* cuts documents. Where two parties act
-   on the fact from different files, the home is the file that states the form
-   or the rule the two share. Where that leaves no single file, as for a fact
-   no party acts on, the home is the document that the policy root's index,
-   `<policy root>/README.md`, names for the question the fact answers. Where
-   neither decides, take a default as step 7 states. Where two statements of
+   The home is one of the rule files in which the search printed a line that
+   states the fact. So every citation this step makes points to a statement of
+   the fact, and this step writes no statement into a file that held none. Among
+   those files, the home is the one that the party acting on the fact opens at
+   the step where it acts on it, as `skills/core/SKILL.md` *The first value:
+   efficient development through the AICD process* cuts documents. Where two
+   parties act on the fact from different files among them, the home is the one
+   that states the form or the rule the two share. Where that leaves no single
+   file, as for a fact no party acts on, the home is the one that the policy
+   root's index, `<policy root>/README.md`, names for the question the fact
+   answers. Where neither test decides, as where the file a test names states
+   none of the fact, take one of those files as a default, as step 7 states.
+   Where two statements of
    one fact say different things, write the home as the code bears it out, as
    step 4 decides between two designs, and turn the other statement into a
    citation of it. This step puts no question to the person.
@@ -397,8 +403,9 @@ could not read and an open row are all shown.
     rule file: the fact, in one sentence; the file kept as its home, with the
     heading; each statement turned into a citation, by its path and heading;
     and each statement found and left standing, by its path, with why it
-    stands. The list says that the read started from the facts the released
-    work items decided, so a copy of a fact none of them decided was not read.
+    stands. The list says that the read started from the facts steps 4 and 5
+    read, the released work items' decisions and those of each promoted
+    document, so a copy of any other fact was not read.
     Where step 8 found no fact stated twice, or steps 4 and 5 read no
     decision, one sentence says which.
 
