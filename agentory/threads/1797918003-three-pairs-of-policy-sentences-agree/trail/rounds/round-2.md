@@ -35,6 +35,12 @@ holds on each later model call. A form two parties exchange has one
     )
 ```
 
+```aicd
+verdict: fixed bbb484097
+answer: The core now reads "Every spawn pays for each byte its context holds on each later model call.", the paste as read against `frame/design.md` *Scope* item 1 (86f634706); the case's assertion and the changelog follow, and the case is red with the core as 86f634706 holds it (`agentic red -k held_byte`). After bbb484097, `git grep -n -F -e "read or printed" -- . ':!docs/experiments'` prints only records: this round record, which quotes what the round read, and `trail/phases/phase-1.md:50`, which states what phase 1's repair wrote; HEAD holds the new sentence, and the hook's output is 9,992 characters where that record says 9,997.
+location: `skills/core/SKILL.md:65-66`, `tests/text/test_the_rules_have_one_owner.py:2856-2865`, `agentory/threads/1797918003-three-pairs-of-policy-sentences-agree/changelog.md:3`
+```
+
 ## Confirmations
 
 ```aicd
