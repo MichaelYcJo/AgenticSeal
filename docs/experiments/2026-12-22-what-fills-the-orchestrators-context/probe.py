@@ -4,8 +4,8 @@ usage: python3 -I probe.py <session transcript, .jsonl> <last call, UTC timestam
 
 The transcript is the session's own `<session-id>.jsonl`; the agents' transcripts and `.meta.json` files
 are read from `<session-id>/subagents/` beside it. Calls after the timestamp are left out.
-It prints figures by kind and no line of the transcript. It ends 2 where an
-argument is missing and 1 where the transcript holds no model call up to the timestamp.
+It prints figures by kind and no line of the transcript. It ends 2 where the
+command line does not hold the two arguments and 1 where the transcript holds no model call up to the timestamp.
 
 A model call is counted once per `message.id`; its context is input + cache write + cache read tokens.
 The harness writes the messages of each request, so what entered between two calls is known piece by
@@ -403,7 +403,7 @@ def words(t):
 
 
 def repeats(run):
-    """For each hand-back, the share of its words that stood in a tool call the agent had made."""
+    """For each hand-back, the share of its words that stood in a `Write`, `Edit` or `Bash` call of the agent."""
     share = {}
     for t, agent in run.said.items():
         body = words(t)

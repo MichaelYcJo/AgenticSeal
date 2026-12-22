@@ -42,8 +42,8 @@ how long it stays there show only in the transcript.
    `CLAUDE_CODE_AUTO_COMPACT_WINDOW`**, which a `settings.json` can set under
    `env`, by its documentation as read on 2026-12-22. That is the person's
    setting and no file of the plugin.
-8. **The largest cut a text of the plugin could make saves at most 2.0 % of the
-   priced tokens**, by ending the inspectors' repeat of item 5. The table in
+8. **The largest single cut a text of the plugin could make saves at most 2.0 %
+   of the priced tokens**, by ending the inspectors' repeat of item 5. The table in
    *Results* gives what each cut would save and cost.
 
 The work of #2133 ends at this measure by default, and no text a party acts on
@@ -70,7 +70,8 @@ nothing, so there is nothing to restore.
 - **A call is counted once.** A model call is counted once for each
   `message.id`. Its context is its input, cache-write and cache-read tokens
   together. A token counts once for each call that holds it, and stops at the
-  compaction that drops it.
+  compaction that drops it. The probe reads a compaction as a call whose context
+  is under half that of the call before it.
 - **Bytes to tokens.** The transcript records what each request sent, so what
   entered between two calls is known piece by piece. The growth between two
   calls is split into the earlier call's output, taken from its `usage` with its
@@ -85,7 +86,7 @@ nothing, so there is nothing to restore.
   cache read 0.05, output 5. These weights reproduce the cost the harness wrote
   for this session's model to the cent. The two earlier measures of 2026-12-22
   used 1.25 and 0.1. At those weights this window is 16.68 M priced tokens, and
-  no kind's share of the seven kinds of item 4 moves by more than 5 points.
+  no priced share of the seven kinds of item 4 moves by more than 5 points.
 - **The replay of an earlier compaction.** It takes the run's own growth from
   call to call and cuts the context to 131,611 tokens, the mean after the run's
   two compactions, whenever it reaches the size. A cut pays one read of the
