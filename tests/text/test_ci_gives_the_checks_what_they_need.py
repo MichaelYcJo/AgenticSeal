@@ -531,7 +531,7 @@ def test_version_only_runs_only_where_a_skip_is_possible_and_passes_its_answer_o
     so a pull request into `main`, a push and a dispatch pay nothing for it
     and run every leg. It reads the list through
     `.github/scripts/version_only.py` and hands the script's `skip` output to
-    `pytest`, whose condition reads it. Its name stays outside the pattern
+    `pytest` and `division`, whose conditions read it. Its name stays outside the pattern
     `.github/scripts/release_report.py#PYTEST_JOB` reads a leg's minutes by,
     and it runs no pytest, so it is no job `pytest_jobs` returns. `lint`,
     `pytest-wide` and `release-report` read nothing of it."""
