@@ -49,3 +49,4 @@ This pull request carries no version move.
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-22 | What did the reading of the frame against #2116 propose? 0 proposals; 0 agree, 0 agree with a change, 0 reject. | The orchestrator read the frame at `0ce41b631` against the issue: A1 turns the dispatch on the two facts of *Asked* 1 and adds the job's one workflow file and the `Destination` row, which narrow it where no pull request would follow; A3 and A5 hold *Asked* 2, A6 keeps `agentic pr-wait` as *Asked* 3 asks, a case reading `skills/code-review/orchestration.md` holds *Done when* 1, and phase 1 names *Done when* 2 as a later act. No fact of the checklist stood unstated. | `skills/implement/frame-reading.md` *The frame is read against the issue at the spawn* |
