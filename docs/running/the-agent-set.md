@@ -210,9 +210,9 @@ two reads stand in `skills/implement/sentences-against-the-code.md`.
 check: tests/text/test_a_change_reads_its_sentences_against_the_code.py
 
 **The framer lists each fact the work rewrites, with the statements of it that
-its search prints, in `frame/design.md`, so that a statement left standing
-costs a read at the frame and not a round.** The search stands beside the
-list. The phase that rewrites a fact rewrites its statements, and the
+its search prints, in `frame/design.md`, so that a statement the build would
+leave standing costs a read at the frame and not a round.** The search stands
+beside the list. The phase that rewrites a fact rewrites its statements, and the
 orchestrator's reading of the frame and the finding round read them. In
 release 0.68.1 of this repository each of two work items drew the main finding
 of its first round from a sentence elsewhere in the tree that still stated the

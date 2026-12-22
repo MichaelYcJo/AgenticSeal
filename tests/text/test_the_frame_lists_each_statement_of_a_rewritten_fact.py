@@ -193,7 +193,7 @@ def test_the_policy_states_the_split_and_names_this_case():
         paragraph,
         (
             "in `frame/design.md`",
-            "a statement left standing costs a read at the frame and not a round",
+            "costs a read at the frame and not a round",
             "still runs for every fact the change removed or changed",
             "check: tests/text/"
             "test_the_frame_lists_each_statement_of_a_rewritten_fact.py",
