@@ -243,7 +243,9 @@ def test_a_deferred_last_phase_has_the_orchestrator_write_the_fragment():
             "`docs/layout/the-record-layout.md` *A change writes fragments, never "
             "a shared file* asks for one",
             "Where `frame/plan.md` *Operational impact* names a version move, the "
-            "orchestrator makes it in the commit that adds the fragment",
+            "orchestrator makes it in the commit that adds the fragment, or, where "
+            "the branch already holds the fragment without the move, in the commit "
+            "that rewrites it",
         ),
         "the deferred case",
     )
@@ -292,6 +294,9 @@ def test_the_version_move_cites_the_one_list_of_fragment_writers():
             "moves it, in the commit that adds the entry",
             "`docs/layout/the-record-layout.md` *A change writes fragments, never "
             "a shared file* names that party",
+            "and the branch already holds the entry without the move, the commit "
+            f"that carries it is the one {CITED} *implement, the sentences read "
+            "against the code* names",
         ),
         "the sentence on the version's move",
     )
