@@ -2907,8 +2907,10 @@ def test_each_agents_model_is_stated_in_the_agent_set():
         "The crafter runs on Sonnet.",
         "It runs on Opus only where a phase leaves real judgment to the builder",
         "The proofer and the inspector run on Opus.",
-        "`model: opus` field",
-        "the spawn's `model` argument sets theirs",
+        "A definition's `model:` field sets its agent's model.",
+        "The spawn's `model` argument sets the model where the definition holds "
+        "no such field, and takes precedence over the field where it holds one.",
+        "`agents/inspector.md`, holds `model: opus`.",
     ):
         assert fact in models, fact
     audit = paragraph_holding(AGENT_SET, "**The last party audits the others")

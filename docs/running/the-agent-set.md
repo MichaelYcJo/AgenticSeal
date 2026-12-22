@@ -58,9 +58,10 @@ runs on Fable only where the person said yes to that in the run's batch,
 because Fable costs much more. The crafter runs on Sonnet. It runs on Opus only
 where a phase leaves real judgment to the builder, which the orchestrator reads
 off that phase's row of `frame/plan.md` when it spawns the crafter. The proofer
-and the inspector run on Opus. The inspector's model is set by the
-`model: opus` field of its definition, `agents/inspector.md`. The other
-definitions name no model, so the spawn's `model` argument sets theirs.
+and the inspector run on Opus. A definition's `model:` field sets its agent's
+model. The spawn's `model` argument sets the model where the definition holds
+no such field, and takes precedence over the field where it holds one. The
+inspector's definition, `agents/inspector.md`, holds `model: opus`.
 check: tests/text/test_the_rules_have_one_owner.py
 
 **The party that draws a contract is not the party that executes it.** A
