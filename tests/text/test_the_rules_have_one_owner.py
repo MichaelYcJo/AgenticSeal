@@ -2853,16 +2853,13 @@ def paragraph_holding(parts, words):
 
 
 def test_what_a_held_byte_costs_is_the_cores_statement():
-    """#2120 S1. The core says each byte a spawn's context holds is paid for
-    on each later model call, and each other place that argues from the fact
-    cites that paragraph."""
+    """#2120 S1. The core says every spawn pays for each byte it holds on each
+    later model call, and each other place that argues from the fact cites
+    that paragraph."""
     core = paragraph_holding(
         ("skills", "core", "SKILL.md"), "**A document is cut by who opens it"
     )
-    assert (
-        "Each byte that a spawn's context holds is paid for on each later model "
-        "call of that spawn, and again by each spawn that opens the same file."
-    ) in core
+    assert "Every spawn pays for each held byte, read or printed, on each later model call." in core
     citing = (
         (CONTRACT, "A command's output stays in your context"),
         (AGENT_SET, "**A spawn's payload is measurable"),

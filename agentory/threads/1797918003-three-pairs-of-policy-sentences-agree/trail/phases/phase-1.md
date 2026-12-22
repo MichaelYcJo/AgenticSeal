@@ -46,3 +46,5 @@ What the second search prints stands because each line speaks of the whole run o
 - `tests/skills/test_pr_body.py`: a program's run.
 
 Also read and left: `skills/code-review/orchestration.md` "pays its held context instead", and `docs/running/the-agent-set.md` on tool names added "to every call" and a listing "every spawn would pay for", which state what a context holds or who pays and give no frequency against the core's.
+
+After the dispatched CI run at db34891c2 failed on the core's printed size, the core's sentence was shortened to "Every spawn pays for each held byte, read or printed, on each later model call." This departs from the two sentences `frame/design.md` *Scope* item 1 gives: the payment by each spawn that opens the same file now stands in "Every spawn" and "held", and a file and a command's output in "read or printed". The repair ran `tests/lib/test_core.py` whole, which the phase's own runs had not. The hook's output is 9,997 characters against the cap of 10,000, and it was 9,998 with the base's sentence.

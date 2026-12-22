@@ -62,16 +62,14 @@ reads has one reading, by the rules `skills/writing-style/SKILL.md`
 *에이전트와 검사가 읽는 글은 한 가지로만 읽히게 쓴다* states.
 
 **A document is cut by who opens it and at which step, so a party opens
-only what its step needs.** Each byte that a spawn's context holds is
-paid for on each later model call of that spawn, and again by each spawn
-that opens the same file. A file the spawn opened and a command's output
-are both such bytes. A form two parties exchange has one home that both
-cite. Text no agent acts on, such as a hook's edge cases, stands in the
-code's docstring or in a document only a person opens. A skill's
-`SKILL.md` holds what every invocation needs. A supporting file opens by
-naming the party that opens it and the step, and the text that party
-works from at that step, its definition or the file that sends it there,
-names the supporting file.
+only what its step needs.** Every spawn pays for each held byte, read or
+printed, on each later model call. A form two parties exchange has one
+home that both cite. Text no agent acts on, such as a hook's edge cases,
+stands in the code's docstring or in a document only a person opens. A
+skill's `SKILL.md` holds what every invocation needs. A supporting file
+opens by naming the party that opens it and the step, and the text that
+party works from at that step, its definition or the file that sends it
+there, names the supporting file.
 
 **A rule is guidance for a judgment, not a sequence to execute.** The
 orchestrator and the agents it spawns read a rule for what to weigh, what
