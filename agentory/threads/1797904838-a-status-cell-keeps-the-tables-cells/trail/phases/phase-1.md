@@ -10,7 +10,7 @@ The frame held: the reader of `agentic path`, `open_row.py`'s repository lookup 
 
 - The length written for a commit: `git rev-parse --short=9`, which git lengthens where the prefix is shared. Existing Status cells are mostly 9 characters.
 - The order of causes: the phase and the table first, then the value, each on its own stderr line.
-- Further places outside the policy root that state how a Status cell is written: none beyond step 8 of `agents/crafter.md` and the task-list paragraph of `skills/implement/SKILL.md`. Searched at `6cf7486cb` with `git grep -n -i 'status cell\|Status column\|fills its cell\|fills it with\|status_cell\|`Status`' -- agents skills docs lib templates hooks CONTRIBUTING.md README*.md`, and `git grep -n 'deferred #' -- agents skills docs templates`. The other lines read the cell, name the commit it holds, or state another file's `Status` column.
+- Further places outside the policy root that state how a Status cell is written: step 8 of `agents/crafter.md`, the task-list paragraph of `skills/implement/SKILL.md`, and `skills/implement/decisions-after-the-frame.md` on the Status cell of a rewritten row, which this search missed and round 1's finding 1 brought to the command at d794d9fc9. Searched at `6cf7486cb` with `git grep -n -i 'status cell\|Status column\|fills its cell\|fills it with\|status_cell\|`Status`' -- agents skills docs lib templates hooks CONTRIBUTING.md README*.md`, and `git grep -n 'deferred #' -- agents skills docs templates`. The other lines read the cell, name the commit it holds, or state another file's `Status` column.
 
 **Choices the frame did not name**, read by the round.
 
