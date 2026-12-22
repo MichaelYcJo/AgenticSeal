@@ -108,7 +108,7 @@ def memo_with(closure, item="S1 on the real path", text=MEMO):
 
 
 def ran(words, commit, tail=""):
-    """The second cell the command writes for WORDS at COMMIT."""
+    """The `closure:` value the command writes for WORDS at COMMIT."""
     return f"ran `{shlex.join(words)}` at `{commit}`: exit 0{tail}"
 
 
@@ -281,7 +281,7 @@ class Test_main:
         """Rounds 1 and 2, the finding of each on a clone under `--scratch`:
         one commit behind the checkout, at its HEAD with a file it does not
         hold, with a commit of its own, or holding a merge of its own, it is
-        a tree the cell's commit does not name. The command is not run, the
+        a tree the `closure:` line's commit does not name. The command is not run, the
         memo is unchanged, and the line names both commits or the change."""
         scratch = tmp_path / "scratch"
         clone = clone_of(repo, scratch / "clone")
@@ -318,8 +318,8 @@ class Test_main:
     def test_accepts_a_run_from_a_clone_at_the_checkouts_head(
         self, repo, tmp_path, capsys, monkeypatch
     ):
-        """A clean clone at the checkout's HEAD read the tree the cell's
-        commit names."""
+        """A clean clone at the checkout's HEAD read the tree the `closure:`
+        line's commit names."""
         scratch = tmp_path / "scratch"
         clone = clone_of(repo, scratch / "clone")
         monkeypatch.chdir(clone)
@@ -547,7 +547,7 @@ class Test_main:
     ):
         """A records root in local mode stands under the common git
         directory: the repository is the one the caller stands in, and the
-        cell names its HEAD."""
+        `closure:` line names its HEAD."""
         top = git_repo(tmp_path / "local")
         item = top / ".git" / ITEM
         item.mkdir(parents=True)
@@ -587,7 +587,7 @@ class Test_main:
     def test_refuses_a_repository_whose_head_names_no_commit(
         self, tmp_path, capsys, monkeypatch
     ):
-        """S9: the cell names the commit HEAD names, so a HEAD that names
+        """S9: the `closure:` line names the commit HEAD names, so a HEAD that names
         none refuses before the run."""
         top = tmp_path / "unborn"
         top.mkdir()
@@ -866,7 +866,7 @@ class Test_unrun:
     def test_accepts_a_commit_the_branch_holds_and_runs_nothing(
         self, repo, tmp_path, capsys
     ):
-        """S12: the second cell is `ran` with the command as the run form
+        """S12: the `closure:` value is `ran` with the command as the run form
         joins it and the commit as given; the command did not run; the arm
         passes the row."""
         commit = head(repo)
@@ -932,7 +932,7 @@ class Test_unrun:
         ],
         ids=["no such commit", "a name that is no hash", "upper case"],
     )
-    def test_refuses_a_commit_git_reads_as_none_or_a_cell_cannot_hold(
+    def test_refuses_a_commit_git_reads_as_none_or_a_closure_cannot_hold(
         self, repo, capsys, commit, said
     ):
         code, memo, _out, err = run_nothing(
@@ -941,7 +941,7 @@ class Test_unrun:
         assert (code, memo) == (1, MEMO)
         assert said in err, err
 
-    def test_refuses_a_command_text_a_cell_cannot_hold(self, repo, capsys):
+    def test_refuses_a_command_text_a_closure_cannot_hold(self, repo, capsys):
         code, memo, _out, err = run_nothing(
             repo, capsys, "--taken-at", head(repo), "--", "a`b"
         )

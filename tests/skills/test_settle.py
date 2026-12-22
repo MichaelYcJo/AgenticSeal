@@ -2771,12 +2771,12 @@ class Test_apply:
             "        what closed it: run on 2026-01-01\n"
         ) in text, text
 
-    def test_a_removed_record_prints_a_cell_in_an_opening_as_it_stands(
+    def test_a_removed_record_prints_a_closure_in_an_opening_as_it_stands(
         self, answered_tree
     ):
-        """#2053, S7: a closed row whose second cell holds an opening of
-        `lib/closed_row.py` is printed as any closed row's cell, whole, and
-        the directory goes."""
+        """#2053, S7: a closed row whose `closure:` value holds an opening of
+        `lib/closed_row.py` is printed as any closed row's `closure:`, whole,
+        and the directory goes."""
         cell = "ran `bin/test tests/x.py -q` at `abc1234`: 3 passed"
         overview = closed_overview(cell)
         moment(answered_tree, overview=overview)

@@ -23,7 +23,7 @@ ROOT = pathlib.Path(conftest.ROOT)
 
 records = load_module(ROOT / TARGET, "gate_records_under_test")
 R = records.readers()
-# The reader of a closed row's cell, loaded on its own so a case of the
+# The reader of a closed row's `closure:` value, loaded on its own so a case of the
 # arm's run names its sentence whatever the arm loads.
 CLOSED = load_module(ROOT / "lib" / "closed_row.py", "closed_row_for_the_arm")
 
@@ -271,13 +271,13 @@ class Test_answerers:
         item, rel = item_at(tmp_path, files)
         assert records.answerers(R, str(tmp_path), item, rel) == []
 
-    def test_refuses_the_row_of_a0eced7d_spelt_a_person_and_each_cell_that_names_one(
+    def test_refuses_the_row_of_a0eced7d_spelt_a_person_and_each_value_that_names_one(
         self, tmp_path
     ):
         """S8 on the record of G4, Owlery's `1797457420` at the target of
         `a0eced7d`: its open row spelt `a person, Q1:`, and the same row's
-        cell spelt `a person`, each refused as a cell that holds none of the
-        openings, with a `frame/questions.md` that holds a row Q1 for a
+        `answerer:` value spelt `a person`, each refused as a value that holds
+        none of the openings, with a `frame/questions.md` that holds a row Q1 for a
         person, since a person's item stands in that file alone."""
         questions = (
             "| # | Summary | Question | Who can answer | Options & what each "
@@ -417,7 +417,7 @@ class Test_closings:
         assert found == [(f"{ITEM}/gaps.md", CLOSURE_LINE, R.closed.UNSPELT)], found
 
     def test_refuses_a_row_that_names_nothing_and_one_in_prose(self, tmp_path):
-        """S1's third input, a cell that names nothing, as the answerer left
+        """S1's third input, a `closure:` value that names nothing, as the answerer left
         in place, and the closed row the arm's cases held before the
         openings, each at its own line."""
         rows = (
@@ -1036,7 +1036,7 @@ class Test_main:
         self, judged_repo, capsys
     ):
         """S1, S5, H2: an unspelt open row and three closed rows in no
-        opening of one judged memo, a cell that names nothing and the rows of
+        opening of one judged memo, a `closure:` value that names nothing and the rows of
         `dd24fcfd` reason 3 and `56ccd756` reason 2 as their records hold
         them, are four lines, each at its row's line, and the arm exits 1;
         once each row is spelt, each closed one `recorded in` a record that

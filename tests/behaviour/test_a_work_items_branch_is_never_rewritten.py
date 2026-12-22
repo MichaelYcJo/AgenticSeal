@@ -138,12 +138,12 @@ def test_the_orchestrator_reads_a_commit_by_command_before_a_row_names_it():
     assert "of a commit, a run or the tree is one that" not in text
 
 
-def test_a_closed_row_cites_the_home_of_what_its_second_cell_names():
+def test_a_closed_row_cites_the_home_of_what_its_closure_names():
     # The runs on the real path, where the orchestrator closes a run's row,
     # and the verify skill's close of an item.
     assert cite(THIRD) in folded(*BEFORE_PREFLIGHT)
     assert cite(THIRD) in folded(*VERIFY)
-    # The second cell's rule is stated once, in the home, so the runs no
+    # The `closure:` line's rule is stated once, in the home, so the runs no
     # longer list what it names.
     assert "naming the command it ran and the commit it ran at" not in folded(
         *BEFORE_PREFLIGHT

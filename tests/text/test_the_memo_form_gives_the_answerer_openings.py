@@ -67,8 +67,8 @@ def test_the_templates_placeholder_cites_the_forms_home():
     assert "`skills/implement/SKILL.md`" in cell, cell
 
 
-# Each text that tells a party what to write in the cell or how to read an
-# open row: its file, the words that open and close the passage, and the
+# Each text that tells a party what to write in the `answerer:` value or how
+# to read an open row: its file, the words that open and close the passage, and the
 # openings the passage names, as `frame/design.md` *Scope* items 6 to 8 give
 # them.
 PARTIES = (

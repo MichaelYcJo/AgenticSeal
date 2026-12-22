@@ -2,7 +2,7 @@
 
 The reader of the `answerer:` value of an open row of a closing memo
 (#2050, `frame/design.md` H1): which of the four openings a value holds, with
-its coordinate. The members of S1 are each a cell `read` answers None for;
+its coordinate. The members of S1 are each a value `read` answers None for;
 the records arm's refusal of them, and the cases on the records of the
 reading, stand in `tests/skills/test_gate_records.py`.
 """
@@ -46,7 +46,7 @@ class Test_read:
     )
     def test_accepts_each_opening_with_its_coordinate(self, cell, opening, coordinate):
         """H1, S6: each opening, alone or followed by a colon and the
-        writer's words, with the blanks at the cell's ends dropped, gives
+        writer's words, with the blanks at the value's ends dropped, gives
         its opening and the text its hole holds."""
         assert ANSWERER.read(cell) == (opening, coordinate)
 
@@ -82,8 +82,8 @@ class Test_read:
             "the  broad run",
         ],
     )
-    def test_refuses_a_cell_that_opens_with_no_opening(self, cell):
-        """S1's members, and S8's: a cell of prose, a cell that names a
+    def test_refuses_a_value_that_opens_with_no_opening(self, cell):
+        """S1's members, and S8's: a value of prose, a value that names a
         person, an opening in another case, an opening followed by a
         character other than a colon, an opening with no coordinate or one
         of another shape, and other spacing."""
@@ -106,7 +106,7 @@ class Test_spelt:
         ],
     )
     def test_accepts_each_opening_read_back_as_both(self, opening, coordinate, cell):
-        """#2065, H3: the cell `agentic open-row` writes, which `read` gives
+        """#2065, H3: the value `agentic open-row` writes, which `read` gives
         back as the opening and its coordinate."""
         assert ANSWERER.spelt(opening, coordinate) == cell
         assert ANSWERER.read(cell) == (opening, coordinate)
@@ -133,7 +133,7 @@ class Test_spelt:
 
 class Test_module:
     def test_the_refusal_names_each_opening(self):
-        """S1: the sentence the arm refuses an unspelt cell with names each
+        """S1: the sentence the arm refuses an unspelt value with names each
         of the four openings and the section that gives them."""
         for opening in ANSWERER.OPENINGS:
             assert opening in ANSWERER.UNSPELT, opening

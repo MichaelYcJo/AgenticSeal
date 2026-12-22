@@ -3,8 +3,8 @@
 The reader of the `closure:` value of a closed row of a closing memo (#2053,
 `frame/design.md` H1): which of the two openings a value holds, with its
 coordinates, and the opening `ran` composed from a command and a commit. The
-members of S4 are each a cell `read` answers None for; the records arm's
-refusal of a cell, and its resolution of each coordinate, stand in
+members of S4 are each a value `read` answers None for; the records arm's
+refusal of a value, and its resolution of each coordinate, stand in
 `tests/skills/test_gate_records.py`.
 """
 
@@ -60,7 +60,7 @@ class Test_read:
     )
     def test_accepts_each_opening_with_its_coordinates(self, cell, found):
         """H1, S4: each opening, alone or followed by a colon and the
-        writer's words, with the blanks at the cell's ends dropped, gives
+        writer's words, with the blanks at the value's ends dropped, gives
         its opening and the text of each hole; nothing after the colon
         changes the result."""
         assert CLOSED.read(cell) == found
@@ -105,7 +105,7 @@ class Test_read:
             "recorded  in `trail/gate.md`",
         ],
     )
-    def test_refuses_a_cell_that_opens_with_no_opening(self, cell):
+    def test_refuses_a_value_that_opens_with_no_opening(self, cell):
         """S4's members that hold none: prose, `Ran`, a commit in upper
         case, a commit of 6 digits or of 41, a command or a commit with no
         backticks, `ran` with no commit, words before the opening, a
@@ -115,14 +115,14 @@ class Test_read:
 
 class Test_spelt:
     def test_accepts_each_opening_read_back_as_it_was_spelt(self):
-        """H1: the opening `read` gives is spelt back as the cell held it
+        """H1: the opening `read` gives is spelt back as the value held it
         before its colon, the text the arm names a refused row's opening
         by."""
         for cell in ("ran `a b` at `abc1234`", "recorded in `trail/gate.md`"):
             assert CLOSED.spelt(CLOSED.read(cell + ": words")) == cell
 
-    def test_refuses_a_run_whose_coordinates_a_cell_cannot_hold(self):
-        """A `Closing` no cell `read` reads could give, a command with a
+    def test_refuses_a_run_whose_coordinates_a_value_cannot_hold(self):
+        """A `Closing` no value `read` reads could give, a command with a
         backtick, is refused as `ran` refuses it, never spelt."""
         with pytest.raises(ValueError):
             CLOSED.spelt(CLOSED.Closing(CLOSED.RAN, "a`b", "abc1234", None))
@@ -136,7 +136,7 @@ class Test_recorded:
         assert CLOSED.read(cell) == (CLOSED.RECORDED, None, None, "trail/gate.md")
 
     @pytest.mark.parametrize("path", ["", "a`b", "a\nb", "a\rb"])
-    def test_refuses_what_a_cell_cannot_hold(self, path):
+    def test_refuses_what_a_value_cannot_hold(self, path):
         with pytest.raises(ValueError):
             CLOSED.recorded(path)
 
@@ -170,17 +170,17 @@ class Test_ran:
             ("x", COMMIT + "0"),
         ],
     )
-    def test_refuses_what_a_cell_cannot_hold(self, command, commit):
+    def test_refuses_what_a_value_cannot_hold(self, command, commit):
         """A command that is empty or holds a backtick or a line break, and
         a commit that is not 7 to 40 hexadecimal digits in lower case, are
-        refused rather than written as a cell `read` would refuse."""
+        refused rather than written as a value `read` would refuse."""
         with pytest.raises(ValueError):
             CLOSED.ran(command, commit)
 
 
 class Test_module:
     def test_the_refusal_names_each_opening(self):
-        """S1: the sentence the arm refuses an unspelt cell with names both
+        """S1: the sentence the arm refuses an unspelt value with names both
         openings, in double backticks, and the paragraph that gives them."""
         for opening in CLOSED.OPENINGS:
             assert f"`` {opening} ``" in CLOSED.UNSPELT, opening
