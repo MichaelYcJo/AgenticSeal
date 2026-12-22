@@ -51,27 +51,19 @@ agentic fold
 ```
 
 The first prints each group of released work items whose commits changed one section, in
-merge order, and every open row of every released record. Before the first, the session
-running the settle asks the person whether any directory besides `agentory/` holds
-decisions to fold, and passes each one named to the first as `--from <dir>`. Where the
-first lists a document of one, the session proposes each document as promote or skip,
-and the person marks the rows in a second question, before the session's first edit.
-Between the first and the second, the session reads each group's section against its
-designs and the code, writes the section where it does not state the group's latest
-decision, writes each decision the person marked promote into its section, and closes
-each open row with what closed it, asking nobody about any of them. A named directory is
+merge order, and every open row of every released record.
+`skills/settle/SKILL.md` *The settling session's procedure* states what the settling
+session does between `agentic settle` and `agentic settle --apply`. A named directory is
 read and never written (`docs/checks/the-fold.md` *The fold, and what tells it from a
 deletion*). The second removes every released work item directory whose record holds no
 open row and whose version's published note carries its entry where the repository's
-notes are built from the fragments, and names any it keeps with why. The settle's pull
-request body names each directory kept for its note, and the owner repairs that note
-before a later `--apply` removes it. `agentic fold` then reads the documents the settle
-wrote, and names each one past its ceiling as one to split (`skills/settle/SKILL.md` *A
-document past its ceiling is split, never trimmed*). The settle's pull request body
-states each decision with its grounds and lists the defaults it took, and the owner
-reviews it.
+notes are built from the fragments, and names any it keeps with why. The owner repairs
+the note of a directory kept for its note before a later `--apply` removes it.
+`agentic fold` then reads the documents the settle wrote, and names each one past its
+ceiling as one to split (`skills/settle/SKILL.md` *A document past its ceiling is split,
+never trimmed*). The owner reviews the settle's pull request.
 
-`skills/settle/SKILL.md` is the procedure. **A settle is not a work item**:
+**A settle is not a work item**:
 it opens no directory under `agentory/threads/`, and each of its commits
 carries the trailer `AICD-Routing: no work item`, the
 recorded form of the routing question's `direct` answer
