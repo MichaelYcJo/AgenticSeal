@@ -6,14 +6,16 @@
 unverified: 1
 item: the full suite, the repository-wide lint and the typecheck
 answerer: the broad run
-state: open
+state: closed
+closure: settle, answered: the `broad gate` check of #2100 at `860576419` passed, beside lint and the pytest legs on ubuntu-latest and windows-latest
 ```
 
 ```aicd
 unverified: 2
 item: the changed cases on the Windows and Linux legs, which the build's macOS machine lacks
 answerer: the pull request checks, `.github/workflows/test.yml`
-state: open
+state: closed
+closure: settle, answered: the checks of #2100 at `860576419`, where the pytest leg on ubuntu-latest and the four windows-latest legs passed
 ```
 
 ## Not done

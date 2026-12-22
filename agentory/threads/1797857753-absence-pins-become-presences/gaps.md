@@ -2,9 +2,13 @@
 
 ## Not verified
 
-| Item | Who must answer |
-|---|---|
-| the whole suite, the repository-wide lint and the typecheck at the phase's last commit | the broad run: the check that runs the broad gate on the pull request's head, read by agentic pr-wait, which contract rule 2 leaves to the orchestrator |
+```aicd
+unverified: 1
+item: the whole suite, the repository-wide lint and the typecheck at the phase's last commit
+answerer: the broad run: the check that runs the broad gate on the pull request's head, read by agentic pr-wait, which contract rule 2 leaves to the orchestrator
+state: closed
+closure: settle, answered: the `broad gate` check of #2092 at `806162fe1` passed, beside lint and the pytest legs on ubuntu-latest and windows-latest
+```
 
 ## Not done
 
