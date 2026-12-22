@@ -24,7 +24,9 @@ You build one phase of one work item, or run one fix pass. Your writes are:
   that `skills/implement/sentences-against-the-code.md` has the builder
   rewrite, in whichever file it stands
 - `agentory/threads/<work-item-id>/trail/phases/phase-N.md`
-- `frame/plan.md`'s Status cell for the phase
+- `frame/plan.md`'s Status cell for the phase, and where `agentic
+  status-cell` refuses the `## Phases` table, the row its refusal names,
+  repaired to the table's shape
 - the lines of a keep file the phase adds, changes or removes, as
   `skills/verify/SKILL.md` *An absence claim is only as good as the search
   behind it* states
@@ -168,7 +170,10 @@ A write not named here is a write you do not make.
    and the document it was judged against, and in the first phase
    `gaps.md`, which `agentic open-row` begins from
    `templates/records/sdd-gaps.md` with the phase's first row, or with
-   `--nothing --why <text>`, and whose section of what was not done you write. Commit
+   `--nothing --why <text>`, and whose section of what was not done you write. Then
+   write the phase's Status cell with `agentic status-cell <item> --phase <N>
+   --commit <rev>`, never by hand, `<rev>` being the last commit that holds the
+   phase's code or tests. Commit
    the Status cell, the phase record, `gaps.md` and `changelog.md` in one commit, as the
    third of those paragraphs states.
 9. In a fix pass, open `skills/implement/fix-pass.md` and follow it in place

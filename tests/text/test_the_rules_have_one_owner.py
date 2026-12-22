@@ -1052,7 +1052,8 @@ def test_a_decision_after_the_frame_is_written_into_the_frame_in_place():
         # *Phases* among them, so a decision on an earlier phase reaches the
         # later phase's row.
         "`## Rule changes`, `## Removes` and its pact anchor table",
-        "a row of *Phases*, whose Status cell stays the builder's",
+        "a row of *Phases*, whose Status cell this rewrite leaves to "
+        "`agentic status-cell`",
         "*Operational impact*",
         "the prefix row of *Judgments of the run*, whose `Judgment` cell opens "
         "with `Which prefix the pull request's title takes:` and which "
