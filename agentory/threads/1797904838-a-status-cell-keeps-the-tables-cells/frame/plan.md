@@ -39,3 +39,4 @@
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-22 | What did the reading of the frame against #2101 propose? 0 proposals. | The orchestrator read the frame at `c2ea988d4` against the issue's *Done when* 1: the command writes the Status cell, so the row keeps the table's cell count, and A3 refuses a broken table at the next phase's close rather than at the preflight; A10 holds the text that tells the crafter to fill the cell. The two instances of the 0.68.0 run, #2076's six-cell row among them, are A3's case, and the Owlery case of a commit in the `Verified by` cell is answered by the command writing only the Status cell. No fact of the checklist stood unstated. | `skills/implement/frame-reading.md` *The frame is read against the issue at the spawn* |
