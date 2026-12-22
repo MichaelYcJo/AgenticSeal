@@ -14,7 +14,8 @@ the cell under the header's `Status` cell in the row of phase `<N>` is
 rewritten, and every other byte of the file stays as it stood.
 
 `--commit` writes the commit git resolves `<rev>` to, abbreviated, where git
-reads `<rev>` as one commit that HEAD descends from. `--deferred` writes
+reads `<rev>` as one commit that HEAD descends from and does not warn that the
+name is ambiguous. `--deferred` writes
 `deferred #<issue>`. A cell that already holds the value given, the same
 commit at another length among them, is left as it stands.
 
@@ -65,7 +66,10 @@ NOT_A_DIRECTORY = "agentic status-cell: {path} is not a directory"
 NO_PLAN = "{plan} is not there, so there is no Status cell to write"
 NO_TOP = "git names no repository holding the work item ({why})"
 NOT_ONE_COMMIT = "git reads `{rev}` as no one commit ({why})"
-AMBIGUOUS = "git reads `{rev}` as more than one commit"
+AMBIGUOUS = (
+    "git warns that `{rev}` is ambiguous, so name the commit another way, such "
+    "as by its hash"
+)
 NOT_DESCENDED = "HEAD does not descend from the commit `{rev}` names"
 NOT_A_PHASE = "`{phase}` is no phase number of a plan"
 NOT_AN_ISSUE = "`{issue}` is no issue number"
@@ -92,8 +96,8 @@ def said(done):
 
 def resolved(top, rev):
     """`(commit, short, why)`: the commit REV names in TOP and its
-    abbreviation, or `(None, None, why)` where git reads REV as no commit or
-    as more than one, or reads a commit HEAD does not descend from."""
+    abbreviation, or `(None, None, why)` where git reads REV as no commit,
+    warns that it is ambiguous, or reads a commit HEAD does not descend from."""
     done, why = asked(
         top,
         "-c",

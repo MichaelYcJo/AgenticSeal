@@ -130,16 +130,19 @@ class Test_main:
         assert (code, text) == (1, PLAN)
         assert f"git reads `{rev}` as no one commit" in err
 
-    def test_refuses_a_name_two_refs_hold(self, repo, capsys):
-        """A4: a name that is a branch and a tag is more than one commit."""
+    @pytest.mark.parametrize("apart", [True, False], ids=["two", "one"])
+    def test_refuses_a_name_two_refs_hold(self, repo, capsys, apart):
+        """A4: git warns that a name a branch and a tag share is ambiguous,
+        whether they name two commits or one."""
         git_out(repo, "tag", "x")
-        write(repo / "f.txt", "two\n")
-        commit_everything(repo, "two")
+        if apart:
+            write(repo / "f.txt", "two\n")
+            commit_everything(repo, "two")
         git_out(repo, "branch", "x")
         git_out(repo, "config", "core.warnAmbiguousRefs", "false")
         code, text, _out, err = run(repo, capsys, "--phase", "1", "--commit", "x")
         assert (code, text) == (1, PLAN)
-        assert "git reads `x` as more than one commit" in err
+        assert "git warns that `x` is ambiguous" in err
 
     def test_refuses_a_commit_head_does_not_descend_from(self, repo, capsys):
         """A4."""

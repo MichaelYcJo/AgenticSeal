@@ -35,7 +35,8 @@ with `Edit`, each statement of the decision's fact in every section of every fra
 `frame/design.md`, including `## Rule changes`, `## Removes` and its pact anchor table,
 which `agentic pact` reads (`docs/layout/the-pact.md` *The pact anchor*);
 `frame/grounding.md`; `frame/plan.md`, including a row of *Phases*, whose Status cell
-stays the builder's, *Operational impact* and the prefix row of *Judgments of the run*,
+this rewrite leaves to `agentic status-cell`, as `skills/implement/SKILL.md` *3. The SDD
+file set* states, *Operational impact* and the prefix row of *Judgments of the run*,
 whose `Judgment` cell opens with `Which prefix the pull request's title takes:` and
 which `agentic pr-body` quotes; `frame/questions.md`; and a keep file, whose lines the
 party `skills/verify/SKILL.md` *An absence claim is only as good as the search behind
