@@ -668,9 +668,20 @@ branch at HEAD can be found, or the run lists no job of the key's name or
 lists it skipped, the orchestrator says so in its report and spawns the
 inspector without holding it on that run, and `agentic pr-wait` stays the
 gate at the pull request. Where `Test runner` names a check and the pull
-request has opened, the orchestrator dispatches nothing, since a repair's push starts the pull
-request's own checks, and the inspector's next spawn waits for `agentic
-pr-wait <N>` to exit 0 at the pushed HEAD.
+request has opened, the orchestrator dispatches nothing, since a repair's
+push starts the pull request's own checks. The inspector's next spawn waits
+for the run of the workflow that defines the job at the pushed HEAD to pass:
+the orchestrator finds it with `gh run list --workflow <that file> --commit
+<HEAD> --event pull_request --json databaseId`, waits with `gh run watch
+<run> --exit-status`, and reads a pass and a failure as a dispatched run's
+above. Where no single file defines the job, or no such run is found, the
+inspector is not held on it. The spawn does not wait for `agentic pr-wait
+<N>` to exit 0, since the pull request's check of the records refuses the
+lapsed inspection and the body until the inspector has cleared HEAD and the
+body is written again. `agentic pr-wait <N>` runs once the inspection and the
+body's write are pushed, as
+`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+preflight to the open pull request* gives.
 
 **Where `Test runner` reads `local` or is absent, dispatch only where the
 work's risk is platform-specific, before the broad run.** Line endings, the

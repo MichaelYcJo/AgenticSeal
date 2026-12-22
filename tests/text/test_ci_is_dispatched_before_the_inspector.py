@@ -144,7 +144,15 @@ def test_a_run_that_cannot_be_read_holds_nothing_and_an_open_pull_request_dispat
         "spawns the inspector without holding it on that run",
         "Where `Test runner` names a check and the pull request has opened, the "
         "orchestrator dispatches nothing, since a repair's push starts",
-        "waits for `agentic pr-wait <N>` to exit 0 at the pushed HEAD",
+        "waits for the run of the workflow that defines the job at the pushed "
+        "HEAD to pass",
+        "`gh run list --workflow <that file> --commit <HEAD> --event "
+        "pull_request --json databaseId`",
+        "Where no single file defines the job, or no such run is found, the "
+        "inspector is not held on it",
+        "The spawn does not wait for `agentic pr-wait <N>` to exit 0",
+        "`agentic pr-wait <N>` runs once the inspection and the body's write "
+        "are pushed",
     )
 
 
