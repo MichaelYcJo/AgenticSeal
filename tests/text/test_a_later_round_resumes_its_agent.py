@@ -8,6 +8,8 @@ orchestrator resumes is no text's to show. Each was seen red with its
 sentence deleted or with the removed sentence back.
 """
 
+import re
+
 from conftest import flat, flattened, read, section
 from test_review_axes import led
 
@@ -53,12 +55,15 @@ def test_no_context_threshold_stands_before_a_resume():
     ]
     for gone in (
         "threshold",
-        "806,241",
         "agentic cost --segments",
         "largest context",
         "per-turn context",
     ):
         assert gone not in resume, f"{ORCH}: the resume waits on {gone!r} again"
+    # A token count in digits, by its form: the removed number written here
+    # would be a line the search for it prints.
+    count = re.search(r"\d{1,3}(?:,\d{3})+|\d{5,}", resume)
+    assert count is None, f"{ORCH}: the resume waits on the count {count[0]} again"
     measuring = flat(MEASURING)
     assert "It is measured, and it gates nothing: no resume waits on it." in measuring
     assert "reads it before it resumes" not in measuring
