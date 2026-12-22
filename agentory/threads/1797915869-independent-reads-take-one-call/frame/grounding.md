@@ -26,7 +26,7 @@ Taken on 2026-12-22, `executed`, with `python3 -I <scratch>/test_tmp_measure2.py
 | inspector (6) | 378 | 414 | 1.10 | 50.5 | 8.4 | 180 |
 | all (25) | 1,797 | 2,259 | 1.26 | 290.1 | 11.6 | 733 |
 
-**M2. Runs of reads that wait on nothing hold at most 247 model calls beyond each run's first, 35.6 M tokens, 12.3 % of the context summed.** A run is two or more model calls in a row that only read, where each path, searched word and commit of every later call already stood in the agent's context before the run's first call. Such a run could have been one call. The count is an upper bound: a name that stood in the context does not show that the agent could have known it wanted that read.
+**M2. Runs of reads that wait on nothing hold about 247 model calls beyond each run's first, 35.6 M tokens, 12.3 % of the context summed.** A run is two or more model calls in a row that only read, where each path, searched word and commit of every later call already stood in the agent's context before the run's first call. Such a run could have been one call. The count is an estimate with no upper or lower bound: a name that stood in the context does not show that the agent could have known it wanted that read, and a step-named file first read outside a run is not counted (M3).
 
 | Party | Runs | Model calls in runs | Calls beyond a run's first | Context of those calls, M tokens | Share of the party's context |
 |---|---|---|---|---|---|
@@ -55,7 +55,7 @@ A run was 2 calls long 91 times, 3 calls 34 times, 4 calls 12 times and 5 or mor
 | inspector | 5: the gate's record and the inspection's form | 3 | 5 | 0.68 | 136 | 0.8 |
 | inspector | the tree | 26 | 45 | 5.64 | 125 | 7.5 |
 
-The steps with two such calls or more for each agent are proofer 5, proofer 6 and the framer's first row. Together they hold 40 calls and 7.35 M tokens, 2.5 % of the context summed. That is the most the four texts of `frame/design.md` *Scope* item 3 can save, and M5 lowers it for proofer 5. A looser count, which takes every model call that holds only one step's reads beyond the first in each stretch of work, gives 159 calls and 24 M tokens over all step-named reads. It counts a later look-up in a file already read, which depends on what the agent met in between, so it is no figure of what a command saves.
+The steps with two such calls or more for each agent are proofer 5, proofer 6 and the framer's first row. Together they hold 40 calls and 7.35 M tokens, 2.5 % of the context summed, the share the runs hold, and M5 lowers it for proofer 5. Counting also each step-named file's first read in a stretch of work, in a run or not, as the probe at 85ea764cc does, gives about 3.6 % in those steps and 5.4 % over every step; each is an estimate of what the four texts of `frame/design.md` *Scope* item 3 could save, with no upper or lower bound. A looser count, which takes every model call that holds only one step's reads beyond the first in each stretch of work, gives 159 calls and 24 M tokens over all step-named reads. It counts a later look-up in a file already read, which depends on what the agent met in between, so it is no figure of what a command saves.
 
 **M4. In the reads of the tree, the name a call stood on came most often from an earlier result.** Of the tool calls inside runs of tree reads, 163 stood on a name an earlier result gave, 52 on the agent's own earlier text, 52 on a prompt and 20 on the definition or a preloaded skill. Inside runs of step-named reads the same count is 34, 25, 42 and 32.
 
