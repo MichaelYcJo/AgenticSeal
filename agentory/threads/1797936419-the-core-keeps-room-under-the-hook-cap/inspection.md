@@ -17,6 +17,8 @@
 | The search round 1's close lists | `trail/rounds/round-1.md` finding 1, `answer:` | the finding's `git grep` at HEAD, and a second search over the tree for the places a settle writes to and what its pull request lists | holds: lines 256, 257, 342, 396 and 399 of `skills/settle/SKILL.md`, and no statement outside it that the fix contradicts |
 | The fix's first judged clause: a case fails with the change taken out | `skills/implement/orchestration.md` *A small change* | the two runs of the finding's two rows above | holds: each of the two additions is held by its own assertion |
 | The fix's second judged clause: no format another program reads is altered | `skills/implement/orchestration.md` *A small change* | `git diff e12a0845a..HEAD -- skills/settle/SKILL.md` | holds: it changes prose of steps 5 and 12 that a settling session reads, and no field, file format or message |
+| At 41e2d4246 the hook's output still stands 278 characters under the cap, the room the owner's answer names | the `Answered` line below the first verdict block | `core.whole` over the core of 41e2d4246, at a root of `lib/core.py#ROOT_ROOM` characters | holds: 9,722 characters, 278 under `lib/core.py#CAP` |
+| The commits after a26b170df change the work item's records alone, so the close of round 1's finding 1 stands as confirmed | the orchestrator's prompt | `git log --ignore-submodules=none --no-merges --name-only a26b170df..41e2d4246 ^ea3793464` | holds: one commit, touching `frame/questions.md` and `inspection.md` |
 
 ## The change against the issue
 
@@ -25,7 +27,7 @@
 | Asked 1, measure which paragraphs of the core a party acts on at the start and which only at a later step | the measure posted on the issue, one row per paragraph with who acts on it and when | holds |
 | Asked 2, decide how the core keeps room | `skills/core/SKILL.md:87-88`, `skills/settle/SKILL.md:248-262` | holds: the first option of the three, text the start does not need moved to the step that uses it |
 | *Done when* 1, the measure is posted on the issue | the issue's comment of 2026-12-22 | holds |
-| *Done when* 2, the core has the room the owner sets, or the owner keeps the core as it stands | the core's 278 characters of room at HEAD, the issue body and its comment | not decided: neither the issue nor HEAD holds a room the owner set or an answer that keeps the core. The issue's comment names it "The choice left to the owner", and the build stands on a default |
+| *Done when* 2, the core has the room the owner sets, or the owner keeps the core as it stands | the owner's answer of 2026-12-22, on the line below the first verdict block and in the issue's comment of that day, and the core's 278 characters of room at 41e2d4246 | holds: the owner took the option the diff builds, and the room is the figure the answer names |
 
 ## Notes
 
@@ -38,3 +40,9 @@ Verdict: undecided question: *Done when* 2 of #2134 asks for "the room the owner
 ```
 
 Answered 2026-12-22 by the owner: yes, the change stays as built, on Q1's recommended option **Move the settle's passage**, so the core's room is the 278 characters that move gives.
+
+```aicd
+target: 41e2d4246 against ea3793464
+confirms: round-1#1
+Verdict: cleared
+```
