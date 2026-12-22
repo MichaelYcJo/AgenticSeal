@@ -380,7 +380,7 @@ round writes, are among what stays English.
   release would ship, a tool doing something wrong or telling a person
   something wrong; whether its fix is made in the run is the
   orchestrator's, as `skills/code-review/orchestration.md` *Orchestrator: the
-  run ends with a verifying round* states in the paragraph opening **A
+  rounds end with a verifying round* states in the paragraph opening **A
   `should` is deferred unless its fix is small**. Unless it leaves the issue
   unmet or two sentences disagreeing as above, a wrong sentence an agent
   reads and acts on is `should`,

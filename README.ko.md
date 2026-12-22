@@ -307,7 +307,7 @@ pull request 의 검사로 돕니다.
 | **framer** (서브에이전트) | `core`, `agent-contract` | 아무도 만들기 전에 작업 항목의 설계, 계획, 질문을 쓰고, 코드는 쓰지 않는다 ([`agents/framer.md`](agents/framer.md)) |
 | **crafter** (서브에이전트) | `core`, `agent-contract` | 프레임에 맞춰 단계 하나를 만들거나, 리뷰 회차 하나를 놓고 fix pass 를 한 번 돈다 ([`agents/crafter.md`](agents/crafter.md)) |
 | **proofer** (서브에이전트) | `core`, `agent-contract` | 커밋된 diff 를 리뷰한다. 이슈와 코드에 비추어 먼저 보고 프레임에 비추어 그다음에 보며, 회차마다 회차 기록을 쓴다 ([`agents/proofer.md`](agents/proofer.md)) |
-| **inspector** (서브에이전트, Opus) | `core`, `agent-contract` | broad gate 와 함께 돌며 변경을 이슈와 트리에 견주어 읽고, 판정 전에 gate 의 기록을 읽은 뒤(`Test runner` 가 CI 검사를 가리키면 옆에서 도는 gate 도 기록도 없다), 판정인 `inspection.md` 를 쓴다 ([`agents/inspector.md`](agents/inspector.md)) |
+| **inspector** (서브에이전트) | `core`, `agent-contract` | broad gate 와 함께 돌며 변경을 이슈와 트리에 견주어 읽고, 판정 전에 gate 의 기록을 읽은 뒤(`Test runner` 가 CI 검사를 가리키면 옆에서 도는 gate 도 기록도 없다), 판정인 `inspection.md` 를 쓴다 ([`agents/inspector.md`](agents/inspector.md)) |
 | 스킬 | — | 에이전트가 첫 호출부터 갖는 스킬은 왼쪽 열에 있다. `code-review`, `commit-pr-convention`, `implement`, `settle`, `verify`, `writing-style` 은 작업이 요구할 때 세션이 알아서 로드하고, 에이전트는 각 스킬을 그것을 가리키는 단계에서 연다. 나머지는 사용자가 이름을 불러 실행하며, 아래 *명령* 에 있다 |
 | 코어 | — | `skills/core/SKILL.md` 다. 모든 에이전트가 미리 받고, `agentory/` 루트가 있는 저장소의 세션마다 플러그인의 `SessionStart` 훅이 출력한다. 다만 환경에 Owlery 의 `OWLERY_CHAIN` 이 있는 세션은 뺀다. 그래서 사용자의 `CLAUDE.md` 에는 아무것도 쓰지 않는다. 응답 언어는 정하지 않는다 |
 
@@ -347,10 +347,10 @@ MCP 서버 하나를 에이전트 하나에만 열려면 그 서버를 `agentic-
 다시 내립니다. 회차마다
 `trail/rounds/round-N.md` 가 남고, crafter 는 지적마다 고쳤다(fixed), 근거를
 들어 받아들이지 않았다(rejected), 정해 둔 곳으로 넘겼다(deferred) 가운데
-하나로 닫습니다. 실행은 마지막 수정과 작업 항목의 기록을 다시 읽는 검증
+하나로 닫습니다. 회차는 마지막 수정과 작업 항목의 기록을 다시 읽는 검증
 회차로 끝납니다. 마지막 수정이 기록만 건드렸거나 개수로 보아 작으면, 검증
 회차 대신 inspector 가 그 수정을 읽습니다
-(`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
+(`skills/code-review/orchestration.md` *Orchestrator: the rounds end with a
 verifying round*). `should` 는 고치는 양이 작을 때만 그 실행에서
 고치고, 그 수정은 inspector 가 읽거나 열린 `must` 가 있으면 그 `must` 의 수정이
 부르는 검증 회차가 읽습니다. 그렇지 않으면 이슈로 넘기므로, `should` 의 수정만

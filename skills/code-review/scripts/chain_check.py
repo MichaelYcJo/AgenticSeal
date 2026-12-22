@@ -72,7 +72,7 @@ judged (`carried_by`). The arms:
                 such a chain (`lib/finding_chain.py#notices`), which
                 refuses nothing and which the orchestrator reads before a
                 round's fix pass (`skills/code-review/orchestration.md`
-                *Orchestrator: the run ends with a verifying round*)
+                *Orchestrator: the rounds end with a verifying round*)
   broad gate    the last run block of `trail/gate.md`, the newest run, read
                 through `lib/fields.py`, is HEAD, or every commit after
                 it touches only the work item's own directory; a record with

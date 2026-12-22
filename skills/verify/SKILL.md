@@ -298,7 +298,9 @@ with no file and the PID gone, the run was killed before its last act. No call
 waits on a run while another call waits on it, and no wait waits on a line of
 the run's output, which a run that dies first never prints. No call reads the
 run's output before the run has ended, as its file or its PID's absence shows:
-each such call pays the party's whole context again. The party opens the
+each such call is one more model call that pays for the party's context, as
+`skills/core/SKILL.md` *A document is cut by who opens it and at which step,
+so a party opens only what its step needs* states. The party opens the
 output after that, for its failing lines or for why the run died.
 
 **A test file reads a path when its cases open it, import it or load it,

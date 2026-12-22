@@ -26,15 +26,17 @@ orchestrator's model time and reported as its own number**, because time
 spent waiting for another agent is not time spent thinking.
 check: tests/skills/test_session_cost.py
 
-**A work item's reading holds its orchestrator.** A session re-pays its
-whole context on each of its calls, so a reading of the agents alone leaves
-out a party of the run. For each session that spawned a segment of the work
-item, the reading takes that session's calls from the first spawn whose
-input names the work item to the last call whose input names it, both
-included, with the context the session carried at that first spawn. Where a
-spawn inside that window names another work item, the reading names that
-item. No script divides the window: what share of it is this work item's is
-the judgment of the session that writes what the reading says.
+**A work item's reading holds its orchestrator.** A session pays for its
+whole context as `skills/core/SKILL.md` *A document is cut by who opens it
+and at which step, so a party opens only what its step needs* states for a
+spawn, so a reading of the agents alone leaves out a party of the run. For
+each session that spawned a segment of the work item, the reading takes
+that session's calls from the first spawn whose input names the work item
+to the last call whose input names it, both included, with the context the
+session carried at that first spawn. Where a spawn inside that window names
+another work item, the reading names that item. No script divides the
+window: what share of it is this work item's is the judgment of the session
+that writes what the reading says.
 check: tests/skills/test_orchestrator_window.py tests/skills/test_session_cost.py
 
 **A run's report is one comparison table.** Tokens are summed over the
@@ -46,11 +48,12 @@ check: tests/skills/test_session_cost.py tests/text/test_a_segment_feeds_the_flo
 
 **A segment's reading carries the largest context any one of its turns
 read.** A turn's context is the input side of its one model call: the
-tokens sent fresh, the tokens written to the cache and the tokens read
-from it, each message counted once. A resumed agent pays its whole
-earlier context again on every turn, so its largest turn shows how far
-that cost grew. It is measured, and it gates nothing: no resume waits on
-it.
+tokens sent fresh, the tokens written to the cache and the tokens read from
+it, each message counted once. A resumed agent carries the context of its
+earlier turns into its new ones and pays for it as `skills/core/SKILL.md` *A
+document is cut by who opens it and at which step, so a party opens only
+what its step needs* states, so its largest turn shows how far that cost
+grew. It is measured, and it gates nothing: no resume waits on it.
 check: tests/skills/test_session_cost.py tests/text/test_a_later_round_resumes_its_agent.py
 
 ## What a measurement must survive, and what it must not invent

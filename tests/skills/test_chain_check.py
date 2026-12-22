@@ -1646,7 +1646,7 @@ class Test_channel:
             assert "`confirms:`, `reopens:` or `regression:` line" in why, why
             assert "`recurs:`" not in why, why
 
-    @pytest.mark.rule("run-ends-with-verifying-round")
+    @pytest.mark.rule("rounds-end-with-verifying-round")
     def test_refuses_the_last_records_fixed_or_rejected_finding(self):
         """S23 (T37): nothing after the last record has read its fixes or its
         answers, so each such finding is named; its `deferred` and `open`
@@ -1673,7 +1673,7 @@ class Test_channel:
 # --- the repository ---------------------------------------------------------------
 
 
-@pytest.mark.rule("run-ends-with-verifying-round")
+@pytest.mark.rule("rounds-end-with-verifying-round")
 @pytest.mark.rule("last-record-at-head")
 class Test_follows:
     def test_accepts_head_and_record_commits_after_it(self, _branch_template):
@@ -4593,7 +4593,7 @@ class Test_main:
             for ln in named
         ), named
 
-    @pytest.mark.rule("run-ends-with-verifying-round")
+    @pytest.mark.rule("rounds-end-with-verifying-round")
     @pytest.mark.rule("last-record-at-head")
     def test_refuses_a_last_records_fixed_finding_owing_a_verifying_round(
         self, _branch_template, monkeypatch
@@ -4618,7 +4618,7 @@ class Test_main:
         deferred = {ROUND_1: record(code_sha, [finding(1, "deferred #9")])}
         assert records_read(monkeypatch, root, deferred, listed=[ROUND_1]) == []
 
-    @pytest.mark.rule("run-ends-with-verifying-round")
+    @pytest.mark.rule("rounds-end-with-verifying-round")
     @pytest.mark.rule("last-record-at-head")
     def test_passes_a_last_records_fixed_finding_that_touched_only_its_records(
         self, branch, monkeypatch
@@ -4634,7 +4634,7 @@ class Test_main:
         last = record(code_sha, [finding(1, f"fixed {fix[:8]}", location=located)])
         assert records_read(monkeypatch, root, {ROUND_1: last}, [ROUND_1]) == []
 
-    @pytest.mark.rule("run-ends-with-verifying-round")
+    @pytest.mark.rule("rounds-end-with-verifying-round")
     def test_passes_a_last_records_regression_fixed_in_its_records_alone(
         self, branch, monkeypatch
     ):
@@ -4656,7 +4656,7 @@ class Test_main:
         texts = {ROUND_1: first, ROUND_2: last}
         assert records_read(monkeypatch, root, texts, [ROUND_1, ROUND_2]) == []
 
-    @pytest.mark.rule("run-ends-with-verifying-round")
+    @pytest.mark.rule("rounds-end-with-verifying-round")
     @pytest.mark.rule("last-record-at-head")
     def test_refuses_a_last_records_fixed_finding_that_also_touched_code(
         self, branch, monkeypatch
@@ -4679,7 +4679,7 @@ class Test_main:
         assert chain.VERIFYING_ROUND in line, line
         assert small.COUNTED.format(files=1, noun="file", lines=2, bound=1) in line
 
-    @pytest.mark.rule("run-ends-with-verifying-round")
+    @pytest.mark.rule("rounds-end-with-verifying-round")
     @pytest.mark.rule("last-record-at-head")
     def test_passes_a_last_records_code_finding_fixed_in_its_records_alone(
         self, branch, monkeypatch
@@ -4697,7 +4697,7 @@ class Test_main:
         last = record(code_sha, [finding(1, f"fixed {fix[:8]}", location=located)])
         assert records_read(monkeypatch, root, {ROUND_1: last}, [ROUND_1]) == []
 
-    @pytest.mark.rule("run-ends-with-verifying-round")
+    @pytest.mark.rule("rounds-end-with-verifying-round")
     @pytest.mark.rule("last-record-at-head")
     def test_refuses_a_last_records_code_finding_its_close_places_in_the_records(
         self, branch, monkeypatch

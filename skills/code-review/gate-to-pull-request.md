@@ -65,7 +65,7 @@ into the branch* gives that stand-in hold at HEAD. The
 command reads the checks, the inspection, the base's tip and the pull
 request's base again at the merge, and `docs/running/the-run.md` *The
 run* states what it allows. At exit 0 the pull request is merged into
-the release branch, and the run ends there. At exit 1 a read did not
+the release branch. At exit 1 a read did not
 hold, and the output names each; at exit 2 the command could not ask
 `gh` or `git`, or could not read the answer. At either, the orchestrator
 takes what `docs/running/the-run.md` *The run* gives a refusal, names in
@@ -452,7 +452,7 @@ its exit code directly and take the broad run only on 0. On 1 its
 file holding the rest. Where a line names a round record with the words
 `skills/code-review/scripts/chain_check.py#VERIFYING_ROUND` holds, no edit
 of a record answers it: start the verifying round it owes, as
-`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
+`skills/code-review/orchestration.md` *Orchestrator: the rounds end with a
 verifying round* states, commit its record, and run the preflight again.
 The records arm (`skills/verify/scripts/gate_records.py`) names a record
 of a judged work item that its own reader refuses, or a fact of it the tree

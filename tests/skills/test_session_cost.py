@@ -7354,9 +7354,10 @@ class Test_family:
 
 # --- #945: the largest context any one turn read ----------------------------
 #
-# A resumed agent pays its whole earlier context again on every turn, so its
-# largest turn shows how far that cost grew. It is measured and gates
-# nothing. The column reads every assistant message once, with all three
+# A resumed agent carries the context of its earlier turns, paid for as
+# `skills/core/SKILL.md` *A document is cut by who opens it and at which step,
+# so a party opens only what its step needs* states, so its largest turn shows
+# how far that cost grew. It is measured and gates nothing. The column reads every assistant message once, with all three
 # input fields, beside `load`'s `turns` rather than through it.
 
 

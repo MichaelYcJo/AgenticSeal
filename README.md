@@ -307,7 +307,7 @@ cost of inference.
 | **framer** (subagent) | `core`, `agent-contract` | Writes the work item's design, plan and questions before anybody builds, and writes no code ([`agents/framer.md`](agents/framer.md)) |
 | **crafter** (subagent) | `core`, `agent-contract` | Builds one phase against the frame, or runs one fix pass over a review round ([`agents/crafter.md`](agents/crafter.md)) |
 | **proofer** (subagent) | `core`, `agent-contract` | Reviews the committed diff, against the issue and the code first and against the frame second, and writes a round record for each round ([`agents/proofer.md`](agents/proofer.md)) |
-| **inspector** (subagent, Opus) | `core`, `agent-contract` | Reads the change against the issue and the tree beside the broad gate, and the gate's record before its verdict, or with no gate beside it where `Test runner` names a CI check, and writes the verdict, `inspection.md` ([`agents/inspector.md`](agents/inspector.md)) |
+| **inspector** (subagent) | `core`, `agent-contract` | Reads the change against the issue and the tree beside the broad gate, and the gate's record before its verdict, or with no gate beside it where `Test runner` names a CI check, and writes the verdict, `inspection.md` ([`agents/inspector.md`](agents/inspector.md)) |
 | Skills | — | The skills an agent holds from its first call are in the column to the left. These a session loads on its own when the work calls for them, and an agent opens each at the step that names it: `code-review`, `commit-pr-convention`, `implement`, `settle`, `verify`, `writing-style`. The rest you invoke by name, under *Commands* |
 | Core | — | `skills/core/SKILL.md`. Every agent preloads it, and the plugin's `SessionStart` hook prints it into each session in a repository with an `agentory/` root, except one whose environment holds Owlery's `OWLERY_CHAIN`, so nothing is written into your `CLAUDE.md`. It sets no response language |
 
@@ -347,11 +347,11 @@ and the earlier round records. A verifying round resumes the proofer whose
 round it answers, in the cases `skills/code-review/orchestration.md` gives,
 and the resumed proofer reaches each verdict again at the new target. Each round writes
 `trail/rounds/round-N.md`, and the crafter closes each finding as fixed,
-rejected with its grounds, or deferred to a named home. The run ends with a
+rejected with its grounds, or deferred to a named home. The rounds end with a
 verifying round, which reads the last fixes and the work item's records again,
 unless those fixes touched the records alone or are small by count, and the
 inspector reads them instead (`skills/code-review/orchestration.md`
-*Orchestrator: the run ends with a verifying round*). A `should` with a small
+*Orchestrator: the rounds end with a verifying round*). A `should` with a small
 fix is fixed in the run, and the inspector reads that fix, or the verifying
 round of an open `must` beside it; every other `should` goes to an issue, so
 no round stands only to read a `should`'s fix.

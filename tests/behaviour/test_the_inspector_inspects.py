@@ -389,7 +389,7 @@ class TestDefinition:
             # The one home for who draws, by its paragraph's opening.
             "the paragraph opening **Where `frame/design.md` `## User flow` says "
             "the work changes a flow** of `skills/code-review/orchestration.md` "
-            "*Orchestrator: the run ends with a verifying round*",
+            "*Orchestrator: the rounds end with a verifying round*",
         ):
             assert fact in step, f"step 2 no longer says {fact!r}"
         # The drawing comes before the `--records` run that reads its lines.

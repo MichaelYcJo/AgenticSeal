@@ -2367,7 +2367,7 @@ def sentences(text):
     return re.split(r"(?<=\.)\s+", text)
 
 
-@pytest.mark.rule("run-ends-with-verifying-round")
+@pytest.mark.rule("rounds-end-with-verifying-round")
 def test_a_close_that_does_not_hold_reopens_it():
     """S9 and S26 of work item 1791933022, and #1476. A verifying round
     answers each closed finding on one of three line keywords, `confirms:`,
@@ -2376,7 +2376,7 @@ def test_a_close_that_does_not_hold_reopens_it():
     names the first two in one sentence, and the other three carriers owe
     no such sentence. Any sentence of the four that names the first two
     names the third in it too, so no carrier hands the proofer a channel
-    with a keyword missing. When a close reopens, and how the run ends, are
+    with a keyword missing. When a close reopens, and how the rounds end, are
     the proofer's to read."""
 
     def both(carrier):
@@ -2410,7 +2410,9 @@ def test_the_orchestrators_run_judgments_are_rows_of_the_plan():
     names are the proofer's to read. This reads the two skill files the
     orchestrator acts from, not `docs/running/the-run.md` *The run*."""
     run = flattened(
-        opening_of(read(*ORCH), "## Orchestrator: the run ends with a verifying round")
+        opening_of(
+            read(*ORCH), "## Orchestrator: the rounds end with a verifying round"
+        )
     )
     regression = flattened(section(read(*ORCH), REGRESSION))
     # The citation the orchestrator resolves to write a judgment at the cap.
@@ -2822,3 +2824,118 @@ def test_the_readmes_do_not_have_the_proofer_read_pr_md():
     assert "`changelog.md` and `pr.md` among them" not in flat(*README)
     assert "`changelog.md`, `pr.md` 등" not in flat(*README_KO)
     assert "본문은 `pr.md`, 기록의 원문, 작업 항목이" in flat(*README_KO)
+
+
+# --- #2120: three facts stated in two ways, and the agents' models -----------
+
+HELD_BYTE = (
+    "`skills/core/SKILL.md` *A document is cut by who opens it and at which "
+    "step, so a party opens only what its step needs*"
+)
+AGENT_SET = ("docs", "running", "the-agent-set.md")
+THE_AGENT_SET_SECTION = (
+    "`docs/running/the-agent-set.md` *One contract every agent receives, and "
+    "one definition each*"
+)
+MODELS_LEAD = "**Each agent's model is stated here.**"
+MODEL_NAME = re.compile(r"\b(Opus|Sonnet|Fable)\b")
+
+
+def paragraph_holding(parts, words):
+    """The one paragraph of the file at PARTS that holds WORDS, flattened."""
+    found = [
+        flat_p
+        for flat_p in (flattened(p) for p in re.split(r"\n\s*\n", read(*parts)))
+        if words in flat_p
+    ]
+    assert len(found) == 1, (parts, words, len(found))
+    return found[0]
+
+
+def test_what_a_held_byte_costs_is_the_cores_statement():
+    """#2120 S1. The core says every spawn pays for each byte it holds on each
+    later model call, and each other place that argues from the fact cites
+    that paragraph."""
+    core = paragraph_holding(
+        ("skills", "core", "SKILL.md"), "**A document is cut by who opens it"
+    )
+    assert (
+        "Every spawn pays for each byte its context holds on each later model call."
+        in core
+    )
+    citing = (
+        (CONTRACT, "A command's output stays in your context"),
+        (AGENT_SET, "**A spawn's payload is measurable"),
+        (AGENT_SET, "**A section marked for one role"),
+        (AGENT_SET, "**Every agent prints a search over more than one file"),
+        (("docs", "running", "measuring-a-run.md"), "**A work item's reading"),
+        (("docs", "running", "measuring-a-run.md"), "**A segment's reading"),
+        (ORCH, "**Where a crafter builds, each phase"),
+        (RECORD, "**A request's run starts"),
+        (("skills", "verify", "SKILL.md"), "No call reads the run's output"),
+    )
+    for parts, words in citing:
+        paragraph = paragraph_holding(parts, words)
+        assert HELD_BYTE in paragraph, (parts, words, "does not cite the core")
+
+
+@pytest.mark.rule("rounds-end-with-verifying-round")
+def test_the_rounds_end_and_the_run_end_are_two_statements():
+    """#2120 S2. The rule of *The run* is about the rounds, and it cites the
+    measurement's paragraph, which states where the run ends."""
+    rule = paragraph_holding(RECORD, "**The rounds end with a verifying round.**")
+    assert rule.startswith("**The rounds end with a verifying round.**"), rule
+    assert (
+        "`skills/verify/orchestration.md` *Measure the run, and feed the flow "
+        "log*, in the paragraph opening **The run ends when the work item's last "
+        "segment has handed back**"
+    ) in rule
+    end = paragraph_holding(
+        ("skills", "verify", "orchestration.md"),
+        "**The run ends when the work item's last segment has handed back**",
+    )
+    assert "the inspector's where one runs" in end
+
+
+def test_each_agents_model_is_stated_in_the_agent_set():
+    """#2120 S4. One paragraph states each agent's model and its exception; the
+    inspector's paragraph and the parties tables state no model."""
+    models = paragraph_holding(AGENT_SET, MODELS_LEAD)
+    for fact in (
+        "The framer runs on Opus at the least.",
+        "It runs on Fable only where the person said yes to that in the run's batch",
+        "The crafter runs on Sonnet.",
+        "It runs on Opus only where a phase leaves real judgment to the builder",
+        "The proofer and the inspector run on Opus.",
+        "A definition's `model:` field sets its agent's model.",
+        "The spawn's `model` argument sets the model where the definition holds "
+        "no such field, and takes precedence over the field where it holds one.",
+        "`agents/inspector.md`, holds `model: opus`.",
+    ):
+        assert fact in models, fact
+    audit = paragraph_holding(AGENT_SET, "**The last party audits the others")
+    assert not MODEL_NAME.search(audit), audit
+    for readme in ("README.md", "README.ko.md"):
+        rows = [
+            line
+            for line in read(readme).splitlines()
+            if line.startswith(("| **framer**", "| **crafter**"))
+            or line.startswith(("| **proofer**", "| **inspector**"))
+        ]
+        assert len(rows) == 4, (readme, rows)
+        assert not [r for r in rows if MODEL_NAME.search(r)], readme
+
+
+def test_the_orchestrator_cites_the_models_at_the_spawn_and_at_the_batch():
+    """#2120 S5. The two places the orchestrator acts on the models cite the
+    agent set's paragraph, and neither names a model."""
+    orchestration = ("skills", "implement", "orchestration.md")
+    lead = MODELS_LEAD.replace(".**", "**")
+    for words in (
+        "**Each spawn runs on the model the agent set states for its agent**",
+        "**Collect what needs a person before the first edit",
+    ):
+        paragraph = paragraph_holding(orchestration, words)
+        assert THE_AGENT_SET_SECTION in paragraph, (words, paragraph)
+        assert lead in paragraph, (words, paragraph)
+        assert not MODEL_NAME.search(paragraph), (words, paragraph)

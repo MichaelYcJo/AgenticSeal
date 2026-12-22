@@ -53,6 +53,17 @@ and record uses for it, so a rename is a `git mv` of the definition and of
 every text that names it, in one release.
 check: tests/censuses.py
 
+**Each agent's model is stated here.** The framer runs on Opus at the least. It
+runs on Fable only where the person said yes to that in the run's batch,
+because Fable costs much more. The crafter runs on Sonnet. It runs on Opus only
+where a phase leaves real judgment to the builder, which the orchestrator reads
+off that phase's row of `frame/plan.md` when it spawns the crafter. The proofer
+and the inspector run on Opus. A definition's `model:` field sets its agent's
+model. The spawn's `model` argument sets the model where the definition holds
+no such field, and takes precedence over the field where it holds one. The
+inspector's definition, `agents/inspector.md`, holds `model: opus`.
+check: tests/text/test_the_rules_have_one_owner.py
+
 **The party that draws a contract is not the party that executes it.** A
 specification written by whoever then builds against it stops being a contract
 and becomes an account of what got built, which leaves the review's first
@@ -243,10 +254,11 @@ inspector's reference is the issue body and the tree, so a phase record
 or a review verdict that says what the tree does not is caught by a
 party that wrote none of them. It reads no pull request body, which is a
 report written after its verdict, and it re-judges neither the frame nor
-the code's quality, which stay the framer's and the proofer's, and it
-runs on Opus, the level of the agents it audits.
-`docs/forms/the-inspection.md` *The inspection* holds the rule.
-check: tests/behaviour/test_the_inspector_inspects.py
+the code's quality, which stay the framer's and the proofer's.
+`docs/forms/the-inspection.md` *The inspection* holds the rule. The model it
+runs on is stated in *One contract every agent receives, and one definition
+each*, in the paragraph opening **Each agent's model is stated here**.
+check: tests/behaviour/test_the_inspector_inspects.py tests/text/test_the_rules_have_one_owner.py
 
 **A build phase leaves a record, the way a review round does.** What a phase discovers
 reaches the next phase only if somebody retypes it into the next spawn prompt. So a
@@ -355,7 +367,7 @@ is `agents/inspector.md` step 4's. Whether a pass is the inspector's is the
 row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is
 not licence to skip a party*, which the orchestrator reads through the
 chain check's `--worktree` run, as `skills/code-review/orchestration.md`
-*Orchestrator: the run ends with a verifying round* states.
+*Orchestrator: the rounds end with a verifying round* states.
 check: tests/behaviour/test_the_inspector_inspects.py
 
 **A phase record states what its phase found at the commit that closed
@@ -383,18 +395,22 @@ check: tests/text/test_review_axes.py
 
 ## What a spawn costs
 
-**A spawn's payload is measurable, and it is paid on every spawn.** An
-agent's definition, every skill its own list injects and the instruction
-files the harness adds are written into the context of every segment that
-agent runs, whether or not the segment has an act to apply them to. The meter
-resolves a definition's list to files and reports the composition per file
-and as a total, in bytes and characters, with tokens estimated from the
-bytes.
+**A spawn's payload is measurable, and it is written into the context of every
+spawn.** An agent's definition, every skill its own list injects and the
+instruction files the harness adds are written into the context of every
+segment that agent runs, whether or not the segment has an act to apply them
+to. The meter resolves a definition's list to files and reports the
+composition per file and as a total, in bytes and characters, with tokens
+estimated from the bytes. What those bytes cost is stated in
+`skills/core/SKILL.md` *A document is cut by who opens it and at which step,
+so a party opens only what its step needs*.
 
 **A section marked for one role reaches that role and no other.** An
 orchestrator's procedure preloaded into every implementer spawn is procedure
 for asking a person a question, delivered to a party that cannot ask anybody
-anything, and paid once per spawn.
+anything, and paid for by every spawn it reaches, as `skills/core/SKILL.md`
+*A document is cut by who opens it and at which step, so a party opens only
+what its step needs* states.
 check: tests/skills/test_payload_meter.py tests/behaviour/test_a_section_marked_for_one_role_reaches_only_that_role.py
 
 **`Implementation` is answered on the axis of replaceability.** The build stays with
@@ -425,19 +441,21 @@ by its path.
 check: tests/text/test_every_agent_reads_the_contract.py
 
 **Every agent prints a search over more than one file as paths before lines, opens a
-file at the section its step names, and keeps whole the output its step judges line by
-line (contract rule 24).** A command's output stays in the context and is paid for on
-every later turn. In the transcripts of 20 agents of one milestone, command output was
-67 % of the characters their tools returned, and the line searches over more than one
-file printed 1,647,970 characters where the paths alone would have printed 79,254
-(2026-12-21, #2081). The measured roles, framer, crafter, proofer and inspector, all
-search across files and open sections of files, so the forms stand in the contract and
-not in four definitions. A search or a diff whose every line a step judges stays
-whole, since a step that loses a line it acted on is worse than the bytes saved. A
-narrow test run and the plugin's scripts get no form: they were a few per cent of
-command output. Rule 23's item on a long output stays beside rule 24, since its cause
-is a file the harness saves outside the three directories. A section of a file is read
-with `agentic section`, a command of the plugin, since no shell form knows a fenced
-block: a `## ` line quoted in one ends the `sed -n` range there, so an agent sent to
-read a section of a user's document that quotes one acts on part of it (#2095).
+file at the section its step names, and keeps whole the output its step judges line
+by line (contract rule 24).** A command's output stays in the context, paid for as
+`skills/core/SKILL.md` *A document is cut by who opens it and at which step, so a
+party opens only what its step needs* states. In the transcripts of 20 agents of one
+milestone, command output was 67 % of the characters their tools returned, and the
+line searches over more than one file printed 1,647,970 characters where the paths
+alone would have printed 79,254 (2026-12-21, #2081). The measured roles, framer,
+crafter, proofer and inspector, all search across files and open sections of files,
+so the forms stand in the contract and not in four definitions. A search or a diff
+whose every line a step judges stays whole, since a step that loses a line it acted
+on is worse than the bytes saved. A narrow test run and the plugin's scripts get no
+form: they were a few per cent of command output. Rule 23's item on a long output
+stays beside rule 24, since its cause is a file the harness saves outside the three
+directories. A section of a file is read with `agentic section`, a command of the
+plugin, since no shell form knows a fenced block: a `## ` line quoted in one ends
+the `sed -n` range there, so an agent sent to read a section of a user's document
+that quotes one acts on part of it (#2095).
 check: tests/text/test_the_agent_contract_holds_the_universal_rules.py tests/skills/test_section_read.py
