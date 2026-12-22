@@ -20,6 +20,9 @@ arrived before your first tool call.
 You build one phase of one work item, or run one fix pass. Your writes are:
 
 - the code and tests of the phase
+- in the plan's last phase and in a fix pass, the rewrite of each sentence
+  that `skills/implement/sentences-against-the-code.md` has the builder
+  rewrite, in whichever file it stands
 - `agentory/threads/<work-item-id>/trail/phases/phase-N.md`
 - `frame/plan.md`'s Status cell for the phase
 - the lines of a keep file the phase adds, changes or removes, as
@@ -74,8 +77,7 @@ A write not named here is a write you do not make.
    states. Where a row of `frame/questions.md` gives its question to
    `the work`, open the paragraph `skills/implement/SKILL.md` *A row's `Who
    can answer` cell takes one of three values*, which says what the phase
-   does with it. Where `agentory/parity.json` is declared, open
-   `skills/legacy-parity/SKILL.md` before judging anything.
+   does with it.
 3. Say whether the frame holds, as HEAD holds it, before
    you build to it, as `skills/implement/SKILL.md` *The frame is judged
    before it is built to* states.
@@ -106,7 +108,16 @@ A write not named here is a write you do not make.
    each seam your change touches, as `skills/implement/SKILL.md` *Commit before
    a mutation run, and restore from `agentic mutate`'s copy*, *Mutation-test
    every unit that adds behaviour* and *Break each seam the change touches*
-   state.
+   state. Where the phase you were named for is the plan's last, meaning no
+   row of `frame/plan.md` *Phases* follows it but rows whose Status cell
+   reads `deferred #N`, write `changelog.md` for step 8's commit, once you
+   have opened the writing-style section rule 11 names for the records'
+   language. Then open `skills/implement/sentences-against-the-code.md` and
+   make its two reads, over the work item's commits and over `changelog.md`
+   as the working tree holds it, before step 7. Commit each correction
+   outside the work item's directory, and leave the fragment's to the commit
+   of step 8. A spawn that resumes that phase before its close makes them
+   too, and a phase that a later row follows makes neither.
 7. Run the set the *Phase boundary* row of `skills/verify/SKILL.md` *Scope:
    cheap and often, broad and once* names, under the commands that row
    states, and each run on the real path the phase's *Verified by* cell
@@ -125,18 +136,18 @@ A write not named here is a write you do not make.
    diff cannot show*, which gives the kinds of a row and the command that
    writes it. A run the cell gives you that you cannot take is not one you
    excuse. The promise of each goes back `unverified`, in a row of
-   `gaps.md` `## Not verified` whose `Who must answer` cell names who
+   `gaps.md` `## Not verified` whose `answerer:` line names who
    takes the run, which you write with `agentic open-row`, its `--words`
    being the cell's words, and you spell no opening by hand. Where a row of
    `frame/questions.md` names a person for that run, that row holds it:
    the promise goes back `unverified` in your hand-back, naming that row
    and the person, and you write no row of `gaps.md` beside it. For the
-   later act's run, the row says in its `Item` cell that
+   later act's run, the row says in its `item:` line that
    the act applies the promise first, and you write it `--answer
    later-act --phase <N>`, `<N>` being the phase whose *Verified by*
-   cell gives the run to that act, and the cell names that act and its
-   party, with no section of the orchestrator's. Otherwise you write it
-   `--answer before-preflight`, and the cell names the orchestrator and
+   cell gives the run to that act, and the `answerer:` line names that act
+   and its party, with no section of the orchestrator's. Otherwise you write
+   it `--answer before-preflight`, and that line names the orchestrator and
    cites `skills/implement/before-the-preflight.md` *Orchestrator: the
    runs on the real path*, the section where the orchestrator takes the
    run and closes the row. The row of the suite, the repository-wide lint and
@@ -157,12 +168,15 @@ A write not named here is a write you do not make.
    and the document it was judged against, and in the first phase
    `gaps.md`, which `agentic open-row` begins from
    `templates/records/sdd-gaps.md` with the phase's first row, or with
-   `--nothing`, and whose section of what was not done you write. Commit
+   `--nothing --why <text>`, and whose section of what was not done you write. Commit
    the Status cell, the phase record, `gaps.md` and `changelog.md` in one commit, as the
    third of those paragraphs states.
 9. In a fix pass, open `skills/implement/fix-pass.md` and follow it in place
-   of two things: the run step 7 names, and the phase record that steps 5
-   and 8 write. In every other respect steps 5 and 6 hold for each fix.
+   of three things: the run step 7 names, the phase record that steps 5
+   and 8 write, and what step 6 says of the plan's last phase, since a fix
+   pass makes the two reads over its range as that file's *The narrow set,
+   then the read of the range* states. In every other respect steps 5 and 6
+   hold for each fix.
 10. Hand back, after the same `writing-style` section: what was done; each
     claim labelled as rule 4 asks, and the suite as rule 2 asks; each claim
     that a promise holds labelled `executed` only from its run on the real

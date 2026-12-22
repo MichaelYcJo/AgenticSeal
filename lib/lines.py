@@ -1,15 +1,13 @@
 """Shared reader: the lines of a markdown text as a renderer shows them.
 
 Every script that reads markdown or a record by line asks this module:
-whether a table row's cells are a delimiter row (`is_separator`), what a
-cell shows (`visible`), which lines a fenced block holds (`fence_spans`,
-`blank_fences`), which line of a record opens an HTML comment
-(`comment_lines`), whether a line begins live (`liveness`,
+whether a table row's cells are a delimiter row (`is_separator`), which lines
+a fenced block holds (`fence_spans`, `blank_fences`), whether a line begins
+live (`liveness`,
 `live_pieces`, `live_lines`), which ATX heading a line is
 (`heading_level`, `headings`, `sections`), and which lines of a record a
 reader judges (`readable`). The cells themselves are
-`lib/tables.py#table_cells`'. `lib/gaps.py` reads a closing memo through
-it, and the scripts load it through `lib/sibling.py`.
+`lib/tables.py#table_cells`'. The scripts load it through `lib/sibling.py`.
 
 The fence delimiter rule and the GFM line split are `lib/blocks.py`'s,
 imported beside it. `lib/blocks.py#walk` is the other walk of a markdown
@@ -67,32 +65,19 @@ except ImportError as missing:
         "one taken on its own is not a plugin"
     ) from missing
 
-# Characters that occupy no width: the two variation selectors, the zero-width
-# family, and the byte-order mark. None of them make a marker into a claim.
-INVISIBLE = "\ufe0f\ufe0e\u200b\u200c\u200d\u2060\ufeff"
 SEPARATOR = re.compile(r"^:?-+:?$")
 # OPENER and CLOSER, the two delimiters of an HTML comment, are `blocks`'s,
 # imported above. `live_lines` scans for them directly for the callers that
 # read files other than records: it holds the comment state itself, so
 # neither is looked for while it is inside a fence or a code span. A record
-# carries no comment, and `comment_lines` finds a record line that begins
-# with OPENER for the reader that refuses it.
+# carries no comment, and `lib/fields.py#read` refuses a record line that
+# begins with OPENER.
 # A run of backticks. `live_lines` needs it as it scans for code spans.
 BACKTICKS = re.compile(r"`+")
 
 
 def is_separator(cells):
     return bool(cells) and all(SEPARATOR.match(c) for c in cells)
-
-
-def visible(s):
-    """`s` without characters that take no space on screen.
-
-    A zero-width space pastes in from anywhere, and many keyboards emit an
-    emoji followed by U+FE0F. Either one makes `| closed\\u200b | done |`
-    survive a plain `.strip()` while looking exactly like a bare `closed`,
-    which is the one row shape this refuses."""
-    return s.translate({ord(c): None for c in INVISIBLE}).strip()
 
 
 def fence_spans(lines):
@@ -143,20 +128,6 @@ def blank_fences(lines):
         for n in range(first, len(lines) if last is None else last + 1):
             out[n] = ""
     return out
-
-
-def comment_lines(lines):
-    """The indices of LINES whose text, leading whitespace removed, begins
-    with `OPENER` — the lines a reader of a record refuses with
-    `COMMENT_LINE`.
-
-    LINES are `readable`'s, so a line inside a fence is blank and never
-    found. A record carries no HTML comment, and its readers keep no comment
-    state, so a comment they met would read as text; this is where they
-    find one instead. An `OPENER` anywhere later in a line is text, in a code
-    span or not, and is not found: refusing it would need a code-span state
-    in `readable` and every reader of a record through it."""
-    return [n for n, line in enumerate(lines) if line.lstrip().startswith(OPENER)]
 
 
 def liveness(lines, spans_cross_lines, comments=True):
@@ -470,8 +441,8 @@ def readable(text):
     printed without it.
 
     **A comment is text here.** A record carries no HTML comment, so this
-    keeps no comment state, and the reader of a record refuses a line that
-    begins with `OPENER` at its line (`comment_lines`).
+    keeps no comment state, and `lib/fields.py#read` refuses a record line that
+    begins with `OPENER`.
 
     Every read of a record starts here, on disk and at a ref alike, so every
     reader counts the same table. Its lines are `gfm_lines(text)`, so an
@@ -483,8 +454,8 @@ def readable(text):
 def headings(lines):
     """(index, text) for every heading in already-`readable` lines, by the
     one rule, `heading_level`. `startswith("#")` would read a wrapped line
-    beginning `#120)` as a heading, so a `## Not verified` section would end
-    there and the rows below it go uncounted — the permissive direction."""
+    beginning `#120)` as a heading, so a section would end there and
+    `agentic pr-body` would copy it short."""
     return [
         (i, line.rstrip())
         for i, line in enumerate(lines)
@@ -494,6 +465,6 @@ def headings(lines):
 
 def sections(lines, heading):
     """The index of each heading in LINES, already `readable`, whose text is
-    the string `heading` exactly. `lib/gaps.py#check_text` asks it for
-    `HEADING`, and `pr_body.py` for the section of a record it copies."""
+    the string `heading` exactly. `pr_body.py` asks it for the section of a
+    record it copies."""
     return [i for i, text in headings(lines) if text.strip() == heading]

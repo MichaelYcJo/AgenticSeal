@@ -41,13 +41,13 @@ check: tests/text/test_settle_reads_before_it_removes.py tests/behaviour/test_a_
 
 ## The no-change block
 
-A section that holds nothing, `## Removes` and `## Not verified` among them,
+A section that holds nothing, `## Removes` and `## Rule changes` among them,
 may hold the no-change block alone: `- nothing` with the reason in its one
 field `why:`, which the block may leave out. The reason is the proofer's to
-read: no script uses it, so none refuses a block that lacks it. A first line
-that opens like it and is not it, such as `nothing - <why>` or `- Nothing`, is
-no block: the reader of `## Not verified` names the line as one it did not
-read and takes it as prose.
+read: no script uses it, so none refuses a block that lacks it. A closing
+memo with nothing unverified holds no such block but the `unverified: none`
+block of `skills/implement/SKILL.md` *4. The closing memo holds only what the
+diff cannot show*.
 
 ## A rule has one shape
 

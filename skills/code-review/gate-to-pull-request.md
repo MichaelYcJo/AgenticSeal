@@ -130,11 +130,14 @@ every row
 `skills/implement/before-the-preflight.md` *Orchestrator: drain the rows before
 the broad run, and keep the records* names has reached its destination.
 Then it runs `agentic unverified <item>`, `<item>` being the work item's
-directory, and reads the exit code directly; on 1 it repairs the section
-the output names, and the repair waits uncommitted for the one commit of the
+directory, and reads the exit code directly; on 1 it repairs the memo at
+the line the output names, a memo of the old form as
+`skills/implement/SKILL.md` *4. The closing memo holds only what the diff
+cannot show* states in the paragraph opening **A memo of the old form is
+rewritten**, and the repair waits uncommitted for the one commit of the
 paragraph opening **Run `agentic pr-body <item> --records` on the working
 tree** below, since the command reads the files and not HEAD. Each row the
-command prints as open whose `Who must answer` cell opens `before the
+command prints as open whose answerer opens `before the
 preflight`, in the kinds `skills/implement/SKILL.md` *4. The closing
 memo holds only what the diff cannot show* gives, is a run the
 orchestrator takes and closes before the preflight, as
@@ -353,9 +356,14 @@ a fact a reader learns from nowhere else, and no record holds it, so
 **Commit `inspection.md`; a verdict other than `cleared` opens no pull
 request.** `withheld` names the claim and the coordinate, and the row *No
 fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence
-to skip a party* gives the repair one of three readers. A repair to the work
-item's records alone, as a repair to a phase record or the changelog
-fragment is, goes to the inspector: make it as
+to skip a party* gives the repair one of three readers. The repair changes
+the words the reason names and adds no clause the reason did not name, for
+a repair to the records alone and for one outside them; each other statement
+of the same fact is corrected as contract rule 19 states, and each sentence
+the repair writes is read as
+`skills/implement/sentences-against-the-code.md` *The sentences the change
+wrote* states. A repair to the work item's records alone, as a repair to a
+phase record or the changelog fragment is, goes to the inspector: make it as
 `skills/implement/decisions-after-the-frame.md` *A commit that changes a
 statement reaches every statement of the fact* states for a change of the
 orchestrator's own to the records, run `agentic pr-body <item> --records` on
@@ -452,31 +460,31 @@ does not hold: a `gaps.md` the reader of `agentic unverified` refuses, a
 `crafter` route a phase whose Status cell names a commit while no such
 record stands, under the same route a work item that holds no frame, which
 is no `frame/design.md`, no `frame/plan.md`, or a plan whose `## Phases`
-table holds no phase row, and an open row of `gaps.md` `## Not verified` whose
-`Who must answer` cell holds none of the openings of the kinds
+table holds no phase row, and an open row of `gaps.md` whose
+`answerer:` value holds none of the openings of the kinds
 `skills/implement/SKILL.md` *4. The closing memo holds only what the diff
 cannot show* gives, opens `before the preflight`, or names a coordinate
 that does not resolve: a phase the `## Phases` table does not hold, or a
-path where no file stands; and a closed row of that table whose second cell
-opens with neither of the openings `skills/implement/SKILL.md` *The second
-cell of a closed row names exactly what closed the item* gives, or names a
-commit the work item's branch does not hold or a record of the work item
-where no file stands. A memo, a table, a Status cell or a phase record is
+path where no file stands; and a closed row of the memo whose `closure:`
+value opens with neither of the openings `skills/implement/SKILL.md` *A
+closed row's `closure:` line names exactly what closed the item* gives, or
+names a commit the work item's branch does not hold or a record of the work
+item where no file stands. A memo, a table, a Status cell or a phase record is
 repaired in the work item's records. A `crafter` route with no frame is the
 combination the row *`crafter` building with no frame* of
 `skills/implement/agentic-route.md` *Under agentic* says does not stand, and
-is repaired as that row says. An unspelt cell of a memo written
-before `agentic open-row` is spelt in the opening of its row's kind; a
+is repaired as that row says. An `answerer:` value that holds no opening is
+spelt in the opening of its row's kind; a
 row spelt `before the preflight` is closed by its run, or closed on the
 record that gives its run to a later act and opened again in that kind, as
 `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
-real path* states; and a coordinate is corrected. A cell that names a
+real path* states; and a coordinate is corrected. A value that names a
 person is no opening: the person's item stands in `frame/questions.md`, and the row of
 the memo is closed `` recorded in `frame/questions.md` ``. A closed row in
 neither opening is spelt in the one that names what closed it, from what
-its cell already says, with the command and the commit a command read or the record that
-holds the closing; where the cell names neither, the row is opened again
-until its run is taken. A closed row's commit or path that does not
+its `closure:` line already says, with the command and the commit a command
+read or the record that holds the closing; where the line names neither, the
+row is opened again until its run is taken. A closed row's commit or path that does not
 resolve is corrected. Commit each repair, and run the preflight again.
 On any other refusal, correct the record, commit, and run it again. On 2
 it refused before anything ran, and

@@ -193,20 +193,25 @@ TOOLS = {
     ),
     "open-row": (
         "skills/implement/scripts/open_row.py",
-        "write one open row of a work item's gaps.md from its kind and "
+        "write one open row block into a work item's gaps.md from its kind and "
         "coordinate, refusing a coordinate that does not resolve, or write the "
-        "no-change block",
+        "`unverified: none` block",
     ),
     "close-row": (
         "skills/implement/scripts/close_row.py",
-        "run a command and close a row of a work item's gaps.md on it, writing "
-        "the command and the commit it ran at, refusing a run that exits "
-        "non-zero or moves HEAD",
+        "run a command and close a row block of a work item's gaps.md on it, "
+        "writing the command and the commit it ran at, refusing a run that "
+        "exits non-zero or moves HEAD",
     ),
     "range": (
         "skills/implement/scripts/range_read.py",
         "print a fix pass's range, its hunks with their paragraphs and units "
         "up to a bound, and the work item's records the fix pass writes whole",
+    ),
+    "section": (
+        "skills/implement/scripts/section_read.py",
+        "print a Markdown file's named section, or its headings, reading no line "
+        "of a fenced block as a heading",
     ),
 }
 

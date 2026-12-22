@@ -22,7 +22,6 @@ Where the audit found no note, write the line `No note.` in place of the table.
 
 ```aicd
 target: <the commit audited, `<sha> against <base>`, each one word>
-original: <only where `agents/inspector.md` step 5 owes it, the migration config's `Baseline commit`; otherwise delete this line>
 confirms: <one line for each close `agents/inspector.md` step 4 confirmed, `round-<N>#<n>`; otherwise delete this line>
 Verdict: <one of the three shapes `agents/inspector.md` step 5 names>
 ```
