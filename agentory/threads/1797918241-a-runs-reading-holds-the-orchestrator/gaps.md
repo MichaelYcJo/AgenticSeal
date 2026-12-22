@@ -13,14 +13,16 @@ state: open
 unverified: 2
 item: the full suite, the repository-wide lint and the typecheck (contract rule 2)
 answerer: the broad run
-state: open
+state: closed
+closure: ran `gh run view 50999877519 --exit-status` at `a2bc15357`: the dispatched run 50999877519 of test.yml at the pushed HEAD, whose lint, pytest legs and broad gate job all passed
 ```
 
 ```aicd
 unverified: 3
 item: the phase's cases on Windows and Ubuntu, which the build's macOS machine lacks
 answerer: the pull request checks, `.github/workflows/test.yml`
-state: open
+state: closed
+closure: ran `gh run view 50999877519 --exit-status` at `a2bc15357`: the dispatched run 50999877519 of test.yml at the pushed HEAD, whose Windows and Ubuntu pytest legs passed
 ```
 
 ```aicd
@@ -35,7 +37,8 @@ closure: ran `claude -p --plugin-dir '<branch worktree>' --settings '{"enabledPl
 unverified: 5
 item: phase 2's cases on Windows and Ubuntu, which the build's macOS machine lacks
 answerer: the pull request checks, `.github/workflows/test.yml`
-state: open
+state: closed
+closure: ran `gh run view 50999877519 --exit-status` at `a2bc15357`: the dispatched run 50999877519 of test.yml at the pushed HEAD, whose Windows and Ubuntu pytest legs passed
 ```
 
 ## Not done
