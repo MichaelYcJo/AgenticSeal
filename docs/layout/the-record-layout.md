@@ -66,7 +66,8 @@ one of the files cut from those for the step that opens them,
 `skills/implement/framing.md`, `skills/implement/kept-corrections.md`,
 `skills/implement/merge-order.md`,
 `skills/implement/multi-repository.md`,
-`skills/implement/routing-question.md` and
+`skills/implement/routing-question.md`,
+`skills/implement/sentences-against-the-code.md` and
 `skills/verify/one-run-of-two.md`, ends its `changelog.md` with the line
 `### Process changes` and a table in the shape `templates/records/process.md`
 gives: one row per change, holding the date, the change, one line of why,
@@ -108,7 +109,6 @@ means the records root, found where the opening paragraph of
 |---|---|
 | `agentory/README.md` | what the root holds, where it lives in each mode, and which file states the export rules |
 | `agentory/config.json` | what this repository says about itself, one key per item |
-| `agentory/parity.json` | which codebase this repository ports behaviour from, and at which baseline commit; present only where a migration is declared |
 | `agentory/pact.md` | what two or more repositories keep together; present only in the repository that holds the pact |
 | `agentory/follow-up.md` | which items wait on a named party, and who |
 | `agentory/threads/<work-item-id>/` | one work item's records, the table below |
@@ -214,7 +214,11 @@ reads it for the commits that changed it.
 `trail/phases/phase-N.md` is read by the next phase's builder, a session that
 resumes the run and the round, for each departure from the frame, each choice
 taken from a `left to the build` row, what the next phase needs and each claim
-that a case was seen red; the inspector opens it only for the claims it samples. `trail/rounds/round-N.md` is read by the
+that a case was seen red; the inspector opens it only for the claims it samples.
+The record of the plan's last phase holds the account of its search, which the
+round reads and the inspector samples
+(`skills/implement/sentences-against-the-code.md` *Each fact the change
+removed or changed*). `trail/rounds/round-N.md` is read by the
 fix pass, the next round, `chain_check.py` and `agentic pr-body`, for its `aicd`
 blocks, each finding's grounds and paste-ready fix, and the rows of `## Nits`,
 `## Not judged` and `## Probes`; the inspector opens it only for the closes it
@@ -227,6 +231,7 @@ release note, the round and the inspector.
 `chain_check.py` and the stamp for its newest verdict block, and by an inspector
 that runs again for the claims and their commands. `pr.md` and `pr.<lang>.md`
 are read whole by `agentic pr-body` and by the pull request's reader. `user-flow.md` is read whole by `agentic pr-body`, by the inspector against the tree and the issue, and by the pull request's reader.
+check: tests/text/test_a_change_reads_its_sentences_against_the_code.py
 
 ## The root records
 

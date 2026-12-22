@@ -208,7 +208,7 @@ def test_the_policy_documents_say_what_a_declaring_repository_does():
         "gate record",
     )
     _has(
-        flat("docs", "running", "the-review-and-parity-arms.md"),
+        flat("docs", "running", "the-routing-declaration.md"),
         "or, where a `Test runner` is declared, the check CI runs on the pull "
         "request's head",
     )

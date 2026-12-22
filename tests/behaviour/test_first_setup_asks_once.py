@@ -97,15 +97,6 @@ def test_the_root_is_spelled_through_the_common_dir_never_the_literal():
     assert "`.git/agentory/`" not in bootstrap()
 
 
-def test_the_parity_question_follows_the_mode_question():
-    boot = bootstrap()
-    # The question the orchestrator puts to the person word for word, after
-    # the mode question's options.
-    assert boot.index("port behavior from an existing codebase") > boot.index(
-        "**local**"
-    )
-
-
 # --- A9 of #401 and #1453: the keys first setup asks for -------------------
 
 LANGUAGE_ROWS = ("Commit and pull request language", "Record language")
@@ -163,9 +154,8 @@ def candidates():
 
 def test_the_question_proposes_candidates_read_off_the_repository():
     """Q4. A question with nothing in it is answered badly to get past it, and
-    a repository being opted in may not yet know its broad command. The parity
-    setup's shape is the answer — what the machine can derive is proposed and
-    the person picks. The candidate table names the places the orchestrator
+    a repository being opted in may not yet know its broad command. The answer is
+    that what the machine can derive is proposed and the person picks. The candidate table names the places the orchestrator
     reads candidates off."""
     row = candidates()
     for where in DERIVED:
@@ -581,3 +571,16 @@ def test_the_bootstrap_records_the_answer_it_was_given():
     boot = flattened(bootstrap())
     # The command the orchestrator runs to record the answer.
     assert "agentic mode" in boot
+
+
+def test_the_bootstrap_writes_the_roots_readme_from_its_template():
+    """The bootstrap creates the root's README from the template whose first
+    line is the marker the gates read, copied as it stands."""
+    boot = flattened(bootstrap())
+    # The path of the root's README, which the orchestrator writes there.
+    assert "- `agentory/README.md`, which says what the root holds" in boot, boot
+    # The template the orchestrator copies it from.
+    assert (
+        "so the file is copied from `templates/setup/agentory-README.md` as it stands"
+        in boot
+    ), boot

@@ -97,8 +97,8 @@ class TestTemplate:
         """#1198, *Scope* item 3, and #2066's H2: the claims re-run, the
         change against the issue and the notes stand under three headings,
         and the template's one verdict block
-        holds `target:`, the `original:` line, the `confirms:` line (#1725)
-        and `Verdict:`, in that order.
+        holds `target:`, the `confirms:` line (#1725) and `Verdict:`, in that
+        order.
         The columns of the tables for people are the proofer's to read. The
         run the inspector read is `trail/gate.md`'s, which the template no
         longer copies (#1319, D5)."""
@@ -106,17 +106,16 @@ class TestTemplate:
         lines = reader.readable(text)
         raw = text.split("\n")
         opener = raw.index(fields.OPENER)
-        # The block's opener, its four keys in order and its closing fence,
+        # The block's opener, its three keys in order and its closing fence,
         # which `chain_check.py#inspection` reads through `lib/fields.py`.
         assert raw.count(fields.OPENER) == 1
-        keys = [line.split(" ", 1)[0] for line in raw[opener + 1 : opener + 5]]
+        keys = [line.split(" ", 1)[0] for line in raw[opener + 1 : opener + 4]]
         assert keys == [
             fields.TARGET,
-            fields.ORIGINAL,
             fields.CONFIRMS,
             fields.INSPECTOR_VERDICT,
         ]
-        assert raw[opener + 5] == fields.FENCE
+        assert raw[opener + 4] == fields.FENCE
         # The three headings the inspector writes its rows under: the claims
         # of step 3, the change against the issue of step 4, and the notes
         # (#2066, design H2), and no table of the parties.
@@ -170,7 +169,7 @@ class TestDefinition:
             "Ground (a), **the change against the issue**",
             "Ground (b), **a defect of the code or its tests that no round named**",
             "Ground (c), **the release note**",
-            "Ground (d), **the gate's record, the base and the original**",
+            "Ground (d), **the gate's record and the base**",
             "Where HEAD and the issue body cannot decide ground (a), the verdict is "
             "`undecided` with the question.",
             "Every other record of the work item only describes the run",

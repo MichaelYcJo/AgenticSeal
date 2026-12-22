@@ -197,7 +197,7 @@ every repository, whatever either key says:
   names.
 - **The keys of this file**, and the members of `File length`'s and
   `Small change`'s objects, which a reader matches by their spelling
-  rather than reads as prose, as it matches the keys of `parity.json`.
+  rather than reads as prose.
 - **The response language**, what a session says to the person it works
   for. That is a person's setting, not a repository's, and it stays in the
   user's own configuration. Two people working in one repository can want different

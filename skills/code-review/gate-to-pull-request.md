@@ -356,9 +356,14 @@ a fact a reader learns from nowhere else, and no record holds it, so
 **Commit `inspection.md`; a verdict other than `cleared` opens no pull
 request.** `withheld` names the claim and the coordinate, and the row *No
 fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence
-to skip a party* gives the repair one of three readers. A repair to the work
-item's records alone, as a repair to a phase record or the changelog
-fragment is, goes to the inspector: make it as
+to skip a party* gives the repair one of three readers. The repair changes
+the words the reason names and adds no clause the reason did not name, for
+a repair to the records alone and for one outside them; each other statement
+of the same fact is corrected as contract rule 19 states, and each sentence
+the repair writes is read as
+`skills/implement/sentences-against-the-code.md` *The sentences the change
+wrote* states. A repair to the work item's records alone, as a repair to a
+phase record or the changelog fragment is, goes to the inspector: make it as
 `skills/implement/decisions-after-the-frame.md` *A commit that changes a
 statement reaches every statement of the fact* states for a change of the
 orchestrator's own to the records, run `agentic pr-body <item> --records` on

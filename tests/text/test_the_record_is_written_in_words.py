@@ -62,7 +62,7 @@ def test_no_file_an_agent_reads_carries_an_emoji_or_a_proof_block():
             n = text.count("\n", 0, m.start()) + 1
             found.append(f"{rel}:{n}: a proof block: {m.group().strip()}")
     # `docs/forms/the-round-record.md` *A round is one file the proofer
-    # writes.*, the *Never* of `agents/crafter.md` and `agents/tracer.md`,
+    # writes.*, the *Never* of `agents/crafter.md`,
     # `skills/code-review/SKILL.md` *The record*, which the proofer opens at
     # its step 1, and `skills/verify/SKILL.md` *The hand-back's
     # labels carry the claims, and the one inspection is the inspector's*: a mark, or
@@ -71,30 +71,6 @@ def test_no_file_an_agent_reads_carries_an_emoji_or_a_proof_block():
     assert not found, (
         "a mark or a proof block in a file an agent reads; write the word:\n"
         + "\n".join(found)
-    )
-
-
-PARITY_REVIEW = ("skills/legacy-parity/SKILL.md", "## Parity review")
-PARITY_WORDS = ["differs", "grounded", "equivalent", "unread"]
-
-
-def test_the_parity_verdicts_are_four_words():
-    """T4 of #970: a parity review labels a verdict with one of four
-    lowercase words at the start of its line.
-
-    The labels were four emoji nobody read, and no case read the section, so
-    a mark or a fifth label could come back with every other case green."""
-    rel, heading = PARITY_REVIEW
-    lines = section(read(rel), heading).split("\n")
-    fences = [i for i, line in enumerate(lines) if line.startswith("```")]
-    assert len(fences) == 2, f"{rel} {heading} holds no one block of labels"
-    labels = [
-        line.split()[0] for line in lines[fences[0] + 1 : fences[1]] if line.strip()
-    ]
-    # The four verdict words a parity review writes at the start of a line,
-    # which the caller of the review reads as its verdicts.
-    assert labels == PARITY_WORDS, (
-        f"{rel} {heading}: the labels are {labels}, not {PARITY_WORDS}"
     )
 
 

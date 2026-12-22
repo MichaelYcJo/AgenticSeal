@@ -10,13 +10,13 @@ lists as retired. What stays is rule 7's: a probe leaves nothing outside the
 agent's scratch directory, and its files are edits under rule 9. A commit
 a probe makes in its clone writes the clone's path after `git -C`, as rule
 6 states and `tests/behaviour/test_a_commit_names_its_repository.py`
-holds. The cases below hold that the proofer's and the tracer's
-definitions, and the review skill, point a probe at what is left.
+holds. The cases below hold that the proofer's definition and the review
+skill point a probe at what is left.
 """
 
 from conftest import read
 
-# No TARGET: its cases hold contract rule 7's pointer across agents/proofer.md, skills/code-review/SKILL.md and agents/tracer.md.
+# No TARGET: its cases hold contract rule 7's pointer across agents/proofer.md and skills/code-review/SKILL.md.
 
 
 def test_the_reviewer_points_a_probe_at_rules_7_and_9():
@@ -44,7 +44,7 @@ def test_the_procedure_a_reviewer_follows_cites_contract_rule_7():
     class is enumerable by construction rather than by sweeping: `test_tmp_*`
     appears in exactly two shipped documents, contract rule 7 itself and this
     skill, and every other file that mentions probes either points at rule 7
-    (`agents/tracer.md`) or does not state the rule at all.
+    or does not state the rule at all.
 
     The skill is the closer document to the act, and rule 7's own story is a
     reviewer who followed the file half to the letter, deleted its probe files,
@@ -60,18 +60,4 @@ def test_the_procedure_a_reviewer_follows_cites_contract_rule_7():
     assert "contract rule 7 says where it is deleted and where it stays" in skill, (
         "the Probe row cites no rule, so a reviewer who deletes its probe "
         "file has nothing saying what else the probe left"
-    )
-
-
-def test_the_fact_finder_points_a_probe_at_rule_7():
-    """`agents/tracer.md` once carried the three shapes verbatim, then a
-    pointer at rule 8. Its rule *Constraints, enums and defaults are read,
-    not probed* says what reading settles for an original, which the
-    orchestrator reads in the tracer's report, and points at rule 7 for a
-    probe it does run."""
-    tracer = " ".join(read("agents", "tracer.md").split())
-    # The citation `(rule 7)`, which the tracer resolves for what a probe it
-    # runs may leave, and where.
-    assert "outside your scratch directory (rule 7)" in tracer, (
-        "the fact-finder can no longer reach the rule for a probe it runs"
     )

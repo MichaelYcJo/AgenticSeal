@@ -1,33 +1,24 @@
-# The review and parity arms
+# The routing declaration
 
-Authority for what each routing answer owes at the pull request, and for
-the parity arm: what a change in a migration owes, and where that is
-checked. Where a session's routing is checked, at the pull request, is
-`docs/checks/the-routing-check.md`. What the pull-request check
-reads of a round record is `docs/checks/the-pull-request-check.md`. Update
-spec and code together.
+Authority for what each routing answer owes at the pull request. Where a
+session's routing is checked, at the pull request, is
+`docs/checks/the-routing-check.md`. What the pull-request check reads of a
+round record is `docs/checks/the-pull-request-check.md`. Update spec and code
+together.
 
-## The two arms
+## The review arm
 
-**No arm runs at the commit.** The review arm is the routing check, which
-runs at the pull request (`docs/checks/the-routing-check.md`), and the
-parity arm is checked at the pull request too, as *Parity arm* below
-states. The migration config lives at `agentory/parity.json`, so declaring it
-creates `agentory/`, which opts the repository into the routing check too.
-check: tests/skills/test_chain_check.py
-
-### Review arm
-
-**The review arm is the routing check.** Where it runs is *The two arms*
-above; what it refuses and what it reads are
+**The review arm is the routing check, and it runs at the pull request, never
+at the commit.** What it refuses and what it reads are
 `docs/checks/the-routing-check.md`. A change confined to `docs/` meets it
 as any other change does, because `docs/` is the policy the code conforms
 to and review finds defects there as it does in code. A documentation pass
 that should reach nobody is routed that way before the first edit, by
 declaring `straight to the PR`; it is never inferred from the paths it
 touches.
+check: tests/skills/test_chain_check.py
 
-#### The declaration, and where the check went
+### The declaration, and where the check went
 
 **The routing check reads `agentory/threads/<work-item-id>/routing.md` before it
 reads anything else.**
@@ -117,54 +108,3 @@ orchestrator says so in its report to the person, worded as
 during a run* states, and the broad run's record is owed when a pull request
 opens.
 check: tests/lib/test_routing.py tests/behaviour/test_waiver_decided_at_start.py
-
-### Parity arm
-
-Opt-in: `agentory/parity.json`. Ported behaviour follows the original where policy
-is silent, so a change to code carries a record, in the tree, that the
-original was consulted.
-
-| The declaration says | Where the comparison is recorded |
-|---|---|
-| through the review chain | each round record's `original:` line |
-| straight to the PR | one `original:` line in the inspector's `inspection.md` |
-| none | nowhere, and no comparison is checked: each commit's `IADD-Routing` or `AICD-Routing` trailer is judged as `docs/checks/the-routing-check.md` *At the pull request* states, and a commit reading `no work item` is printed, visible in history |
-| any, for a change confined to `docs/`, `agentory/` | nothing is owed: nothing there can be compared against an original |
-
-"The change" is every path the pull request changes against its base.
-
-**A diff git could not take is not a change confined to the document roots.**
-Where the pull request's diff cannot be listed, the check ends with exit 2
-before any record is judged, and `lib/gate.py#touches_code` answers True
-for a list it was not given.
-check: tests/lib/test_gate.py tests/skills/test_chain_check.py
-
-An `original:` line says a comparison was recorded, not that it was a good
-one. Writing it for work nobody compared turns "nobody checked" into
-"someone checked and it was fine", the one claim the parity methodology
-exists to keep honest.
-
-**The parity arm is checked at the pull request, in the record the table
-above names for each answer, because a comparison exists only after the
-change it compares.** In a review chain the proofer compares the change with
-the original after the crafter has committed it, so a check at the commit
-would meet each build commit before any comparison of it exists. What the
-check reads is `docs/checks/the-pull-request-check.md` *What the check reads
-at the pull request*.
-Under `straight to the PR` no review round records a comparison, so the
-inspector compares the audited commit with the original through
-`legacy-parity` and writes the line in `inspection.md`, where the check
-reads it as it reads a round record's. A branch that declares the chain and
-never opens a pull request is checked by nothing, which is the cost the
-review arm's declaration already states. Three more shapes leave code
-nobody compared with nothing that reads it. In local mode no pull-request
-check reads a round record, the cost the review arm's declaration already
-states. A repository whose
-`.github/workflows/hygiene.yml` pins a plugin release older than this rule
-runs a `chain-check` that reads no `original:` line, until a person writes
-that file again with `agentic pr-checks remove` and then `agentic pr-checks install`,
-which pins the installed release. And a declaration
-rewritten from `through the review chain` to `straight to the PR` after
-code was committed leaves those commits compared by nobody, because the
-check reads the answer at HEAD.
-check: parity-at-the-pull-request parity-in-the-inspection

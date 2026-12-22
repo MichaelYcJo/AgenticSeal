@@ -73,15 +73,6 @@ judged (`carried_by`). The arms:
                 refuses nothing and which the orchestrator reads before a
                 round's fix pass (`skills/code-review/orchestration.md`
                 *Orchestrator: the run ends with a verifying round*)
-  original      where git carries `agentory/parity.json` at HEAD and the pull
-                request changes a path outside the document roots
-                `lib/gate.py#touches_code` reads: the config's `Baseline
-                commit` key names a SHA (`lib/config.py#baseline_commit`),
-                and one `original:` line naming it stands in the round block
-                of every round record under `Review | through the review
-                chain`, and in
-                the newest verdict block of `inspection.md` under `Review |
-                straight to the PR` (`originals_of`, `inspection_original`)
   broad gate    the last run block of `trail/gate.md`, the newest run, read
                 through `lib/fields.py`, is HEAD, or every commit after
                 it touches only the work item's own directory; a record with
@@ -151,11 +142,11 @@ Usage:
 check before the commit; CI never passes it. `--inspecting` is the broad gate's
 own run, in the preflight and in the broad run, before it writes
 `trail/gate.md` and the inspector `inspection.md`. Those two arms, the
-inspection's `original:` line, the records arm's inspector's confirmation
-owed and its refusal of a `confirms:` line, and the body arm, whose
-inspection mark stands on that inspection, print and do not fail. The run
-asks neither the event payload nor `gh` for the pull request's state, and
-judges every other arm as at a ready pull request.
+records arm's inspector's confirmation owed and its refusal of a `confirms:`
+line, and the body arm, whose inspection mark stands on that inspection,
+print and do not fail. The run asks neither the event payload nor `gh` for
+the pull request's state, and judges every other arm as at a ready pull
+request.
 
 Order: the lines print in the order `agentic gate` quotes them, its quote of
 a failing chain arm being the first lines of stdout followed by stderr
@@ -1532,134 +1523,6 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
     return problems
 
 
-# The parity arm at the pull request. Under a routing declaration
-# answering the review chain, each round record carries the comparison on the
-# `original:` line of its round block, which these read.
-NO_ORIGINAL = (
-    f"no `{FIELDS.ORIGINAL}` line in the round block: `{{config}}` declares a "
-    "migration and this pull request changes a path outside the document "
-    f"roots, so each round record's round block carries `{FIELDS.ORIGINAL} "
-    "{sha}`, the migration config's baseline, written by the proofer once it "
-    "compared the round's target with the original through `legacy-parity`"
-)
-OTHER_ORIGINAL = (
-    f"`{FIELDS.ORIGINAL} {{said}}` names a commit other than the migration "
-    "config's `Baseline commit`, {sha}: the line names the commit this round "
-    "compared against, and a comparison against another original proves "
-    "nothing"
-)
-NO_BASELINE = (
-    "{why}: the migration config names the baseline every round record's "
-    f"`{FIELDS.ORIGINAL}` line is compared with"
-)
-
-
-def parity_readers():
-    """`(config, gate)`: `lib/config.py` and `lib/gate.py`. `gate.py`
-    imports nothing, so the order does not matter. Raises what
-    `lib/sibling.py#load` raises."""
-    config = sibling.load("lib/config.py")
-    gate = sibling.load("lib/gate.py")
-    return config, gate
-
-
-NO_INSPECTION_ORIGINAL = (
-    f"no `{FIELDS.ORIGINAL}` line in the newest verdict block: `{{config}}` "
-    "declares a migration, this work "
-    "item answers `straight to the PR`, and this pull request changes a path "
-    "outside the document roots, so no round record compares it and the "
-    f"inspection carries `{FIELDS.ORIGINAL} {{sha}}`, the migration "
-    "config's baseline, written once it compared the audited commit with the "
-    "original through `legacy-parity`"
-)
-
-
-def original_of(text, rel, sha, config, missing=NO_ORIGINAL):
-    """[(rel, line, problem)] for the `original:` line of a round record's
-    round block, held against SHA, the `Baseline commit` of the migration
-    config at CONFIG: a round block with no such line, said as MISSING at
-    its opener, and one naming a commit that is not a prefix of SHA and of
-    which SHA is not a prefix, at its line. An inspection's line is
-    `inspection_original`'s. A record holding a line `lib/fields.py`
-    refuses, an `original:` line in a finding block, a second one or one
-    spelt otherwise among them, or holding no round block, is the records
-    arm's refusal, and none is added here."""
-    block = round_read(text, rel).round
-    if block is None or FIELDS.read(text or "", FIELDS.ROUND_RECORD).refusals:
-        return []
-    said = block.fields.get(FIELDS.ORIGINAL)
-    if said is None:
-        return [(rel, block.line, missing.format(config=config, sha=sha))]
-    commit = said.match["commit"]
-    if commit.startswith(sha) or sha.startswith(commit):
-        return []
-    return [(rel, said.line, OTHER_ORIGINAL.format(said=commit, sha=sha))]
-
-
-def inspection_original(text, rel, sha, config):
-    """[(rel, line, problem)] for the `original:` line of the newest verdict
-    block of the inspection TEXT at REL, held against SHA, the `Baseline
-    commit` of the migration config at CONFIG: a newest block with no such
-    line, at its opener, and one naming a commit that is not a prefix of SHA
-    and of which SHA is not a prefix, at its line. An earlier block's line
-    stands for no later run. An inspection `lib/fields.py`
-    refuses, or one holding no verdict block, is the inspection arm's
-    refusal, and none is added here."""
-    found = FIELDS.read(text, FIELDS.INSPECTION)
-    if found.refusals or not found.blocks:
-        return []
-    newest = found.blocks[-1]
-    said = newest.fields.get(FIELDS.ORIGINAL)
-    if said is None:
-        return [
-            (rel, newest.line, NO_INSPECTION_ORIGINAL.format(config=config, sha=sha))
-        ]
-    commit = said.match["commit"]
-    if commit.startswith(sha) or sha.startswith(commit):
-        return []
-    return [(rel, said.line, OTHER_ORIGINAL.format(said=commit, sha=sha))]
-
-
-def originals_of(routing, root, home, paths, items, direct=()):
-    """[(path, line, problem)] for the round records of ITEMS, each declared
-    through the review chain, and the `inspection.md` of DIRECT, each
-    declared `straight to the PR`, where git carries the migration config at
-    HEAD under HOME, the root's name (`lib/optin.py#HOME`), and PATHS, this
-    pull request's, reach outside the document roots, `docs/` and HOME;
-    `lib/gate.py#touches_code` decides that, and paths git could not list
-    reach outside them. An inspection git does not carry is `inspection`'s
-    refusal, and none is added here; an inspection's line is its newest
-    verdict block's (`inspection_original`). A config whose `Baseline commit`
-    names no SHA is one refusal naming it. None where `lib/` would not
-    load, said on stderr."""
-    config = f"{home}/{routing.optin.PARITY_CONFIG}"
-    text = read_record(root, config)
-    if text is None or not (items or direct):
-        return []
-    try:
-        reads, gate = parity_readers()
-    except (OSError, SyntaxError, ImportError, SystemExit) as exc:
-        print(
-            f"chain-check: the parity readers would not load ({exc})", file=sys.stderr
-        )
-        return None
-    if not gate.touches_code(paths, home):
-        return []
-    sha, why = reads.baseline_commit(text)
-    if sha is None:
-        return [(config, 0, NO_BASELINE.format(why=why))]
-    found = []
-    for item in items:
-        for rel in round_records(routing, root, item):
-            found.extend(original_of(read_record(root, rel), rel, sha, config))
-    for item in direct:
-        rel = f"{item}/{OPTIN.INSPECTION}"
-        said = read_record(root, rel)
-        if said is not None:
-            found.extend(inspection_original(said, rel, sha, config))
-    return found
-
-
 # A gate record with no run block: one of the older shape, its run written
 # outside any block, or one nobody wrote a run into.
 NO_RUN_BLOCK = (
@@ -1760,8 +1623,8 @@ NOT_CLEARED = "the work item is not cleared"
 # written outside any block, or one the inspector never filled.
 NO_VERDICT_BLOCK = (
     "no verdict block: since #1198 the inspector's verdict stands in an `aicd` "
-    "block holding `target: <sha> against <base>`, the `original:` line where "
-    "one is owed and `Verdict:`, as `templates/records/sdd-inspection.md` "
+    "block holding `target: <sha> against <base>` and `Verdict:`, as "
+    "`templates/records/sdd-inspection.md` "
     "shows; the inspector runs again at HEAD and appends one below the text "
     "already there"
 )
@@ -2392,7 +2255,7 @@ def _checked(args):
             code = 1 if (problems or length_problems) and strict else 0
             return code
 
-        chained, direct = [], []
+        chained = []
         texts = {rel: read_record(root, rel) for rel in declarations}
         by_settle = retired(root, fork, texts)
         # The judged work items whose declaration reads, which the body arm
@@ -2436,8 +2299,6 @@ def _checked(args):
                 )
                 (notices if args.inspecting else problems).extend(owed)
                 chained.append(item)
-            else:
-                direct.append(item)
             notices.extend(unread(routing, root, item, item in chained))
             gate = broad_gate(root, item, args.baseline, notices)
             gate += inspection(root, item, args.baseline, notices)
@@ -2456,17 +2317,6 @@ def _checked(args):
             notices.extend((p, n, f"{BODY_INSPECTING_SAYS}: {m}") for p, n, m in found)
         else:
             problems.extend(found)
-        found = originals_of(routing, root, home, paths, chained, direct)
-        if found is None:
-            return 2
-        for rel, line, message in found:
-            # The inspection's line is the inspector's to write, so `--inspecting` reads
-            # it as it reads every other inspection check.
-            if args.inspecting and rel.endswith(f"/{OPTIN.INSPECTION}"):
-                notices.append((rel, line, f"{INSPECTING_SAYS}: {message}"))
-            else:
-                problems.append((rel, line, message))
-
         deferred.extend(notices)
         for rel, line, message in problems:
             CONSOLE.emit(CONSOLE.annotate(kind, rel, line, message))
