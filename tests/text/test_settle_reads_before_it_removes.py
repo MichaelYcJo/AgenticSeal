@@ -44,6 +44,8 @@ def test_the_cheat_sheets_name_the_commits_the_settle_reads():
 
 SKILL = os.path.join(ROOT, "skills", "settle", "SKILL.md")
 LOCAL_MODE = os.path.join(ROOT, "skills", "settle", "local-mode.md")
+# The lead of the paragraph of the memo's home that states the rewrite.
+OLD_FORM_LEAD = "**A memo of the old form is rewritten"
 
 
 def skill(path=SKILL):
@@ -187,6 +189,42 @@ def test_step_5_sends_the_session_to_the_section_for_the_released_routes():
     # The instruction `## Removes` of #1732's design takes out.
     assert "which `git log --grep` lists" not in step, step
     assert "`Seal-Routing: no work item`, and `git log --grep`" not in step, step
+
+
+def test_step_6_closes_a_block_and_opens_each_fence_and_old_memo():
+    """#2038, design *Scope* item 11 and A5. Step 6 closes a row by its
+    `state:` and `closure:` lines, has a memo of the old form rewritten first
+    by the paragraph of the memo's home, and has the session decide each
+    item of a fence like a block that the dry run names."""
+    procedure = flat(section(skill(), "## The settling session's procedure"))
+    step = procedure.split(" 6. ")[1].split(" 7. ")[0]
+    for said in (
+        "`state: closed` and a `closure:` line saying what closed it",
+        f"in the paragraph opening {OLD_FORM_LEAD}",
+        "each fence like a block that the dry run names in a memo",
+    ):
+        assert said in step, said
+
+
+def test_the_memos_home_states_the_rewrite_step_6_cites():
+    """#2038, design *Scope* item 11. The paragraph step 6 cites stands in the
+    memo's home and says where each key of a rewritten row comes from."""
+    text = flat(
+        section(
+            skill(os.path.join(ROOT, "skills", "implement", "SKILL.md")),
+            "### 4. The closing memo holds only what the diff cannot show",
+        )
+    )
+    paragraph = text.split(OLD_FORM_LEAD.strip("*"), 1)[1]
+    for said in (
+        "An open row takes its `item:` from the first cell",
+        "`answerer:` from the second",
+        "its `closure:` from the second cell",
+        "`git log -p -- <memo>`",
+        "The ids count from 1 in the table's order, and the head and the table go",
+        "the `unverified: none` block, its `grounds:` from that reason",
+    ):
+        assert said in paragraph, said
 
 
 def test_step_4_keeps_what_each_design_of_a_group_adds():

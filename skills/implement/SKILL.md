@@ -628,25 +628,52 @@ the run, the prefix row among them, have the one home the policy gives them
 (`docs/running/the-run.md` *The run*) and `agentic pr-body` composes the body.
 Why the work exists is the changelog fragment's, and a departure from the
 frame is the phase record's that made it. A memo with nothing unverified and
-nothing left is correct and short: the no-change block and `nothing`.
+nothing left is correct and short: the `unverified: none` block with its
+`grounds:`, and `nothing`.
 
-**`## Not verified` is read by a machine, so it has one shape**: a
-`| Item | Who must answer |` table, or alone the no-change block of
-`skills/settle/rule-changes.md` *The no-change block*. Any other
-spelling of the heading, of the header row or of the `- nothing` line, a
-second item, a field other than `why:` or an empty `why:` fails the check
-rather than reporting zero, because zero reads as "everything has been
-closed". The template's placeholder row fails it too, until it is filled in
-or the block replaces the table.
+**A row of the memo is one `aicd` block, and a script reads the blocks.** A
+block opens with a line of three backticks and `aicd` alone, which is what
+the commands write, and holds these lines in this order, one each:
 
-**The `Who must answer` cell of an open row opens with the kind of row it
-is, and `agentic open-row` writes it.** The builder, and the orchestrator
-where it opens a row, gives the command the row's text, the kind and the
-kind's coordinate. The command composes the opening from them as
-`lib/answerer.py` spells it, refuses a coordinate that does not resolve,
-and writes the row as the table's last, with the writer's own words after
-a colon where `--words` gives them, which no script reads. No party spells
-an opening by hand. The kinds, each the value of `--answer`:
+```aicd
+unverified: 1
+item: S1 on the real path
+answerer: before the preflight: the orchestrator
+state: open
+```
+
+- `unverified:` the row's id, a whole number from 1 with no leading zero,
+  which no other block of the memo holds.
+- `item:` what was not verified.
+- `answerer:` who or what can answer it.
+- `state:` `open` or `closed`.
+- `closure:` what closed the row, which the block holds exactly where its
+  state is `closed`.
+
+A value opens with a character that is no white space, holds no line break,
+and is not one placeholder between `<` and `>` alone. A memo with nothing
+unverified holds the one block `unverified: none`, then `grounds:` with the
+reason, and no other key. A block is read wherever it stands in the memo,
+and no heading and no line of prose decides a row. A memo that holds the
+old form's head, a block the form refuses or no block of the form cannot be
+counted: `agentic unverified` exits 1 on it, `agentic settle` keeps its
+directory, the records arm of `agentic gate` refuses it, and `agentic
+open-row` and `agentic close-row` refuse it, because zero reads as
+"everything has been closed". The template's placeholder block is refused
+so until it is filled in or replaced. A fence whose info string's first
+word, case folded, is `aicd` or `iadd` and whose line is not the opener is
+named as not read at its line and decides nothing.
+check: tests/lib/test_gaps.py tests/skills/test_unverified_check.py tests/skills/test_settle.py
+
+**The `answerer:` value of an open row opens with the kind of row it is, and
+`agentic open-row` writes it.** The builder, and the orchestrator where it
+opens a row, gives the command the row's text, the kind and the kind's
+coordinate. The command composes the opening from them as `lib/answerer.py`
+spells it, refuses a coordinate that does not resolve, and writes the row's
+block after the memo's last block, `state: open` and one more than the
+highest id, with the writer's own words after a colon where `--words` gives
+them, which no script reads. No party spells an opening by hand. The kinds,
+each the value of `--answer`:
 
 - `later-act`, with `--phase <N>`: a promise that an act after the pull
   request's merge first applies, `<N>` being the number of the phase of
@@ -666,67 +693,79 @@ an opening by hand. The kinds, each the value of `--answer`:
 agentic open-row <item> --row "S3 on Windows" --answer pr-checks --workflow .github/workflows/test.yml --words "the job windows"
 ```
 
-`agentic open-row <item> --nothing [--why <text>]` writes the no-change
-block, and the command begins the memo from `templates/records/sdd-gaps.md`
-where none stands.
+`agentic open-row <item> --nothing --why <text>` writes the `unverified:
+none` block with `<text>` as its `grounds:`, and the command begins the memo
+from `templates/records/sdd-gaps.md` where none stands.
 
-A closed row's second cell takes none of the openings of those kinds: it
-opens with one of the openings the paragraph below that opens **The second
-cell of a closed row names exactly what closed the item.** gives. The
-records arm of `agentic gate` reads the opening of each open row through
-`lib/answerer.py`, refuses a cell that holds none, a row spelt `before the
-preflight` and a coordinate that does not resolve, and reads the opening of
-each closed row through `lib/closed_row.py`, as that paragraph states;
-`agentic unverified`, `agentic pr-body` and `agentic settle` do not read
-either opening.
+A closed row's `closure:` value takes none of the openings of those kinds:
+it opens with one of the openings the paragraph below that opens **A closed
+row's `closure:` line names exactly what closed the item.** gives. The
+records arm of `agentic gate` reads the opening of each open row's
+`answerer:` value through `lib/answerer.py`, refuses a value that holds
+none, a row spelt `before the preflight` and a coordinate that does not
+resolve, and reads the opening of each closed row's `closure:` value through
+`lib/closed_row.py`, as that paragraph states; `agentic unverified`,
+`agentic pr-body` and `agentic settle` do not read either opening.
 
 **A person's item is a row of `frame/questions.md`, and no row of the memo.**
 What a person answers, a question, an act left for the person or a run only
 a person can take, stands in the row of `frame/questions.md` whose `Who can
-answer` cell reads `a person`, and the memo holds no row beside it. A cell
-that opens `a person`, with a coordinate or without, holds none of the
-openings of a kind, and the records arm refuses it; the orchestrator closes
-such a row of a memo written before this rule `` recorded in
-`frame/questions.md` ``.
+answer` cell reads `a person`, and the memo holds no row beside it. An
+`answerer:` value that opens `a person`, with a coordinate or without, holds
+none of the openings of a kind, and the records arm refuses it; the
+orchestrator closes such a row of a memo written before this rule ``
+recorded in `frame/questions.md` ``.
 check: tests/lib/test_answerer.py tests/skills/test_gate_records.py tests/skills/test_open_row.py tests/text/test_the_memo_form_gives_the_answerer_openings.py
 
-An item is closed by marking it, never by deleting it: the Item cell opens
-with the word `closed`, lower case, then the item.
+A row is closed by changing its `state: open` to `state: closed` and adding
+its `closure:` line, never by deleting the block, and its `answerer:` line
+stays as it was:
 
-```
-| closed how the gates render in a TUI | recorded in `trail/rounds/round-1.md`: seen on screen, session of 2026-08-25 |
+```aicd
+unverified: 2
+item: how the gates render in a TUI
+answerer: before the preflight: the orchestrator
+state: closed
+closure: recorded in `trail/rounds/round-1.md`: seen on screen, session of 2026-08-25
 ```
 
-An unmarked row counts open, so the silent direction is "still open", except
-for an open item whose own text begins with the word `closed`, which reads as
-closed and which only a reader catches: word such an item to open with
-another word. A bare `closed` with nothing after it is refused the same way a
-ticked checkbox is. A row whose first word looks like the word `closed` and
-is not it, as `closed:` and `Closed` are, counts open, and `agentic
-unverified` and `agentic settle` name it with the spelling that closes a row.
 No check at the pull request refuses a deleted row, or a deleted file: the
-proofer reads the closing memo's diff, where a row that left
-without the word `closed` shows, and so does a memo that left whole. That
-reading is what keeps "I verified it" and "I tidied it away" from being the
-same edit.
+proofer reads the closing memo's diff, where a row that left shows, and so
+does a memo that left whole. That reading is what keeps "I verified it" and
+"I tidied it away" from being the same edit.
 
-**The second cell of a closed row names exactly what closed the item.** For
+**A memo of the old form is rewritten, each row as a block.** The old form
+is a memo that holds the line
+`| Item | Who must answer |`, the head of a table of rows, and nothing reads
+it as rows. An open row takes its `item:`
+from the first cell of its table row and its `answerer:` from the second. A
+closed row, whose first cell opens with the word `closed`, takes its `item:`
+from that cell without the word, its `closure:` from the second cell, and
+its `answerer:` from the row's open text in the memo's history (`git log -p
+-- <memo>`), or, where that history holds none, words saying the form before
+kept no answerer for the row. The ids count from 1 in the table's order, and
+the head and the table go. A memo with no row to rewrite, its table empty or
+its `## Not verified` holding the line `- nothing` alone, with or without a
+`why:` under it, takes the `unverified: none` block, its `grounds:` from that
+reason, or, where it gives none, words saying the memo held no row.
+check: tests/text/test_settle_reads_before_it_removes.py
+
+**A closed row's `closure:` line names exactly what closed the item.** For
 a run, it names the command as it ran, the commit it ran at, read as
 `skills/implement/SKILL.md` *A record names a commit, a pull request or a
 workflow's run only after a command read it* states, and what the run showed
 of the item, in the terms its output gave. It claims no part of the item
 that the run did not show: each such part, a scenario, a case or a platform
-the run did not reach, stays open in a row of its own. A cell whose own
+the run did not reach, stays open in a row of its own. A line whose own
 words say that the condition the item asks about did not arise in the run
 closes nothing. A row closed because what it asks no longer arises, such as
 a case no drawing or no run can reach any more, is closed on an absence
-claim, so its cell names the search or the case that showed the absence, as
+claim, so its line names the search or the case that showed the absence, as
 `skills/verify/SKILL.md` *An absence claim is only as good as the search
 behind it* states. A reading of the code that no command checked shows no
-absence (#1982, #1872). After the blanks at the cell's ends are dropped,
-the cell opens with one of two openings, in lower case and with single
-spaces, and either ends there or goes on with a colon and the writer's own
-words, which no script reads:
+absence (#1982, #1872). The value opens with one of two openings, in lower
+case and with single spaces, and either ends there or goes on with a colon
+and the writer's own words, which no script reads:
 
 - `` ran `<command>` at `<commit>` ``: a run closed the item. `<command>`
   is the command as it ran, between single backticks, and holds no
@@ -734,7 +773,7 @@ words, which no script reads:
   single backticks, naming the commit of the work item's branch whose tree
   the run read. What the run showed of the item follows the colon. The
   party that closes the row on the run writes it, through `agentic
-  close-row`, which takes the run and writes the row's `closed` mark and
+  close-row`, which takes the run and writes the row's `state: closed` and
   this opening from what it ran, as `skills/implement/before-the-preflight.md`
   *Orchestrator: the runs on the real path* states. For a run
   taken before, `agentic close-row <item> --row <text> --taken-at <commit>
@@ -749,24 +788,28 @@ words, which no script reads:
   it through `agentic close-row <item> --row <text> --record <path>`, which
   runs nothing.
 
-```
-| closed S1 on the real path | ran `bin/test tests/x.py -q` at `abc1234`: 3 passed, exit 0 |
+```aicd
+unverified: 3
+item: S1 on the real path
+answerer: before the preflight: the orchestrator
+state: closed
+closure: ran `bin/test tests/x.py -q` at `abc1234`: 3 passed, exit 0
 ```
 
 A row the settling session closes takes no opening, since the settle
 closes it on a kind of its own table (`skills/settle/SKILL.md` *The settling
 session's procedure*, step 6). The records arm of `agentic gate` reads the
-second cell of each closed row through `lib/closed_row.py`, refusing
+`closure:` value of each closed row through `lib/closed_row.py`, refusing
 what `docs/running/the-broad-gate.md` *What the gate runs* lists. It reads
 nothing after the colon. `agentic
-unverified` refuses the cell only where it is empty or still the template's
-placeholder, `agentic pr-body` copies it and `agentic settle` prints it as
-it stands, and none of them reads the opening. Whether the run or the
-record a cell names can show the item, and whether the cell says more than
-its run or its record showed, stay a reader's: a cell that claims a part its
-run did not show, or that leaves the original answerer in place beside the
-word, is how a closing goes out unproven, which no script reads and no
-verdict is withheld on, by `agents/inspector.md` *Rules*.
+unverified` refuses the line only where its value is no value of the form, as
+an empty one and the template's placeholder are, `agentic pr-body` copies the
+block and `agentic settle` prints the line as it stands, and none of them
+reads the opening. Whether the run or the record a line names can show the
+item, and whether the line says more than its run or its record showed, stay
+a reader's: a line that claims a part its run did not show is how a closing
+goes out unproven, which no script reads and no verdict is withheld on, by
+`agents/inspector.md` *Rules*.
 check: tests/behaviour/test_a_work_items_branch_is_never_rewritten.py tests/lib/test_closed_row.py tests/skills/test_gate_records.py tests/text/test_the_memo_form_gives_the_closing_openings.py
 
 ### 5. Incorporate review: read the round records first

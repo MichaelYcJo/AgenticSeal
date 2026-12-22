@@ -58,23 +58,24 @@ run is taken again after the fix and before the preflight.
 The record of each run the orchestrator takes is the promise's row of
 `gaps.md` `## Not verified`, which the builder writes and the orchestrator
 closes in the form `skills/implement/SKILL.md` *4. The closing memo holds
-only what the diff cannot show* gives, its second cell naming what
-`skills/implement/SKILL.md` *The second cell of a closed row names exactly
+only what the diff cannot show* gives, its `closure:` line naming what
+`skills/implement/SKILL.md` *A closed row's `closure:` line names exactly
 what closed the item* states; until the row is closed, a claim of the
 promise stays `unverified`. The orchestrator takes each run it closes a row
 on through `agentic close-row <item> --row <text> [--scratch <directory>]
--- <command> [<argument> ...]`, `<text>` being text the Item cell of that
+-- <command> [<argument> ...]`, `<text>` being text the `item:` value of that
 one open row holds and `<directory>` its scratch directory where the run
 starts there. The command refuses, and runs nothing, while the tree holds a
 change outside the work item's directory, and while the run starts in
 another git work tree, such as a clone under the scratch directory, of
 whatever repository, whose HEAD is not the checkout's HEAD or whose tree
-holds a change, so the commit the cell names is the one whose tree the run
+holds a change, so the commit the line names is the one whose tree the run
 read. It runs the command with no shell, so a run that needs a pipe or a
 variable is given as `sh -c` or `env`. Where the command exits 0 and HEAD
 names the commit it named before the run, in the checkout and in the other
-work tree the run started in, it writes the row's `closed` mark and the
-opening `` ran `<command>` at `<commit>` ``, then `: exit 0`. The
+work tree the run started in, it writes the row's `state: closed` and a
+`closure:` line with the opening `` ran `<command>` at `<commit>` ``, then
+`: exit 0`. The
 orchestrator then writes what the run showed of the item after that, in the
 terms its output gave. Two forms run nothing and write the opening with no
 hand: `agentic close-row <item> --row <text> --record <path> [--words

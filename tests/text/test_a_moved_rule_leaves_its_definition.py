@@ -681,7 +681,7 @@ def test_the_crafter_hands_back_each_choice_it_took_and_each_gap_it_filled():
 
 
 # The citation a crafter writes into the row of a run it hands the
-# orchestrator, as words of the row's cell: the section that says which runs
+# orchestrator, as words of the row's `answerer:` line: the section that says which runs
 # are the orchestrator's and how it closes each row, cut from the order of
 # `skills/implement/orchestration.md` in #2032.
 RUNS_CITATION = (
@@ -709,18 +709,18 @@ def test_the_crafter_hands_a_run_it_does_not_take_to_the_orchestrator():
 
 def assert_the_row_carries_the_citation(sentence, where, column, cites, reader):
     """The sentence in WHERE that writes a promise's row of `gaps.md` names
-    the row's COLUMN, gives the citation of the order's section as words of
-    that cell after the orchestrator's name (CITES), says for which READER
+    the row's line (COLUMN), gives the citation of the order's section as
+    words of that line after the orchestrator's name (CITES), says for which READER
     it stands there, and attaches the section to no act of the writer's
     own. Each text writes the row in its own words, which the passage check
     of `tests/text/test_no_passage_is_pasted_into_a_second_file.py` asks of
     a definition and a skill, so the words are the caller's."""
-    # The column of `templates/records/sdd-gaps.md` the citation stands in.
-    assert column in sentence, f"{where} no longer names the row's column"
+    # The line of `templates/records/sdd-gaps.md`'s block the citation stands in.
+    assert column in sentence, f"{where} no longer names the row's line"
     cell = sentence.index(column)
-    # The cell names the orchestrator and holds the citation as its words.
+    # The line names the orchestrator and holds the citation as its words.
     assert cites in sentence[cell:], (
-        f"{where} no longer writes the citation into the row's cell"
+        f"{where} no longer writes the citation into the row's line"
     )
     names = sentence.index(cites, cell)
     # Who the citation is for: the party that closes the row and the party
@@ -740,13 +740,13 @@ def test_step_7_writes_the_order_citation_into_the_row_it_hands_the_orchestrator
     """#1702, design *Scope* item 43. Step 7 had the crafter write the row
     "as" the order's section "states", and a crafter spawned from it opened
     `skills/implement/orchestration.md` to learn how. The step gives the
-    citation as words of the row's cell, for the orchestrator that closes
+    citation as words of the row's `answerer:` line, for the orchestrator that closes
     the row, whom #2066 left as its one reader."""
     assert_the_row_carries_the_citation(
         crafter_step(7),
         "step 7",
-        column="whose `Who must answer` cell names who takes the run",
-        cites=f"the cell names the orchestrator and cites {RUNS_CITATION}",
+        column="whose `answerer:` line names who takes the run",
+        cites=f"that line names the orchestrator and cites {RUNS_CITATION}",
         reader="the section where the orchestrator takes the run and closes the row",
     )
 
@@ -763,7 +763,7 @@ def test_the_fix_pass_writes_the_order_citation_into_the_row_it_hands_the_orches
     assert_the_row_carries_the_citation(
         paragraph,
         "the fix pass's sentence",
-        column="whose `Who must answer` cell names the party that takes the run",
+        column="whose `answerer:` line names the party that takes the run",
         cites=f"the orchestrator, followed by the citation of {RUNS_CITATION}",
         reader="which tells the orchestrator that closes the row",
     )

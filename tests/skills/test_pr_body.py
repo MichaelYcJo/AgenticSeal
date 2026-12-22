@@ -144,9 +144,12 @@ GAPS = """\
 
 ## Not verified
 
-| Item | Who must answer |
-|---|---|
-| the full suite | the orchestrator |
+```aicd
+unverified: 1
+item: the full suite
+answerer: the orchestrator
+state: open
+```
 
 ## Not done
 
@@ -341,9 +344,12 @@ run: 3333333 against 4444444
 
 From `gaps.md`.
 
-| Item | Who must answer |
-|---|---|
-| the full suite | the orchestrator |
+```aicd
+unverified: 1
+item: the full suite
+answerer: the orchestrator
+state: open
+```
 
 ## Not done
 
@@ -529,7 +535,7 @@ FOLDED_NOT_VERIFIED = (
 # fixed line among it, and the quotes' section. `## Broad gate`, `## Not verified`, `## Not done` and
 # `## Operational impact` stay whole there, since each one's fold line is
 # longer than its copy, so folding them as well would lengthen the body.
-LENGTH = 72178
+LENGTH = 72189
 
 
 def units(text):
@@ -544,11 +550,11 @@ def quoted_length():
 
 
 def long_gaps(rows, cell="x" * 90):
-    """`GAPS` with ROWS more rows in its `## Not verified` table, each
+    """`GAPS` with ROWS more lines in its `## Not verified` section, each
     holding CELL."""
-    first = "| the full suite | the orchestrator |\n"
-    extra = "".join(f"| item {n} {cell} | the orchestrator |\n" for n in range(rows))
-    return GAPS.replace(first, first + extra)
+    first = "```\n\n## Not done"
+    extra = "".join(f"- item {n} {cell} | the orchestrator |\n" for n in range(rows))
+    return GAPS.replace(first, f"```\n\n{extra}\n## Not done")
 
 
 def long_questions(rows, cell="x" * 90):
@@ -1281,7 +1287,7 @@ class Test_compose:
                 8,
                 "run: HEAD against 4444444",
             ),
-            ("gaps.md", GAPS + "</details>\n", 12, "</details>"),
+            ("gaps.md", GAPS + "</details>\n", 15, "</details>"),
             (
                 "changelog.md",
                 CHANGELOG + "a sentence with </details> inside it\n",
@@ -1485,10 +1491,9 @@ class Test_compose:
         the body when folded, the earlier in the body folds, here `## Not
         verified` before `## Not done`. Seen red with the tie given to the
         later section."""
-        rows = "".join(
+        table = "".join(
             f"| item {n} {'x' * 90} | the orchestrator |\n" for n in range(330)
         )
-        table = "| Item | Who must answer |\n|---|---|\n" + rows
         # `## Not verified` is four characters longer than `## Not done`, and
         # the line `abc` with its line end gives those four back.
         gaps = (
@@ -1509,13 +1514,11 @@ class Test_compose:
         removes from the page, so whether a line passes does not hang on
         the length of other records. Seen red with the refusal run over the
         sections as they are folded, where the line passed."""
-        gaps = long_gaps(700).replace(
-            "| the full suite |", "| the full suite <details> |", 1
-        )
+        gaps = long_gaps(700).replace("- item 0 ", "- item 0 <details> ", 1)
         with pytest.raises(PR.Refused) as refused:
             compose(NAME, {**RECORDS, "gaps.md": gaps})
         assert [(where, at) for where, at, _ in refused.value.causes] == [
-            ("gaps.md", 7)
+            ("gaps.md", 12)
         ]
         assert "`<details>`" in refused.value.causes[0][2]
 

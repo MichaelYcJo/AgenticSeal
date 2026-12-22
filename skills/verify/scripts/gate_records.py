@@ -12,15 +12,15 @@ orchestrator runs the preflight at the commit each spawn of the inspector
 audits, so the inspector runs no arm itself. It writes nothing. The reads, each
 through the reader named:
 
-  memo          `gaps.md`'s `## Not verified`, through `lib/gaps.py#check_text`,
+  memo          `gaps.md`'s row blocks, through `lib/gaps.py#check_text`,
                 the reader of `agentic unverified` and `agentic settle`: each
-                sentence the reader refuses the memo with is a refusal at its
-                line. A row whose first word looks like `closed` and is not
-                it is an open row there, and nothing here
-  answerer      the `Who must answer` cell of each open row the memo's reader
+                sentence the reader gives for a memo it reads as `old form`,
+                `unread` or `no block` is a refusal at its line, and each
+                fence like a block is named as not read and refuses nothing
+  answerer      the `answerer:` value of each open row the memo's reader
                 gives, through `lib/answerer.py#read`, whatever else the
-                reader refuses in the memo: a cell that holds none of the
-                openings, and a cell spelt `before the preflight`, which
+                reader refuses in the memo: a value that holds none of the
+                openings, and a value spelt `before the preflight`, which
                 closes before the preflight, are refusals at the row's line;
                 so is a coordinate that does not resolve: `a later act, phase
                 <N>` where `frame/plan.md` is absent, holds no `## Phases` section, holds a table the
@@ -28,9 +28,9 @@ through the reader named:
                 and `the pull request checks, `<path>`` where no file stands
                 at the path under the repository's top. A closed row is
                 `closing`'s
-  closing       the second cell of each closed row the memo's reader gives,
+  closing       the `closure:` value of each closed row the memo's reader gives,
                 through `lib/closed_row.py#read`, whatever else the reader
-                refuses in the memo: a cell that holds neither opening is a
+                refuses in the memo: a value that holds neither opening is a
                 refusal at the row's line, and so is a coordinate that does
                 not resolve: `ran `<command>` at `<commit>`` where git, asked
                 in the repository, reads `<commit>` as no commit, as more
@@ -109,6 +109,7 @@ READERS = {
     "optin": "lib/optin.py",
     "routing": "lib/routing.py",
     "gaps": "lib/gaps.py",
+    "fields": "lib/fields.py",
     "answerer": "lib/answerer.py",
     "closed": "lib/closed_row.py",
     "chain": "skills/code-review/scripts/chain_check.py",
@@ -246,15 +247,24 @@ def memo(r, item, rel):
         return [(path, 0, why)]
     if text is None:
         return []
-    _open, _closed, errors = r.gaps.check_text(text)
-    return [(path, line, said) for line, said in errors]
+    return [(path, line, said) for line, said in r.gaps.check_text(text).errors]
+
+
+def notices(r, item, rel):
+    """`[(path, line, sentence)]` for each fence like a block in the closing
+    memo of the work item at ITEM, `/`-joined REL, which refuses nothing."""
+    text, _why = _text(os.path.join(item, r.optin.GAPS))
+    if text is None:
+        return []
+    path = f"{rel}/{r.optin.GAPS}"
+    return [(path, line, said) for line, said in r.gaps.check_text(text).notices]
 
 
 def answerers(r, root, item, rel):
-    """`[(path, line, sentence)]` for the `Who must answer` cell of each open
+    """`[(path, line, sentence)]` for the `answerer:` value of each open
     row of the closing memo of the work item at ITEM, `/`-joined REL, under
-    ROOT, at the row's line: a cell `lib/answerer.py#read` reads no opening
-    in, a cell spelt `before the preflight`, and a coordinate that does not
+    ROOT, at the line of the value: a value `lib/answerer.py#read` reads no
+    opening in, a value spelt `before the preflight`, and a coordinate that does not
     resolve (`Coordinates`). Each open row the memo's reader gives is read,
     whatever else that reader refuses in the memo. [] where the item holds no
     memo or the memo no open row; a memo that is no UTF-8 text is `memo`'s
@@ -262,12 +272,11 @@ def answerers(r, root, item, rel):
     text, _why = _text(os.path.join(item, r.optin.GAPS))
     if text is None:
         return []
-    rows, _closed, _errors = r.gaps.check_text(text)
     path = f"{rel}/{r.optin.GAPS}"
     resolve = Coordinates(r, root, item)
     out = []
-    for line, _item, cell in rows:
-        found = r.answerer.read(cell)
+    for row in filter(r.gaps.is_open, r.gaps.check_text(text).rows):
+        found = r.answerer.read(row.answerer)
         if found is None:
             said = r.answerer.UNSPELT
         elif found.opening == r.answerer.BEFORE:
@@ -275,7 +284,7 @@ def answerers(r, root, item, rel):
         else:
             said = resolve(found)
         if said:
-            out.append((path, line, said))
+            out.append((path, row.lines[r.fields.ANSWERER], said))
     return out
 
 
@@ -354,9 +363,9 @@ class Coordinates:
 
 
 def closings(r, root, item, rel):
-    """`[(path, line, sentence)]` for the second cell of each closed row of
+    """`[(path, line, sentence)]` for the `closure:` value of each closed row of
     the closing memo of the work item at ITEM, `/`-joined REL, under ROOT,
-    at the row's line: a cell `lib/closed_row.py#read` reads no opening in,
+    at the line of the value: a value `lib/closed_row.py#read` reads no opening in,
     and a coordinate that does not resolve (`Closings`). Each closed row the
     memo's reader gives is read, whatever else that reader refuses in the
     memo. [] where the item holds no memo or the memo no closed row; a memo
@@ -364,15 +373,16 @@ def closings(r, root, item, rel):
     text, _why = _text(os.path.join(item, r.optin.GAPS))
     if text is None:
         return []
-    _open, rows, _errors = r.gaps.check_text(text)
     path = f"{rel}/{r.optin.GAPS}"
     resolve = Closings(r, root, item)
     out = []
-    for line, _item, cell in rows:
-        found = r.closed.read(cell)
+    for row in r.gaps.check_text(text).rows:
+        if r.gaps.is_open(row):
+            continue
+        found = r.closed.read(row.closure)
         said = r.closed.UNSPELT if found is None else resolve(found)
         if said:
-            out.append((path, line, said))
+            out.append((path, row.lines[r.fields.CLOSURE], said))
     return out
 
 
@@ -565,7 +575,7 @@ def main(argv=None):
             raise Unread(f"{args.root} is not in a git repository")
         with r.gitcmd.one_run():
             items, why = judged(r, root, args.base)
-            refused = []
+            refused, unread = [], []
             for rel in items:
                 item = r.gitcmd.under_root(root, rel)
                 found = memo(r, item, rel)
@@ -573,6 +583,7 @@ def main(argv=None):
                 found += closings(r, root, item, rel)
                 found += phases(r, item, rel)
                 found += frames(r, item, rel)
+                unread += notices(r, item, rel)
                 refused += found
                 if not found:
                     print(READ.format(item=rel))
@@ -584,7 +595,7 @@ def main(argv=None):
         return 1
     if not items:
         print(JUDGED_NONE.format(why=why))
-    for path, line, said in refused:
+    for path, line, said in unread + refused:
         print(_line(path, line, said))
     return 1 if refused else 0
 

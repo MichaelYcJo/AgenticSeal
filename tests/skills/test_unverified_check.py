@@ -1,10 +1,9 @@
 """`skills/verify/scripts/unverified_check.py`, one class per function.
 
 Rebuilt by #942's phase 5 from `tests/behaviour/test_unverified_rows_close.py`. The
-script reads every `## Not verified` section, reports what is still open,
-and fails on a section it cannot read. Its readers of markdown, of a section
-and of a row are `lib/lines.py`'s, `lib/items.py`'s and `lib/gaps.py`'s, and
-their cases stand in `tests/lib/`; the predicates `chain_check.py` and
+script reads the row blocks of every closing memo, reports what is still open,
+and fails on a memo it cannot count. Its reader of a memo is `lib/gaps.py`,
+over `lib/fields.py`'s blocks, and their cases stand in `tests/lib/`; the predicates `chain_check.py` and
 `settle.py` read stand in their files' cases. Those cases build the worlds
 below by importing them from here.
 
@@ -45,21 +44,52 @@ UC = load_module(os.path.join(ROOT, *TARGET.split("/")), "unverified_check_under
 
 WORK = "1780000000-work"
 OTHER = "1780000001-other"
-TUI = "| how the gate renders in a TUI | user, on the next session |"
-WINDOWS = "| whether Windows hooks fire | a maintainer with a Windows machine |"
-CANONICAL = f"""## Not verified
+
+
+def row_block(number, item, answerer, closure=None):
+    """One row block of a closing memo, closed where CLOSURE is given."""
+    lines = [
+        "```aicd",
+        f"unverified: {number}",
+        f"item: {item}",
+        f"answerer: {answerer}",
+        f"state: {'open' if closure is None else 'closed'}",
+    ]
+    if closure is not None:
+        lines.append(f"closure: {closure}")
+    return "\n".join([*lines, "```"]) + "\n"
+
+
+def none_block(grounds="every claim was run"):
+    return f"```aicd\nunverified: none\ngrounds: {grounds}\n```\n"
+
+
+def section(*found):
+    return "## Not verified\n\n" + "\n".join(found)
+
+
+TUI = row_block(1, "how the gate renders in a TUI", "user, on the next session")
+WINDOWS = row_block(
+    2, "whether Windows hooks fire", "a maintainer with a Windows machine"
+)
+CANONICAL = section(TUI, WINDOWS)
+CLOSED_SECTION = section(
+    row_block(
+        1,
+        "how the gate renders in a TUI",
+        "user, on the next session",
+        "seen on screen, 2026-01-01",
+    )
+)
+# A memo of the form before the blocks.
+TABLE = """## Not verified
 
 | Item | Who must answer |
 |---|---|
-{TUI}
-{WINDOWS}
+| how the gate renders in a TUI | user, on the next session |
 """
-CLOSED_SECTION = """## Not verified
-
-| Item | Who must answer |
-|---|---|
-| closed how the gate renders in a TUI | seen on screen, 2026-01-01 |
-"""
+# A block the form refuses: a state that is neither word.
+REFUSED = row_block(3, "an item", "an answerer").replace("state: open", "state: Closed")
 
 
 def memo(section, name=WORK):
@@ -221,7 +251,7 @@ def settle(tmp_path_factory):
 
 TEAM = "specs/1788000001-team-thing"
 OURS = "agentory/threads/1790000000-ours"
-MALFORMED = "## Not verified\n\nnot a table, and not a none line either\n"
+MALFORMED = "## Not verified\n\nnot a block, and no memo either\n"
 
 
 @pytest.fixture(scope="module")
@@ -463,59 +493,60 @@ class Test_main:
         out = capsys.readouterr().out
         assert "2 open" in out and "open: 0" not in out
 
-    def test_names_an_open_row_whose_first_word_looks_like_closed(
+    def test_prints_each_open_row_with_its_id_item_and_answerer(self, tmp_path, capsys):
+        """A2: each open row is printed with its id, its item and its
+        answerer, and the closed one is counted alone."""
+        memo_at(
+            tmp_path,
+            section(
+                TUI,
+                row_block(2, "a closed thing", "someone", "seen"),
+                WINDOWS.replace("unverified: 2", "unverified: 3"),
+            ),
+        )
+        assert run([str(tmp_path)]) == 0
+        out = capsys.readouterr().out
+        assert "2 open · 1 closed" in out, out
+        assert (
+            "      open  1  how the gate renders in a TUI  —  user, on the next "
+            "session\n"
+            "      open  3  whether Windows hooks fire  —  a maintainer with a "
+            "Windows machine\n"
+        ) in out, out
+        assert "a closed thing" not in out, out
+
+    def test_names_a_memo_of_the_old_form_at_its_head_and_exits_1(
         self, tmp_path, capsys
     ):
-        """S1 and S2 of #1987: `closed:` stays open with a line beneath it
-        giving the spelling that closes a row, and the rows that close print
-        none. The counts and the exit code are as before."""
-        memo_at(
-            tmp_path,
-            "## Not verified\n\n| Item | Who must answer |\n|---|---|\n"
-            "| closed: foo | a maintainer |\n"
-            "| closed G4: foo | seen |\n"
-            "| closed foo | seen |\n",
-        )
-        assert run([str(tmp_path)]) == 0
+        """A4: the table's head is named at its line with the rewrite, and no
+        row of the table is counted."""
+        path = memo_at(tmp_path, TABLE)
+        with open(path, encoding="utf-8") as handle:
+            line = handle.read().splitlines().index("| Item | Who must answer |") + 1
+        assert run([path]) == 1
         out = capsys.readouterr().out
-        assert "1 open · 2 closed" in out, out
-        assert (
-            "      open  closed: foo  —  a maintainer\n"
-            "          `closed:` is not the word that closes a row, so the row "
-            "counts open; to close it, open the Item cell with `closed`, lower "
-            "case, then a space and the item\n"
-        ) in out, out
-        assert out.count("is not the word that closes a row") == 1, out
+        assert f"gaps.md:{line}  `| Item | Who must answer |` is the head" in out, out
+        assert "rewrite each row as a block" in out, out
+        assert "0 open · 0 closed · 1 unreadable" in out, out
 
-    def test_refuses_to_name_another_cell_or_another_section(self, tmp_path, capsys):
-        """S8 of #1987: a `closed:` line under `## Not done`, and a second
-        cell that opens with `closed:`, on an open row and on a closed row,
-        are not named; only the first word of the Item cell is read."""
-        memo_at(
-            tmp_path,
-            "## Not done\n\nclosed: a line here\n\n"
-            "## Not verified\n\n| Item | Who must answer |\n|---|---|\n"
-            "| a gate nobody ran | closed: by nobody |\n"
-            "| closed a thing | closed: by a run |\n",
+    def test_names_a_fence_like_a_block_and_changes_no_exit_code(
+        self, tmp_path, capsys
+    ):
+        """A5: the fence is named at its line, decides no reading, and the
+        counts stand."""
+        fence = TUI.replace("```aicd", "```AICD").replace(
+            "unverified: 1", "unverified: 9"
         )
-        assert run([str(tmp_path)]) == 0
+        path = memo_at(tmp_path, section(TUI, fence))
+        with open(path, encoding="utf-8") as handle:
+            line = handle.read().splitlines().index("```AICD") + 1
+        assert run([path]) == 0
         out = capsys.readouterr().out
-        assert "1 open · 1 closed" in out, out
-        assert "is not the word that closes a row" not in out, out
-
-    def test_refuses_to_name_a_row_of_a_record_it_cannot_read(self, tmp_path, capsys):
-        """S5: a refused memo prints no open row, so no line beneath one."""
-        memo_at(
-            tmp_path,
-            "## Not verified\n\n| Item | Who must answer |\n|---|---|\n"
-            "| closed: foo | a maintainer |\n"
-            "| an item | an answerer | a third cell |\n",
-        )
-        assert run([str(tmp_path)]) == 1
-        assert "is not the word that closes a row" not in capsys.readouterr().out
+        assert f"gaps.md:{line}  not read: `\x60\x60\x60AICD`" in out, out
+        assert "1 open · 0 closed · 0 unreadable" in out, out
 
     def test_accepts_every_item_closed_as_open_0(self, tmp_path, capsys):
-        memo_at(tmp_path, "## Not verified\n\n- nothing\n  why: all executed.\n")
+        memo_at(tmp_path, section(none_block()))
         assert run([str(tmp_path)]) == 0
         assert "open: 0" in capsys.readouterr().out
 
@@ -523,16 +554,16 @@ class Test_main:
         self, tmp_path, capsys
     ):
         """A reader must never confuse "everything is closed" with "this
-        could not be read", and a section that could not be read lists none
-        of the rows it did read as open."""
-        memo_at(tmp_path, CANONICAL + "| an item | an answerer | a third cell |\n")
+        could not be read", and a memo that could not be read lists none of
+        the rows it did read as open."""
+        memo_at(tmp_path, CANONICAL + "\n" + REFUSED)
         assert run([str(tmp_path)]) == 1
         out = capsys.readouterr().out
         # The refusal the check prints for a record it cannot read, which a
         # reader must not take for zero open items.
         assert "could not be read" in out and "open: 0" not in out
         assert "This is not a report of zero open items." in out
-        assert "open  how the gate renders in a TUI" not in out, out
+        assert "open  1  how the gate renders in a TUI" not in out, out
 
     def test_queues_the_annotation_of_a_record_it_cannot_read(
         self, tmp_path, capsys, monkeypatch
@@ -540,7 +571,7 @@ class Test_main:
         """S7 of #1770. In CI, with `AGENTIC_WORKFLOW_COMMANDS` naming a
         file, the `::error` annotation is appended there and stdout holds the
         report without it. Seen red with the loop printing as before."""
-        memo_at(tmp_path, CANONICAL + "| an item | an answerer | a third cell |\n")
+        memo_at(tmp_path, CANONICAL + "\n" + REFUSED)
         queue = tmp_path / "queue"
         queue.write_text("", encoding="utf-8")
         monkeypatch.setenv("GITHUB_ACTIONS", "true")

@@ -163,13 +163,14 @@ code does, that difference alone grounds no finding.
 check: tests/text/test_review_axes.py
 
 **What the diff removes from a closing memo is read here and by no
-script.** A row of `## Not verified` is ended by marking it `closed`, not by
-taking it out (`skills/implement/SKILL.md` *4. The closing memo holds only what
-the diff cannot show*). So a round reads the diff of each `gaps.md` the
-range changes for a row or a memo that left without the word `closed`, and
-each one is a finding. A row closed or reworded in place shows in a line
-diff as one line removed and one added, so a row has left only where no
-line the diff adds carries the same item. A `gaps.md` the diff removes has
+script.** A row of the memo is ended by `state: closed` and its `closure:`
+line, not by taking its block out (`skills/implement/SKILL.md` *4. The
+closing memo holds only what the diff cannot show*). So a round reads the
+diff of each `gaps.md` the range changes for a row or a memo that left
+without being closed, and each one is a finding. A row closed in place keeps
+its `item:` line, and a reworded one shows as a line removed and one added,
+so a row has left only where no `item:` line of the memo after the change
+carries the same item. A `gaps.md` the diff removes has
 left too, alone or with its whole directory. The one exception is a settle:
 a directory the settle under review removes whole, where it stood at the
 merge base, is a settle and not a deletion (`docs/checks/the-fold.md` *The

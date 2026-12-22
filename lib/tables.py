@@ -12,7 +12,7 @@ module: `lib/config.py` reads `config.json` with the standard library's
 JSON parser.
 
 `table_cells` is also the one row splitter of the readers that read a
-table row by row: `lib/routing.py`, `lib/gaps.py` and
+table row by row: `lib/routing.py` and
 `skills/settle/scripts/fold_check.py#index_rows` read a row's cells
 through it.
 

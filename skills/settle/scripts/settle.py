@@ -64,8 +64,12 @@ read whole, and a commit `git` could not read is named with what git said and
 the others are read. A merge commit of the shared reading is not read, so a
 section only a merge's own resolution changed is not in a group.
 
-Every open `## Not verified` row of every released record is listed with the backticked paths it names and
-whether each is in the working tree. A file in a released work item's
+Every open row of every released record's closing memo is listed with its id,
+item and answerer, the backticked paths its item names and whether each is in
+the working tree, and a memo that cannot be counted, one reading as `old
+form`, `unread` or `no block` among them, is one line saying why. A fence in a
+memo that opens like an `aicd` block and is not one is named as not read, at
+its line. A file in a released work item's
 directory named like a record this reads there, `gaps.md`, `frame/design.md`
 or `frame/plan.md`, at any path but that record's own, is named as not read,
 with the record it is named like: only the name is read, so what it holds is
@@ -128,8 +132,8 @@ directory whose record holds no open row in the working tree, unless its
 published note keeps it (below), whether or not
 it wrote a `frame/design.md`, and prints the rows each removed record closed, with
 what closed each. A directory whose record still holds an open row, or one
-that cannot be read, is kept and named with its rows. A file the dry run
-names as not read is named again under its directory's line, and decides
+that cannot be counted, is kept and named with why. A file or a fence the dry
+run names as not read is named again under its directory's line, and decides
 nothing: it goes or stays with the directory. It writes no policy
 document: the settling session has written them by then, and `agentic fold`'s
 lines over the policy root are printed after the removals.
@@ -205,7 +209,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(HERE, "..", "..", "..", "lib")
 # The modules this command reads, each as `lib/sibling.py#load` names it.
-# `lib/gaps.py` reads a closing memo's `## Not verified`, and `lib/blocks.py`
+# `lib/gaps.py` reads a closing memo's row blocks, and `lib/blocks.py`
 # splits a text into GFM lines.
 READER = "lib/gaps.py"
 BLOCKS = "lib/blocks.py"
@@ -894,11 +898,18 @@ UNREAD_HEADING = (
     "changed are not\nin the groups above:"
 )
 ROWS_HEADING = (
-    "open rows: every open `## Not verified` row of every released record, for "
+    "open rows: every open row of every released record's closing memo, for "
     "the\nsettling session to decide as moot, answered, a measurement no record "
-    "asks for,\nor a measurement to re-home, and close with `closed` and what "
-    "closed it:"
+    "asks for,\nor a measurement to re-home, and close with `state: closed` and "
+    "a `closure:` line,\nand every memo that cannot be read as rows, to repair as "
+    "its line says before its rows are decided:"
 )
+FENCES_HEADING = (
+    "not read: each fence in a closing memo that opens like an `aicd` block and "
+    "is not one.\nThe settling session opens each one and decides each item in "
+    "it that reads as an\nopen row; `--apply` decides nothing on it:"
+)
+FENCE = "{path}:{line}: {why}"
 MISPLACED_HEADING = (
     "not read: each file named like a record the settle reads, away from that "
     "record's place.\nThe settling session opens each one and decides each item "
@@ -1080,8 +1091,9 @@ def in_tree(root, records, work_item_id, path, names, specs):
 
 def open_rows(root, records, ids, reader, specs):
     """`[(id, [(file, item, [(path, in the tree)])])]` for each of IDS whose
-    record under SPECS (`threads`) in RECORDS holds an open row in the
-    working tree (`lib/gaps.py#open_record_rows`)."""
+    record under SPECS (`threads`) in RECORDS holds an open row, or cannot be
+    counted, in the working tree (`lib/gaps.py#open_record_rows`): ITEM is
+    what the row is printed as, and the paths are those its own item names."""
     out, names = [], None
     for work_item_id in ids:
         rows = reader.open_record_rows(records, f"{specs}/{work_item_id}")
@@ -1094,17 +1106,32 @@ def open_rows(root, records, ids, reader, specs):
                 [
                     (
                         name,
-                        item,
+                        said,
                         [
                             (p, in_tree(root, records, work_item_id, p, names, specs))
                             for p in named_paths(item)
                         ],
                     )
-                    for name, item in rows
+                    for name, said, item in rows
                 ],
             )
         )
     return out
+
+
+def fences(records, ids, reader, specs):
+    """`[(id, [(file, line, why)])]` for each of IDS whose closing memo under
+    SPECS in RECORDS holds a fence like an `aicd` block
+    (`lib/gaps.py#open_record_notices`)."""
+    return [
+        (i, held)
+        for i in ids
+        if (held := reader.open_record_notices(records, f"{specs}/{i}"))
+    ]
+
+
+def fence_line(specs, work_item_id, name, line, why):
+    return FENCE.format(path=f"{specs}/{work_item_id}/{name}", line=line, why=why)
 
 
 def misplaced(records, work_item_id, specs):
@@ -1571,6 +1598,7 @@ def survey(root, ref, home=None, every=False):
         "why": why,
         "timeline": timeline(root, ref, ids, records, specs, merged),
         "rows": open_rows(root, records, ids, reader, specs),
+        "fences": fences(records, ids, reader, specs),
         "misplaced": [(i, held) for i in ids if (held := misplaced(records, i, specs))],
         "judgments": judgments(records, ids, specs),
         "earlier": earlier_judgments(root, ref, present, every),
@@ -1832,18 +1860,19 @@ def report(found, ref, out):
         for work_item_id in t["plain"]:
             write(f"    {design_line(work_item_id, specs, t['designs'])}\n")
     if rows:
-        reader = sibling.load(READER)
         write(f"\n{ROWS_HEADING}\n")
         for work_item_id, held in found["rows"]:
             write(f"    {work_item_id}\n")
             for name, item, paths in held:
                 write(f"        open in {name}: {item}\n")
-                named = reader.near_closed_line(item)
-                if named:
-                    write(f"            {named}\n")
                 for path, present in paths:
                     there = "in the tree" if present else "not in the tree"
                     write(f"            `{path}` {there}\n")
+    if found["fences"]:
+        write(f"\n{FENCES_HEADING}\n")
+        for work_item_id, held in found["fences"]:
+            for name, line, why in held:
+                write(f"    {fence_line(specs, work_item_id, name, line, why)}\n")
     if found["misplaced"]:
         write(f"\n{MISPLACED_HEADING}\n")
         for work_item_id, held in found["misplaced"]:
@@ -1951,8 +1980,28 @@ def closed_rows(records, directory, reader):
     text = read_text(records, f"{directory}/{GAPS}")
     if text is None:
         return []
-    _, closed, _ = reader.check_text(text)
-    return [(item, who) for _, item, who in closed]
+    return [
+        (row.item, row.closure)
+        for row in reader.check_text(text).rows
+        if not reader.is_open(row)
+    ]
+
+
+def kept_why(rows):
+    """Why `--apply` keeps a directory ROWS holds, the entries
+    `lib/gaps.py#open_record_rows` gives: a memo the reader cannot count is
+    repaired as its entry's line says, and is never told to close rows the
+    reader did not count; open rows are closed."""
+    again = "and run `agentic settle --apply` again"
+    if any(not item for _name, _said, item in rows):
+        return (
+            "its closing memo cannot be read as rows; repair it as the line "
+            f"below says, then decide its rows, {again}"
+        )
+    return (
+        f"its record holds {console.plural(len(rows), 'open row')}; close each "
+        f"(`state: closed` with a `closure:` line) {again}"
+    )
 
 
 def apply(found, root, out):
@@ -1988,18 +2037,15 @@ def apply(found, root, out):
             f"    not read: {MISPLACED.format(path=f'{directory}/{rel}', place=place)}\n"
             for rel, place in misplaced(records, work_item_id, specs)
         ]
+        unread += [
+            f"    {fence_line(specs, work_item_id, name, line, why)}\n"
+            for name, line, why in reader.open_record_notices(records, directory)
+        ]
         if rows:
             kept += 1
-            out.write(
-                f"kept {directory}/: its record holds "
-                f"{console.plural(len(rows), 'open row')}; close each (`closed` with what closed "
-                "it) and run `agentic settle --apply` again\n"
-            )
-            for name, item in rows:
-                out.write(f"    open in {name}: {item}\n")
-                named = reader.near_closed_line(item)
-                if named:
-                    out.write(f"        {named}\n")
+            out.write(f"kept {directory}/: {kept_why(rows)}\n")
+            for name, said, _item in rows:
+                out.write(f"    open in {name}: {said}\n")
             out.write("".join(unread))
             continue
         keeps, line = noted.get(work_item_id, (False, None))
@@ -2023,7 +2069,8 @@ def apply(found, root, out):
         write_after(root, policy, out)
     out.write(
         f"\nremoved {console.plural(removed, 'directory', 'directories')}; kept {kept} "
-        f"with a row to close and {kept_for_note} whose note lacks its entry\n"
+        f"with a row to close or a memo to repair and {kept_for_note} whose note "
+        "lacks its entry\n"
     )
     return 1 if kept or kept_for_note else 0
 

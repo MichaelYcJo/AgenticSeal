@@ -1,28 +1,29 @@
 #!/usr/bin/env python3
-"""agentic open-row: write one open row of a work item's closing memo from
-the kind of the row and the coordinate it names, so that no `Who must answer`
-cell is spelt by hand.
+"""agentic open-row: write one row block of a work item's closing memo from
+the kind of the row and the coordinate it names, so that no `answerer:` value
+is spelt by hand.
 
   agentic open-row <item> --row <text> --answer later-act --phase <N> [--words <text>]
   agentic open-row <item> --row <text> --answer broad-run [--words <text>]
   agentic open-row <item> --row <text> --answer pr-checks --workflow <path> [--words <text>]
   agentic open-row <item> --row <text> --answer before-preflight [--words <text>]
-  agentic open-row <item> --nothing [--why <text>]
+  agentic open-row <item> --nothing --why <text>
 
 `<item>` is the work item's directory, and the memo is its `gaps.md`, read
 through `lib/gaps.py#check_text`, the reader of `agentic unverified`, of
-`agentic settle` and of the records arm. The command writes in `## Not
-verified` one row whose Item cell is `<text>` and whose second cell is the
-opening of the kind, as `lib/answerer.py#spelt` spells it with the
-coordinate filled in, alone or followed by a colon, a space and `<words>`,
-the writer's own words, which no script reads. A `|` in either cell is
-written `\\|`, which the table's reader gives back as `|`. The new row is the
-table's last. Where the memo stands as the no-change block, the block gives
-way to the table, and where no `gaps.md` stands, the memo is written from
+`agentic settle` and of the records arm. The command writes one row block:
+`unverified:` with one more than the highest id the memo holds, or 1;
+`item: <text>`; `answerer: ` followed by the opening of the kind, as
+`lib/answerer.py#spelt` spells it with the coordinate filled in, alone or
+followed by a colon, a space and `<words>`, the writer's own words, which no
+script reads; and `state: open`. The block stands after the memo's last block,
+with a blank line on each side. An `unverified: none` block gives way to it,
+and where no `gaps.md` stands, the memo is written from
 `templates/records/sdd-gaps.md`, titled with the work item's directory name
 and without the section of the ladder's second rung, the row in place of the
-placeholder row. `--nothing` writes the no-change block, with `why:` where
-`--why` gives it, and refuses a section that holds a row.
+template's block. `--nothing` writes the block `unverified: none` with
+`grounds: <text>` from `--why`, which it requires, and refuses a memo that
+holds a row.
 
 **The coordinate is resolved before anything is written**, by the resolution
 the records arm gives it (`skills/verify/scripts/gate_records.py#Coordinates`):
@@ -32,13 +33,14 @@ that stands at `<path>` under the repository's top.
 
 **It refuses at exit 1, writing nothing**, each cause on its own stderr line:
 a phase `## Phases` does not hold once; a workflow path where no file stands;
-a text an open row's Item cell holds, or that holds an open row's, so that
+a text an open row's `item:` holds, or that holds an open row's, so that
 `agentic close-row` finds each row by its own text; a line break in the text, the words or
-the reason; a path of this machine that `agentic pr-body` refuses in a record
-(`lib/machine_paths.py`); a memo its reader refuses; a `--nothing` over a
-section that holds a row; and a memo the reader does not return as written,
-the new row, as the table's last open row, with the cells given and every
-other row as it gave it. The repository is the one that holds the work item
+the reason; a text a block's value cannot hold, such as one that opens with
+white space or is a placeholder between `<` and `>` alone; a path of this
+machine that `agentic pr-body` refuses in a record (`lib/machine_paths.py`); a
+memo its reader reads as `old form`, `unread` or `no block`; a `--nothing` over
+a memo that holds a row; and a memo the reader does not return as written, the
+new row with the values given and every other row as it gave it. The repository is the one that holds the work item
 in its tree; where none does and the work item stands under the common git
 directory of the repository the caller stands in, as one of a records root in
 local mode does, it is that repository.
@@ -81,9 +83,8 @@ console = sibling.load("lib/console.py")
 optin = sibling.load("lib/optin.py")
 BLOCKS = sibling.load("lib/blocks.py")
 READER = sibling.load("lib/lines.py")
-TABLES = sibling.load("lib/tables.py")
+FIELDS = sibling.load("lib/fields.py")
 GAPS = sibling.load("lib/gaps.py")
-ITEMS = sibling.load("lib/items.py")
 ANSWERER = sibling.load("lib/answerer.py")
 MACHINE = sibling.load("lib/machine_paths.py")
 CLOSE = sibling.load("skills/implement/scripts/close_row.py")
@@ -97,40 +98,37 @@ KINDS = {
     "before-preflight": ANSWERER.BEFORE,
 }
 TEMPLATE = os.path.join(LIB, "..", "templates", "records", "sdd-gaps.md")
-# The template's title line, its second-rung section and its placeholder
-# row, which this command replaces.
+# The template's title line and its second-rung section, which this command
+# replaces and drops.
 TITLE_HOLE = "<work item>"
 SECOND_RUNG = "## Scope confirmation"
-PLACEHOLDER = "| <what was not verified> |"
-HEADER_LINES = ("| Item | Who must answer |", "|---|---|")
 PHASE_DIGITS = re.compile(r"[0-9]+")
 
 NO_TOP = "git names no repository holding the work item ({why})"
-LINE_BREAK = "{what} holds a line break, which a row of the memo cannot hold"
+LINE_BREAK = "{what} holds a line break, which a block of the memo cannot hold"
 EMPTY = "{what} is empty"
 MEMO = "`{memo}`:{line}: {why}"
 HELD = (
-    "the text `{text}` and the Item cell of the open row at line {line} of "
+    "the text `{text}` and the `item:` value of the open row at line {line} of "
     "`{memo}` hold one the other, so `agentic close-row` would find two rows "
     "by the shorter text: give text that no open row holds and that holds no "
     "open row's"
 )
 HOLDS_ROWS = (
-    "`{memo}` holds a row in `## Not verified`, which the no-change block "
-    "would take out: a row leaves the memo by being closed, never by being "
-    "deleted"
+    "`{memo}` holds a row, which the `unverified: none` block would stand "
+    "beside: a row leaves the memo by being closed, never by being deleted"
 )
 MACHINE_PATH = (
-    "the new row would name {what}, which `agentic pr-body` refuses in a "
+    "the new block would name {what}, which `agentic pr-body` refuses in a "
     "record: name it from the repository's top, or with a placeholder"
 )
 READ_BACK = (
-    "the memo's reader does not return the new row as written, so the text "
-    "holds what a cell of the table cannot hold{why}"
+    "the memo's reader does not return the new block as written, so the text "
+    "holds what a block's value cannot hold{why}"
 )
 NO_PHASE_ONCE = "the `## Phases` table of `{plan}` holds phase {number} {times} times"
 OPENED = "agentic open-row: opened the row at line {line} of {memo}"
-WROTE_NOTHING = "agentic open-row: wrote the no-change block in {memo}"
+WROTE_NOTHING = "agentic open-row: wrote the `unverified: none` block in {memo}"
 SAYS = "agentic open-row: {why}"
 CANNOT_READ = "agentic open-row: {path} could not be read ({why})"
 CANNOT_WRITE = "agentic open-row: {path} could not be written ({why})"
@@ -172,19 +170,26 @@ def _replace(path, text):
         raise
 
 
-def row_line(text, second):
-    """The table line of the open row whose Item cell is TEXT and whose second
-    cell is SECOND, each `|` written `\\|`."""
-    escaped = (cell.replace("|", TABLES.ESCAPED_PIPE) for cell in (text, second))
-    return "| " + " | ".join(escaped) + " |"
-
-
-def second_cell(kind, coordinate, words):
-    """The second cell of the row: the opening of KIND with COORDINATE, then
-    `: ` and WORDS where WORDS is not None. ValueError where
+def answerer_value(kind, coordinate, words):
+    """The `answerer:` value of the row: the opening of KIND with COORDINATE,
+    then `: ` and WORDS where WORDS is not None. ValueError where
     `lib/answerer.py#spelt` refuses the coordinate."""
     said = ANSWERER.spelt(KINDS[kind], coordinate)
     return said if words is None else f"{said}: {words}"
+
+
+def row_pairs(ident, item, answerer):
+    """The `(key, value)` pairs of a new open row's block."""
+    return [
+        (FIELDS.UNVERIFIED, str(ident)),
+        (FIELDS.ITEM, item),
+        (FIELDS.ANSWERER, answerer),
+        (FIELDS.STATE, FIELDS.OPEN),
+    ]
+
+
+def none_pairs(grounds):
+    return [(FIELDS.UNVERIFIED, FIELDS.NONE_ID), (FIELDS.GROUNDS, grounds)]
 
 
 def breaks(**texts):
@@ -244,25 +249,6 @@ def coordinate_refusal(item, top, kind, coordinate):
     return None
 
 
-def section_bounds(text):
-    """`(lines, start, end)`: TEXT's lines with their ends, the index of the
-    line of the heading of `## Not verified`, and the index its section ends
-    at, the next heading's or the text's end; None where the reader finds no
-    one such section."""
-    lines = BLOCKS.gfm_lines(text, keepends=True)
-    readable = READER.readable(text)
-    found = READER.sections(readable, GAPS.HEADING)
-    if len(found) != 1:
-        return None
-    start = found[0]
-    end = len(readable)
-    for index, _heading in READER.headings(readable):
-        if index > start:
-            end = index
-            break
-    return lines, start, end
-
-
 def eol_of(lines):
     """The line end the first line that has one carries."""
     for line in lines:
@@ -272,62 +258,41 @@ def eol_of(lines):
     return "\n"
 
 
-def table_lines(eol, body):
-    """The header, the separator and BODY, each a line of the table with EOL."""
-    return [line + eol for line in HEADER_LINES] + [line + eol for line in body]
+def block_lines(eol, block):
+    """BLOCK, the text `lib/fields.py#assemble` gives, as lines with EOL."""
+    return [line + eol for line in BLOCKS.gfm_lines(block)]
 
 
-def with_table(text, new):
-    """TEXT with the table line NEW as the last row of `## Not verified`, the
-    no-change block giving way to the table; None where the section is not
-    found."""
-    found = section_bounds(text)
-    if found is None:
-        return None
-    lines, start, end = found
+def with_block(text, block):
+    """TEXT, a memo the reader counts, with BLOCK written: in place of the
+    `unverified: none` block where it holds one, otherwise after its last
+    block, with a blank line on each side."""
+    lines = BLOCKS.gfm_lines(text, keepends=True)
     eol = eol_of(lines)
-    body = [(i, line) for i, line in enumerate(lines[start + 1 : end], start + 1)]
-    content = [(i, line) for i, line in body if line.strip()]
-    if content and ITEMS.opens_the_block(content[0][1].rstrip("\r\n")):
-        first, last = content[0][0], content[-1][0]
-        lines[first : last + 1] = table_lines(eol, [new])
+    found = GAPS.check_text(text).blocks
+    nones = [b for b in found if GAPS.none_block(b)]
+    if nones:
+        lines[nones[0].line - 1 : nones[0].end] = block_lines(eol, block)
         return "".join(lines)
-    if not content:
-        return None
-    last = content[-1][0]
-    if not lines[last].endswith(("\n", "\r")):
-        lines[last] += eol
-    lines.insert(last + 1, new + eol)
+    end = found[-1].end
+    if not lines[end - 1].endswith(("\n", "\r")):
+        lines[end - 1] += eol
+    new = [eol, *block_lines(eol, block)]
+    if end < len(lines) and lines[end].strip():
+        new.append(eol)
+    lines[end:end] = new
     return "".join(lines)
 
 
-def with_block(text, why):
-    """TEXT with `## Not verified` holding the no-change block alone, with
-    `why:` where WHY is not None; None where the section is not found."""
-    found = section_bounds(text)
-    if found is None:
-        return None
-    lines, start, end = found
-    eol = eol_of(lines)
-    block = [f"- {ITEMS.NOTHING}{eol}"]
-    if why is not None:
-        block.append(f"  {ITEMS.WHY}: {why}{eol}")
-    content = [i for i in range(start + 1, end) if lines[i].strip()]
-    first, last = (content[0], content[-1]) if content else (start + 1, start)
-    if not content:
-        block = [eol, *block, eol]
-    lines[first : last + 1] = block
-    return "".join(lines)
-
-
-def begun(title):
+def begun(title, block):
     """`(text, why)`: the template's text as a memo of the work item TITLE
-    names, without its second-rung section, or `(None, why)`."""
+    names, without its second-rung section and with BLOCK in place of the
+    template's block, or `(None, why)`."""
     try:
         with open(TEMPLATE, encoding="utf-8", newline="") as handle:
             text = handle.read()
     except (OSError, UnicodeDecodeError) as exc:
-        return None, str(exc)
+        return None, NO_TEMPLATE.format(path=TEMPLATE, why=exc)
     lines = BLOCKS.gfm_lines(text, keepends=True)
     kept, skipping = [], False
     for line in lines:
@@ -335,71 +300,44 @@ def begun(title):
             skipping = line.strip() == SECOND_RUNG
         if not skipping:
             kept.append(line)
-    return "".join(kept).replace(TITLE_HOLE, title, 1), ""
+    text = "".join(kept).replace(TITLE_HOLE, title, 1)
+    lines = BLOCKS.gfm_lines(text, keepends=True)
+    found = FIELDS.read(text, FIELDS.MEMO)
+    template = BLOCKS.walk(BLOCKS.gfm_lines(text)).opens
+    starts = sorted(i for i in template if lines[i].rstrip("\r\n") in FIELDS.OPENERS)
+    if len(starts) != 1 or len(found.blocks) > 1:
+        return None, "the template holds no one `aicd` block"
+    first = starts[0]
+    last = first + 1
+    while last < len(lines) and lines[last].rstrip("\r\n") != FIELDS.FENCE:
+        last += 1
+    lines[first : last + 1] = block_lines(eol_of(lines), block)
+    return "".join(lines), ""
 
 
-def with_placeholder_replaced(text, replacement):
-    """TEXT, a begun memo, with the section `## Not verified` holding the
-    lines REPLACEMENT in place of the template's table; None where it is not
-    found."""
-    found = section_bounds(text)
-    if found is None:
-        return None
-    lines, start, end = found
-    content = [i for i in range(start + 1, end) if lines[i].strip()]
-    if not content:
-        return None
-    lines[content[0] : content[-1] + 1] = replacement
-    return "".join(lines)
-
-
-def composed(memo_text, title, new, nothing, why):
-    """`(text, why)`: the memo with the row NEW added, or with the no-change
-    block where NOTHING, as a begun memo where MEMO_TEXT is None."""
+def composed(memo_text, title, block):
+    """`(text, why)`: the memo with BLOCK written, as a begun memo where
+    MEMO_TEXT is None."""
     if memo_text is None:
-        text, said = begun(title)
-        if text is None:
-            return None, NO_TEMPLATE.format(path=TEMPLATE, why=said)
-        eol = eol_of(BLOCKS.gfm_lines(text, keepends=True))
-        if nothing:
-            block = [f"- {ITEMS.NOTHING}{eol}"]
-            if why is not None:
-                block.append(f"  {ITEMS.WHY}: {why}{eol}")
-            replacement = block
-        else:
-            replacement = table_lines(eol, [new])
-        after = with_placeholder_replaced(text, replacement)
-        return after, "" if after else "the template holds no `## Not verified` table"
-    after = with_block(memo_text, why) if nothing else with_table(memo_text, new)
-    return after, "" if after is not None else "the memo holds no section to write in"
+        return begun(title, block)
+    return with_block(memo_text, block), ""
 
 
-def reads_back(before, after, text, second):
-    """None where the memo's reader gives AFTER as BEFORE with one open row
-    more, the last, whose cells are TEXT and SECOND, and every other row as it
-    gave it; otherwise the reason, for `READ_BACK`."""
-    open_before, closed_before, _errors = GAPS.check_text(before or "")
-    open_after, closed_after, errors = GAPS.check_text(after)
-    if errors:
-        return "".join(f"; the reader says at line {n}: {why}" for n, why in errors)
-    if (
-        [entry[1:] for entry in open_after[:-1]] != [entry[1:] for entry in open_before]
-        or len(open_after) != len(open_before) + 1
-        or open_after[-1][1:] != (text, second)
-        or [entry[1:] for entry in closed_after]
-        != [entry[1:] for entry in closed_before]
-    ):
-        return ""
-    return None
-
-
-def reads_empty(after):
-    """None where the memo's reader gives AFTER no row and no refusal; else
-    the reason, for `READ_BACK`."""
-    open_after, closed_after, errors = GAPS.check_text(after)
-    if errors:
-        return "".join(f"; the reader says at line {n}: {why}" for n, why in errors)
-    if open_after or closed_after:
+def reads_back(before, after, new):
+    """None where the memo's reader gives AFTER as BEFORE with the row NEW,
+    `(id, item, answerer)`, open and every other row as it gave it, or, where
+    NEW is None, as `none`; otherwise the reason, for `READ_BACK`."""
+    memo = GAPS.check_text(after)
+    if memo.errors:
+        return "".join(
+            f"; the reader says at line {n}: {why}" for n, why in memo.errors
+        )
+    if new is None:
+        return None if memo.reading == GAPS.NONE else ""
+    old = GAPS.check_text(before).rows if before is not None else []
+    values = [row[1:6] for row in memo.rows]
+    added = (new[0], new[1], new[2], FIELDS.OPEN, None)
+    if memo.reading != GAPS.ROWS or values != [row[1:6] for row in old] + [added]:
         return ""
     return None
 
@@ -407,69 +345,73 @@ def reads_empty(after):
 def refusals_for(args, memo, memo_text, cwd):
     """`(refusals, after, line)`: one line for each cause the row is refused
     for, without the command's name, and where none, the memo as it is to be
-    written and the line of the new row (0 for the no-change block)."""
+    written and the line of the new row (0 for the `unverified: none`
+    block)."""
     refusals = []
     nothing = args.nothing
     if nothing:
         refusals += breaks(**{"the reason": args.why})
     else:
         refusals += breaks(**{"the text": args.row, "the words": args.words})
-    open_rows, closed_rows, errors = GAPS.check_text(memo_text or "")
+    held = GAPS.check_text(memo_text or "")
     if memo_text is not None:
-        refusals += [MEMO.format(memo=memo, line=n, why=why) for n, why in errors]
+        refusals += [MEMO.format(memo=memo, line=n, why=why) for n, why in held.errors]
+    rows = held.rows
     top, why = top_of(args.item, cwd)
     if top is None:
         refusals.append(NO_TOP.format(why=why))
     if nothing:
-        if memo_text is not None and not errors and (open_rows or closed_rows):
+        if memo_text is not None and not held.errors and rows:
             refusals.append(HOLDS_ROWS.format(memo=memo))
     else:
-        for line, item, _who in open_rows:
-            if args.row in item or item in args.row:
-                refusals.append(HELD.format(line=line, memo=memo, text=args.row))
+        for row in rows:
+            if GAPS.is_open(row) and (args.row in row.item or row.item in args.row):
+                refusals.append(HELD.format(line=row.line, memo=memo, text=args.row))
         if args.answer == "later-act":
             if not PHASE_DIGITS.fullmatch(args.phase or "") or int(args.phase) < 1:
                 refusals.append(f"`{args.phase}` is no phase number of a plan")
         elif args.answer == "pr-checks" and (
             "`" in args.workflow or "\n" in args.workflow or "\r" in args.workflow
         ):
-            refusals.append(f"a cell cannot hold the path {args.workflow!r}")
+            refusals.append(f"a block cannot hold the path {args.workflow!r}")
     if refusals:
         return refusals, None, 0
-    second = None
-    if not nothing:
+    new = None
+    if nothing:
+        pairs = none_pairs(args.why)
+    else:
         coordinate = {"later-act": args.phase, "pr-checks": args.workflow}.get(
             args.answer
         )
         if args.answer == "later-act":
             coordinate = str(int(coordinate))
         try:
-            second = second_cell(args.answer, coordinate, args.words)
+            second = answerer_value(args.answer, coordinate, args.words)
         except ValueError as exc:
             return [str(exc)], None, 0
         why = coordinate_refusal(args.item, top, args.answer, coordinate)
         if why:
             return [why], None, 0
-        new = row_line(args.row, second)
-    else:
-        new = ""
+        ident = max((row.id for row in rows), default=0) + 1
+        new = (ident, args.row, second)
+        pairs = row_pairs(*new)
+    try:
+        block = FIELDS.assemble(pairs, FIELDS.MEMO)
+    except ValueError as exc:
+        return [READ_BACK.format(why=f"; {exc}")], None, 0
     named, _notes = MACHINE.readings(top)
-    found = MACHINE.named_in(args.why or "" if nothing else new, named)
+    found = MACHINE.named_in(block, named)
     if found:
         what = " and ".join(MACHINE.NAMES[kind] for kind in found[0][1])
         return [MACHINE_PATH.format(what=what)], None, 0
     title = os.path.basename(os.path.realpath(args.item))
-    after, said = composed(memo_text, title, new, nothing, args.why)
+    after, said = composed(memo_text, title, block)
     if after is None:
-        return [READ_BACK.format(why=f"; {said}")], None, 0
-    why = (
-        reads_empty(after)
-        if nothing
-        else reads_back(memo_text, after, args.row, second)
-    )
+        return [said], None, 0
+    why = reads_back(memo_text, after, new)
     if why is not None:
         return [READ_BACK.format(why=why)], None, 0
-    line = 0 if nothing else GAPS.check_text(after)[0][-1][0]
+    line = 0 if nothing else GAPS.check_text(after).rows[-1].line
     return [], after, line
 
 
@@ -477,19 +419,19 @@ def parser():
     """The argument parser."""
     parser = argparse.ArgumentParser(
         prog="agentic open-row",
-        description="Write one open row of a work item's gaps.md `## Not "
-        "verified`, its `Who must answer` cell opening as `lib/answerer.py` "
-        "spells the kind with its coordinate filled in, or write the "
-        "no-change block. Refuses, and writes nothing, where the coordinate "
-        "does not resolve, the text is one an open row holds, a text holds a "
-        "line break or a path of this machine, or the memo's reader would "
-        "not return the row as written.",
+        description="Write one open row block of a work item's gaps.md, its "
+        "`answerer:` value opening as `lib/answerer.py` spells the kind with "
+        "its coordinate filled in, or write the `unverified: none` block. "
+        "Refuses, and writes nothing, where the coordinate does not resolve, "
+        "the text is one an open row holds, a text holds a line break or a "
+        "path of this machine, or the memo's reader would not return the "
+        "block as written.",
     )
     parser.add_argument("item", help="the work item's directory")
     parser.add_argument(
         "--row",
         metavar="TEXT",
-        help="the row's Item cell: what was not verified",
+        help="the row's `item:` value: what was not verified",
     )
     parser.add_argument(
         "--answer",
@@ -512,10 +454,10 @@ def parser():
     parser.add_argument(
         "--nothing",
         action="store_true",
-        help="write the no-change block in place of the table",
+        help="write the `unverified: none` block, which needs --why",
     )
     parser.add_argument(
-        "--why", metavar="TEXT", help="the reason of the no-change block"
+        "--why", metavar="TEXT", help="the `grounds:` of the `unverified: none` block"
     )
     return parser
 
@@ -526,6 +468,8 @@ def checked(argv):
     p = parser()
     args = p.parse_args(argv)
     if args.nothing:
+        if args.why is None:
+            p.error("--nothing needs --why, which the block writes as `grounds:`")
         for flag in ("row", "answer", "phase", "workflow", "words"):
             if getattr(args, flag) is not None:
                 p.error(f"--nothing takes no --{flag}")

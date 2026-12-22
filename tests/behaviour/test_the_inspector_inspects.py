@@ -47,9 +47,9 @@ def between(path, start, end):
 
 
 reader = load(READER, "lines_reader_for_the_inspection")
-# The reader of the `Who must answer` cell, whose openings step 4 names.
+# The reader of an open row's `answerer:` value, whose openings step 4 names.
 ANSWERER = load_lib_module("answerer.py", "answerer_for_the_inspection")
-# The reader of a closed row's second cell, whose home step 4 cites.
+# The reader of a closed row's `closure:` value, whose home step 4 cites.
 CLOSED_ROW = load_lib_module("closed_row.py", "closed_row_for_the_inspection")
 # The chain check, whose line at a finding no round read the orchestration
 # names.

@@ -12,16 +12,13 @@ items none of which carries a `gaps.md` among them, which keeps a
 misspelt path from passing in silence. No workflow runs the command.
 check: tests/skills/test_unverified_check.py
 
-**A `## Not verified` row whose first word looks like `closed` and is
-not it is counted open, and the reader names it with the spelling that
-closes a row.** The first word is the Item cell's text up to its first
-whitespace. It looks like `closed` where, in any case, it is `closed`
-alone or `closed` followed by a character that is no letter, digit or
-underscore, as `closed:`, `closed.` and `Closed` are.
-`agentic unverified` prints the line beneath the row's `open` line, and
-`agentic settle` prints it beneath the row's `open in gaps.md:` line.
-Neither changes a count or an exit code for it. In milestone
-`release: 0.60.0` a row written `closed: <text>` stood open with no line
-saying why, and finding the cause took a read of `lib/gaps.py`. Whether
-the row meant to close is the judgment of whoever reads it.
-check: tests/lib/test_gaps.py tests/skills/test_unverified_check.py tests/skills/test_settle.py
+**`agentic unverified` names a memo of the old form at its head's line, with
+the rewrite, and exits 1, and names a fence like a block as not read without
+changing its exit code.** The old form is a memo holding the line
+`| Item | Who must answer |`, the head of the table a memo held before its
+rows were blocks. A count of such a memo's rows would be a reading of a form nothing
+reads, so the command says which line it is and that each row is rewritten as
+a block. A fence whose info string opens `aicd` or `iadd` and whose line is
+not the opener may hold a row its writer meant, so it is named for the reader
+of the line, and no script guesses what it holds.
+check: tests/lib/test_gaps.py tests/skills/test_unverified_check.py

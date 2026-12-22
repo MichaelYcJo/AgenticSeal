@@ -15,6 +15,7 @@ import conftest
 import pytest
 from conftest import census_case, git, git_out, load_module, write
 from test_gate_base import history
+from test_unverified_check import TABLE, none_block, row_block
 
 TARGET = "skills/verify/scripts/gate_records.py"
 
@@ -22,7 +23,7 @@ ROOT = pathlib.Path(conftest.ROOT)
 
 records = load_module(ROOT / TARGET, "gate_records_under_test")
 R = records.readers()
-# The reader of a closed row's cell, loaded on its own so a case of the
+# The reader of a closed row's `closure:` value, loaded on its own so a case of the
 # arm's run names its sentence whatever the arm loads.
 CLOSED = load_module(ROOT / "lib" / "closed_row.py", "closed_row_for_the_arm")
 
@@ -54,52 +55,61 @@ def memo_of(text):
     return f"# Closing memo\n\n{text}"
 
 
-NOTHING = "## Not verified\n\n- nothing\n  why: the fixture verifies nothing\n"
-TABLE = "## Not verified\n\n| Item | Who must answer |\n|---|---|\n"
+NOTHING = "## Not verified\n\n" + none_block("the fixture verifies nothing")
+# The line of the first block's fence, `answerer:` and `closure:` in
+# `memo_of(table(...))`, and the lines between one block's and the next's.
+FIRST_LINE = 5
+ANSWERER_LINE, CLOSURE_LINE = 8, 10
+OPEN_STEP, CLOSED_STEP = 7, 8
+
+
+def block_of(number, row):
+    """The row block of ROW, a line `| <item> | <cell> |` as a record of the
+    table's form holds it: an item that opens `closed ` gives a closed
+    row whose `closure:` is the second cell."""
+    item, cell = row.rstrip("\n")[2:-2].rsplit(" | ", 1)
+    if item.startswith("closed "):
+        return row_block(number, item[len("closed ") :], "the orchestrator", cell)
+    return row_block(number, item, cell)
+
+
+def table(rows):
+    """The `## Not verified` section holding each line of ROWS as a block."""
+    return "## Not verified\n\n" + "\n".join(
+        block_of(n, row) for n, row in enumerate(rows.strip("\n").split("\n"), 1)
+    )
 
 
 class Test_memo:
     """Each case hands `memo` a work item whose `gaps.md` differs, and reads
     the refusals it returns."""
 
-    def test_refuses_the_rows_of_three_cells_of_the_memo_of_1797363383(self, tmp_path):
-        """S1 on the record of G3: Owlery's `1797363383` at the commit its
-        `cleared` verdict names, whose rows hold a pipe in a code span."""
-        item, rel = item_at(tmp_path, {"gaps.md": memo_of(MEMO_1797363383)})
-        found = records.memo(R, item, rel)
-        assert [said for _p, _l, said in found] == ["3 cells, expected 2"] * 2, found
-        assert [line for _p, line, _s in found] == [7, 8], found
-        assert {path for path, _l, _s in found} == {f"{ITEM}/gaps.md"}
-
     @pytest.mark.parametrize(
         ("body", "said"),
         [
-            (TABLE + "| an item |  |\n", "an empty cell"),
-            (TABLE + "| closed an item |  |\n", "an empty cell"),
-            (TABLE + "| <item> | <who> |\n", "the template's placeholder"),
-            (TABLE + "| closed | a run |\n", "a bare `closed`"),
-            ("## Not done\n\nnothing\n", "no `## Not verified` section"),
-            (NOTHING + "\n" + NOTHING, "more than one `## Not verified` section"),
+            (NOTHING.replace("grounds:", "why:"), "no field of a memo block"),
+            (table("| an item | x |").replace("open", "Open"), "a state is"),
+            (table("| <item> | <who> |"), "placeholder"),
+            (TABLE, "is the head of the table"),
+            ("## Not done\n\nnothing\n", "holds no row block"),
+            ("## Not verified\n\nall is verified\n", "holds no row block"),
+            (NOTHING + "\n" + NOTHING, "a second `unverified: none`"),
             (NOTHING + "\n<!-- a comment -->\n", "comment"),
-            ("## Not verified\n\nall is verified\n", "found prose"),
         ],
     )
     def test_refuses_each_memo_its_reader_refuses(self, tmp_path, body, said):
-        """S1's members other than the first, which the case on the memo of
-        1797363383 holds: whatever sentence `lib/gaps.py` refuses with is the
+        """A3, A4: whatever sentence `lib/gaps.py` refuses with is the
         refusal, at the reader's line."""
         item, rel = item_at(tmp_path, {"gaps.md": memo_of(body)})
         found = records.memo(R, item, rel)
         assert len(found) == 1 and said in found[0][2], found
         assert found[0][0] == f"{ITEM}/gaps.md"
 
-    def test_accepts_open_closed_and_near_closed_rows(self, tmp_path):
-        """S2: an open row, a closed row and a row whose first word looks like
-        `closed` and is not it give nothing, and no row is named."""
-        body = TABLE + (
+    def test_accepts_open_and_closed_rows(self, tmp_path):
+        """S2: an open row and a closed row give nothing."""
+        body = table(
             "| a run on the real path | the orchestrator |\n"
-            "| closed a case | `bin/test` at abc1234 passed |\n"
-            "| closed: a row written so | the orchestrator |\n"
+            "| closed a case | `bin/test` at abc1234 passed |"
         )
         item, rel = item_at(tmp_path, {"gaps.md": memo_of(body)})
         assert records.memo(R, item, rel) == []
@@ -125,6 +135,22 @@ def spelt(row, opening):
     return f"{head} | {opening}: {cell} |\n"
 
 
+class Test_notices:
+    def test_accepts_a_fence_like_a_block_and_names_it(self, tmp_path):
+        """A5: named at its line, and no refusal."""
+        fence = block_of(2, "| b | the broad run |").replace("```aicd", "```AICD")
+        body = table("| a | the broad run |") + "\n" + fence
+        item, rel = item_at(tmp_path, {"gaps.md": memo_of(body)})
+        ((path, line, said),) = records.notices(R, item, rel)
+        assert path == f"{ITEM}/gaps.md" and line == FIRST_LINE + OPEN_STEP
+        assert said.startswith("not read: "), said
+        assert records.memo(R, item, rel) == []
+
+    def test_refuses_to_name_any_where_no_memo_stands(self, tmp_path):
+        item, rel = item_at(tmp_path, {})
+        assert records.notices(R, item, rel) == []
+
+
 class Test_answerers:
     """Each case hands `answerers` a work item whose memo's open rows, and
     the records and the files their coordinates name, differ, and reads the
@@ -132,20 +158,20 @@ class Test_answerers:
 
     def test_refuses_the_row_of_2a7d2e5c_in_no_opening(self, tmp_path):
         """S1 on the record of G4, Owlery's `1797363384` at the target of
-        `2a7d2e5c`: the row whose Item cell opens "That a failed run of a
+        `2a7d2e5c`: the row whose item opens "That a failed run of a
         check of a workflow", its cell as the record holds it."""
-        item, rel = item_at(tmp_path, {"gaps.md": memo_of(TABLE + ROW_2A7D2E5C)})
+        item, rel = item_at(tmp_path, {"gaps.md": memo_of(table(ROW_2A7D2E5C))})
         found = records.answerers(R, str(tmp_path), item, rel)
-        assert found == [(f"{ITEM}/gaps.md", 7, R.answerer.UNSPELT)], found
+        assert found == [(f"{ITEM}/gaps.md", ANSWERER_LINE, R.answerer.UNSPELT)], found
 
     def test_refuses_the_row_of_2a7d2e5c_spelt_before_the_preflight(self, tmp_path):
         """S2 on the record of G4: the same row with `before the preflight:`
         put before the record's cell."""
         row = spelt(ROW_2A7D2E5C, "before the preflight")
-        item, rel = item_at(tmp_path, {"gaps.md": memo_of(TABLE + row)})
+        item, rel = item_at(tmp_path, {"gaps.md": memo_of(table(row))})
         said = records.BEFORE_PREFLIGHT.format(opening="before the preflight")
         found = records.answerers(R, str(tmp_path), item, rel)
-        assert found == [(f"{ITEM}/gaps.md", 7, said)], found
+        assert found == [(f"{ITEM}/gaps.md", ANSWERER_LINE, said)], found
         assert "closes before the preflight" in said
         assert "closes it with `agentic close-row`" in said
         assert "with `agentic close-row --record`" in said
@@ -175,7 +201,7 @@ class Test_answerers:
     ):
         """S4's members: no `frame/plan.md`, no `## Phases` section, a table
         the reader of `agentic path` refuses, and no phase 2."""
-        files = {"gaps.md": memo_of(TABLE + "| a promise | a later act, phase 2 |\n")}
+        files = {"gaps.md": memo_of(table("| a promise | a later act, phase 2 |\n"))}
         if plan is not None:
             files["frame/plan.md"] = f"# Implementation Plan: a fixture\n\n{plan}"
         item, rel = item_at(tmp_path, files)
@@ -201,7 +227,7 @@ class Test_answerers:
         write(root, ".github/workflows/test.yml", "on: pull_request\n")
         write(tmp_path, "outside.yml", "on: pull_request\n")
         cell = f"the pull request checks, `{path}`: the job `windows`"
-        files = {"gaps.md": memo_of(TABLE + f"| a platform's cases | {cell} |\n")}
+        files = {"gaps.md": memo_of(table(f"| a platform's cases | {cell} |\n"))}
         item, rel = item_at(root, files)
         found = records.answerers(R, str(root), item, rel)
         assert len(found) == 1 and said in found[0][2], found
@@ -223,7 +249,7 @@ class Test_answerers:
         item, rel = item_at(
             tmp_path,
             {
-                "gaps.md": memo_of(TABLE + rows),
+                "gaps.md": memo_of(table(rows)),
                 "frame/plan.md": plan_of(plan),
             },
         )
@@ -232,26 +258,26 @@ class Test_answerers:
     @pytest.mark.parametrize(
         "body",
         [
-            TABLE + "| closed a run | `bin/test` at abc1234 passed |\n",
-            TABLE + "| closed a run | the orchestrator |\n",
+            table("| closed a run | `bin/test` at abc1234 passed |\n"),
+            table("| closed a run | the orchestrator |\n"),
             NOTHING,
             None,
         ],
     )
     def test_accepts_what_the_read_does_not_reach(self, tmp_path, body):
-        """S7: a closed row with a second cell of any wording, the no-change
+        """S7: a closed row with a `closure:` of any wording, the none
         block, and a work item with no memo."""
         files = {} if body is None else {"gaps.md": memo_of(body)}
         item, rel = item_at(tmp_path, files)
         assert records.answerers(R, str(tmp_path), item, rel) == []
 
-    def test_refuses_the_row_of_a0eced7d_spelt_a_person_and_each_cell_that_names_one(
+    def test_refuses_the_row_of_a0eced7d_spelt_a_person_and_each_value_that_names_one(
         self, tmp_path
     ):
         """S8 on the record of G4, Owlery's `1797457420` at the target of
         `a0eced7d`: its open row spelt `a person, Q1:`, and the same row's
-        cell spelt `a person`, each refused as a cell that holds none of the
-        openings, with a `frame/questions.md` that holds a row Q1 for a
+        `answerer:` value spelt `a person`, each refused as a value that holds
+        none of the openings, with a `frame/questions.md` that holds a row Q1 for a
         person, since a person's item stands in that file alone."""
         questions = (
             "| # | Summary | Question | Who can answer | Options & what each "
@@ -260,32 +286,32 @@ class Test_answerers:
         )
         for cell in ("a person, Q1", "a person"):
             files = {
-                "gaps.md": memo_of(TABLE + spelt(ROW_A0ECED7D, cell)),
+                "gaps.md": memo_of(table(spelt(ROW_A0ECED7D, cell))),
                 "frame/questions.md": f"# Questions\n\n{questions}",
             }
             item, rel = item_at(tmp_path, files)
             found = records.answerers(R, str(tmp_path), item, rel)
-            assert found == [(f"{ITEM}/gaps.md", 7, R.answerer.UNSPELT)], (cell, found)
+            assert found == [(f"{ITEM}/gaps.md", ANSWERER_LINE, R.answerer.UNSPELT)], (
+                cell,
+                found,
+            )
 
     def test_refuses_each_of_several_rows_at_its_own_line(self, tmp_path):
-        """S8, with S1's member of a row whose first word looks like `closed`
-        and is not it, which is an open row, and the memo's reader's refusal
-        of another row, which leaves the open rows read."""
+        """S8, with the memo's reader's refusal of another block, which leaves
+        the rows that parse read."""
         rows = (
             "| a run | the orchestrator |\n"
-            "| a | b | c |\n"
-            "| closed: a row written so | seen on screen |\n"
-            "| closed: another | the broad run |\n"
+            "| the suite | the broad run |\n"
             "| a case | before the preflight: the proofer |\n"
-            "| a promise | a later act, phase 3 |\n"
+            "| a promise | a later act, phase 3 |"
         )
-        item, rel = item_at(tmp_path, {"gaps.md": memo_of(TABLE + rows)})
+        body = table(rows) + "\n" + row_block(9, "x", "y").replace("open", "Open")
+        item, rel = item_at(tmp_path, {"gaps.md": memo_of(body)})
         found = records.answerers(R, str(tmp_path), item, rel)
         assert [(line, said[:17]) for _p, line, said in found] == [
-            (7, R.answerer.UNSPELT[:17]),
-            (9, R.answerer.UNSPELT[:17]),
-            (11, records.BEFORE_PREFLIGHT[:17]),
-            (12, "`a later act, pha"),
+            (ANSWERER_LINE, R.answerer.UNSPELT[:17]),
+            (ANSWERER_LINE + 2 * OPEN_STEP, records.BEFORE_PREFLIGHT[:17]),
+            (ANSWERER_LINE + 3 * OPEN_STEP, "`a later act, pha"),
         ], found
 
 
@@ -378,31 +404,31 @@ class Test_closings:
         """S1 on the record of G2, Owlery's `1797542348` at the target of
         `dd24fcfd`: the closed row whose cell opens "Answered by the case
         of", as the record holds it."""
-        item, rel = item_at(tmp_path, {"gaps.md": memo_of(TABLE + ROW_DD24FCFD)})
+        item, rel = item_at(tmp_path, {"gaps.md": memo_of(table(ROW_DD24FCFD))})
         found = records.closings(R, str(tmp_path), item, rel)
-        assert found == [(f"{ITEM}/gaps.md", 7, R.closed.UNSPELT)], found
+        assert found == [(f"{ITEM}/gaps.md", CLOSURE_LINE, R.closed.UNSPELT)], found
 
     def test_refuses_the_row_of_56ccd756_reason_2_in_no_opening(self, tmp_path):
         """S1 on the record of G2, Owlery's `1797573812` at the target of
         `56ccd756`: the closed row whose cell opens "Answered by the
         orchestrator's run on the real path", as the record holds it."""
-        item, rel = item_at(tmp_path, {"gaps.md": memo_of(TABLE + ROW_56CCD756)})
+        item, rel = item_at(tmp_path, {"gaps.md": memo_of(table(ROW_56CCD756))})
         found = records.closings(R, str(tmp_path), item, rel)
-        assert found == [(f"{ITEM}/gaps.md", 7, R.closed.UNSPELT)], found
+        assert found == [(f"{ITEM}/gaps.md", CLOSURE_LINE, R.closed.UNSPELT)], found
 
     def test_refuses_a_row_that_names_nothing_and_one_in_prose(self, tmp_path):
-        """S1's third input, a cell that names nothing, as the answerer left
+        """S1's third input, a `closure:` value that names nothing, as the answerer left
         in place, and the closed row the arm's cases held before the
         openings, each at its own line."""
         rows = (
             "| closed a run | the orchestrator |\n"
             "| closed a case | `bin/test` at abc1234 passed |\n"
         )
-        item, rel = item_at(tmp_path, {"gaps.md": memo_of(TABLE + rows)})
+        item, rel = item_at(tmp_path, {"gaps.md": memo_of(table(rows))})
         found = records.closings(R, str(tmp_path), item, rel)
         assert found == [
-            (f"{ITEM}/gaps.md", 7, R.closed.UNSPELT),
-            (f"{ITEM}/gaps.md", 8, R.closed.UNSPELT),
+            (f"{ITEM}/gaps.md", CLOSURE_LINE, R.closed.UNSPELT),
+            (f"{ITEM}/gaps.md", CLOSURE_LINE + CLOSED_STEP, R.closed.UNSPELT),
         ], found
 
     @pytest.mark.parametrize("name", ["head", "base"])
@@ -418,7 +444,7 @@ class Test_closings:
             f"| closed a case | ran `bin/test x.py -q` at `{commit}` |\n"
             f"| closed another | ran `bin/test` at `{commit}`: exit 0 |\n"
         )
-        write(root + "/" + rel, "gaps.md", memo_of(TABLE + rows))
+        write(root + "/" + rel, "gaps.md", memo_of(table(rows)))
         assert records.closings(R, root, item, rel) == []
 
     @pytest.mark.parametrize(
@@ -441,9 +467,11 @@ class Test_closings:
         root, item, rel, names = commits
         commit = names[name][:7] if name in names else name
         cell = f"ran `bin/test` at `{commit}`"
-        write(root + "/" + rel, "gaps.md", memo_of(TABLE + f"| closed a | {cell} |\n"))
+        write(root + "/" + rel, "gaps.md", memo_of(table(f"| closed a | {cell} |\n")))
         found = records.closings(R, root, item, rel)
-        assert [(path, line) for path, line, _s in found] == [(f"{ITEM}/gaps.md", 7)]
+        assert [(path, line) for path, line, _s in found] == [
+            (f"{ITEM}/gaps.md", CLOSURE_LINE)
+        ]
         assert found[0][2].startswith(f"`` {cell} ``: {said}"), found
         assert found[0][2].endswith(records.RAN_NAMES), found
         if name == TWIN:
@@ -455,7 +483,7 @@ class Test_closings:
         row's commit is named as not read, and the arm never passes it."""
         root, item, rel, names = commits
         cell = f"ran `bin/test` at `{names['head'][:7]}`"
-        write(root + "/" + rel, "gaps.md", memo_of(TABLE + f"| closed a | {cell} |\n"))
+        write(root + "/" + rel, "gaps.md", memo_of(table(f"| closed a | {cell} |\n")))
 
         def unanswered(_root, *args, **_kwargs):
             raise R.gitcmd.Unrun(["git", *args], "`git rev-parse` did not finish")
@@ -465,24 +493,30 @@ class Test_closings:
         said = records.COMMIT_UNREAD.format(
             commit=names["head"][:7], line="`git rev-parse` did not finish"
         )
-        assert [(line, said in s) for _p, line, s in found] == [(7, True)], found
+        assert [(line, said in s) for _p, line, s in found] == [(CLOSURE_LINE, True)], (
+            found
+        )
 
     def test_refuses_a_commit_where_git_exits_with_no_answer(self, tmp_path):
         """S6: a git command that exits with a code that is no answer names
         the commit as not read: `rev-parse` where the checkout is no
         repository, and `merge-base` where HEAD names no commit yet."""
         cell = f"ran `bin/test` at `{TWIN}`"
-        files = {"gaps.md": memo_of(TABLE + f"| closed a | {cell} |\n")}
+        files = {"gaps.md": memo_of(table(f"| closed a | {cell} |\n"))}
         item, rel = item_at(tmp_path, files)
         found = records.closings(R, str(tmp_path), item, rel)
         said = f"`{TWIN}` is not read, since git gave no answer: "
-        assert [(line, said in s) for _p, line, s in found] == [(7, True)], found
+        assert [(line, said in s) for _p, line, s in found] == [(CLOSURE_LINE, True)], (
+            found
+        )
         assert "rev-parse" in found[0][2], found
         git(tmp_path, "init", "-q")
         stored(tmp_path, "commit", twin(TWINS[0]))
         found = records.closings(R, str(tmp_path), item, rel)
         said = f"`{TWIN}` is not read, since git gave no answer: "
-        assert [(line, said in s) for _p, line, s in found] == [(7, True)], found
+        assert [(line, said in s) for _p, line, s in found] == [(CLOSURE_LINE, True)], (
+            found
+        )
         assert "merge-base" in found[0][2], found
 
     def test_accepts_a_record_that_stands_in_the_work_item(self, tmp_path):
@@ -497,7 +531,7 @@ class Test_closings:
         item, rel = item_at(
             tmp_path,
             {
-                "gaps.md": memo_of(TABLE + rows),
+                "gaps.md": memo_of(table(rows)),
                 "trail/gate.md": "# gate\n",
                 "frame/plan.md": "# plan\n",
                 "frame/questions.md": "# questions\n",
@@ -526,10 +560,12 @@ class Test_closings:
         write(tmp_path / ITEM, "frame/plan.md", "# plan\n")
         write(tmp_path, f"{ITEM}/../outside.md", "# outside\n")
         cell = f"recorded in `{path}`"
-        files = {"gaps.md": memo_of(TABLE + f"| closed a | {cell}: words |\n")}
+        files = {"gaps.md": memo_of(table(f"| closed a | {cell}: words |\n"))}
         item, rel = item_at(tmp_path, files)
         found = records.closings(R, str(tmp_path), item, rel)
-        assert [(path, line) for path, line, _s in found] == [(f"{ITEM}/gaps.md", 7)]
+        assert [(path, line) for path, line, _s in found] == [
+            (f"{ITEM}/gaps.md", CLOSURE_LINE)
+        ]
         assert found[0][2].startswith(f"`` {cell} ``: {said}"), found
         assert found[0][2].endswith(records.RECORDED_NAMES), found
 
@@ -537,10 +573,12 @@ class Test_closings:
         """S3: `GAPS.md` is the memo where the file system folds case, and
         names no file where it does not; the row is refused on either."""
         cell = "recorded in `GAPS.md`"
-        files = {"gaps.md": memo_of(TABLE + f"| closed a | {cell}: words |\n")}
+        files = {"gaps.md": memo_of(table(f"| closed a | {cell}: words |\n"))}
         item, rel = item_at(tmp_path, files)
         found = records.closings(R, str(tmp_path), item, rel)
-        assert [(path, line) for path, line, _s in found] == [(f"{ITEM}/gaps.md", 7)]
+        assert [(path, line) for path, line, _s in found] == [
+            (f"{ITEM}/gaps.md", CLOSURE_LINE)
+        ]
         folds = (tmp_path / ITEM / "GAPS.md").is_file()
         said = (
             "`GAPS.md` is the memo's own path"
@@ -551,17 +589,11 @@ class Test_closings:
 
     @pytest.mark.parametrize(
         "body",
-        [
-            TABLE + "| a run | the orchestrator |\n",
-            TABLE + "| closed: a row written so | the orchestrator |\n",
-            NOTHING,
-            None,
-        ],
+        [table("| a run | the orchestrator |"), NOTHING, None],
     )
     def test_accepts_what_the_read_does_not_reach(self, tmp_path, body):
-        """S5: an open row, a row whose first word looks like `closed` and is
-        not it, which is an open row, the no-change block, and a work item
-        with no memo give nothing here."""
+        """S5: an open row, the none block, and a work item with no memo give
+        nothing here."""
         files = {} if body is None else {"gaps.md": memo_of(body)}
         item, rel = item_at(tmp_path, files)
         assert records.closings(R, str(tmp_path), item, rel) == []
@@ -569,10 +601,14 @@ class Test_closings:
     def test_refuses_each_closed_row_beside_a_memo_its_reader_refuses(self, tmp_path):
         """S5: a closed row is read whatever else the memo's reader refuses
         in the memo, as an open row is."""
-        rows = "| a | b | c |\n| closed a run | the orchestrator |\n"
-        item, rel = item_at(tmp_path, {"gaps.md": memo_of(TABLE + rows)})
+        body = (
+            table("| closed a run | the orchestrator |")
+            + "\n"
+            + row_block(9, "x", "y").replace("open", "Open")
+        )
+        item, rel = item_at(tmp_path, {"gaps.md": memo_of(body)})
         found = records.closings(R, str(tmp_path), item, rel)
-        assert found == [(f"{ITEM}/gaps.md", 8, R.closed.UNSPELT)], found
+        assert found == [(f"{ITEM}/gaps.md", CLOSURE_LINE, R.closed.UNSPELT)], found
 
 
 def plan_of(phases):
@@ -930,17 +966,33 @@ class Test_main:
             records.READ.format(item=OTHER),
         ]
 
+    def test_accepts_a_fence_like_a_block_and_prints_it_beside_each_item(
+        self, judged_repo, capsys
+    ):
+        """A5: the fence is printed at its line, and the run still passes."""
+        fence = block_of(2, "| b | the broad run |").replace("```aicd", "```AICD")
+        body = table("| a | the broad run |") + "\n" + fence
+        write(judged_repo / ITEM, "gaps.md", memo_of(body))
+        code = records.main(["--base", "base", "--root", str(judged_repo)])
+        out = capsys.readouterr().out
+        assert code == 0, out
+        assert f"{ITEM}/gaps.md:" in out and "not read: " in out, out
+
     def test_refuses_each_record_of_each_judged_item_and_exits_1(
         self, judged_repo, capsys
     ):
         """H1: one line for each refusal, naming the record by its path and
         the reader's line where it gives one; exit 1."""
-        write(judged_repo / ITEM, "gaps.md", memo_of(TABLE + "| a | b | c |\n"))
+        write(
+            judged_repo / ITEM,
+            "gaps.md",
+            memo_of(table("| a | b |").replace("open", "Open")),
+        )
         write(judged_repo / OTHER, "frame/plan.md", plan_of(HEADER + "| 1 | x |\n"))
         code = records.main(["--base", "base", "--root", str(judged_repo)])
         out = capsys.readouterr().out.splitlines()
         assert code == 1, out
-        assert out[0] == f"{ITEM}/gaps.md:7: 3 cells, expected 2", out
+        assert out[0].startswith(f"{ITEM}/gaps.md:{FIRST_LINE + 4}: "), out
         assert out[1].startswith(f"{OTHER}/frame/plan.md: has a "), out
         assert len(out) == 2, out
 
@@ -954,7 +1006,7 @@ class Test_main:
         passes with the item's line alone."""
         merged = "agentory/threads/1799000005-a-merged-work-item"
         write(judged_repo / merged, "routing.md", routing("merged"))
-        write(judged_repo / merged, "gaps.md", memo_of(TABLE + "| a | the owner |\n"))
+        write(judged_repo / merged, "gaps.md", memo_of(table("| a | the owner |\n")))
         git(judged_repo, "add", "-A")
         git(
             judged_repo,
@@ -967,12 +1019,15 @@ class Test_main:
             "a merged work item",
         )
         rows = "| a run | the orchestrator |\n| the suite | the broad run |\n"
-        write(judged_repo / ITEM, "gaps.md", memo_of(TABLE + rows))
+        write(judged_repo / ITEM, "gaps.md", memo_of(table(rows)))
         code = records.main(["--base", "HEAD", "--root", str(judged_repo)])
         out = capsys.readouterr().out.splitlines()
-        assert (code, out) == (1, [f"{ITEM}/gaps.md:7: {R.answerer.UNSPELT}"])
+        assert (code, out) == (
+            1,
+            [f"{ITEM}/gaps.md:{ANSWERER_LINE}: {R.answerer.UNSPELT}"],
+        )
         rows = rows.replace("the orchestrator", "the broad run: the orchestrator")
-        write(judged_repo / ITEM, "gaps.md", memo_of(TABLE + rows))
+        write(judged_repo / ITEM, "gaps.md", memo_of(table(rows)))
         code = records.main(["--base", "HEAD", "--root", str(judged_repo)])
         out = capsys.readouterr().out.splitlines()
         assert (code, out) == (0, [records.READ.format(item=ITEM)])
@@ -981,29 +1036,33 @@ class Test_main:
         self, judged_repo, capsys
     ):
         """S1, S5, H2: an unspelt open row and three closed rows in no
-        opening of one judged memo, a cell that names nothing and the rows of
-        `dd24fcfd` reason 3 and `56ccd756` reason 2 as their records hold
-        them, are four lines, each at its row's line, and the arm exits 1;
+        opening of one judged memo, a `closure:` value that names nothing and
+        the rows of `dd24fcfd` reason 3 and `56ccd756` reason 2 as their
+        records hold them, are four lines, each at its row's line, and the arm exits 1;
         once each row is spelt, each closed one `recorded in` a record that
         stands before its record's words, the arm passes with the item's
         line alone."""
         closed = ("| closed a case | the orchestrator |\n", ROW_DD24FCFD, ROW_56CCD756)
         rows = "| a run | the orchestrator |\n" + "".join(closed)
-        write(judged_repo / ITEM, "gaps.md", memo_of(TABLE + rows))
+        write(judged_repo / ITEM, "gaps.md", memo_of(table(rows)))
         code = records.main(["--base", "base", "--root", str(judged_repo)])
         out = capsys.readouterr().out.splitlines()
         assert (code, out) == (
             1,
             [
                 records.READ.format(item=OTHER),
-                f"{ITEM}/gaps.md:7: {R.answerer.UNSPELT}",
-                *(f"{ITEM}/gaps.md:{line}: {CLOSED.UNSPELT}" for line in (8, 9, 10)),
+                f"{ITEM}/gaps.md:{ANSWERER_LINE}: {R.answerer.UNSPELT}",
+                *(
+                    f"{ITEM}/gaps.md:{CLOSURE_LINE + OPEN_STEP + k * CLOSED_STEP}: "
+                    f"{CLOSED.UNSPELT}"
+                    for k in range(3)
+                ),
             ],
         )
         rows = "| a run | the broad run: the orchestrator |\n" + "".join(
             spelt(row, "recorded in `routing.md`") for row in closed
         )
-        write(judged_repo / ITEM, "gaps.md", memo_of(TABLE + rows))
+        write(judged_repo / ITEM, "gaps.md", memo_of(table(rows)))
         code = records.main(["--base", "base", "--root", str(judged_repo)])
         out = capsys.readouterr().out.splitlines()
         assert (code, out) == (
@@ -1103,16 +1162,6 @@ class Test_module:
 
 
 # --- the parts of the reading's records, copied as each record held them ------
-
-# Owlery `agentory/threads/1797363383-stage-and-work-item-budget/gaps.md` at `0a1bcda9c`, lines 3 to 6, 8 and 11.
-MEMO_1797363383 = (
-    "## Not verified\n"
-    "\n"
-    "| Item | Who must answer |\n"
-    "|---|---|\n"
-    "| closed The two launch options on Claude Code 2.1.329, the oldest version the daemon runs: only 2.1.347 was run with them, and no older binary stood on the machine of the build | executed by the orchestrator on 2026-12-16 at `e1a9cca59` with Claude Code 2.1.329 fetched into a scratch folder by `npm pack` (`--version` reads `2.1.329 (Claude Code)`): its `--help` lists `--include-partial-messages` and `--max-budget-usd <amount>`; a launch with both, a key that is no key and a closed port reached the stream's `init`, where an unknown option is refused (`error: unknown option`); and `OWLERY_ROLE_CLI=<that binary> OWLERY_ROLE_REFUSAL=1 node scripts/test-in-electron.mjs test/role-session.test.ts` passed (`Tests  1 passed | 5 skipped`), its role launch carrying `--include-partial-messages`. The end at the cap, `error_max_budget_usd`, was read on 2.1.347 alone |\n"
-    "| closed The stand-in case of `test/pane-first-start.test.ts`, which needs the CLI and no login | executed by the orchestrator at `adc96753b`: `OWLERY_PANE_FIRST_START=1 OWLERY_TEST_ALONE=1 node scripts/test-in-electron.mjs test/pane-first-start.test.ts` in `apps/desktop` with the session's own variables taken out, `Tests  1 passed | 1 skipped (2)`, the skipped case being the one that needs `OWLERY_PANE_ACCOUNT` |\n"
-)
 
 # Owlery `agentory/threads/1797234242-the-inbox-does-not-show-a-release-whose-github-release-still-waits-as-a-draft/frame/plan.md` at `63dff25bd`, its `## Phases` section.
 PHASES_BFF8BBE4 = (

@@ -989,8 +989,9 @@ def _literal_strings():
         body.OPERATIONAL,
         body.NOT_DONE,
         unverified.HEADING,
-        unverified.CLOSED,
-        *unverified.HEADER,
+        unverified.fields.OPEN,
+        unverified.fields.CLOSED,
+        unverified.fields.NONE_ID,
         *answerer.OPENINGS,
         *closed_row.OPENINGS,
         chain.FIELDS.INFO,
@@ -1033,7 +1034,7 @@ def test_the_exclusion_list_holds_every_string_a_checker_matches(literal):
     # BARE substring is satisfied by a longer entry that contains it —
     # `fixed` was held by `agreed, fixed` alone, and deleting the standalone
     # entry left this case green (round 2). A literal that holds a backtick,
-    # as an opening of the `Who must answer` cell does (#2050), stands in
+    # as an opening of the `answerer:` value does (#2050), stands in
     # double backticks, as the section spells it.
     span = f"`` {literal} ``" if "`" in literal else f"`{literal}`"
     assert span in flattened(section(read(*TEMPLATE), GOVERNS_NOTHING)), (

@@ -193,8 +193,10 @@ cat > 'agentory/threads/1790000030-inspection-record-sentence/gaps.md' <<'AGENTI
 
 ## Not verified
 
-- nothing
-  why: every claim in this work item was run
+```aicd
+unverified: none
+grounds: every claim in this work item was run
+```
 
 ## Not done
 

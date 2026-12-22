@@ -223,8 +223,7 @@ fix pass, the next round, `chain_check.py` and `agentic pr-body`, for its `aicd`
 blocks, each finding's grounds and paste-ready fix, and the rows of `## Nits`,
 `## Not judged` and `## Probes`; the inspector opens it only for the closes it
 confirms. `gaps.md` is read by the
-orchestrator and `lib/gaps.py`, for the rows of
-`## Not verified`. `changelog.md` is read whole by `agentic pr-body`, the
+orchestrator and `lib/gaps.py`, for its row blocks, wherever they stand. `changelog.md` is read whole by `agentic pr-body`, the
 release note, the round and the inspector.
 `trail/gate.md` is read by the inspector and
 `chain_check.py`, for its last run block and each line naming a file
