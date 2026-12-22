@@ -144,7 +144,7 @@ def test_the_probe_refuses_no_work_item_and_a_name_that_is_not_one(tmp_path):
 
 def test_the_probe_names_no_path_of_one_machine():
     source = "\n".join(_lines(SCRIPT))
-    assert not re.search(r"/Users/|/home/|[A-Z]:\\\\|\.claude/projects/-", source)
+    assert not re.search(r"/(Users|home)/|[A-Z]:\\\\|\.claude/projects/-", source)
     # Both arguments are required, so no default stands in for them.
     assert _run().returncode == 2
 
