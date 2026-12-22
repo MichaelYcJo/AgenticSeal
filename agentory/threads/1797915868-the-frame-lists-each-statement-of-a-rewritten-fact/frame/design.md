@@ -72,6 +72,7 @@ git grep -n -i -E 'another place that states|why the place holds|further place|e
 | `skills/implement/framing.md` *Rules*, "Another place that states, cites or reads what the work changes." | rewritten |
 | `skills/implement/framing.md` *Rules*, the paragraph opening "A search you write into a cell is run before the cell states its result", its clauses that a *Scope* item or a `## Removes` row names a line the build changes or removes and that the search's run goes into `## Facts` of `frame/grounding.md` | rewritten |
 | `templates/records/sdd-grounding.md`, its line on where a search's run stands | rewritten |
+| `skills/verify/SKILL.md` *An absence claim is only as good as the search behind it*, the sentence on how the lines a later phase changes or removes are named | rewritten |
 | `tests/text/test_a_frame_names_what_the_build_fills.py`, the case that reads that item, its words "a *Scope* item, a `## Removes` row or a `## Rule changes` row" and "why the place holds as it stands" | rewritten |
 | `tests/text/test_a_frame_names_what_the_build_fills.py`, the docstring's words "another place that states what the work changes" | stands: they name the kind of gap the item answers, which stays |
 | `tests/text/test_the_rules_have_one_owner.py`, the words "corrects in that commit each place the search prints that states the fact" | stands: they pin the orchestrator's search after a decision in `skills/implement/decisions-after-the-frame.md`, which is another fact |
