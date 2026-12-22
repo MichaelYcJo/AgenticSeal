@@ -251,9 +251,10 @@ agentic cost --work-item <the work item's directory>
 ```
 
 It prints the rows the post will carry, an `orchestrator <n>` row and its
-lines for each session that spawned one of those segments, any
-`Contract rule 6` line below them, and on a line of its own the pull request it would post on, or why
-it would post on none. The orchestrator writes the `--says` file from
+lines for each session that spawned a segment naming the work item, a session
+whose segments are all in the log among them, any `Contract rule 6` line below
+them, and on a line of its own the pull request it would post on, or why it
+would post on none. The orchestrator writes the `--says` file from
 that reading, then posts it with the same command:
 
 ```

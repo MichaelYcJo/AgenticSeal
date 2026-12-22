@@ -17,8 +17,9 @@ repository that holds a records root.
 
 **At the call that makes the mark it prints the session's context once**
 (#2118). It reads the payload's `transcript_path` and, of the transcript that
-names, the usage numbers, through `lib/session_context.py`, and prints one
-JSON object holding `systemMessage`, which the person is shown, and
+names, the usage numbers and whether each row holds a `timestamp`, which skips
+the rows that hold a request the harness sent, through
+`lib/session_context.py`, and prints one JSON object holding `systemMessage`, which the person is shown, and
 `hookSpecificOutput.additionalContext`, which the session reads, both the one
 line. It holds no permission decision, so the `Agent` call is neither allowed
 nor refused by it. The harness can write the transcript after the

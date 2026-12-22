@@ -3571,9 +3571,9 @@ def destination(args, branch):
 def work_item(args):
     """`--work-item <dir>`: print, or post, the readings of the work item's
     segments that no comment on its destination names, with the block of each
-    session that spawned a counted segment (`orchestrator_window.py`), and
-    name each counted segment whose spawn prompt also names another work
-    item. The destination
+    session that spawned a segment naming the work item, one already in the
+    log among them (`orchestrator_window.py`), and name each counted segment
+    whose spawn prompt also names another work item. The destination
     is a pull request of the branch the work item's `routing.md` names, or
     with `--label` the issue that label declares (`destination`). Returns the
     exit code, which is `post`'s or `post_pull`'s, and 0 where nothing is
@@ -3706,7 +3706,8 @@ def main():
         "item directory or its routing.md's branch, leaving out each one a "
         "comment on the destination already names, and naming each one whose "
         "spawn prompt also names another work item. With the rows, the calls "
-        "of each session that spawned one, from the first spawn naming the "
+        "of each session that spawned a segment naming the work item, one "
+        "already in the log among them, from the first spawn naming the "
         "work item to the last call naming it",
     )
     args = parser.parse_args()

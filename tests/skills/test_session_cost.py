@@ -6387,6 +6387,21 @@ class Test_work_item:
         said = capsys.readouterr().err
         assert f"--work-item and {flag}" in said, said
 
+    def test_the_help_says_a_logged_segments_session_keeps_its_block(
+        self, monkeypatch, capsys
+    ):
+        """The block is read through every segment naming the work item, so
+        the help names no narrower set than that."""
+        module = _cost()
+        monkeypatch.setattr(module.sys, "argv", ["session_cost.py", "--help"])
+        with pytest.raises(SystemExit):
+            module.main()
+        said = " ".join(capsys.readouterr().out.split())
+        assert (
+            "each session that spawned a segment naming the work item, one "
+            "already in the log among them"
+        ) in said, said
+
     def session(self, tmp_path, name="s1"):
         """The orchestrating session's transcript beside its `subagents/`
         directory: a spawn naming the work item and the last call naming it,

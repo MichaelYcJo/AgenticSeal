@@ -521,7 +521,7 @@ pull request 의 글을 올립니다. 그 일을 하려고 있는 단계입니�
 | `agentic unverified .` | `unverified` 라벨이 열어 둔 행을, 어느 작업 항목에 있고 누가 답하기로 했는지와 함께 나열한다 (`docs/checks/the-unverified-record.md`) |
 | `agentic cost --latest` | 세션의 시간이 어디에 쓰였는지 트랜스크립트에서 읽어 알려 준다 (`skills/verify/SKILL.md` *The cost of a run that repeats*) |
 | `agentic cost --segments <트랜스크립트>` | 실행의 세그먼트마다, 다시 이어 받은 에이전트의 트랜스크립트는 조각마다, 그 에이전트 자신의 트랜스크립트에서 읽은 행을 하나씩 찍는다 (`docs/running/measuring-a-run.md`) |
-| `agentic cost --work-item <디렉터리>` | 작업 항목의 세그먼트 가운데 pull request 의 어느 댓글도 이름을 적지 않은 것마다 행을 하나씩 찍는다. 세그먼트는 그 에이전트를 띄운 프롬프트가 작업 항목의 디렉터리나 브랜치를 적었는지로 찾는다. 세그먼트를 띄운 세션마다, 작업 항목을 처음 적은 spawn 부터 마지막으로 적은 호출까지의 호출과 그 첫 spawn 때의 context 도 함께 찍는다. `--post --says <파일>` 을 붙이면 그 행들을 올린다 (`skills/verify/orchestration.md` *Measure the run, and feed the flow log*) |
+| `agentic cost --work-item <디렉터리>` | 작업 항목의 세그먼트 가운데 pull request 의 어느 댓글도 이름을 적지 않은 것마다 행을 하나씩 찍는다. 세그먼트는 그 에이전트를 띄운 프롬프트가 작업 항목의 디렉터리나 브랜치를 적었는지로 찾는다. 작업 항목을 적은 세그먼트를 띄운 세션마다(어느 댓글이 이미 이름을 적은 세그먼트만 띄운 세션도 포함해), 작업 항목을 처음 적은 spawn 부터 마지막으로 적은 호출까지의 호출과 그 첫 spawn 때의 context 도 함께 찍는다. `--post --says <파일>` 을 붙이면 그 행들을 올린다 (`skills/verify/orchestration.md` *Measure the run, and feed the flow log*) |
 | `agentic settle [--apply]` | 릴리스된 작업 항목의 커밋이 바꾼 정책 문서의 절을 절마다 병합 순서대로 보여 주고, `--apply` 를 주면 정리가 끝난 디렉터리를 지운다 (`skills/settle/SKILL.md` *The settling session's procedure*) |
 | `agentic fold [--ceiling <n>]` | 정책서마다 한 번에 읽히는 크기인지와 색인이 그 문서를 가리키는지를 `agentory/config.json` 의 `Document token ceiling` 키와 `Policy root` 키에 견주어 확인한다 (`templates/setup/config.md` *The fold's values*) |
 | `agentic rules <doc>` · `agentic rules --check` | 문서의 절마다 `check:` 줄이 가리키는 테스트를 찍거나, 대상이 사라진 줄을 하나씩 짚고 0 이 아닌 값으로 끝난다 (`skills/settle/rule-changes.md` *A rule has one shape*) |
