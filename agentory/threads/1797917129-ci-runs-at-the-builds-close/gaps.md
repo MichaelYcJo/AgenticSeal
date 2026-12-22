@@ -6,14 +6,16 @@
 unverified: 1
 item: phase 1's run on the real path: the orchestrator follows the dispatch paragraphs as the branch writes them, pushes, dispatches test.yml and waits on the run
 answerer: before the preflight: the orchestrator, per skills/implement/before-the-preflight.md *Orchestrator: the runs on the real path*
-state: open
+state: closed
+closure: ran `gh run watch 50987247481 --exit-status` at `f10050782`: the orchestrator pushed, dispatched test.yml with gh workflow run, found run 50987247481 at the pushed HEAD with gh run list eight seconds later, and gh run watch --exit-status exited 0 with every job of the run passed
 ```
 
 ```aicd
 unverified: 2
 item: the full suite, the repository-wide lint and the typecheck
 answerer: the broad run: the orchestrator
-state: open
+state: closed
+closure: ran `gh run view 50987247481 --exit-status` at `f10050782`: the dispatched run of test.yml at the pushed HEAD, whose lint, pytest legs and broad gate job all passed
 ```
 
 ```aicd
