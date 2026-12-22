@@ -14,7 +14,7 @@
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | The measure of what fills an orchestrating session's context, by kind, with what each kind offers a cut, and its probe, kept under `docs/experiments/`. *Scope* item 1 | `bin/test tests/docs -q`, and `bin/test tests/text/test_no_passage_is_pasted_into_a_second_file.py -q`. *Done when* 1: the probe run from its place in the tree, over the transcript the handoff names and up to `2026-12-22T09:54:59`, prints the totals of E1 of `frame/design.md` *Scope*, and the build takes that run. The posting on the issue is the orchestrator's, as *Scope* item 2 states. *Done when* 2: Q1 of `frame/questions.md`, which the owner answers | |
+| 1 | nothing | The measure of what fills an orchestrating session's context, by kind, with what each kind offers a cut, and its probe, kept under `docs/experiments/`. *Scope* item 1 | `bin/test tests/docs -q`, and `bin/test tests/text/test_no_passage_is_pasted_into_a_second_file.py -q`. *Done when* 1: the probe run from its place in the tree, over the transcript the handoff names and up to `2026-12-22T09:54:59`, prints the totals of E1 of `frame/design.md` *Scope*, and the build takes that run. The posting on the issue is the orchestrator's, as *Scope* item 2 states. *Done when* 2: Q1 of `frame/questions.md`, which the owner answers | c53076aae |
 
 ## Overlap with the release
 
