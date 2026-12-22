@@ -1,6 +1,6 @@
 """The settle's documents: the cases read the skill, both editions of the
-README and of the `agentory/` README, the framer's definition and the release
-checklist. #458, closing #83.
+README and of the `agentory/` README, the framer's definition, the release
+checklist and the core's paragraph on judgments. #458, closing #83.
 
 The cases that run the command or call
 `skills/settle/scripts/settle.py`'s functions stand in `tests/skills/test_settle.py`,
@@ -18,7 +18,7 @@ import pytest
 from conftest import ROOT, load_module, section
 from conftest import flattened as flat
 
-# No TARGET: its cases hold the settle across its skill, both editions of the README and of the `agentory/` README, the framer's definition and the release checklist.
+# No TARGET: its cases hold the settle across its skill, both editions of the README and of the `agentory/` README, the framer's definition, the release checklist and the core's paragraph on judgments.
 
 # The chain check, whose `TRAILER` and `NO_WORK_ITEM` spell the trailer a
 # settle's commits carry.
@@ -336,6 +336,33 @@ def _procedure_step(n):
     index = [int(m.group(1)) for m in starts].index(n)
     end = starts[index + 1].start() if index + 1 < len(starts) else len(steps)
     return flat(steps[starts[index].start() : end])
+
+
+def test_step_5_states_how_the_guidance_improves_from_the_judgments():
+    """#2134, scenarios S2 and S3. The core keeps the principle that a judgment
+    is recorded and that the guidance improves from the record, and ends there.
+    Step 5 of the settling session's procedure states how: each kind of judgment
+    read against what it cost and caught, a section rewritten where a kind keeps
+    costing more than it returns, a source written where none stood, and the
+    same done by an owner's command outside a settle. Seen red against the two
+    files before #2134."""
+    core = skill(os.path.join(ROOT, "skills", "core", "SKILL.md"))
+    lead = "**A judgment stands on a source document, and is written down with both.**"
+    paragraph = flat(core.split(lead)[1].split("\n\n")[0])
+    # The sentence every party reads, and nothing after it.
+    assert paragraph.endswith(
+        "The guidance improves from that record, not from memory."
+    ), paragraph
+    step = _procedure_step(5)
+    for sentence in (
+        "read each kind of judgment there against what it cost and what it caught",
+        "or keeps costing more than it returns, rewrite the section",
+        "Where the judgments of a kind had no source document to stand on, write "
+        "one, into the section of the policy root that answers their question",
+        "A command run by the owner of the repository whose release made the "
+        "judgments may read, rewrite and write the same way outside a settle",
+    ):
+        assert sentence in step, sentence
 
 
 def test_step_8_turns_a_second_statement_into_a_citation():

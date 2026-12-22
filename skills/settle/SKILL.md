@@ -246,12 +246,18 @@ could not read and an open row are all shown.
 5. Open `## Rule changes` of each work item listed to read whole, and write
    by hand a rule it states that the policy root does not hold, an operation
    in the form designs took before builds wrote their rules among them, as
-   step 4 writes a group's. Then read *The judgments* and *The judgments earlier settles
-   removed*: where one kind of judgment recurs across work items or across
-   releases, or kept costing rounds, rewrite the section that kind stands on
-   in this settle, as step 4 writes a group's, so the guidance improves from
-   the record (`skills/core/SKILL.md` *A judgment stands on a source
-   document, and is written down with both*). Whether an earlier row is one
+   step 4 writes a group's. Then read *The judgments* and *The judgments
+   earlier settles removed*, and read each kind of judgment there against what
+   it cost and what it caught: where one kind of judgment recurs across work
+   items or across releases, kept costing rounds, or keeps costing more than
+   it returns, rewrite the section that kind stands on in this settle, as step
+   4 writes a group's, so the guidance improves from the record
+   (`skills/core/SKILL.md` *A judgment stands on a source document, and is
+   written down with both*). Where the judgments of a kind had no source
+   document to stand on, write one, into the section of the policy root that
+   answers their question. A command run by the owner of the repository whose
+   release made the judgments may read, rewrite and write the same way outside
+   a settle. Whether an earlier row is one
    kind with a current row is the settling session's judgment, read from
    what each row says and not from its cell's spelling: the dry run groups
    by the cell as written and decides no kind. A row whose `Judgment` cell
