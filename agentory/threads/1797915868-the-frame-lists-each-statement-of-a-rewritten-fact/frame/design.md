@@ -55,7 +55,7 @@ The work changes no flow a user follows: it changes what a frame holds and which
 
 | Rule | Document |
 |---|---|
-| The framer lists in `frame/design.md` each fact the work rewrites, with every statement of it the tree holds and the search that found them, so that a statement missed costs a read at the frame and not a round. The phase that rewrites the fact rewrites its statements, the orchestrator's reading of the frame and the finding round read them, and the builder's own search in the plan's last phase still runs for every fact the change removed or changed. | `docs/running/the-agent-set.md` *One contract every agent receives, and one definition each* |
+| The framer lists in `frame/design.md` each fact the work rewrites, with the statements of it that its search prints and the search that found them, so that a statement missed costs a read at the frame and not a round. The phase that rewrites the fact rewrites its statements, the orchestrator's reading of the frame and the finding round read them, and the builder's own search in the plan's last phase still runs for every fact the change removed or changed. | `docs/running/the-agent-set.md` *One contract every agent receives, and one definition each* |
 
 ## Statements of a rewritten fact
 
@@ -70,6 +70,8 @@ git grep -n -i -E 'another place that states|why the place holds|further place|e
 | Statement | The build |
 |---|---|
 | `skills/implement/framing.md` *Rules*, "Another place that states, cites or reads what the work changes." | rewritten |
+| `skills/implement/framing.md` *Rules*, the paragraph opening "A search you write into a cell is run before the cell states its result", its clauses that a *Scope* item or a `## Removes` row names a line the build changes or removes and that the search's run goes into `## Facts` of `frame/grounding.md` | rewritten |
+| `templates/records/sdd-grounding.md`, its line on where a search's run stands | rewritten |
 | `tests/text/test_a_frame_names_what_the_build_fills.py`, the case that reads that item, its words "a *Scope* item, a `## Removes` row or a `## Rule changes` row" and "why the place holds as it stands" | rewritten |
 | `tests/text/test_a_frame_names_what_the_build_fills.py`, the docstring's words "another place that states what the work changes" | stands: they name the kind of gap the item answers, which stays |
 | `tests/text/test_the_rules_have_one_owner.py`, the words "corrects in that commit each place the search prints that states the fact" | stands: they pin the orchestrator's search after a decision in `skills/implement/decisions-after-the-frame.md`, which is another fact |
