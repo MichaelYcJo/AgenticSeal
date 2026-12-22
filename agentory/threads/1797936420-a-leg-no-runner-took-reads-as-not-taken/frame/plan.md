@@ -47,3 +47,4 @@ Read on 2026-12-22, from each issue by `gh issue view <N>` and from each frame f
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
 | 2026-12-22 | What did the reading of the frame against the issue propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject | the frame as the framer handed it back, committed with this row. The issue's *Asked* and *Done when* left the choice between a retry and a report open, and the orchestrator folded the frame's A1 and A3 into its body before this commit | `skills/implement/frame-reading.md` *The frame is read against the issue at the spawn* |
+| 2026-12-22 | Which prefix the pull request's title takes: `fix:`. | The orchestrator was told that a job no runner took names no defect and had no way to tell one without a log, and the broad gate job printed the state as a bare word; the change corrects how an existing state is read and adds no command, key or option. | `skills/commit-pr-convention/SKILL.md` |
