@@ -2,6 +2,8 @@
 
 The audit was run at 23fe0fb62 against the base `release/next` at 2a5d61294. `<clone>` is the inspector's own clone at 23fe0fb62, made with `git clone --no-local` in its scratch directory, with the worktree's `.venv` copied in. `<transcripts>` is the directory Claude Code keeps this repository's sessions in, and `<items>` the six work-item names that `docs/experiments/2026-12-22-which-reads-wait-on-nothing.md` lists under *Method*. `git -C <clone> status --porcelain` printed nothing before the first run and nothing after the last.
 
+The rows marked *(1ed2436ed)* are the second run's. It audits the commits after 23fe0fb62 as `agents/inspector.md` *The inspection covers HEAD, and a re-run audits what came after* gives, against the base `release/next` at b58d7278c. Its `<clone-2>` is a fresh clone of the branch at 1ed2436ed, made the same way under the inspector's second scratch directory, and `git -C <clone-2> status --porcelain` printed nothing before the first run and nothing after the last.
+
 ## Claims re-run
 
 | Claim | Source | Command | Result |
@@ -11,6 +13,9 @@ The audit was run at 23fe0fb62 against the base `release/next` at 2a5d61294. `<c
 | Four mutants of the fix (a non-read command's paths counted as read, every path new, only step-only calls counted as seen, the stretch's first call not skipped) each turn `test_the_looser_count_splits_first_reads_from_the_rest` red | `trail/rounds/round-1.md` finding 1, `answer:` | each break applied to `probe.py` in `<clone>` by a script that asserts one match, then `bin/test tests/docs/test_2026_12_22_which_reads_wait_on_nothing_probe.py -q -p no:xdist -k looser_count`, then the file restored | holds: each of the four exits 1 at the case's row assertion |
 | The probe run from its place in the tree over the measure's transcripts prints the totals of M1 (25 agents, 1,797 model calls, 2,259 tool calls, 290.1 M tokens) | `trail/phases/phase-1.md`, *The probe differs from the framer's script*; `frame/plan.md` phase 1, *Verified by* | `python3 -I docs/experiments/2026-12-22-which-reads-wait-on-nothing/probe.py <transcripts> <items>` in `<clone>`, exit 0 | holds: 25 agents (framer 5, crafter 8, proofer 6, inspector 6), the by-party rows of the document, a first-call median of 30799 and a mean of 161 k. The document's other figures were summed from the same output and hold too: the by-step rows; 40 calls and 7.35 M tokens in the three steps; 70 calls and 10.49 M over every step-named read; the run lengths 91, 34, 12 and 11; the sources 163, 52, 52, 20 and 34, 25, 42, 32; and the looser count, which gives 159 calls, 105 first reads (15.78 M), 54 others (8.31 M), and 67 first reads (10.55 M) in the three steps |
 | The records step 5 of `agents/proofer.md` names came to between 14 KB and 69 KB for the six work items | `docs/experiments/2026-12-22-which-reads-wait-on-nothing.md:53-55` | `git -C <root> ls-tree -r -l <commit> -- agentory/threads/<item>` at the commit of each item on the base's first-parent line that added its records, summing `frame/design.md`, `frame/plan.md`, `frame/questions.md`, `gaps.md`, `changelog.md` and `trail/phases/` | holds for the files a first round reads: 14,128 to 69,220 bytes. With the round records a later round also reads, the same files come to 27,514 to 90,115 bytes |
+| *(1ed2436ed)* The repaired pattern, which reads `Users` or `home` between slashes, still refuses a machine path in the probe's source | 2483cb058, `tests/docs/test_2026_12_22_which_reads_wait_on_nothing_probe.py:147` | `bin/agentic mutate docs/experiments/2026-12-22-which-reads-wait-on-nothing/probe.py --replace 'REPO = ""' 'REPO = "/Users/x/clone"' --replace 'REPO = ""' 'REPO = "/home/x/clone"' --tests "bin/test tests/docs/test_2026_12_22_which_reads_wait_on_nothing_probe.py -q -p no:xdist -k names_no_path"`, in `<clone-2>` | holds: baseline green, 2 mutants, 2 red. `test_the_probe_names_no_path_of_one_machine` fails at its search, which matches `/Users/` and `/home/` |
+| *(1ed2436ed)* First judged clause of the repair: a case fails with the repair taken out | 2483cb058 | in `<clone-2>`, `bin/test tests/behaviour/test_every_tracked_file_meets_every_census.py -q` with the test file at 23fe0fb62 written over HEAD's, then the file restored from HEAD | holds: with the repair taken out, the case for `tests/docs/test_2026_12_22_which_reads_wait_on_nothing_probe.py` fails at `:147` on its `real_identifiers` census, which reads the literal `/Users/` there as a real user path, 1 failed and 706 passed, as on the pull request's check. At HEAD the same file passes, 707 passed |
+| *(1ed2436ed)* Second judged clause of the repair: it alters no format another program reads | `git -C <root> show 2483cb058` | holds: one line of a test's regular expression changes, and no message, stored file or field a check reads changes |
 
 ## The change against the issue
 
@@ -26,6 +31,8 @@ The audit was run at 23fe0fb62 against the base `release/next` at 2a5d61294. `<c
 | `changelog.md`, the release note's fragment | HEAD's document and probe output, and the owner's answer on #2113 | holds: 2.5 % for the runs of the three steps and 3.6 % for the first reads there match the probe's output, and the owner judged on the first figure, as the issue's comments state |
 | `routing.md` against the diff | the diff: a document, its probe and its case | holds: the review chain stands for a build smaller than first framed, and a route is not lowered |
 | The commits after round 2's target `ef54e8b43` | `git -C <root> log --ignore-submodules=none --no-merges --name-only ef54e8b43..HEAD ^2a5d61294`, and `git -C <root> show --remerge-diff bd70adfc2` | holds: 970d6fc5c, 3c7a38bf0 and 23fe0fb62 touch only `frame/grounding.md`, `frame/plan.md` and `trail/rounds/round-2.md`, and the merge of the base bd70adfc2 has an empty remerge diff. `chain_check.py --baseline 2a5d61294 --root <root> --inspecting` exits 0 and names no close for the inspector to confirm |
+| *(1ed2436ed)* Commits after the verdict at 23fe0fb62 | `git -C <root> log --ignore-submodules=none --no-merges --name-only 23fe0fb62..HEAD ^b58d7278c`, and `git -C <root> show --remerge-diff 1ed2436ed` | holds: 5417dd4e7 and ef4d8a17b touch the closing records `inspection.md` and `pr.md`, no commit touches a path under `trail/rounds/`, and the merge of the base 1ed2436ed has an empty remerge diff. The one commit outside the records is the repair 2483cb058 |
+| *(1ed2436ed)* The repair 2483cb058, read against the issue | `tests/docs/test_2026_12_22_which_reads_wait_on_nothing_probe.py:147`, against `frame/design.md` S13 and the issue's Asked 1 | holds: the case still holds that the probe names no path of one machine, which S13 asks, and the repair changes nothing the issue decided. `git -C <root> diff --ignore-submodules=none 23fe0fb62..HEAD -- agentory/threads/1797915869-independent-reads-take-one-call/` prints no line of `changelog.md`. `chain_check.py --baseline b58d7278c --root <root> --inspecting` exits 0, names the inspection as lapsed by 2483cb058, and names no close for the inspector to confirm |
 
 ## Notes
 
@@ -35,5 +42,10 @@ The audit was run at 23fe0fb62 against the base `release/next` at 2a5d61294. `<c
 
 ```aicd
 target: 23fe0fb621ca82ff6dcbd08e61156876e4c91fd4 against 2a5d61294a87ca701d660482b846135be680d2eb
+Verdict: cleared
+```
+
+```aicd
+target: 1ed2436edecf46ebbde9cebc57ccddfd42c8cece against b58d7278c2e79f45dc1341e2ad680d08144dc491
 Verdict: cleared
 ```
