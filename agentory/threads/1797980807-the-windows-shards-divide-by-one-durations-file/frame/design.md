@@ -11,7 +11,7 @@ In:
 1. **One job restores the file, once for each run.** `.github/workflows/test.yml` gains the job `division`, which runs on ubuntu wherever the `pytest` job runs, restores the newest cached file and uploads it as H1. It is the only job of the workflow that restores a cache.
 2. **The shards take the file from that job.** The `pytest` job waits for `division` beside `version-only`. Each entry with a `split` downloads H1 before its pytest line, where it restored the cache. The steps stay shared with `pytest-wide` through the YAML alias, and an entry with no `split` downloads nothing.
 3. **The cases.** `tests/behaviour/test_the_windows_leg_runs_in_shards_that_make_the_whole.py` holds S1 to S4 on the workflow file in the tree. `tests/text/test_ci_gives_the_checks_what_they_need.py` holds the changed `needs:` of the `pytest` job and keeps its other pins.
-4. **The texts that say a shard restores the file**, as R1 to R3 list them.
+4. **The texts that say a shard restores the file, and the policy sentence on a job no runner took**, as R1 to R4 list them.
 
 Out:
 
@@ -45,7 +45,9 @@ The work changes no flow a user follows: it changes how this repository's own CI
 
 ## Rule changes
 
-The work changes no rule of the policy root: no document under `docs/` states how the Windows leg is divided.
+| Rule | Document |
+|---|---|
+| A red `broad gate` whose cause is that no hosted runner took the `division` job is answered by a rerun of the failed jobs, and its log names `pytest: failure` and no job as not taken | `docs/releasing/branch-and-release.md` *Work accumulates on a release branch* |
 
 ## Statements of a rewritten fact
 
@@ -106,6 +108,19 @@ git grep -n -i -E 'cross-system|CrossOsArchive' -- . ':!agentory/threads'
 | `.github/workflows/test.yml`, "so the cross-system flag is set on both sides" | removed: the `## Removes` row of the flag |
 | `.github/workflows/test.yml`, `enableCrossOsArchive: true` of the restore and of the save | removed: the same row |
 | `tests/behaviour/test_the_windows_leg_runs_in_shards_that_make_the_whole.py`, the module docstring's "one cross-system flag", the case's "the cross-system flag", and its two assertions on `enableCrossOsArchive` | removed: the same row |
+
+### R4 What answers a required check that is red for want of a runner
+
+The `## Rule changes` row.
+
+```
+git grep -n -i -E 'took the .lint. job|no hosted runner took' -- . ':!agentory/threads'
+```
+
+| Statement | The build |
+|---|---|
+| `docs/releasing/branch-and-release.md` *Work accumulates on a release branch*, "that is red is answered by the commit that turns it green, except where no hosted runner took the `lint` job or a `pytest` leg" | stands: it stays true of those jobs, and the build adds the sentence on `division` after it |
+| `tests/text/test_a_declaring_repository_takes_no_broad_run.py`, the case that pins that sentence | stands: the sentence does not change |
 
 ## Removes
 
