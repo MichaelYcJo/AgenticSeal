@@ -44,49 +44,33 @@ every turn to hold what the record already holds.
 orchestrator builds each phase itself, as the builder of
 `skills/implement/SKILL.md` *Procedure*, and spawns no crafter for it.**
 
-**A fix pass resumes the implementer only while the implementer's largest
-per-turn context is below 806,241 tokens, and is a fresh `crafter` spawn
-otherwise.** The implementer is the orchestrator where `routing.md` answers
-`Implementation` with `the session`. In every other route it is the crafter
-that made the work item's last build phase or fix pass, also where a fix
-the orchestrator wrote after the last round came later. Before the fix
-pass, the orchestrator runs
-`agentic cost --segments <the implementer's agent-*.jsonl>` on the
-implementer's own transcript, the file the harness's task output named, and
-reads the largest value of its `context` column. Below the threshold, the
-orchestrator resumes the implementer, whose context already holds the files
-it wrote, the tests it ran and the grounds it recorded. At the threshold or
-above it, the orchestrator spawns a fresh crafter and hands it the round record
-and the phase records. The column reads the largest turn, so a compaction
-that shrank the implementer's context does not lower the reading: the
-orchestrator then spawns fresh where a resume was possible, which costs
-calls and never a wrong tree.
+**A fix pass resumes the implementer, and is a fresh `crafter` spawn only
+in the cases the next paragraph names.** The implementer is the orchestrator
+where `routing.md` answers `Implementation` with `the session`. In every
+other route it is the crafter that made the work item's last build phase or
+fix pass, also where a fix the orchestrator wrote after the last round came
+later. A resumed implementer's context already holds the files it wrote,
+the tests it ran and the grounds it recorded.
 
-A fix pass also takes a fresh spawn where the implementer's session no
-longer exists, on a new day or another machine, and where the work item's
-cost reading has been posted, by the last case of the paragraph below. The
-orchestrator hands it the same records. An orchestrator in a new session
-reads the routing from the work item's `routing.md` and asks nothing again
-before the spawn.
+A fix pass takes a fresh spawn where the implementer's session no longer
+exists, on a new day or another machine, and where the work item's cost
+reading has been posted, by the last case of the paragraph below. The
+orchestrator hands the fresh crafter the round record and the phase records.
+An orchestrator in a new session reads the routing from the work item's
+`routing.md` and asks nothing again before the spawn.
 
 **A verifying round and an inspection after the work item's first each
-resume one agent, under the fix pass's threshold.** The threshold and the
-command that reads it are those of the paragraph opening **A fix pass
-resumes the implementer** above. A verifying round resumes the proofer
-that wrote the round record the round answers. An inspection after the work
-item's first, by `skills/code-review/gate-to-pull-request.md` or by
+resume one agent.** A verifying round resumes the proofer that wrote the
+round record the round answers. An inspection after the work item's first,
+by `skills/code-review/gate-to-pull-request.md` or by
 `skills/code-review/merge-of-the-base.md`, resumes the inspector that ran
 last for the work item. Each agent belongs to the work item, so two work
-items run side by side resume none of each other's. Before the act, the
-orchestrator reads that agent's largest per-turn context as that paragraph
-reads the implementer's, with the same command on the agent's own
-transcript, and resumes the agent only while that context is below the
-threshold. A fresh spawn is owed in these cases, and in no other:
+items run side by side resume none of each other's. A fresh spawn is owed
+in these cases, and in no other:
 
 - A finding round is a fresh proofer: the work item's first round, and the
   first round that reviews a new design, which *Orchestrator: the run ends
   with a verifying round* below names.
-- An agent whose largest context is at the threshold or above it.
 - An agent the harness can no longer resume, on a new day or another
   machine.
 - A fix pass, a verifying round or an inspection after the work item's cost
@@ -103,8 +87,8 @@ check: tests/text/test_a_later_round_resumes_its_agent.py
 
 **Where `routing.md` answers `Implementation` with `the session`, the
 orchestrator makes each fix pass itself, by
-`skills/implement/fix-pass.md`.** The implementer's resume threshold and
-fresh spawn above do not apply. The orchestrator appends the close blocks of its own
+`skills/implement/fix-pass.md`.** The implementer's resume and fresh spawn
+above do not apply. The orchestrator appends the close blocks of its own
 pass, as `skills/implement/fix-pass.md` *The close blocks, last* states.
 
 **Every close block the orchestrator writes reaches the record through
@@ -229,9 +213,8 @@ hand-back that leaves a finding open for the fold, as
 name waits for the fold* has it, ends no pass: the orchestrator sends the
 finding to the framer, commits the fold, or the
 row that records the framer's rejection, and resumes the fix pass, or
-spawns it fresh where the paragraphs opening **A fix pass resumes the
-implementer** and **A fix pass also takes a fresh spawn** above give a fresh
-spawn. **On the hand-back that leaves no
+spawns it fresh where the paragraph opening **A fix pass takes a fresh
+spawn** above gives a fresh spawn. **On the hand-back that leaves no
 finding open for a fold, and at the end of its own pass where it leaves
 none open, the orchestrator reads whether a round
 follows the pass on the working tree, and changes none of the round record's

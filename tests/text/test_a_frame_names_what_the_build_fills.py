@@ -131,8 +131,10 @@ def test_another_place_that_states_what_the_work_changes_is_named_or_left():
     item = _item("Another place that states, cites or reads what the work changes.")
     assert "at the commit `frame/design.md` names" in item
     assert "a docstring, a comment, a message, a test or an import" in item
-    assert "a *Scope* item, a `## Removes` row or a `## Rule changes` row" in item
-    assert "why the place holds as it stands" in item
+    assert "as a row of `## Statements of a rewritten fact`" in item
+    assert "also stands as a row of `## Rule changes`" in item
+    assert "also stands as a row of `## Removes`" in item
+    assert "`frame/grounding.md` holds no copy of them" in item
     assert (
         "one `left to the build` row that names a reader leaves each further place outside the policy root"
         in item

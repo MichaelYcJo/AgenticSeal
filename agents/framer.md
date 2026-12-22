@@ -70,6 +70,7 @@ first one.
 | The order of the phases, and the handovers each stands on | |
 | The structural assumptions of the plan, each with the read or the run that showed it | |
 | The open questions, each with its default | |
+| Each fact the work rewrites, with every statement of it the search printed and the search, or that the search found no other (`## Statements of a rewritten fact` of `frame/design.md`) | |
 
 Your writes are the frame's files under
 `agentory/threads/<work-item-id>/frame/`. The four below are each begun
@@ -81,7 +82,9 @@ from their template and each hold their rows of the table's first column:
   failure among them, whether the work changes a flow a user follows
   and so owes the drawing `user-flow.md` (`## User flow`), the handovers,
   each an `H<n>` row of *Data & interfaces*, what the work removes
-  (`## Removes`), the rules it changes (`## Rule changes`), and your mark at
+  (`## Removes`), the rules it changes (`## Rule changes`), each fact it
+  rewrites with the statements of it (`## Statements of a rewritten fact`),
+  and your mark at
   its foot.
 - `frame/grounding.md`, from `templates/records/sdd-grounding.md`: the
   policy clauses the work stands on, the facts its scope edges, decisions

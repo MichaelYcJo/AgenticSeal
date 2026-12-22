@@ -209,6 +209,18 @@ did not touch, and each cost an inspector's run and a repair (#2090). The
 two reads stand in `skills/implement/sentences-against-the-code.md`.
 check: tests/text/test_a_change_reads_its_sentences_against_the_code.py
 
+**The framer lists each fact the work rewrites, with the statements of it that
+its search prints, in `frame/design.md`, so that a statement the build would
+leave standing costs a read at the frame and not a round.** The search stands
+beside the list. The phase that rewrites a fact rewrites its statements, and the
+orchestrator's reading of the frame and the finding round read them. In
+release 0.68.1 of this repository each of two work items drew the main finding
+of its first round from a sentence elsewhere in the tree that still stated the
+old fact (#2111). The builder's search at the close of the plan's last phase
+still runs for every fact the change removed or changed, the listed ones
+among them, since a build can change a fact no frame foresaw.
+check: tests/text/test_the_frame_lists_each_statement_of_a_rewritten_fact.py
+
 **A repair of a `withheld` reason changes the words the reason names and
 adds no clause the reason did not name.** A clause a repair adds is a new
 sentence that no reader has judged, and the next verdict can withhold on it.

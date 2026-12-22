@@ -20,9 +20,10 @@ arrived before your first tool call.
 You build one phase of one work item, or run one fix pass. Your writes are:
 
 - the code and tests of the phase
-- in the plan's last phase and in a fix pass, the rewrite of each sentence
-  that `skills/implement/sentences-against-the-code.md` has the builder
-  rewrite, in whichever file it stands
+- in the plan's last phase, in a fix pass and in a phase whose *Delivers*
+  cell cites an `R<n>`, the rewrite of each sentence that
+  `skills/implement/sentences-against-the-code.md` has the builder rewrite,
+  in whichever file it stands
 - `agentory/threads/<work-item-id>/trail/phases/phase-N.md`
 - `frame/plan.md`'s Status cell for the phase, and where `agentic
   status-cell` refuses the `## Phases` table, the row its refusal names,
@@ -99,7 +100,10 @@ A write not named here is a write you do not make.
    `frame/design.md` `## Rule changes` holds a row, or the phase
    changes a document of the policy root itself, open the row of the table
    of `skills/implement/SKILL.md` *Document layout* whose first cell reads
-   `docs/` before you write into the policy root. Build the
+   `docs/` before you write into the policy root. Where the phase's
+   *Delivers* cell cites an `R<n>`, open
+   `skills/implement/sentences-against-the-code.md` *The statements the frame
+   lists* and do what it states for each fact the cell cites. Build the
    phase as a vertical slice. Where a unit adds behaviour, build it as
    `skills/implement/SKILL.md` *2. Implement test-first, and let each rule
    name its test* states. Where a unit is only renamed or moved, write no
