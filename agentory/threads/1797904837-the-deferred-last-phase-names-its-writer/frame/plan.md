@@ -29,4 +29,5 @@ None. This pull request carries no version move. Where the orchestrator gives th
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-22 | What did the reading of the frame against #2097 propose? 1 proposal: 0 agree, 1 agree with a change, 0 reject. | The orchestrator read the frame at `ac5646d3e` against the issue's *Done when* 1 and proposed that the deferral's fragment be placed against the count of `skills/code-review/orchestration.md` **Two commits after the build are the orchestrator's, not the crafter's**, with a case reading both. The framer agreed with a change: *Scope* item 1 states that the orchestrator writes the fragment as the builder closing the build, so the count stays true, and that paragraph gains no clause, since a second statement of the writer would be a second source; *Every statement agrees* and phase 1's *Verified by* read it, folded at `1fdb53277`. | `skills/implement/frame-reading.md` *The frame is read against the issue at the spawn* |
 | | | | |
