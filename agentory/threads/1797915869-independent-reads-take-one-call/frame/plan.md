@@ -12,7 +12,7 @@
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | The measure of which reads wait on nothing, with its probe, kept under `docs/experiments/`, and the issue's Asked 2 answered as measured and not built. *Scope* item 1 | `bin/test tests/docs -q`, with each other test file the phase changes or that reads a path it changes. *Done when* 1: the probe run from its place in the tree over the transcripts of the measure prints the totals of `frame/grounding.md` *Facts* M1; the build takes it, and the measure was posted on the issue on 2026-12-22. *Done when* 2 is not delivered: no command is built, as *Scope* *Out* states | |
+| 1 | nothing | The measure of which reads wait on nothing, with its probe, kept under `docs/experiments/`, and the issue's Asked 2 answered as measured and not built. *Scope* item 1 | `bin/test tests/docs -q`, with each other test file the phase changes or that reads a path it changes. *Done when* 1: the probe run from its place in the tree over the transcripts of the measure prints the totals of `frame/grounding.md` *Facts* M1; the build takes it, and the measure was posted on the issue on 2026-12-22. *Done when* 2 is not delivered: no command is built, as *Scope* *Out* states | 90af33208 |
 
 ## Overlap with the release
 
