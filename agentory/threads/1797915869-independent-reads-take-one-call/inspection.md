@@ -1,0 +1,39 @@
+# Inspection: 1797915869-independent-reads-take-one-call
+
+The audit was run at 23fe0fb62 against the base `release/next` at 2a5d61294. `<clone>` is the inspector's own clone at 23fe0fb62, made with `git clone --no-local` in its scratch directory, with the worktree's `.venv` copied in. `<transcripts>` is the directory Claude Code keeps this repository's sessions in, and `<items>` the six work-item names that `docs/experiments/2026-12-22-which-reads-wait-on-nothing.md` lists under *Method*. `git -C <clone> status --porcelain` printed nothing before the first run and nothing after the last.
+
+## Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| Six mutants of the probe (count by `message.id`, the run's sort by known names, the exit on no match, the two argument refusals, the source naming no machine path) each turn the probe's test file red | `trail/phases/phase-1.md`, *Mutation claim* | `bin/agentic mutate docs/experiments/2026-12-22-which-reads-wait-on-nothing/probe.py` with the phase record's six `--replace` pairs and `--tests "bin/test tests/docs/test_2026_12_22_which_reads_wait_on_nothing_probe.py -x -q -p no:xdist"`, in `<clone>` | holds: baseline green, 6 mutants, 6 red, 0 survived. Each failing line names its guard: the row assertion for mutants 1 and 2, the stderr message for 3, `bare.returncode == 2` for 4, `none.returncode == 2` for 5, and the `/Users/` search for 6 |
+| The case that reads the document's sections is red against a renamed heading | `trail/phases/phase-1.md`, after the mutation claim | `bin/agentic mutate docs/experiments/2026-12-22-which-reads-wait-on-nothing.md --replace '## What it did not establish' '## Limits'` with the same `--tests`, in `<clone>` | holds: `test_the_document_holds_the_sections_the_directory_names` fails at its section-list assertion, `'Limits' != 'What it did not establish'` |
+| Four mutants of the fix (a non-read command's paths counted as read, every path new, only step-only calls counted as seen, the stretch's first call not skipped) each turn `test_the_looser_count_splits_first_reads_from_the_rest` red | `trail/rounds/round-1.md` finding 1, `answer:` | each break applied to `probe.py` in `<clone>` by a script that asserts one match, then `bin/test tests/docs/test_2026_12_22_which_reads_wait_on_nothing_probe.py -q -p no:xdist -k looser_count`, then the file restored | holds: each of the four exits 1 at the case's row assertion |
+| The probe run from its place in the tree over the measure's transcripts prints the totals of M1 (25 agents, 1,797 model calls, 2,259 tool calls, 290.1 M tokens) | `trail/phases/phase-1.md`, *The probe differs from the framer's script*; `frame/plan.md` phase 1, *Verified by* | `python3 -I docs/experiments/2026-12-22-which-reads-wait-on-nothing/probe.py <transcripts> <items>` in `<clone>`, exit 0 | holds: 25 agents (framer 5, crafter 8, proofer 6, inspector 6), the by-party rows of the document, a first-call median of 30799 and a mean of 161 k. The document's other figures were summed from the same output and hold too: the by-step rows; 40 calls and 7.35 M tokens in the three steps; 70 calls and 10.49 M over every step-named read; the run lengths 91, 34, 12 and 11; the sources 163, 52, 52, 20 and 34, 25, 42, 32; and the looser count, which gives 159 calls, 105 first reads (15.78 M), 54 others (8.31 M), and 67 first reads (10.55 M) in the three steps |
+| The records step 5 of `agents/proofer.md` names came to between 14 KB and 69 KB for the six work items | `docs/experiments/2026-12-22-which-reads-wait-on-nothing.md:53-55` | `git -C <root> ls-tree -r -l <commit> -- agentory/threads/<item>` at the commit of each item on the base's first-parent line that added its records, summing `frame/design.md`, `frame/plan.md`, `frame/questions.md`, `gaps.md`, `changelog.md` and `trail/phases/` | holds for the files a first round reads: 14,128 to 69,220 bytes. With the round records a later round also reads, the same files come to 27,514 to 90,115 bytes |
+
+## The change against the issue
+
+| Item of the issue | Read against | Result |
+|---|---|---|
+| Asked 1: measure which steps of each party make runs of reads that wait on nothing, by party and step, and how many model calls each run took | `docs/experiments/2026-12-22-which-reads-wait-on-nothing.md` *What it established* and *Results*, and its probe | holds: the document gives the runs by party, by step and by length, and the probe reprints them |
+| Asked 2: a command that prints what a step reads in one call, named by the step's text | the owner's answer on #2113 of 2026-12-22, "then stop at the measure", and the diff, which adds no command and changes no step text | holds: the owner's answer drops it. The document's paragraph below item 6 states that Asked 2 was answered as measured and not built |
+| Asked 3: a read that depends on an earlier read stays its own call | the diff | holds: with no command built, no text changes how a party makes its reads |
+| The owner's rule of 2026-12-21: no party is told to read less | the diff outside the work item's directory | holds: the diff adds a document, its probe and the probe's case, and no sentence of it tells a party to read anything |
+| *Done when* 1: the measure of Asked 1 is posted on the issue | #2113's comments | holds: the comment *The measure of Asked 1* stands, and the later comments correct its headline to the counted estimates that the document states |
+| *Done when* 2: tool calls per model call and context per agent read after the release that carries the command | the owner's answer on #2113 | holds as the owner decided: no command is built, so no release carries one, and the document states this |
+| The sentences the diff adds outside the work item's directory: the experiment document, the probe's docstring and comments, and the test file's docstring | `probe.py` at HEAD: `main`, `flush`, `load`, `bash_is_read`, `close` | holds: the run's definition, the stretch of work as the span between two prompts, the first-read split, the 600-character prompt match, the largest copy of a transcript, the reading verbs, the `git show` of definitions at `v0.67.0`, `v0.68.0` and `HEAD`, the default `--repo`, and "reads files and writes nothing" each match the code. The document holds the five sections of `docs/experiments/README.md` in order |
+| `changelog.md`, the release note's fragment | HEAD's document and probe output, and the owner's answer on #2113 | holds: 2.5 % for the runs of the three steps and 3.6 % for the first reads there match the probe's output, and the owner judged on the first figure, as the issue's comments state |
+| `routing.md` against the diff | the diff: a document, its probe and its case | holds: the review chain stands for a build smaller than first framed, and a route is not lowered |
+| The commits after round 2's target `ef54e8b43` | `git -C <root> log --ignore-submodules=none --no-merges --name-only ef54e8b43..HEAD ^2a5d61294`, and `git -C <root> show --remerge-diff bd70adfc2` | holds: 970d6fc5c, 3c7a38bf0 and 23fe0fb62 touch only `frame/grounding.md`, `frame/plan.md` and `trail/rounds/round-2.md`, and the merge of the base bd70adfc2 has an empty remerge diff. `chain_check.py --baseline 2a5d61294 --root <root> --inspecting` exits 0 and names no close for the inspector to confirm |
+
+## Notes
+
+| Record | What HEAD or the issue gives |
+|---|---|
+| `frame/plan.md:29`, the judgment of the frame reading, and the bullets above the table of `frame/questions.md` | They name *Scope* item 3, phase 2 and `frame/plan.md` rows that the frame no longer holds since the owner's answer, as the nits of rounds 1 and 2 said, and these still stand at HEAD |
+
+```aicd
+target: 23fe0fb621ca82ff6dcbd08e61156876e4c91fd4 against 2a5d61294a87ca701d660482b846135be680d2eb
+Verdict: cleared
+```
