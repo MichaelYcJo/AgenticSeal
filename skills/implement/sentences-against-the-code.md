@@ -32,6 +32,18 @@ before them closed with neither read, the orchestrator makes the two reads
 over the work item's commits as the builder, before the round that reads
 them, or, where no round runs, before the preflight.
 
+The orchestrator, as the builder that closes the build, then also writes the
+work item's `changelog.md`, at the same moment and before the two reads, so
+that the first read takes it as the working tree holds it. The fragment states
+what the phases that closed ship, and nothing of the deferred rows, and a
+`changelog.md` that already stands is rewritten in place to that. With it the
+orchestrator writes the `### Process changes` table where
+`docs/layout/the-record-layout.md` *A change writes fragments, never a shared
+file* asks for one. It makes the version's move in the commit that adds the
+fragment, or, where the branch already holds the fragment without the move, in
+the commit that rewrites it, where `frame/plan.md` *Operational impact* names
+one. That commit is one of the build's, and no commit after the build.
+
 A work item whose last phase closed under a release that held no such reads
 owes none for that phase, and each later fix pass makes both reads over its
 range.

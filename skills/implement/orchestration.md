@@ -453,9 +453,9 @@ cuts the release branch, as a branch named `release/vX.Y.Z` does, the
 version moves to that name in the first pull request into the branch, and
 every later pull request into the branch leaves it. The party that writes
 that work item's changelog entry moves it, in the commit that adds the
-entry: the last phase's crafter where `routing.md` answers
-`Implementation` with `crafter`, and the orchestrator where it answers
-`the session`. The orchestrator chooses which work item carries the move.
+entry, and `docs/layout/the-record-layout.md` *A change writes fragments,
+never a shared file* names that party. The orchestrator chooses which work
+item carries the move.
 Where the release holds another work item, the orchestrator opens
 `skills/implement/merge-order.md` when it starts this one, before its first
 edit: that file holds what each framer's prompt names, the order the items

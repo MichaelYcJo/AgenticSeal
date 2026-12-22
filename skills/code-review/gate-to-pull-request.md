@@ -154,11 +154,9 @@ request, stays open through the inspection and the pull request, and
 the dispatched run of `skills/code-review/orchestration.md` before the
 broad run answered it and closed its row. Every
 other row stays as it stands. The command decides nothing.
-The party that builds the work item writes that fragment: the crafter, or
-the orchestrator where `routing.md` answers `Implementation` with `the
-session` (`docs/layout/the-record-layout.md` *A change writes fragments,
-never a shared file*). The preflight and the broad run are the
-orchestrator's, and no agent takes either.
+`docs/layout/the-record-layout.md` *A change writes fragments, never a shared
+file* names the party that writes that fragment. The preflight and the broad
+run are the orchestrator's, and no agent takes either.
 **Run `agentic pr-body <item> --records` on the working tree and repair each
 record it refuses, commit every record written since the last point in one
 commit, run `agentic gate --preflight --base <base>` at that commit, and on its

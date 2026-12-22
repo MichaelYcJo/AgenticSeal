@@ -26,6 +26,12 @@ IMPLEMENT = os.path.join("skills", "implement", "SKILL.md")
 FIX_PASS = os.path.join("skills", "implement", "fix-pass.md")
 ORCHESTRATION = os.path.join("skills", "implement", "orchestration.md")
 GATE = os.path.join("skills", "code-review", "gate-to-pull-request.md")
+REVIEW = os.path.join("skills", "code-review", "orchestration.md")
+LAYOUT = os.path.join("docs", "layout", "the-record-layout.md")
+WRITES = "## A change writes fragments, never a shared file"
+LATER = "## A commit after the build brings its changelog fragment along"
+ROUTED = "## Orchestrator: how the work is routed"
+DEFERRED = "Where the orchestrator defers the last rows of *Phases*"
 
 
 def said(path, heading=None):
@@ -212,4 +218,100 @@ def test_a_repair_adds_no_clause_its_reason_did_not_name():
             "the reason did not name",
         ),
         "`skills/implement/fix-pass.md`",
+    )
+
+
+def deferred():
+    """The text of the two reads' file from the deferred case to the next one."""
+    text = said(NEW_FILE)
+    start = text.index(DEFERRED)
+    return text[start : text.index("A work item whose last phase closed", start)]
+
+
+def test_a_deferred_last_phase_has_the_orchestrator_write_the_fragment():
+    """Rows *Deferred after a closed phase* and *Interrupted or older* (#2097)."""
+    holds(
+        deferred(),
+        (
+            "before the round that reads them, or, where no round runs, before "
+            "the preflight",
+            "The orchestrator, as the builder that closes the build, then also "
+            "writes the work item's `changelog.md`, at the same moment and before "
+            "the two reads",
+            "the first read takes it as the working tree holds it",
+            "the orchestrator writes the `### Process changes` table where "
+            "`docs/layout/the-record-layout.md` *A change writes fragments, never "
+            "a shared file* asks for one",
+            "the version's move in the commit that adds the fragment",
+            "where `frame/plan.md` *Operational impact* names one",
+        ),
+        "the deferred case",
+    )
+
+
+def test_the_deferred_fragment_states_what_closed_and_replaces_a_standing_one():
+    """Rows *What the fragment states* and *A fragment already stands* (#2097)."""
+    holds(
+        deferred(),
+        (
+            "what the phases that closed ship, and nothing of the deferred rows",
+            "a `changelog.md` that already stands is rewritten in place to that",
+        ),
+        "the deferred case",
+    )
+
+
+def test_the_policy_names_the_deferred_writer_by_citing_the_two_reads():
+    """Rows *Every statement agrees* and *The last phase and the session* (#2097)."""
+    writes = said(LAYOUT, WRITES)
+    holds(
+        writes,
+        (
+            "the last phase's crafter where a crafter builds the work item",
+            "the orchestrator where the session does",
+            "One case is neither of these",
+            "after the phase before them closed, the writer is the one "
+            f"{CITED} *implement, the sentences read against the code* names for it",
+        ),
+        "*A change writes fragments, never a shared file*",
+    )
+    later = said(LAYOUT, LATER)
+    assert "The build writes the fragment" in later
+    assert "last phase" not in later
+
+
+def test_the_version_move_cites_the_one_list_of_fragment_writers():
+    """Row *Every statement agrees* (#2097)."""
+    routed = said(ORCHESTRATION, ROUTED)
+    start = routed.index("The party that writes that work item's changelog entry")
+    sentence = routed[start : routed.index("The orchestrator chooses which", start)]
+    holds(
+        sentence,
+        (
+            "moves it, in the commit that adds the entry",
+            "`docs/layout/the-record-layout.md` *A change writes fragments, never "
+            "a shared file* names that party",
+        ),
+        "the sentence on the version's move",
+    )
+    assert "crafter" not in sentence
+    gate = said(GATE)
+    assert (
+        "`docs/layout/the-record-layout.md` *A change writes fragments, never a "
+        "shared file* names the party that writes that fragment" in gate
+    )
+    assert "writes that fragment: the crafter" not in gate
+
+
+def test_the_deferred_fragment_is_the_builds_and_not_a_commit_after_it():
+    """The count of commits after the build stays true (#2097)."""
+    assert (
+        "**Two commits after the build are the orchestrator's, not the "
+        "crafter's**: a fix written after the last round, and the commit that "
+        "integrates a sibling's squash." in said(REVIEW)
+    )
+    holds(
+        deferred(),
+        ("That commit is one of the build's, and no commit after the build.",),
+        "the deferred case",
     )

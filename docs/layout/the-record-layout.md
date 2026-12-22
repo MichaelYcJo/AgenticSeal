@@ -74,9 +74,14 @@ gives: one row per change, holding the date, the change, one line of why,
 and a link to the issue comment or commit it came from. The party that
 writes the fragment writes the table with it: the last phase's crafter where
 a crafter builds the work item (`agents/crafter.md` *Job*), and the
-orchestrator where the session does. A row written with its change leaves no
-write for the end of the release, and the next framer reads what the way of
-working became and why.
+orchestrator where the session does. One case is neither of these: where the
+orchestrator defers the last rows of `frame/plan.md` *Phases* after the phase
+before them closed, the writer is the one
+`skills/implement/sentences-against-the-code.md` *implement, the sentences read
+against the code* names for it. A row written with its change leaves no write
+for the end of the release, and the next framer reads what the way of working
+became and why.
+check: tests/text/test_a_change_reads_its_sentences_against_the_code.py
 
 **The release note lifts every process row into one table.** Under the
 heading `### Process changes`, above the fragments, the note carries every
@@ -87,13 +92,14 @@ check: tests/github/test_publish_release_note.py
 ## A commit after the build brings its changelog fragment along
 
 **A commit after the build that changes what the work item ships updates the
-work item's `changelog.md` in the same range.** The build's last phase writes
-the fragment and the release note is built from it as it stands at the tag,
-so a later commit that changes behaviour can leave it describing something
-that no longer ships. The rule binds whoever writes the commit: the crafter's
+work item's `changelog.md` in the same range.** The build writes the fragment,
+and the release note is built from it as it stands at the tag, so a later
+commit that changes behaviour can leave it describing something that no longer
+ships. The rule binds whoever writes the commit: the crafter's
 fix pass, a fix written after the last round, and an integration commit after a sibling's squash, which the
 orchestrator writes. A commit that changes nothing a release note states owes
 the fragment nothing.
+check: tests/text/test_a_change_reads_its_sentences_against_the_code.py
 
 ## docs/
 
