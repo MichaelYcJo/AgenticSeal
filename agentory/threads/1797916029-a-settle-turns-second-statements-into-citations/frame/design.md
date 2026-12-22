@@ -105,8 +105,8 @@ its first catch record is still to come (#2111). The paste check
 `skills/settle/scripts/passages.py#WINDOW` words two rule documents share, a kind of copy step 8 does not
 search for. Its catch on record is pull request #2104, whose checks failed on every leg
 because a sentence of `skills/implement/orchestration.md` repeated 15 words of the
-paragraph of `skills/implement/sentences-against-the-code.md` it cites; the repair is
-`b8e1ebaf7`. Its cost is one run in each broad gate, and on record one false refusal:
+paragraph of `skills/implement/sentences-against-the-code.md` it cites; the repair
+reached the release branch in that pull request's squash, `9d4ce01cf`. Its cost is one run in each broad gate, and on record one false refusal:
 two correct links to one row of the core were counted as a copy, which #1579 found and
 which its normaliser now reads as one token, as the module's docstring states. Step 8
 reads only the facts steps 4 and 5 read (row A2), so the copies of every other fact stay
