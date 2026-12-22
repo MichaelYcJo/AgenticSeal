@@ -661,10 +661,10 @@ state. A job cancelled while queued, by a person or a newer run, holds the
 same three values and is treated the same, at the cost of one rerun. Such a
 job names no defect of the work, so no log of it is opened, it goes to no fix
 pass, and it counts as no return of `skills/verify/orchestration.md` *The
-broad gate*'s *Three returns and stop*. Where every other listed job needs
-such a job, directly or through another job, by the `needs:` of the workflow
-file, the orchestrator opens no log, reruns once with `gh run rerun <run>
---failed`, waits on the same run again with `gh run watch <run>
+broad gate*'s *Three returns and stop*. Where every listed job is such a job
+or needs one, directly or through another job, by the `needs:` of the
+workflow file, the orchestrator opens no log, reruns once with `gh run rerun
+<run> --failed`, waits on the same run again with `gh run watch <run>
 --exit-status`, and holds the inspector until that wait ends. A failed job
 that does not need it has its log read and judged as the next paragraph
 gives: where it goes to a fix pass, the run is not rerun, since the dispatch

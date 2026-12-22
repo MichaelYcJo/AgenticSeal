@@ -117,8 +117,8 @@ def test_what_a_passing_run_is_and_how_a_failure_is_read():
 
 def test_the_jobs_are_listed_before_a_log_and_a_job_no_runner_took_is_rerun_once():
     """S2 of #2135. The orchestrator lists the run's jobs before it opens a
-    log, reads the three values of a job no runner took, and where every other
-    listed job needs that job it opens no log, reruns once, waits on the same
+    log, reads the three values of a job no runner took, and where every
+    listed job is such a job or needs one it opens no log, reruns once, waits on the same
     run and holds the inspector. Seen red with the paragraph taken out."""
     _has(
         _passes(),
@@ -130,7 +130,7 @@ def test_the_jobs_are_listed_before_a_log_and_a_job_no_runner_took_is_rerun_once
         "No runner took a job whose `conclusion` is `cancelled`, whose "
         "`runner_id` is the number 0 and whose `steps` is 0, and a `runner_id` "
         "of null is another state",
-        "Where every other listed job needs such a job, directly or through "
+        "Where every listed job is such a job or needs one, directly or through "
         "another job, by the `needs:` of the workflow file, the orchestrator "
         "opens no log, reruns once with `gh run rerun <run> --failed`, waits on "
         "the same run again with `gh run watch <run> --exit-status`, and holds "
