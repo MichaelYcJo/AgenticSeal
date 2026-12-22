@@ -6,28 +6,32 @@
 unverified: 1
 item: the full suite and the typecheck over the tree after phase 1
 answerer: the broad run
-state: open
+state: closed
+closure: ran `gh run view 50993055708 --exit-status` at `5891b2b37`: the dispatched run 50993055708 of test.yml at the pushed HEAD, whose lint, pytest legs and broad gate job all passed
 ```
 
 ```aicd
 unverified: 2
 item: the Windows legs of the hook's cases and of tests/lib/test_stale_copies.py
 answerer: the pull request checks, `.github/workflows/test.yml`
-state: open
+state: closed
+closure: ran `gh run view 50993055708 --exit-status` at `5891b2b37`: the dispatched run 50993055708 of test.yml at the pushed HEAD, whose four Windows pytest legs passed
 ```
 
 ```aicd
 unverified: 3
 item: the full suite and the typecheck over the tree after phase 2
 answerer: the broad run
-state: open
+state: closed
+closure: ran `gh run view 50993055708 --exit-status` at `5891b2b37`: the dispatched run 50993055708 of test.yml at the pushed HEAD, whose lint, pytest legs and broad gate job all passed
 ```
 
 ```aicd
 unverified: 4
 item: the Windows legs of tests/skills/test_record_replace.py and of the cases phase 2 changed
 answerer: the pull request checks, `.github/workflows/test.yml`
-state: open
+state: closed
+closure: ran `gh run view 50993055708 --exit-status` at `5891b2b37`: the dispatched run 50993055708 of test.yml at the pushed HEAD, whose four Windows pytest legs passed
 ```
 
 ```aicd
