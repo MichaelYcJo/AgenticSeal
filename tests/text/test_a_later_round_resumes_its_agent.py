@@ -36,17 +36,29 @@ def test_the_rule_names_who_is_resumed():
 
 
 def test_no_context_threshold_stands_before_a_resume():
-    """#2117: the section that says who is resumed states no threshold and no
+    """#2117: the paragraphs that say who is resumed state no threshold and no
     read of an agent's context, and the cost document says its largest
-    context gates nothing."""
+    context gates nothing. The ban stops at those paragraphs, so a threshold
+    on a crafter's context within one phase can be written above them."""
     section_text = flattened(
         section(
             read(ORCH),
             "## Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer",
         )
     )
-    for gone in ("threshold", "agentic cost --segments", "largest context"):
-        assert gone not in section_text, f"{ORCH}: the resume waits on {gone!r} again"
+    resume = section_text[
+        section_text.index("**A fix pass resumes the implementer") : section_text.index(
+            "**Every close block the orchestrator writes"
+        )
+    ]
+    for gone in (
+        "threshold",
+        "806,241",
+        "agentic cost --segments",
+        "largest context",
+        "per-turn context",
+    ):
+        assert gone not in resume, f"{ORCH}: the resume waits on {gone!r} again"
     measuring = flat(MEASURING)
     assert "It is measured, and it gates nothing: no resume waits on it." in measuring
     assert "reads it before it resumes" not in measuring
