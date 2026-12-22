@@ -37,6 +37,13 @@ answerer: a later act, phase 2: the reading, over the milestone after the releas
 state: open
 ```
 
+```aicd
+unverified: 6
+item: Done when 1 of #2119 after the fix of round 1: the command in the tree, its three runs on the real path in a clone, not run again on the fixed script
+answerer: before the preflight: phase 2's *Verified by* cell, three runs of `bin/agentic replace` on `frame/design.md` in a clone of the branch; `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the real path*
+state: open
+```
+
 ## Not done
 
 nothing
