@@ -1036,9 +1036,9 @@ class Test_main:
         self, judged_repo, capsys
     ):
         """S1, S5, H2: an unspelt open row and three closed rows in no
-        opening of one judged memo, a `closure:` value that names nothing and the rows of
-        `dd24fcfd` reason 3 and `56ccd756` reason 2 as their records hold
-        them, are four lines, each at its row's line, and the arm exits 1;
+        opening of one judged memo, a `closure:` value that names nothing and
+        the rows of `dd24fcfd` reason 3 and `56ccd756` reason 2 as their
+        records hold them, are four lines, each at its row's line, and the arm exits 1;
         once each row is spelt, each closed one `recorded in` a record that
         stands before its record's words, the arm passes with the item's
         line alone."""
