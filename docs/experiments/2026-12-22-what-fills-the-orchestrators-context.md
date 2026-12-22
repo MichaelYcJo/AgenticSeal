@@ -27,8 +27,8 @@ how long it stays there show only in the transcript.
 4. **No single kind outside the orchestrator's own output holds more than a
    quarter of the context.** Its own output holds 28.4 %, command and tool output
    24.0 %, the session start 19.9 %, agents' hand-back reports 16.9 %, harness
-   notifications and reminders 7.3 %, the compaction summary and the skill it
-   reloads 3.2 %, and the person's messages 0.3 %. The table in *Results* gives
+   notifications and reminders 7.6 %, the compaction summary and the skill it
+   reloads 3.2 %, and the person's messages 0.1 %. The table in *Results* gives
    each kind's parts and priced share.
 5. **Passages that an agent had already written into a file or a command,
    repeated in its hand-back, held 4.62 M tokens of context**, 3.4 %, and 321 k
@@ -42,9 +42,11 @@ how long it stays there show only in the transcript.
    `CLAUDE_CODE_AUTO_COMPACT_WINDOW`**, which a `settings.json` can set under
    `env`, by its documentation as read on 2026-12-22. That is the person's
    setting and no file of the plugin.
-8. **The largest single cut a text of the plugin could make saves at most 2.0 %
-   of the priced tokens**, by ending the inspectors' repeat of item 5. The table in
-   *Results* gives what each cut would save and cost.
+8. **Of the cuts weighed here, the largest single one a text of the plugin could
+   make saves at most 2.0 % of the priced tokens**, by ending the inspectors'
+   repeat of item 5. No cut of the rule texts, the records or the orchestrator's
+   own output was proposed, and none was measured. The table in *Results* gives
+   what each cut would save and cost.
 
 The work of #2133 ends at this measure by default, and no text a party acts on
 changes. Whether a kind is cut was put to the owner on #2133 as Q1 of the work
@@ -127,9 +129,9 @@ nothing, so there is nothing to restore.
 | 14 of inspectors | 50,466 | 6.50 M | 4.7 % | 454 k | 4.2 % |
 | 10 of framers | 43,730 | 6.25 M | 4.6 % | 430 k | 4.0 % |
 | 15 of proofers | 29,834 | 3.51 M | 2.6 % | 246 k | 2.3 % |
-| **Harness notifications and reminders** | 84,463 | 9.97 M | 7.3 % | 694 k | 6.5 % |
+| **Harness notifications and reminders** | 89,928 | 10.36 M | 7.6 % | 724 k | 6.8 % |
 | **Compaction summary and the skill it reloads** | 21,462 | 4.40 M | 3.2 % | 274 k | 2.6 % |
-| **The person's messages** | 6,368 | 0.47 M | 0.3 % | 36 k | 0.3 % |
+| **The person's messages** | 902 | 0.09 M | 0.1 % | 6 k | 0.1 % |
 
 ### A compaction at a smaller context
 
@@ -151,8 +153,8 @@ The replay, against the run's two compactions at 466,312 tokens:
 | Skill list, servers' instructions, deferred tools | the person turns off plugins and servers the run does not use | 550 k, 5.1 %; this plugin's own entries are 8 % of the skill list | none expected |
 | Inspectors' hand-backs | the report gives the file's path, the verdict, each reason and note, and not the file's text | 210 k, 2.0 % | none seen in the measure; an orchestrator that opens the file after a withhold takes part of it back |
 | Other agents' repeats | the same for the other three definitions | 112 k, 1.0 % | not measured; a framer's rows for a person are repeated by rule |
-| Rule texts, records, CI output | no cut proposed: they are what a step reads | none | a step taken without its text |
-| The orchestrator's own output | no cut proposed: it is the run's work, its status to the person and its prompts | none | not measured |
+| Rule texts, records, CI output | no cut proposed: they are what a step reads | not measured | a step taken without its text |
+| The orchestrator's own output | no cut proposed: it is the run's work, its status to the person and its prompts | not measured | not measured |
 | Notifications | no cut: the harness writes them | none | none |
 
 ## What it did not establish

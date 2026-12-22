@@ -18,6 +18,7 @@ import json
 import os
 import re
 
+import pytest
 from conftest import ROOT, census_case, run_script
 
 TARGET = "docs/experiments/2026-12-22-what-fills-the-orchestrators-context/probe.py"
@@ -118,6 +119,27 @@ def test_a_compaction_drops_the_hand_back_and_the_split_adds_up(tmp_path):
     # 200,000 tokens came in with the second call: it and the third hold them.
     assert re.search(r"^ {3}crafter +1 +200000 +0\.40 M", out, re.M), out
     assert re.search(r"^stretch 2 .* calls 1 first context 500000 ", out, re.M), out
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The user hasn't heard from you in a while: say what you're doing.",
+        "Note: a/file.md changed on disk since you last read it.",
+    ],
+)
+def test_a_reminder_of_the_harness_is_no_message_of_the_person(tmp_path, text):
+    rows = [
+        _blob("h1", "Start the run."),
+        _blob("h2", text),
+        _request("r1", "h1", keep=0),
+        *_call(1, 1_000_000, "r1", 100_000),
+        _request("r2", "h2"),
+        *_call(2, 1_300_000, "r2", 100_000),
+    ]
+    done = run_script(SCRIPT, _transcript(tmp_path, rows), END)
+    assert done.returncode == 0, done.stderr
+    assert re.search(r"^ {3}reminders +1 +200000 ", done.stdout, re.M), done.stdout
 
 
 def test_the_probe_says_so_where_no_call_stands_up_to_the_timestamp(tmp_path):

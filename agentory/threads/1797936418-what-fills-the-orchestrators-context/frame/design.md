@@ -44,9 +44,9 @@ What the measure established on 2026-12-22, over the session that orchestrated t
 | 14 of inspectors | 50,466 | 6.50 M | 4.7 % | 454 k | 4.2 % |
 | 10 of framers | 43,730 | 6.25 M | 4.6 % | 430 k | 4.0 % |
 | 15 of proofers | 29,834 | 3.51 M | 2.6 % | 246 k | 2.3 % |
-| **Harness notifications and reminders** | 84,463 | 9.97 M | 7.3 % | 694 k | 6.5 % |
+| **Harness notifications and reminders** | 89,928 | 10.36 M | 7.6 % | 724 k | 6.8 % |
 | **Compaction summary and the skill it reloads** | 21,462 | 4.40 M | 3.2 % | 274 k | 2.6 % |
-| **The person's messages** | 6,368 | 0.47 M | 0.3 % | 36 k | 0.3 % |
+| **The person's messages** | 902 | 0.09 M | 0.1 % | 6 k | 0.1 % |
 
 - **E5.** Passages that an agent had already written into a file or a command, repeated in its hand-back, held 4.62 M tokens of context, 3.4 %, and 321 k priced, 3.0 %. The inspectors' repeats were 3.01 M, 2.2 %, and 210 k priced, 2.0 %. Step 7 of `agents/inspector.md` *Order of work* asks for them. The other parties' repeats held 1.2 % together, 112 k priced.
 - **E6.** A compaction at a smaller context is the largest cut found. The replay of M5 gives, against the run's two compactions at 466,312 tokens:
@@ -68,8 +68,8 @@ What the measure established on 2026-12-22, over the session that orchestrated t
 | Skill list, servers' instructions, deferred tools | the person turns off plugins and servers the run does not use | 550 k, 5.1 %; this plugin's own entries are 8 % of the skill list | none expected |
 | Inspectors' hand-backs | the report gives the file's path, the verdict, each reason and note, and not the file's text | 210 k, 2.0 % | none seen in the measure; an orchestrator that opens the file after a withhold takes part of it back |
 | Other agents' repeats | the same for the other three definitions | 112 k, 1.0 % | not measured; a framer's rows for a person are repeated by rule |
-| Rule texts, records, CI output | no cut proposed: they are what a step reads | none | a step taken without its text |
-| The orchestrator's own output | no cut proposed: it is the run's work, its status to the person and its prompts | none | not measured |
+| Rule texts, records, CI output | no cut proposed: they are what a step reads | not measured | a step taken without its text |
+| The orchestrator's own output | no cut proposed: it is the run's work, its status to the person and its prompts | not measured | not measured |
 | Notifications | no cut: the harness writes them | none | none |
 
 The method the document states:

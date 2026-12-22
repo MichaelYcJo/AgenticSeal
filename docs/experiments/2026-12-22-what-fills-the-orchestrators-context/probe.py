@@ -192,7 +192,9 @@ class Run:
             return HARNESS, "task notifications"
         if t.startswith("# Environment update"):
             return HARNESS, "environment updates"
-        if t.startswith("<") or t.startswith("[") or t.startswith("Today's date"):
+        if t.startswith(
+            ("<", "[", "Today's date", "The user hasn't heard from you", "Note: ")
+        ):
             return HARNESS, "reminders"
         return PERSON, "messages"
 
