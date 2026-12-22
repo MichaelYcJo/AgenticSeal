@@ -513,7 +513,7 @@ def test_a_pull_request_into_a_release_branch_runs_ubuntu_3_12_and_windows():
     assert legs == {"pytest": RELEASE_BRANCH_LEGS, "pytest-wide": WIDE_LEGS}, legs
     release, wide = jobs["pytest"], jobs["pytest-wide"]
     assert release.get("if") == PYTEST_IF, release.get("if")
-    assert release.get("needs") == "version-only", release.get("needs")
+    assert release.get("needs") == ["version-only", "division"], release.get("needs")
     assert wide.get("if") == WIDE_IF, wide.get("if")
     assert wide.get("name") == WIDE_NAME, wide.get("name")
     for key in ("runs-on", "timeout-minutes"):
