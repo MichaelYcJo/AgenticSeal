@@ -1,10 +1,11 @@
 """A verifying round, an inspection after the work item's first and a fix
-pass each resume one agent under the fix pass's threshold, and the texts
-that start those acts and the parties that are resumed say so (#2082).
+pass each resume one agent, and the texts that start those acts and the
+parties that are resumed say so (#2082). No context threshold and no read
+of the agent's context stands before the resume (#2117).
 
-The cases hold the sentences of S1 to S6 of the work's design in the files
-the tree holds. Whether the orchestrator reads the context and resumes is
-no text's to show. Each was seen red with its sentence deleted.
+The cases hold the sentences in the files the tree holds. Whether the
+orchestrator resumes is no text's to show. Each was seen red with its
+sentence deleted or with the removed sentence back.
 """
 
 from conftest import flat, flattened, read, section
@@ -22,32 +23,41 @@ MERGE = "skills/code-review/merge-of-the-base.md"
 RULE = "A verifying round and an inspection after the work item's first each resume one agent"
 
 
-def test_the_rule_names_who_is_resumed_and_under_which_threshold():
-    """S1: the proofer that wrote the record the round answers, the
-    inspector that ran last for the work item, each of the work item, and
-    the fix pass's threshold and command cited and not restated."""
+def test_the_rule_names_who_is_resumed():
+    """S1: the proofer that wrote the record the round answers, and the
+    inspector that ran last for the work item, each of the work item."""
     rule = led(ORCH, RULE)
     for fact in (
-        "the paragraph opening **A fix pass resumes the implementer**",
         "resumes the proofer that wrote the round record the round answers",
         "resumes the inspector that ran last for the work item",
         "two work items run side by side resume none of each other's",
-        "resumes the agent only while that context is below the threshold",
     ):
         assert fact in rule, f"{ORCH} *{RULE}* lost {fact!r}"
-    assert "806,241" not in rule, (
-        "the threshold stands in the fix pass's paragraph alone"
+
+
+def test_no_context_threshold_stands_before_a_resume():
+    """#2117: the section that says who is resumed states no threshold and no
+    read of an agent's context, and the cost document says its largest
+    context gates nothing."""
+    section_text = flattened(
+        section(
+            read(ORCH),
+            "## Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer",
+        )
     )
+    for gone in ("threshold", "agentic cost --segments", "largest context"):
+        assert gone not in section_text, f"{ORCH}: the resume waits on {gone!r} again"
+    measuring = flat(MEASURING)
+    assert "It is measured, and it gates nothing: no resume waits on it." in measuring
+    assert "reads it before it resumes" not in measuring
 
 
 def test_the_rule_names_each_fresh_spawn():
-    """S2: a finding round, a context at the threshold, an agent the
-    harness cannot resume, an act after the cost reading is posted, and a
-    new phase."""
+    """S2: a finding round, an agent the harness cannot resume, an act after
+    the cost reading is posted, and a new phase."""
     rule = led(ORCH, RULE)
     for fact in (
         "A finding round is a fresh proofer: the work item's first round, and the first round that reviews a new design",
-        "An agent whose largest context is at the threshold or above it",
         "An agent the harness can no longer resume, on a new day or another machine",
         "A fix pass, a verifying round or an inspection after the work item's cost reading has been posted",
         "A new phase stays a fresh crafter",
@@ -115,7 +125,7 @@ def test_the_resumed_inspector_takes_its_context_as_a_place_to_look():
 
 def test_the_cost_statements_name_the_proofer_that_runs_the_round():
     """S6: a verifying round run by a fresh proofer runs close to a finding
-    round, in both sentences, and the policy root names all three resumes."""
+    round, in both sentences."""
     target = flat(ORCH)
     assert "a verifying round run by a fresh proofer pays the frame" in target
     assert (
@@ -125,10 +135,6 @@ def test_the_cost_statements_name_the_proofer_that_runs_the_round():
     assert (
         "a verifying round run by a fresh proofer costs close to a finding round"
         in flat(ROUTE)
-    )
-    assert (
-        "a proofer for a verifying round or an inspector for an inspection after the work item's first"
-        in flat(MEASURING)
     )
 
 
@@ -162,8 +168,8 @@ def test_the_word_spawn_of_another_text_means_the_rule():
     round, a fix pass or a later inspection a spawn, the policy root's
     sentence of the run says the start is a resume or a fresh spawn as the
     rule's paragraph gives, once, and the rule's paragraph cites it. And the
-    fold's return to a fix pass names the paragraphs that give a fresh
-    spawn, not the threshold alone. Seen red with each sentence put back."""
+    fold's return to a fix pass names the paragraph that gives a fresh
+    spawn. Seen red with each sentence put back."""
     rule = led(ORCH, RULE)
     assert "is `docs/running/the-run.md` *The run*'s" in rule, (
         f"{ORCH} *{RULE}* does not cite the policy root for the word spawn"
@@ -175,10 +181,9 @@ def test_the_word_spawn_of_another_text_means_the_rule():
     ), "docs/running/the-run.md *The run* lost the meaning of the word spawn"
     orch = flat(ORCH)
     assert (
-        "spawns it fresh where the paragraphs opening **A fix pass resumes the implementer** and **A fix pass also takes a fresh spawn** above give a fresh spawn"
+        "spawns it fresh where the paragraph opening **A fix pass takes a fresh spawn** above gives a fresh spawn"
         in orch
     )
-    assert "spawns it fresh by the threshold above" not in orch
     # The inspector's description no longer says it is spawned once.
     description = flat(INSPECTOR)
     assert "Spawn for the work item's first inspection" in description
