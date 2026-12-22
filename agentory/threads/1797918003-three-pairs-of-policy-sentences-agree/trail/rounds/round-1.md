@@ -35,6 +35,12 @@ check: tests/text/test_the_rules_have_one_owner.py
         "A spawn's `model` argument sets the model of an agent whose definition holds no `model:` field",
 ```
 
+```aicd
+verdict: fixed de5a9228d
+answer: The paragraph states how a model is set as the rule of the rewritten bullet of `frame/design.md` *Scope* item 8 (ef495c156), not the paste's wording, and names no set of definitions without a field; the case's two fact strings became three, seen red with `agentic red --from ef495c156` on `-k agents_model`; the keep file's changed line follows. After de5a9228d, `git grep -n -F -e "name no model" -e "names no model" -e "sets theirs" -- .` prints only records: `changelog.md:5` and `frame/design.md:34` (the READMEs' parties tables name no model, another fact), `frame/design.md:67` (S5, the orchestrator's two paragraphs name no model, another fact) and this round record, which quotes what the round read. `frame/plan.md`'s row on the definitions' fields and `frame/questions.md` Q2 name the three definitions with no field and stay, as statements of the decision and the question, outside this command's print.
+location: `docs/running/the-agent-set.md:56-64`, `tests/text/test_the_rules_have_one_owner.py:2899-2932`, `agentory/threads/1797918003-three-pairs-of-policy-sentences-agree/frame/keep-1.txt:2`
+```
+
 ## Confirmations
 
 What matched: whether the change does what the issue asks, for its three pairs and its models. `skills/core/SKILL.md:65-66` states once what a held byte costs. Each place that `frame/design.md` *Scope* item 2 names cites that paragraph, and the paragraphs the phase record adds cite it too. `docs/running/the-run.md:8` now speaks of the rounds and cites `skills/verify/orchestration.md:248` for where the run ends. `docs/running/the-agent-set.md:56-63` states each agent's model, and the inspector's paragraph at `docs/running/the-agent-set.md:251-260` cites it. Phase 1's first search printed only the lines of `frame/keep-1.txt`, and its second search printed nothing (`## Probes`).
