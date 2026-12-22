@@ -47,3 +47,5 @@ target: c6ebac1592cb9158e10edd49b6048fc87957fcf9 against 06d231f13d924fe6220182f
 confirms: round-2#1
 Verdict: undecided question: Is the crafter's step up to Opus the owner's rule? The issue body says "The crafters run on Sonnet, by the owner's rule", with no exception, and `docs/running/the-agent-set.md:58-60`, with `changelog.md:5`, adds "It runs on Opus only where a phase leaves real judgment to the builder, which the orchestrator reads off that phase's row of `frame/plan.md` when it spawns the crafter". Answer yes to keep the paragraph as it stands, or no to have the crafter run on Sonnet alone.
 ```
+
+Answered 2026-12-22 by the owner: yes. The crafter runs on Sonnet, and on Opus only where a phase leaves real judgment to the builder; the paragraph of docs/running/the-agent-set.md stays as it stands.
