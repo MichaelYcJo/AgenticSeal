@@ -1,3 +1,0 @@
-### Changed
-
-- **`writing-style`, `commit-pr-convention` and `verify` no longer appear in the `/` menu (#2075).** No person types these three: an agent or the session opens each where its step names it, and each stayed in the menu as though it were a command. Each now carries `user-invocable: false` in its frontmatter, as the core and the agent contract do, which keeps it out of the menu and leaves the model's load. A case reads the frontmatter of each and fails where `user-invocable: false` is missing or where `disable-model-invocation: true` stands, which would stop the session loading the skill. A person who typed `/agentic:writing-style`, `/agentic:commit-pr-convention` or `/agentic:verify` no longer finds it listed.

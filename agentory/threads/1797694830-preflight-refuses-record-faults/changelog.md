@@ -1,9 +1,0 @@
-### Added
-
-- **`agentic gate` refuses a record of the work item that the record's own reader refuses, and a rule change the tree does not hold, in the preflight and in the broad run, before the inspector reads either (#2042).** An inspection that withheld on such a record came after the build and the rounds, and cost a repair and a second inspection, though a script reads each fact exactly. A fourth arm, `skills/verify/scripts/gate_records.py`, runs over each work item the chain arm judges and refuses a `gaps.md` that `agentic unverified`'s reader refuses, a `## Phases` table that `agentic path`'s reader refuses, a phase whose record stands while its Status cell is empty, a commit in a Status cell with no phase record under a `crafter` route, and an operation of `## Rule changes` that `agentic settle`'s dry run would still write. Whether an open row may stand, whether a closed row shows what closed it, and whether a correction row and the frame agree stay the inspector's. Run over the records of the 47 grounds of `withheld` verdicts the reading of `docs/experiments/2026-12-19-what-the-inspector-caught-since-0600.md` sorted as open rows or frame cells, on the 42 whose commit a clone still holds, the arm refuses the fault of 4.
-
-### Process changes
-
-| Date | Change | Why | Source |
-|---|---|---|---|
-| 2026-12-20 | The preflight's records arm names each record fault it refuses, and the orchestrator repairs it in the records and runs the preflight again; an operation the tree does not hold is repaired by writing the document or by a correction row and the operation rewritten in place (`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the preflight to the open pull request*) | a fault a script reads exactly cost a `withheld` inspection after the build and the rounds | #2042 |
