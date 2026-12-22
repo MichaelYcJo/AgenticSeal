@@ -804,6 +804,16 @@ def census_case(target):
     return test_census
 
 
+def run_probe(script, *args):
+    """A probe under `docs/experiments/`, run isolated as its document types
+    it."""
+    return subprocess.run(
+        [sys.executable, "-I", script, *map(str, args)],
+        capture_output=True,
+        encoding="utf-8",
+    )
+
+
 # --- the marker a check line names --------------------------------------------
 
 

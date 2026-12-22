@@ -17,10 +17,8 @@ run over a fixture transcript, and the document it stands under.
 import json
 import os
 import re
-import subprocess
-import sys
 
-from conftest import ROOT, census_case
+from conftest import ROOT, census_case, run_probe
 
 TARGET = "docs/experiments/2026-12-22-what-fills-the-orchestrators-context/probe.py"
 test_census = census_case(TARGET)
@@ -98,14 +96,6 @@ def _transcript(tmp_path, rows):
     return _write(tmp_path, [json.dumps(x) for x in rows])
 
 
-def _run(*args):
-    return subprocess.run(
-        [sys.executable, "-I", SCRIPT, *map(str, args)],
-        capture_output=True,
-        encoding="utf-8",
-    )
-
-
 def test_a_call_on_several_lines_counts_once(tmp_path):
     rows = [
         _blob("h1", "Start the run."),
@@ -113,13 +103,13 @@ def test_a_call_on_several_lines_counts_once(tmp_path):
         *_call(1, 1_000_000, "r1", 100, "One.", "Two.", "Three."),
     ]
     lines = [json.dumps(x) for x in rows]
-    done = _run(_write(tmp_path, [lines[0], "no JSON {", *lines[1:]]), END)
+    done = run_probe(SCRIPT, _write(tmp_path, [lines[0], "no JSON {", *lines[1:]]), END)
     assert done.returncode == 0, done.stderr
     assert "calls 1 context summed 1000000" in done.stdout.splitlines()[0]
 
 
 def test_a_compaction_drops_the_hand_back_and_the_split_adds_up(tmp_path):
-    done = _run(_transcript(tmp_path, _compacted()), END)
+    done = run_probe(SCRIPT, _transcript(tmp_path, _compacted()), END)
     assert done.returncode == 0, done.stderr
     out = done.stdout
     assert "sum of the split 4200000 against usage 4200000 difference" in out
@@ -129,7 +119,7 @@ def test_a_compaction_drops_the_hand_back_and_the_split_adds_up(tmp_path):
 
 
 def test_the_probe_says_so_where_no_call_stands_up_to_the_timestamp(tmp_path):
-    done = _run(_transcript(tmp_path, _compacted()), "2025-12-31T00:00:00")
+    done = run_probe(SCRIPT, _transcript(tmp_path, _compacted()), "2025-12-31T00:00:00")
     assert done.returncode == 1, done.stderr
     assert "no model call up to 2025-12-31T00:00:00" in done.stderr
     assert done.stdout == ""
@@ -137,7 +127,7 @@ def test_the_probe_says_so_where_no_call_stands_up_to_the_timestamp(tmp_path):
 
 def test_the_probe_says_how_it_is_run_where_an_argument_is_missing(tmp_path):
     for args in ((), (_transcript(tmp_path, _compacted()),)):
-        done = _run(*args)
+        done = run_probe(SCRIPT, *args)
         assert done.returncode == 2, done.stderr
         assert done.stderr.startswith("usage: probe.py ")
         assert done.stdout == ""
@@ -150,7 +140,7 @@ def test_the_probe_names_no_path_of_one_machine():
 
 
 def test_the_probe_prints_no_line_of_the_transcript(tmp_path):
-    done = _run(_transcript(tmp_path, _compacted()), END)
+    done = run_probe(SCRIPT, _transcript(tmp_path, _compacted()), END)
     assert done.returncode == 0, done.stderr
     for words in (SENTENCE, "Start the run.", "Working.", "being continued"):
         assert words not in done.stdout, done.stdout

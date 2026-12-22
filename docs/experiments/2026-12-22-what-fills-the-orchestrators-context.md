@@ -67,11 +67,12 @@ transcripts are read from `<session-id>/subagents/` beside it. The second
 argument is the last call to count, in UTC. The probe reads files and writes
 nothing, so there is nothing to restore.
 
-- **A call is counted once.** A model call is counted once for each
-  `message.id`. Its context is its input, cache-write and cache-read tokens
-  together. A token counts once for each call that holds it, and stops at the
-  compaction that drops it. The probe reads a compaction as a call whose context
-  is under half that of the call before it.
+- **Calls and tokens.** A model call is counted once, and its context taken, as
+  the first bullet of *Method* in
+  `2026-12-22-at-what-context-a-handover-to-a-fresh-crafter-pays.md` states. A
+  token counts once for each call that holds it, and stops at the compaction
+  that drops it. The probe reads a compaction as a call whose context is under
+  half that of the call before it.
 - **Bytes to tokens.** The transcript records what each request sent, so what
   entered between two calls is known piece by piece. The growth between two
   calls is split into the earlier call's output, taken from its `usage` with its
