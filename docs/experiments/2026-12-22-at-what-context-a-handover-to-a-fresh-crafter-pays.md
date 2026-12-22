@@ -83,7 +83,7 @@ owner, and the work ends at this measure by the default of that question.
 
 ## Method
 
-Run from the repository's root:
+The probe was run at the top of the clone, with this command line:
 
 ```
 python3 -I docs/experiments/2026-12-22-at-what-context-a-handover-to-a-fresh-crafter-pays/probe.py <transcripts> 1797893000 \
@@ -92,9 +92,9 @@ python3 -I docs/experiments/2026-12-22-at-what-context-a-handover-to-a-fresh-cra
   1797904837-the-deferred-last-phase-names-its-writer 1797904838-a-status-cell-keeps-the-tables-cells
 ```
 
-`<transcripts>` is the directory Claude Code keeps this project's sessions in,
-under `~/.claude/projects/`. The second argument is the oldest modification time
-read, in epoch seconds. A transcript is taken where the `.meta.json` beside it
+Put for `<transcripts>` this project's session directory, which Claude Code
+keeps under `~/.claude/projects/`. The number after it is the oldest file
+modification time the probe takes, in epoch seconds. A transcript is taken where the `.meta.json` beside it
 names an `agentic:` agent and the first 600 characters of its first prompt hold
 a work item's directory name after its number; of a transcript that stands
 under two sessions, the largest is read. The probe writes nothing, so nothing
