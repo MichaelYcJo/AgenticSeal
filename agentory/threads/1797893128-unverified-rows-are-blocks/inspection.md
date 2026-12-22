@@ -1,6 +1,6 @@
 # Inspection: 1797893128-unverified-rows-are-blocks
 
-`<clone>` below is a `git clone --no-local` of the worktree at `b6327265b`, under the inspector's scratch directory, with the worktree's `.venv` copied into it. `git -C <clone> status --porcelain` printed nothing before the first run there and after the last, the edited memo of the last probe restored from HEAD. In the rows opening `At 4da01b63c`, `<clone>` is a second such clone, at `4da01b63c`, whose status printed nothing before its first run and after its last. In the rows opening `At dd76c39aa`, `<clone>` is a third, at `dd76c39aa`, whose status printed nothing likewise.
+`<clone>` below is a `git clone --no-local` of the worktree at `b6327265b`, under the inspector's scratch directory, with the worktree's `.venv` copied into it. `git -C <clone> status --porcelain` printed nothing before the first run there and after the last, the edited memo of the last probe restored from HEAD. In the rows opening `At 4da01b63c`, `<clone>` is a second such clone, at `4da01b63c`, whose status printed nothing before its first run and after its last. In the rows opening `At dd76c39aa`, `<clone>` is a third, at `dd76c39aa`, and in those opening `At 49c777a0e` a fourth, at `49c777a0e`, whose status printed nothing likewise.
 
 ## Claims re-run
 
@@ -33,6 +33,10 @@
 | At `dd76c39aa`: the fix's case was red before it, the first judged clause of `skills/implement/orchestration.md` *A small change* | the same row of `frame/plan.md` | `bin/agentic red --from 33b4bb5fa^ --tests 'bin/test tests/skills/test_settle.py -q -p no:xdist -k test_apply_keeps_a_memo_of_the_old_form_with_why' skills/settle/scripts/settle.py`, and `bin/agentic mutate skills/settle/scripts/settle.py --replace 'with a row to close or a memo to repair and' 'with a row to close and' --tests 'bin/test tests/skills/test_settle.py -q -x -p no:xdist -k Test_apply'`, in `<clone>` | holds: `red` with the path as `e1fe90ff3` holds it, exit 0 at HEAD; the break fails 1 case |
 | At `dd76c39aa`: the fixes after the last round are small by count and alter no format another program reads | `skills/implement/orchestration.md` *A small change*, the counted clause and the second judged clause | `git -C <root> diff --numstat 794fcf956..HEAD -- skills/settle/scripts/settle.py`; `git -C <root> grep -n -E 'row to close\|memo to repair' -- . ':!agentory/threads' ':!CHANGELOG.md'` | holds: one counted file, 22 added and 7 deleted, under 50; the line stands in the settle and its pins alone, and no script reads it |
 | At `dd76c39aa`: no close is owed to the inspector | `skills/core/SKILL.md` *No fix that no round reads* | `python3 skills/code-review/scripts/chain_check.py --baseline cd4a9cf48 --root <root> --inspecting` | holds: exit 0, no finding owed |
+| At `49c777a0e`: the commits since the block at `dd76c39aa` | the rule of `agents/inspector.md` on a re-run | `git -C <root> log --ignore-submodules=none --no-merges --name-only dd76c39aa..HEAD ^cd4a9cf48` | holds: `87e6e99e9` touches `inspection.md` and `429b5a9e0` `pr.md`, closing records; `87a4e7e2e` touches `tests/skills/test_close_row.py` alone; `49c777a0e` touches `frame/plan.md`; no commit touches `trail/rounds/`, no merge stands, and `changelog.md` is unchanged |
+| At `49c777a0e`: the CRLF case of `agentic close-row` still holds the line ends it pins, with its repository's `core.autocrlf` set to `false` | `87a4e7e2e`; `frame/plan.md` *Judgments of the run*, the row on the Windows leg | `bin/test tests/skills/test_close_row.py -q -p no:xdist -k test_keeps_the_line_ends_of_a_crlf_memo`, then `bin/agentic mutate skills/implement/scripts/close_row.py --replace 'f"{FIELDS.STATE} {FIELDS.CLOSED}{eol}",' 'f"{FIELDS.STATE} {FIELDS.CLOSED}" + chr(10),' --tests '<the same command with -x>'`, in `<clone>` at `49c777a0e` | holds on macOS: 1 passed, and the break of the `state:` line's line end fails it. The case writes in the repository its fixture makes and nothing in the tree. The Windows leg is the pull request checks', the memo's row 2 |
+| At `49c777a0e`: the repair is small by count and alters no format another program reads | `skills/implement/orchestration.md` *A small change* | `git -C <root> show --stat 87a4e7e2e` | holds: it changes a test file alone, so no counted file; it sets a setting of the case's own repository, as `tests/lib/test_gitcmd.py:681`, `tests/skills/test_revert_check.py:119` and `tests/skills/test_settle.py:4696` do |
+| At `49c777a0e`: no close is owed to the inspector | `skills/core/SKILL.md` *No fix that no round reads* | `python3 skills/code-review/scripts/chain_check.py --baseline cd4a9cf48 --root <root> --inspecting` | holds: exit 0, no finding owed |
 
 ## The change against the issue
 
@@ -72,5 +76,10 @@ Verdict: cleared
 
 ```aicd
 target: dd76c39aa against cd4a9cf48
+Verdict: cleared
+```
+
+```aicd
+target: 49c777a0e against cd4a9cf48
 Verdict: cleared
 ```
