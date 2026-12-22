@@ -22,10 +22,12 @@ def test_a_marked_session_reads_marked_and_another_does_not(tmp_path):
     assert path.read_bytes() == b""
 
 
-def test_marking_twice_leaves_one_mark(tmp_path):
-    """Spawns that arrive at once open the same file for append."""
+def test_only_the_call_that_makes_the_mark_says_so(tmp_path):
+    """#2118 S10. A second call leaves the mark as it is and says it did not
+    make it, a mark an older build wrote among them."""
     assert session_mark.mark(str(tmp_path), "abc-1")
-    assert session_mark.mark(str(tmp_path), "abc-1")
+    assert not session_mark.mark(str(tmp_path), "abc-1")
+    assert session_mark.marked(str(tmp_path), "abc-1")
     assert os.listdir(tmp_path / session_mark.MARKS_DIR) == ["abc-1"]
 
 

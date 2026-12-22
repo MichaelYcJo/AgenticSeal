@@ -1,6 +1,7 @@
 """`hooks/spawn-marks-orchestrator.py`: a session that spawns one of the
-plugin's agents is marked for its clone (#1905 S9 to S11), and the hook
-prints nothing and exits 0 on every path.
+plugin's agents is marked for its clone (#1905 S9 to S11), the call that
+makes the mark prints the session's context once (#2118 S9 to S14), and the
+hook exits 0 on every path.
 
 The cases run the hook's command as `hooks/hooks.json` spells it, through
 `tests/hooks/test_core_start.py#start`, at the `PreToolUse` entry matched to
@@ -39,8 +40,57 @@ def spawned(cwd, kind="agentic:crafter", session=SESSION, **more):
 
 
 def run(body):
-    """The hook's stdout for BODY, which is nothing."""
+    """The hook's stdout for BODY."""
     return start(body, event=EVENT, matcher=MATCHER)
+
+
+def transcript(where, *contexts):
+    """A session transcript at WHERE holding one model call per entry of
+    CONTEXTS, in that order, then a user row."""
+    rows = [
+        {
+            "timestamp": f"2026-12-22T00:00:0{n}Z",
+            "message": {
+                "id": f"m{n}",
+                "role": "assistant",
+                "usage": {
+                    "input_tokens": 1,
+                    "cache_creation_input_tokens": 2,
+                    "cache_read_input_tokens": context - 3,
+                },
+            },
+        }
+        for n, context in enumerate(contexts)
+    ]
+    rows.append({"timestamp": "2026-12-22T00:01:00Z", "message": {"role": "user"}})
+    where.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    return str(where)
+
+
+def line_for(context):
+    return (
+        f"agentic: this session's context is {context} tokens at its first spawn "
+        "of one of the plugin's agents. This line asks nothing and refuses nothing."
+    )
+
+
+def printed(context):
+    """The object the hook prints for CONTEXT, written as a count is."""
+    return {
+        "systemMessage": line_for(context),
+        "hookSpecificOutput": {
+            "hookEventName": EVENT,
+            "additionalContext": line_for(context),
+        },
+    }
+
+
+def files_under(where):
+    return {
+        os.path.relpath(os.path.join(top, name), where)
+        for top, _, names in os.walk(where)
+        for name in names
+    }
 
 
 def marks(repo):
@@ -177,10 +227,105 @@ def test_spawns_at_once_leave_one_mark_and_each_exits_0(tmp_path):
 
 
 def test_the_hook_exits_0_where_the_marks_directory_cannot_be_made(tmp_path):
-    """S10, the write fails: a file stands where the directory would."""
+    """S10, the write fails: a file stands where the directory would. No line
+    is printed for a mark that was not made (#2118 S11)."""
     repo = opted_in(tmp_path / "repo")
     (repo / ".git" / "agentic-session-marks").write_text("x", encoding="utf-8")
-    assert run(spawned(repo)) == ""
+    path = transcript(tmp_path / "s.jsonl", 500)
+    assert run(spawned(repo, transcript_path=path)) == ""
+
+
+def test_the_first_spawn_prints_the_context_of_the_newest_model_call(tmp_path):
+    """#2118 S9, S12, S13, S14. One object, two members, no permission
+    decision; the newest call's context, from a transcript that does not yet
+    hold the spawning message; and no new file but the mark."""
+    repo = opted_in(tmp_path / "repo")
+    path = transcript(tmp_path / "s.jsonl", 900_000, 198_203)
+    held = (tmp_path / "s.jsonl").read_bytes()
+    before = files_under(tmp_path)
+    out = run(spawned(repo, transcript_path=path))
+    assert out.count("\n") == 1, out
+    assert json.loads(out) == printed("198,203")
+    assert files_under(tmp_path) - before == {
+        os.path.join("repo", ".git", "agentic-session-marks", SESSION)
+    }
+    assert (tmp_path / "s.jsonl").read_bytes() == held
+
+
+def test_a_later_spawn_of_the_session_prints_nothing(tmp_path):
+    """#2118 S10. And another session of the clone is printed its own."""
+    repo = opted_in(tmp_path / "repo")
+    path = transcript(tmp_path / "s.jsonl", 500)
+    assert run(spawned(repo, transcript_path=path))
+    assert run(spawned(repo, "agentic:proofer", transcript_path=path)) == ""
+    other = spawned(repo, session="other", transcript_path=path)
+    assert json.loads(run(other)) == printed("500")
+
+
+def test_a_session_an_earlier_release_marked_prints_nothing(tmp_path):
+    """#2118 S11. The mark an older build wrote is an empty file."""
+    repo = opted_in(tmp_path / "repo")
+    where = repo / ".git" / "agentic-session-marks"
+    where.mkdir()
+    (where / SESSION).write_bytes(b"")
+    path = transcript(tmp_path / "s.jsonl", 500)
+    assert run(spawned(repo, transcript_path=path)) == ""
+
+
+@pytest.mark.parametrize("case", ["none", "number", "absent", "directory", "no-call"])
+def test_a_transcript_that_gives_no_figure_prints_nothing_and_marks(tmp_path, case):
+    """#2118 S11. The mark stands as it did before the hook printed."""
+    repo = opted_in(tmp_path / "repo")
+    more = {
+        "none": {},
+        "number": {"transcript_path": 7},
+        "absent": {"transcript_path": str(tmp_path / "absent.jsonl")},
+        "directory": {"transcript_path": str(tmp_path)},
+        "no-call": {"transcript_path": transcript(tmp_path / "s.jsonl")},
+    }[case]
+    assert run(spawned(repo, **more)) == ""
+    assert marks(repo) == [SESSION]
+
+
+@pytest.mark.parametrize("case", ["subagent", "other-type", "no-root"])
+def test_a_call_that_marks_nothing_prints_nothing(tmp_path, case):
+    """#2118 S11, with a transcript that holds a figure."""
+    build = git_repo if case == "no-root" else opted_in
+    repo = build(tmp_path / "repo")
+    path = transcript(tmp_path / "s.jsonl", 500)
+    body = json.loads(spawned(repo, transcript_path=path))
+    if case == "subagent":
+        body["agent_id"] = "a1"
+    elif case == "other-type":
+        body["tool_input"]["subagent_type"] = "general-purpose"
+    assert run(json.dumps(body)) == ""
+    assert marks(repo) == []
+
+
+def test_of_spawns_at_once_one_prints(tmp_path):
+    """#2118 S10. The spawns of one message arrive together: one prints the
+    line, the others print nothing, and each exits 0."""
+    repo = opted_in(tmp_path / "repo")
+    body = spawned(repo, transcript_path=transcript(tmp_path / "s.jsonl", 500))
+    env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PLUGIN_ROOT"}
+
+    def one(_):
+        done = subprocess.run(
+            command(ROOT, EVENT, MATCHER),
+            input=body,
+            capture_output=True,
+            encoding="utf-8",
+            timeout=60,
+            env=env,
+        )
+        return done.returncode, done.stdout, done.stderr
+
+    with ThreadPoolExecutor(8) as pool:
+        results = list(pool.map(one, range(8)))
+    assert [(code, err) for code, _, err in results] == [(0, "")] * 8, results
+    outputs = [out for _, out, _ in results if out]
+    assert [json.loads(out) for out in outputs] == [printed("500")], results
+    assert marks(repo) == [SESSION]
 
 
 test_census = census_case(TARGET)

@@ -231,8 +231,8 @@ where. Which place is not a filing detail: a reading put on the wrong one is
 a reading nobody finds.
 
 **There are two places, and the difference is kind rather than scope.** A
-reading of what one run cost (its segments' spans, calls and tokens, and
-what those say) goes on the work item's own pull request, the newest open
+reading of what one run cost (its segments' spans, calls and tokens, its
+orchestrator's, and what those say) goes on the work item's own pull request, the newest open
 one of the branch its `routing.md` names, else the newest merged one, else
 the newest closed one, and the release's note gathers it from there. A
 branch with no pull request, as a run that hands the branch back leaves it,
@@ -253,9 +253,11 @@ posts nothing:
 agentic cost --work-item <the work item's directory>
 ```
 
-It prints the rows the post will carry, any `Contract rule 6` line below
-them, and on a line of its own the pull request it would post on, or why
-it would post on none. The orchestrator writes the `--says` file from
+It prints the rows the post will carry, an `orchestrator <n>` row and its
+lines for each session that spawned a segment naming the work item, a session
+whose segments are all in the log among them, any `Contract rule 6` line below
+them, and on a line of its own the pull request it would post on, or why it
+would post on none. The orchestrator writes the `--says` file from
 that reading, then posts it with the same command:
 
 ```
@@ -274,7 +276,11 @@ work item, as a framer's
 prompt names the release's other items (`skills/implement/merge-order.md`),
 is counted for each, and the reading names it with those items. Which run
 it belongs to is the orchestrator's judgment, written in the `--says`
-sentence. The command posts one row per segment that no comment on the
+sentence. An `orchestrator <n>` block covers the calls
+`docs/running/measuring-a-run.md` *The unit is a segment, and a segment has
+its own transcript* gives, and its last line names the other work items its
+window holds, so the share that is this work item's is the orchestrator's
+judgment too. The command posts one row per segment that no comment on the
 destination names, each segment's file named on a `# <file name>` line inside its
 fence, and where no segment transcript on the machine names the work item,
 the comment says so. A reading that spans versions takes
@@ -352,7 +358,7 @@ commits between them, and no segment's numbers say what the run cost.
 | Closes the inspection confirmed in place of a verifying round, and reopened | the `confirms:` lines of the verdict blocks of the work item's `inspection.md`: one count of them, and one of the `withheld` verdicts whose reason names a finding of the last round record. The settle weighs the row *No fix that no round reads* of `skills/core/SKILL.md` by these two counts |
 | Records' share of the diff | `git diff --numstat` against the base, the record paths above counted apart |
 | Model turns, output tokens, cache write and cache read | `session_cost.py`'s token line over the run's main transcript, the `*.jsonl` directly under the project directory and never one under a `<session-id>/subagents/`, given by path |
-| Segments: count, minutes and tokens per kind | the rows of `agentic cost --work-item`, one per segment and one per slice of a resumed agent's transcript, which `skills/verify/scripts/session_cost.py#resume_cuts` cuts at each coordinator message; never a count of the subagent transcripts, which counts a resumed agent once, and never a count of the completion notices, which a message sent to a running agent does not add to |
+| Segments: count, minutes and tokens per kind | the rows of `agentic cost --work-item`, one per segment and one per slice of a resumed agent's transcript, which `skills/verify/scripts/session_cost.py#resume_cuts` cuts at each coordinator message; never a count of the subagent transcripts, which counts a resumed agent once, and never a count of the completion notices, which a message sent to a running agent does not add to. An `orchestrator <n>` row is no segment and is left out |
 | Broad gate: whether it has run, how many times, and at what SHA | the work item's `trail/gate.md`, which holds one `aicd` block per full-suite run it recorded, the newest last, each a `run:` line naming the tree and the base it was compared against; the count is the number of blocks, read off the file rather than remembered |
 
 **The tokens are counted, not estimated, and counted the same way every

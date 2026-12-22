@@ -527,7 +527,8 @@ question is not its difficulty, it is when it arrives.
   answered, a `PreToolUse` entry matched to `Agent` that runs
   `hooks/spawn-marks-orchestrator.py`, which marks the session that spawns
   one of the plugin's agents with an empty file under the common git
-  directory and refuses nothing, and a
+  directory, prints that session's context once, at the call that makes the
+  mark, and refuses nothing, and a
   `PostToolUse` entry matched to `Edit` that runs
   `hooks/edit-leaves-copies.py`, which names the places in a work item's
   records that still hold the words an edit of one of them replaced.

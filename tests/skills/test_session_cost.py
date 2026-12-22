@@ -6387,6 +6387,142 @@ class Test_work_item:
         said = capsys.readouterr().err
         assert f"--work-item and {flag}" in said, said
 
+    def test_the_help_says_a_logged_segments_session_keeps_its_block(
+        self, monkeypatch, capsys
+    ):
+        """The block is read through every segment naming the work item, so
+        the help names no narrower set than that."""
+        module = _cost()
+        monkeypatch.setattr(module.sys, "argv", ["session_cost.py", "--help"])
+        with pytest.raises(SystemExit):
+            module.main()
+        said = " ".join(capsys.readouterr().out.split())
+        assert (
+            "each session that spawned a segment naming the work item, one "
+            "already in the log among them"
+        ) in said, said
+
+    def session(self, tmp_path, name="s1"):
+        """The orchestrating session's transcript beside its `subagents/`
+        directory: a spawn naming the work item and the last call naming it,
+        with the context growing between them."""
+        rows = [
+            spend(
+                0, message_id="m0", blocks=[use("s0", "git status")], cache_read=1000
+            ),
+            plain_result(1, "s0"),
+            spend(
+                10,
+                message_id="m1",
+                blocks=[
+                    {
+                        "type": "tool_use",
+                        "id": "s1",
+                        "name": "Agent",
+                        "input": {"prompt": f"secretwords {self.BRANCH}"},
+                    }
+                ],
+                cache_read=2000,
+                output=7,
+            ),
+            plain_result(12, "s1"),
+            spend(
+                20,
+                message_id="m2",
+                blocks=[use("s2", f"ls {self.NAME}")],
+                cache_read=4000,
+            ),
+            plain_result(21, "s2"),
+        ]
+        path = tmp_path / "config" / "projects" / "-x-repo" / f"{name}.jsonl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("\n".join(rows) + "\n", encoding="utf-8")
+        return path
+
+    def test_prints_the_orchestrators_block_under_the_segment_rows(
+        self, monkeypatch, capsys, tmp_path, item
+    ):
+        """S1 (#2118): the session that spawned a segment has a row in the
+        segment table and its lines under it."""
+        self.agent(tmp_path, "agent-a", self.BRANCH)
+        self.session(tmp_path)
+        module = _cost()
+        self.gh(monkeypatch, module, _listing((42, "OPEN")))
+        assert self.main(monkeypatch, tmp_path, module, item) == 0
+        out = capsys.readouterr().out
+        assert re.search(r"^  agent-a\.jsonl .*\n  orchestrator 1 ", out, re.M), out
+        assert "  orchestrator 1  session s1.jsonl\n" in out, out
+        assert "context 2,000 at the first spawn, 3,000 mean, 4,000 largest" in out, out
+        assert "output 7, cache write 0, cache read 6,000" in out, out
+
+    def test_the_posted_block_names_no_path_no_prompt_and_no_segment(
+        self, monkeypatch, tmp_path, item
+    ):
+        """S7 and S8 (#2118): the block stands in the fence, names no posted
+        segment and carries no path or prompt. A later segment's comment holds
+        the whole window again, though the earlier segment is left out."""
+        self.agent(tmp_path, "agent-a", self.BRANCH)
+        self.session(tmp_path)
+        module = _cost()
+        _seen, bodies = self.gh(monkeypatch, module, _listing((42, "OPEN")))
+        assert self.main(monkeypatch, tmp_path, module, item, post=True) == 0
+        assert Test_emit.named_in_fence(bodies[0]) == ["agent-a.jsonl"]
+        fence = bodies[0].split("```\n", 1)[1]
+        assert "  orchestrator 1  session s1.jsonl\n" in fence, fence
+        assert str(tmp_path) not in bodies[0], bodies[0]
+        assert "secretwords" not in bodies[0], bodies[0]
+
+        self.agent(tmp_path, "agent-b", self.BRANCH)
+        _seen, later = self.gh(
+            monkeypatch,
+            module,
+            _listing((42, "OPEN")),
+            pages=(json.dumps([{"body": bodies[0]}]),),
+        )
+        assert self.main(monkeypatch, tmp_path, module, item, post=True) == 0
+        assert Test_emit.named_in_fence(later[0]) == ["agent-b.jsonl"]
+        assert "cache read 6,000" in later[0], later[0]
+
+    def test_a_logged_segments_session_keeps_its_block_and_names_the_others(
+        self, monkeypatch, capsys, tmp_path, item
+    ):
+        """S3 and S4 (#2118): the sessions are those of every counted segment,
+        one already in the log among them, and a block lists the work items a
+        spawn in its window names."""
+        self.sibling(item)
+        self.agent(tmp_path, "agent-a", self.BRANCH)
+        self.agent(tmp_path, "agent-b", self.BRANCH, session="s2")
+        self.session(tmp_path)
+        second = self.session(tmp_path, "s2")
+        with open(second, "a", encoding="utf-8") as handle:
+            handle.write(
+                "\n".join(spawn("o", 30, 31, "framer", self.OTHER_BRANCH))
+                + "\n"
+                + spend(40, message_id="m3", blocks=[use("s3", self.NAME)])
+                + "\n"
+                + plain_result(41, "s3")
+                + "\n"
+            )
+        module = _cost()
+        logged = json.dumps([self.comment("# agent-b.jsonl")])
+        self.gh(monkeypatch, module, _listing((42, "OPEN")), pages=(logged,))
+        assert self.main(monkeypatch, tmp_path, module, item) == 0
+        out = capsys.readouterr().out
+        assert "  orchestrator 2  session s2.jsonl\n" in out, out
+        assert f"other work items in the window: {self.OTHER}\n" in out, out
+
+    def test_a_session_with_no_transcript_gets_one_line_and_exit_0(
+        self, monkeypatch, capsys, tmp_path, item
+    ):
+        """S5 (#2118): the segment's session has no transcript beside it."""
+        self.agent(tmp_path, "agent-a", self.BRANCH)
+        module = _cost()
+        self.gh(monkeypatch, module, _listing((42, "OPEN")))
+        assert self.main(monkeypatch, tmp_path, module, item) == 0
+        out = capsys.readouterr().out
+        assert "  orchestrator 1  s1.jsonl: the session's transcript is absent" in out
+        assert not re.search(r"^  orchestrator 1 +\d", out, re.M), out
+
 
 class Test_newest:
     @staticmethod
