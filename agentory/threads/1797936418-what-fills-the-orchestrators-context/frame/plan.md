@@ -35,3 +35,5 @@ None: no migration, variable, dependency or compatibility break. The work adds n
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
 | 2026-12-22 | What did the reading of the frame against the issue propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject | the frame as the framer handed it back, committed with this row | `skills/implement/frame-reading.md` *The frame is read against the issue at the spawn* |
+| 2026-12-22 | Which prefix the pull request's title takes: `docs:`. | The change is a measure's document with its probe and the probe's cases, and no text a party acts on changes. | `skills/commit-pr-convention/SKILL.md` |
+| 2026-12-22 | Does this work merge before #2134, as *Merges first* says? No: #2134 and #2135 each merge first where they are cleared first. | #2134's and #2135's plans each name their own work as first against this one. The three diffs change no file in common, and #2134 adds no document under `docs/`, so the test file the row names reads nothing new from it. | the *Merges first* rows of the three plans |
