@@ -130,7 +130,8 @@ def test_a_failure_goes_to_a_fix_pass_and_counts_as_a_return():
     start = returns.index("**Three returns and stop.**")
     _has(
         returns[start:],
-        f"a failure of the dispatched run that {CITED} sends to a fix pass",
+        f"a failure of the dispatched run that {CITED} sends to a fix pass or "
+        "to a repair of its own",
     )
 
 
@@ -141,7 +142,8 @@ def test_a_run_that_cannot_be_read_holds_nothing_and_an_open_pull_request_dispat
         "Where `gh` refuses the dispatch, no run of the branch at HEAD can be found",
         "lists no job of the key's name or lists it skipped",
         "spawns the inspector without holding it on that run",
-        "the orchestrator dispatches nothing, since a repair's push starts",
+        "Where `Test runner` names a check and the pull request has opened, the "
+        "orchestrator dispatches nothing, since a repair's push starts",
         "waits for `agentic pr-wait <N>` to exit 0 at the pushed HEAD",
     )
 

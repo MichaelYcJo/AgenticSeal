@@ -608,8 +608,8 @@ merge of the base into the branch* holds to its own rule. What a `Broad gate`
 command that reads the records misses then is `templates/setup/config.md`
 *Broad gate*'s.
 
-**The repository's CI is dispatched on the work item's branch before the
-inspector, so a failing leg is read before the verdict.** Under `stop
+**A dispatch of the repository's CI on the work item's branch reads a
+failing leg before the inspector's verdict.** Under `stop
 before the pull request` the orchestrator pushes nothing and dispatches
 nothing, whatever `Test runner` reads. A dispatched run cannot have a pull
 request's merge commit, and it does not start the `hygiene` workflow, which
@@ -642,7 +642,7 @@ names that in its report, and the pull request's checks are the first full
 run.
 
 **The newest dispatched run is waited on before the runs on the real path,
-and has passed before each spawn of the inspector.** The orchestrator
+and gates each spawn of the inspector.** The orchestrator
 finds it with `gh run list --workflow <that workflow> --branch <branch>
 --event workflow_dispatch --json databaseId,headSha`, which is also how a
 session that resumes after a stop finds it, and it dispatches again where
@@ -652,7 +652,8 @@ before it takes the runs on the real path that
 ticket*, step 2, places. Before it spawns the inspector, that run has passed
 at HEAD, or at a commit that only commits changing files under
 `agentory/threads/<work-item-id>/` follow, which `git diff --name-only
-<run's commit> HEAD` lists. Where a later commit changes another path, such
+<run's commit> HEAD` lists, unless a paragraph below leaves the inspector
+unheld on it. Where a later commit changes another path, such
 as the orchestrator's own fix of a `should`, a row committed to
 `agentory/follow-up.md` or a merge of the base, the orchestrator dispatches
 again and waits before the spawn. A run that a newer dispatch on the same
@@ -683,8 +684,8 @@ run holds the inspector.** Where `gh` refuses the dispatch, no run of the
 branch at HEAD can be found, or the run lists no job of the key's name or
 lists it skipped, the orchestrator says so in its report and spawns the
 inspector without holding it on that run, and `agentic pr-wait` stays the
-gate at the pull request. Once the pull request has opened, the
-orchestrator dispatches nothing, since a repair's push starts the pull
+gate at the pull request. Where `Test runner` names a check and the pull
+request has opened, the orchestrator dispatches nothing, since a repair's push starts the pull
 request's own checks, and the inspector's next spawn waits for `agentic
 pr-wait <N>` to exit 0 at the pushed HEAD.
 

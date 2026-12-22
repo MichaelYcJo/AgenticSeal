@@ -185,7 +185,7 @@ rounds. A `new` file of a failed gate run is a return, a failure of the check
 preflight to the open pull request* gives, is one too, so is a failure of
 the dispatched run that `skills/code-review/orchestration.md`
 *Orchestrator: the pull request opens once the work item is cleared* sends
-to a fix pass, and so is the
+to a fix pass or to a repair of its own, and so is the
 inspector's `withheld` over a file a gate run read `failing in
 one run of two`, where the diff reaches that file or the code its tests
 exercise (`skills/verify/one-run-of-two.md`). Before it reads
