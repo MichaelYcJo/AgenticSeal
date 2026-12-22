@@ -27,8 +27,8 @@ this, because they name reads and not how an agent grouped them.
    the run's first call. Such a run could have been one call. The figure is no
    upper bound on reads that waited on nothing: a name that stood in the context
    does not show that the agent could have known it wanted that read, which
-   makes it high, and a read that follows a call that is no read is outside the
-   run, which makes it low.
+   makes it high, and a read that a call that is no read parts from the others
+   is outside the run, which makes it low.
 3. **Most of those calls read files no step names.** 177 of the 247 read code,
    tests, documents and searches that no step's text names, and 70 read what a
    step names.
@@ -41,9 +41,10 @@ this, because they name reads and not how an agent grouped them.
    fewer among them, hold 10.5 M tokens, 3.6 %. A run counts only calls in a
    row, so these figures do not bound what a command printing a step's files
    would save. A stretch of work is what an agent does between two prompts.
-   Calls beyond a stretch's first that read a step-named file the stretch had
-   not read before, in a run or not, hold 67 calls and 10.55 M tokens in those
-   three steps, 3.6 %, and 105 calls and 15.8 M tokens over every step, 5.4 %.
+   Among the calls that hold only one step's reads, those after that step's
+   first in the stretch that read a step-named file the stretch had not read
+   before, in a run or not, hold 67 calls and 10.55 M tokens in those three
+   steps, 3.6 %, and 105 calls and 15.8 M tokens over every step, 5.4 %.
    Whether a command saves such a call depends on where the step's text calls
    it, and a file printed earlier is carried by every call in between.
 5. **In the reads of the tree, the name a call stood on came most often from an
