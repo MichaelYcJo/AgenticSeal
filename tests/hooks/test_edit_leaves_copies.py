@@ -7,20 +7,19 @@ place, or nothing, and exits 0 on every path (#1612). The cases run the
 hook's command as `hooks/hooks.json` spells it, through
 `tests/hooks/test_core_start.py#start`: its `python3` half with this
 interpreter in place of `python3` and `${CLAUDE_PLUGIN_ROOT}` filled in.
-`Test__located` calls `#_located` alone, with a stub of `lib/optin.py`, to
-show the order of its reads. The registration is held by
+The look itself is `lib/stale_copies.py`, whose constants the cases read
+where they stand. The registration is held by
 `tests/behaviour/test_chain_hooks_hardening.py`.
 """
 
 import json
-import types
 
-from conftest import census_case, load, mark_root, symlink_or_skip
+from conftest import census_case, load_lib_module, mark_root, symlink_or_skip
 from test_core_start import start
 
 TARGET = "hooks/edit-leaves-copies.py"
 
-hook = load(TARGET, "agentic_edit_leaves_copies")
+look = load_lib_module("stale_copies.py", "agentic_stale_copies_for_the_hook")
 
 EVENT = "PostToolUse"
 ITEM = "1780000000-a-work-item"
@@ -242,8 +241,8 @@ class Test_main:
         """A9, the floor. A span of `MIN_WORDS` words and `MIN_CHARS`
         characters is kept, so a copy of it is named."""
         old = "alpha beta gamma CHANGED ep zz"
-        assert len(old.split()) == hook.MIN_WORDS, old
-        assert len(old) == hook.MIN_CHARS, old
+        assert len(old.split()) == look.MIN_WORDS, old
+        assert len(old) == look.MIN_CHARS, old
         new = old.replace("CHANGED", "delta")
         directory = item(
             tmp_path,
@@ -260,8 +259,8 @@ class Test_main:
         `gaps.md`."""
         short = "alpha beta CHANGED gamma epsilon"
         narrow = "a bb cc CHANGED dd ee"
-        assert len(narrow.split()) == hook.MIN_WORDS, narrow
-        assert len(narrow) < hook.MIN_CHARS, narrow
+        assert len(narrow.split()) == look.MIN_WORDS, narrow
+        assert len(narrow) < look.MIN_CHARS, narrow
         for old in (short, narrow):
             new = old.replace("CHANGED", "delta")
             directory = item(
@@ -471,7 +470,7 @@ class Test_main:
             tmp_path, {"frame/design.md": design(AFTER), "gaps.md": lines + "\n"}
         )
         said = context(run(edited(directory / "frame" / "design.md", BEFORE, AFTER)))
-        assert len(said) < hook.LIMIT, len(said)
+        assert len(said) < look.LIMIT, len(said)
         assert "- `gaps.md` line 1:" in said, said
         assert "- `gaps.md` line 1000:" not in said, said
         named = said.count("- `gaps.md` line ")
@@ -483,52 +482,11 @@ class Test_main:
         `SHOWN` characters and ` ...`, and its place is still named."""
         old = " ".join(f"word{n}" for n in range(80))
         new = "another sentence"
-        assert len(old) > hook.SHOWN, len(old)
+        assert len(old) > look.SHOWN, len(old)
         directory = item(tmp_path, {"frame/plan.md": new + "\n", "gaps.md": old + "\n"})
         said = context(run(edited(directory / "frame" / "plan.md", old, new)))
-        assert f'- `gaps.md` line 1: "{old[: hook.SHOWN]} ..."' in said, said
+        assert f'- `gaps.md` line 1: "{old[: look.SHOWN]} ..."' in said, said
         assert old not in said, said
-
-
-class Test__located:
-    """The pair differ by whether the root is a link. The stub of
-    `lib/optin.py` records each root `marked` is asked about."""
-
-    def test_accepts_a_root_that_is_no_link_once_it_reads_the_roots_marker(
-        self, tmp_path
-    ):
-        """A9's precondition. The root is a directory, so `#_located` asks
-        `optin.marked` about it, and returns the item's directory and the
-        record's path under it."""
-        real = item(tmp_path / "real", {"frame/design.md": design(AFTER)})
-        asked = []
-        optin = types.SimpleNamespace(
-            WORK_ITEMS="threads", marked=lambda root: asked.append(root) or True
-        )
-        path = real / "frame" / "design.md"
-        assert hook._located(str(path), optin) == (str(real), "frame/design.md")
-        assert asked == [str(real.parent.parent)]
-
-    def test_refuses_a_root_that_is_a_link_before_it_reads_the_roots_marker(
-        self, tmp_path
-    ):
-        """A10, round 3's finding 1. The root is a link, and `#_located`
-        returns None without asking `optin.marked` about it, which would
-        open the root's `README.md` through the link. The stub records each
-        root it is asked about, so the order shows with no FIFO."""
-        real = item(tmp_path / "real", {"frame/design.md": design(AFTER)})
-        via_root = tmp_path / "via-root"
-        via_root.mkdir()
-        symlink_or_skip(
-            str(real.parent.parent), str(via_root / "agentory"), directory=True
-        )
-        asked = []
-        optin = types.SimpleNamespace(
-            WORK_ITEMS="threads", marked=lambda root: asked.append(root) or True
-        )
-        path = via_root / "agentory" / "threads" / ITEM / "frame" / "design.md"
-        assert hook._located(str(path), optin) is None
-        assert asked == []
 
 
 test_census = census_case(TARGET)
