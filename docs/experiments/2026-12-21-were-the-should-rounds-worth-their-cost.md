@@ -2,8 +2,8 @@
 
 Read on 2026-12-21 for #2068, over this repository's and Owlery's review
 rounds since `v0.60.0`. The probe stands in
-`2026-12-21-were-the-should-rounds-worth-their-cost/probe.py`, and the owner
-runs it again after the release that carries #2068.
+`2026-12-21-were-the-should-rounds-worth-their-cost/probe.py`, and its
+reading after the release that carries #2068 is *Read again after v0.66.0*.
 
 ## Question
 
@@ -55,12 +55,29 @@ in Owlery, none unread, which are the figures of #2064's first comment. That
 comment's probe was never pushed, as #2063's branch was deleted, and this
 probe is its code with the join of judgments taken out.
 
+## Read again after v0.66.0
+
+Read on 2026-12-22 for #2107 (`executed`), over the window from
+`v0.66.0`'s commit time, 2026-12-21T16:14:10+09:00, to
+2026-12-22T23:59:59+09:00, with this repository at 23f3c6bc7 and Owlery at
+90c6132ee. The probe's output is on #2107.
+
+| Reading | Default window | After `v0.66.0` |
+|---|---|---|
+| Rounds after a work item's first that are `should fix`, here | 21 of 32 (66 %) | 11 of 17 (65 %) |
+| The same, in Owlery | 93 of 184 (51 %) | 7 of 16 (44 %) |
+| `regression:` lines per work item, here | 6 over 31 (0.19) | 4 over 12 (0.33) |
+| The same, in Owlery | 66 over 112 (0.59) | 4 over 15 (0.27) |
+
+The share did not fall here and fell in Owlery, over 12 and 15 work items. A
+`should fix` round after #2068 reads a `should` whose fix #2068 let stand as
+small, so the class does not tell that round from one #2068 removed; the
+reading is context and decides nothing about #2068.
+
 ## What it did not establish
 
 - Whether a `should` fix that bought a round caught a defect the fix made: the
   `regression:` line is the proofer's judgment, and the sort reads its
   presence.
-- The reading after the release. It is the owner's, and no figure of it
-  stands here.
 - A `rejected` finding in a last record owes a round the sort calls `no fix`,
   2 here and 6 in Owlery.
