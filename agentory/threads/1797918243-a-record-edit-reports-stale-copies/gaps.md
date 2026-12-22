@@ -41,7 +41,8 @@ state: open
 unverified: 6
 item: Done when 1 of #2119 after the fix of round 1: the command in the tree, its three runs on the real path in a clone, not run again on the fixed script
 answerer: before the preflight: phase 2's *Verified by* cell, three runs of `bin/agentic replace` on `frame/design.md` in a clone of the branch; `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the real path*
-state: open
+state: closed
+closure: ran `bin/agentic replace` at `ea83df0cb`: the orchestrator ran bin/agentic replace on frame/design.md in a git clone --no-local of the branch at ea83df0cb: a word substitution in a sentence frame/plan.md and frame/grounding.md also hold exited 0 and named both places with their lines; a replacement whose words with their neighbours stand in no other record exited 0 with the line that the look found no place and does not look for a copy in other words; an old text that stands at 11 places exited 1 and wrote nothing
 ```
 
 ## Not done
