@@ -126,6 +126,7 @@ class Test_module:
         """S5: the source names no home directory and no environment."""
         with open(SCRIPT, encoding="utf-8") as handle:
             source = handle.read()
+        # exempt from real_identifiers: the pattern searches for any home path and names none
         assert not re.search(r"/Users/|/home/|expanduser|os\.environ|\.claude", source)
 
 
