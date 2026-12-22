@@ -120,6 +120,11 @@ SHIPPED = {
         "reads the one work item's frame/plan.md it is named, and HEAD and the "
         "commit it is given through git",
     ),
+    "agentic replace": (
+        NO_WALK,
+        "reads and writes the one record it is named, and reads the other records "
+        "of its work item and the root's README.md",
+    ),
     "agentic open-row": (
         NO_WALK,
         "reads the one work item's gaps.md and frame/plan.md it is named, the "
