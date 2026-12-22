@@ -74,9 +74,11 @@ nothing of one another, so the section keeps what each adds, the code deciding w
 two cannot both stand. Where the code has moved past the latest decision, the code is the later fact and the
 section states what the code does. Where the section does not state that decision, the
 settling session writes it. A section that a commit only rewrapped is listed with the
-others, and the settling session leaves it as it stands. The rest of
-the document stays as it was, and no marker is written. `settle` groups the work items,
-shows each group's history and removes the directories, and writes no policy document.
+others, and the settling session leaves it as it stands. That write leaves the rest of
+the document as it was, and writes no marker. A later step of
+`skills/settle/SKILL.md` *The settling session's procedure* writes other rule files too.
+`settle` groups the work items, shows each group's history and removes the directories,
+and writes no policy document.
 check: tests/skills/test_changed_sections.py tests/skills/test_settle.py
 
 **A settle is not a work item.** It opens no directory under `agentory/threads/`.

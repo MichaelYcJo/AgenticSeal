@@ -241,8 +241,8 @@ could not read and an open row are all shown.
    settled with its group. Where two designs of a group quote one text, the
    section keeps what each adds, and where the two cannot both stand, the code
    decides between them, as it decides where the code has moved past a
-   decision. The rest of the document stays as it was, and no marker is
-   written.
+   decision. This step leaves the rest of the document as it was, and writes no
+   marker.
 5. Open `## Rule changes` of each work item listed to read whole, and write
    by hand a rule it states that the policy root does not hold, an operation
    in the form designs took before builds wrote their rules among them, as
