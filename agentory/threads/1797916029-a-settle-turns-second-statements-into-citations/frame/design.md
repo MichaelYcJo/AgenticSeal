@@ -24,6 +24,10 @@ In:
    behind* cites the procedure for what the settling session does between
    `agentic settle` and `agentic settle --apply`, in place of restating its
    acts, as the row of `## Rule changes` states (row A9).
+4a. `docs/checks/the-fold.md` and the sentence of the procedure's step 4
+   that said the rest of a document stays as it was narrow that sentence to
+   the write of a section, and cite the later step that writes other rule
+   files, as the second row of `## Rule changes` states.
 5. A case under `tests/` that reads `skills/settle/SKILL.md` in the tree and
    holds rows A1, A2 and A6, shown red with the sentences it pins deleted.
 
@@ -60,7 +64,7 @@ Out:
 | A5 Two statements that disagree | Given two statements of one fact that say different things, then the home is written as the code bears it out, as step 4 decides between two designs, and the other statement becomes a citation of it | the proofer's reading of step 8 |
 | A6 What the pull request lists | Given a settle that took step 8, when it opens its pull request at step 12, then the body holds the list H1 states, or the one sentence H1 gives where the step found no fact stated twice or read no decision | the case of *Scope* item 5 for the step's text; the next settle's pull request for the issue's *Done when* 1 |
 | A7 The person is asked nothing more | Given step 8, then it puts no question to the person: the two questions of *Directories a person names* stay the settle's only ones, and a home the tree does not decide takes the default of A4 | the proofer's reading of step 8 |
-| A8 A settle that stops part way | Given a settling session that stops after step 8 made some citations, when a session resumes the settle, then it reads the citations made from the settle branch's commits for the list H1 states, and judges again each statement left, since a settle keeps no log (`skills/settle/SKILL.md` *A settle is not a work item*) | the proofer's reading of step 8 |
+| A8 A settle that stops part way | Given a settling session that stops after step 8 made some citations, when a session resumes the settle, then it reads the citations made from the settle branch's commits and from the changes the stopped session left uncommitted, for the list H1 states, and judges again each statement left, since a settle keeps no log (`skills/settle/SKILL.md` *A settle is not a work item*) | the proofer's reading of step 8 |
 | A9 The release checklist cites the procedure | Given `docs/releasing/release-checklist.md` *Settle what earlier releases left behind*, then its paragraph under the three commands cites `skills/settle/SKILL.md` *The settling session's procedure* for what the settling session does between `agentic settle` and `agentic settle --apply`, and restates none of the procedure's acts. It still names `agentic settle --apply`, the path `skills/settle/SKILL.md` and the citation of *A document past its ceiling is split, never trimmed*, which `tests/text/test_settle_reads_before_it_removes.py` holds | the proofer's reading against the row of `## Rule changes`; the named case keeps passing |
 | A10 The renumbered citations resolve | Given the procedure after the change, then step 5 names the pull request's step as step 12, step 9 names the broad gate's step as step 11, and the correction case reads the pull request's step as step 12 | `tests/text/test_a_correction_the_person_gives_is_kept_in_the_repository.py` |
 | A11 An older copy of the procedure | Given a settling session that reads a copy of the procedure from a release before the one that carries this work, then it takes no step 8 and its pull request holds no such list, which is no failure of this work | none: a statement for the owner who reads that settle's pull request |
@@ -83,6 +87,7 @@ and the step it adds is the settling session's, asking nobody.
 | Rule | Document |
 |---|---|
 | The release checklist's settle section cites the settling session's procedure for what the session does between the dry run and `--apply`, and restates none of the procedure's acts | `docs/releasing/release-checklist.md`, the heading *Settle what earlier releases left behind* |
+| The settle's write of a section leaves the rest of that document as it was, and a later step of the procedure may write other rule files to turn a second statement into a citation | `docs/checks/the-fold.md`, the heading *The fold, and what tells it from a deletion* |
 
 ## Removes
 
