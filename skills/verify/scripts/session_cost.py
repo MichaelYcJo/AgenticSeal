@@ -38,7 +38,13 @@ Usage:
                                          destination is a pull request of the
                                          branch the work item's `routing.md`
                                          names, or with `--label` the issue
-                                         that label declares
+                                         that label declares. With those rows,
+                                         one `orchestrator <n>` block for each
+                                         session that spawned a segment of the
+                                         work item: the calls of the session's
+                                         own transcript from the first spawn
+                                         naming the work item to the last call
+                                         naming it (`orchestrator_window.py`)
 
 **Why `--post` exists, in one sentence.** A posting procedure written out in
 prose, naming which pull request of the branch, how to tell a branch that
@@ -96,6 +102,7 @@ import re
 import shlex
 import sys
 import tempfile
+import types
 from collections import defaultdict
 
 LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "lib")
@@ -3020,6 +3027,30 @@ def write_comment(command, number, body):
     return 0
 
 
+def orchestrator_window():
+    """`orchestrator_window.py`, loaded on first use: only a `--work-item`
+    reading that prints segment rows reads a session's transcript."""
+    return sibling.load("skills/verify/scripts/orchestrator_window.py")
+
+
+def meter():
+    """What `orchestrator_window.py` reads a session's transcript with: the
+    names of this module a segment is read with, so both are read by one set
+    of rules."""
+    return types.SimpleNamespace(
+        CONTEXT_FIELDS=CONTEXT_FIELDS,
+        DELEGATING=DELEGATING,
+        FIELDS=FIELDS,
+        analyse=analyse,
+        count=count,
+        load=load,
+        message_key=message_key,
+        names_key=names_key,
+        parse_time=parse_time,
+        projects_dir=projects_dir,
+    )
+
+
 def reading_pull():
     """`reading_pull.py`, loaded on first use, so a reading that posts on no
     pull request loads none of it."""
@@ -3169,6 +3200,8 @@ def emit(args, render, path=None, read_from=()):
 # A segment whose prompt names several work items, as a framer's prompt names
 # the release's other items, is counted for each, and the reading names it
 # beside the other items it names (`other_work_items`).
+# Beside the segments, the reading holds the calls of each session that
+# spawned one, from that session's own transcript (`orchestrator_window.py`).
 
 # The line `emit` writes into a posted fence, in its one spelling.
 POSTED_NAME = re.compile(r"# (\S+\.jsonl)")
@@ -3433,7 +3466,9 @@ def report_work_item(reading):
     `# <file name>` line of each transcript in it, then one row per segment,
     one per slice for a resumed agent, then the Contract rule 6 line where a
     row made an `Agent` call. A row is named by its file, as `--segments`
-    names an agent's own file, because no spawn is in view to name it.
+    names an agent's own file, because no spawn is in view to name it. The
+    orchestrator's row of each session joins that table, and its lines follow
+    the table (`orchestrator_window.py`).
 
     **The lines on other work items print before either early return**, so
     a later read without `--post` whose segments are all in the log still
@@ -3482,7 +3517,12 @@ def report_work_item(reading):
     print()
     for transcript in reading["left"]:
         print(f"# {os.path.basename(transcript)}")
-    segment_table(reading["rows"])
+    rows, lines = reading["orchestrator"]
+    segment_table(reading["rows"] + rows)
+    if lines:
+        print()
+        for line in lines:
+            print(line)
     report_breaches({"rows": reading["rows"], "unnamed": 0, "own_file": True})
 
 
@@ -3533,8 +3573,10 @@ def destination(args, branch):
 
 def work_item(args):
     """`--work-item <dir>`: print, or post, the readings of the work item's
-    segments that no comment on its destination names, and name each counted
-    segment whose spawn prompt also names another work item. The destination
+    segments that no comment on its destination names, with the block of each
+    session that spawned a counted segment (`orchestrator_window.py`), and
+    name each counted segment whose spawn prompt also names another work
+    item. The destination
     is a pull request of the branch the work item's `routing.md` names, or
     with `--label` the issue that label declares (`destination`). Returns the
     exit code, which is `post`'s or `post_pull`'s, and 0 where nothing is
@@ -3601,7 +3643,15 @@ def work_item(args):
                 "transcript": os.path.basename(transcript),
             },
         )
+    # The session is found through every counted segment, one already in the
+    # log among them, since the window it opens has grown since that comment.
+    orchestrator = ([], [])
+    if left:
+        orchestrator = orchestrator_window().read(
+            meter(), named, [name, branch], others
+        )
     reading = {
+        "orchestrator": orchestrator,
         "name": name,
         "branch": branch,
         "walked": len(walked),
@@ -3658,7 +3708,9 @@ def main():
         help="the readings of the segments whose spawn prompt names this work "
         "item directory or its routing.md's branch, leaving out each one a "
         "comment on the destination already names, and naming each one whose "
-        "spawn prompt also names another work item",
+        "spawn prompt also names another work item. With the rows, the calls "
+        "of each session that spawned one, from the first spawn naming the "
+        "work item to the last call naming it",
     )
     args = parser.parse_args()
 
