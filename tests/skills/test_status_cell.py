@@ -239,6 +239,28 @@ class Test_main:
             "| 2 | 1 | d | e | |", f"| 2 | 1 | d | e | {head} |"
         )
 
+    def test_accepts_a_work_item_under_the_common_git_directory(self, repo, capsys):
+        """A records root in local mode: the repository is the one the command
+        stands in, as `agentic open-row` finds it."""
+        item = repo / ".git" / ITEM
+        (item / "frame").mkdir(parents=True)
+        write(item / "frame" / "plan.md", PLAN)
+        code = CELL.main([str(item), "--phase", "1", "--commit", "HEAD"])
+        assert (code, capsys.readouterr().err) == (0, "")
+        assert short_head(repo) in read(item / "frame" / "plan.md")
+
+    def test_refuses_a_work_item_no_repository_holds(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        item = tmp_path / "item"
+        (item / "frame").mkdir(parents=True)
+        write(item / "frame" / "plan.md", PLAN)
+        monkeypatch.chdir(tmp_path)
+        code = CELL.main([str(item), "--phase", "1", "--commit", "HEAD"])
+        assert code == 1
+        assert "git names no repository" in capsys.readouterr().err
+        assert read(item / "frame" / "plan.md") == PLAN
+
     def test_refuses_a_directory_that_is_none(self, repo, capsys):
         code = CELL.main([str(repo / "nowhere"), "--phase", "1", "--deferred", "1"])
         assert code == 2
@@ -278,6 +300,37 @@ class Test_main:
             CELL.main([str(repo / ITEM), *argv])
         assert stopped.value.code == 2
         assert read(plan_of(repo)) == PLAN
+
+
+class Test_resolved:
+    def test_accepts_by_asking_git_in_english(self, repo, monkeypatch):
+        """The ambiguity is read from git's sentence, which a translated git
+        would write in another language."""
+        real, seen = CELL.gitcmd.git, []
+
+        def git(root, *args, **kwargs):
+            seen.append(kwargs.get("env"))
+            return real(root, *args, **kwargs)
+
+        monkeypatch.setattr(CELL.gitcmd, "git", git)
+        assert CELL.resolved(str(repo), "HEAD")[2] == ""
+        assert seen == [{"LC_ALL": "C"}] * 3
+
+    def test_refuses_with_gits_line_where_the_ancestry_has_no_answer(
+        self, repo, monkeypatch
+    ):
+        """An exit of `merge-base` other than 0 and 1 is no answer, and is
+        not reported as a commit HEAD does not descend from."""
+        real = CELL.gitcmd.git
+
+        def git(root, *args, **kwargs):
+            done = real(root, *args, **kwargs)
+            if args[0] == "merge-base":
+                done.returncode, done.stderr = 128, "fatal: broken\n"
+            return done
+
+        monkeypatch.setattr(CELL.gitcmd, "git", git)
+        assert CELL.resolved(str(repo), "HEAD") == (None, None, "fatal: broken")
 
 
 class Test_rewritten:
