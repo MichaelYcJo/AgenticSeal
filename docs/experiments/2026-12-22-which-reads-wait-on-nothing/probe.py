@@ -1,13 +1,15 @@
 """Which of an agent's reads wait on nothing, by party and step (#2113).
 
-Read-only. It reads Claude Code subagent transcripts and prints the tables of
-`docs/experiments/2026-12-22-which-reads-wait-on-nothing.md`:
+Read-only. It reads Claude Code subagent transcripts and prints the figures by
+party, by run and by step that the tables of
+`docs/experiments/2026-12-22-which-reads-wait-on-nothing.md` are worked from:
 
     python3 -I probe.py <transcripts> <work-item>... [--repo <clone>]
 
 `<transcripts>` is the directory Claude Code keeps one project's sessions in,
-`<work-item>` a work item's directory name, `<number>-<words>`. An agent is
-read where its first prompt holds the words of one of them. `--repo` is the
+`<work-item>` a work item's directory name, `<number>-<words>`. A framer,
+crafter, proofer or inspector is read where the first 600 characters of its
+first prompt hold the words of one of those names. `--repo` is the
 clone whose definitions and skills are read with `git show`, by default the
 one this file stands in.
 

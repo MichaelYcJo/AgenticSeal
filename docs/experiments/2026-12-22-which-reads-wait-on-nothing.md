@@ -6,7 +6,7 @@ in `2026-12-22-which-reads-wait-on-nothing/probe.py`.
 
 ## Question
 
-An agent made 1.26 tool calls for each model call, and each model call pays the
+The measured agents made 1.26 tool calls for each model call, and each model call pays the
 whole context again. How much of that comes from reads that waited on nothing
 and so could have gone out in one call, and at which steps, so that a command
 printing what a step names could save it? Reading the step texts cannot answer
@@ -30,23 +30,25 @@ this, because they name reads and not how an agent grouped them.
 3. **Most of those calls read files no step names.** 177 of the 247 read code,
    tests, documents and searches that no step's text names, and 70 read what a
    step names.
-4. **A command that prints what a step names can save at most 2.5 % of the
-   context summed.** The steps that made two such calls or more for each agent
-   are proofer step 5, proofer step 6 and the framer's reads of the implement
-   skill, the templates and the writing-style section. Together they hold 40
-   calls and 7.35 M tokens.
+4. **A command named in the steps where such calls gather can save at most
+   2.5 % of the context summed.** The steps that made two such calls or more for
+   each agent are proofer step 5, proofer step 6 and the framer's reads of the
+   implement skill, the templates and the writing-style section. Together they
+   hold 40 calls and 7.35 M tokens. All 70 calls of the reads a step names, the
+   steps with fewer among them, hold 10.5 M tokens, 3.6 %.
 5. **In the reads of the tree, the name a call stood on came most often from an
-   earlier result**, so a command cannot list those reads ahead.
+   earlier result**, so a command that takes its list from a step's text has no
+   name for those reads.
 6. **What a step's reads print can pass what the harness shows inline.** The
    records that step 5 of `agents/proofer.md` names came to between 14 KB and
-   69 KB for the six work items, and one command output of 45.5 KB was saved by
-   the harness and not shown. The bound's value belongs to the harness and was
+   69 KB for the six work items, and in the session that framed #2113 a command
+   output of 45.5 KB was saved by the harness and not shown. The bound's value belongs to the harness and was
    not measured.
 
 The issue's second ask, a command that prints what a step names, is answered as
 measured and not built. The owner answered on 2026-12-22 that the work ends at
-this measure: a saving of at most 2.5 % of the context summed does not outweigh
-a new command, its cases and four longer step texts. The issue's *Done when* 2
+this measure: a saving of at most 2.5 % of the context summed, that of the three
+steps of item 4, does not outweigh a new command, its cases and four longer step texts. The issue's *Done when* 2
 reads the effect of that command after its release, so with no command built
 there is no release to read it after.
 
@@ -73,12 +75,18 @@ under `~/.claude/projects/`. The six `<work-item>` names of this measure are:
 The probe reads files and writes nothing, so there is nothing to restore. It
 takes each agent's party from the transcript's `.meta.json`, keeps the largest
 copy of a transcript that stands under two sessions, and matches a transcript to
-a work item by the words of the directory name in the agent's first prompt. A
+a work item where the first 600 characters of the agent's first prompt hold the
+directory name after its number. A
 shell call counts as a read where each of its commands opens with a reading
 verb, `cat`, `sed`, `grep`, or a reading `git`, `gh` or `agentic` subcommand
 among them. The definitions and preloaded skills an agent held are read with
 `git show` at `v0.67.0`, `v0.68.0` and `HEAD` of `<clone>`, by default the
 clone the probe stands in.
+
+The probe prints the figures by party, by run and by step. The columns for each
+agent, the sums over the parties in *Where the name of a read came from* and the
+totals of the looser count are worked from its output. The sizes in item 6 were
+not taken with the probe.
 
 ## Results
 
