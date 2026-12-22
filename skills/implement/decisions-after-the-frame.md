@@ -35,7 +35,8 @@ with `Edit`, each statement of the decision's fact in every section of every fra
 `frame/design.md`, including `## Rule changes`, `## Removes` and its pact anchor table,
 which `agentic pact` reads (`docs/layout/the-pact.md` *The pact anchor*);
 `frame/grounding.md`; `frame/plan.md`, including a row of *Phases*, whose Status cell
-stays the builder's, *Operational impact* and the prefix row of *Judgments of the run*,
+this rewrite leaves to `agentic status-cell`, as `skills/implement/SKILL.md` *3. The SDD
+file set* states, *Operational impact* and the prefix row of *Judgments of the run*,
 whose `Judgment` cell opens with `Which prefix the pull request's title takes:` and
 which `agentic pr-body` quotes; `frame/questions.md`; and a keep file, whose lines the
 party `skills/verify/SKILL.md` *An absence claim is only as good as the search behind
@@ -55,6 +56,15 @@ or the resume that reads them, and the prompt of that spawn or resume names, as
 coordinates, the commits since the frame's commit. A decision that changes what a later
 phase builds rewrites that phase's row of *Phases* where its cells change, so the
 phase's spawn reads the rewritten row.
+
+**A row whose answer the frame now states is not written.** Before it writes a row of
+*Judgments of the run*, the orchestrator asks whether the row's answer is a sentence it
+has just written into a frame file. Where it is, the commit's body above holds the
+decision and its record, and the row would be the second statement of one fact. A
+rewrite in place takes no row whatever asked for it: a builder's hand-back, a round's
+finding, the inspector's verdict, or a merge of the base that changed the frame. A row
+about the same event that states a judgment the frame holds nowhere, such as what a
+merge owed, stands, and holds no account of the rewrite beside it.
 
 **A plan written under an earlier release keeps its correction rows.** The
 orchestrator rewrites in place each statement such a row corrects before

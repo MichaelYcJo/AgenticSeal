@@ -573,10 +573,14 @@ orchestrator does not.
 phase carries a **Verified by** column, so it cannot be called done the way a
 checkbox can be ticked, and a **Status** column that is empty, holds the
 commit that closed the phase, or reads `deferred #N` for a phase the work
-item handed to issue #N. The party that builds a phase fills its cell as the
-phase closes, not at the end, with the commit or the `deferred #N` above and
-neither a tick nor the word `done`: a commit and an issue each name
-something someone can open, and a tick and that word name nothing.
+item handed to issue #N. The party that builds a phase fills its cell with
+the commit as the phase closes, not at the end, and the party that defers a
+phase fills it with `deferred #N`. Neither writes a tick or the word `done`:
+a commit and an issue each name something someone can open, and a tick and
+that word name nothing. Each writes the cell with `agentic status-cell <item>
+--phase <N>` and either `--commit <rev>` or `--deferred <issue>`, never by
+hand. Where the command refuses the table, that party repairs the row the
+refusal names and runs the command again.
 
 **A phase's records reach the branch in one commit, after the phase's runs.**
 The commit holds the Status cell, the phase record, and `gaps.md` and
