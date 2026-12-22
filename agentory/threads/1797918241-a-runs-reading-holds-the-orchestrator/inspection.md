@@ -37,3 +37,5 @@ No note.
 target: 712f82d4c02e22c62d31f0d8a74071af7028a9df against 4f2479e4034f5a66fe485655f57ba5105def1fa6
 Verdict: withheld reason: ground (a), #2118 Asked 3 grounds its rule on a flow in which the batch's answers stand in routing.md before the clear and a new session reads them and asks nothing again, with no new record, while docs/running/the-run.md:11-21, written by the crafter's phase 2 (cd99af74f), states that the clear comes before the request and its batch and that a clear after the batch is a hand-over taken as skills/implement/orchestration.md *Orchestrator: the order inside a ticket* gives in the paragraph opening Where a work item stands, which writes a handoff.md; ground (c), changelog.md:5 states the same order, which the issue body contradicts
 ```
+
+Answered 2026-12-22 by the owner: the clear comes before the request and its batch, as docs/running/the-run.md states; a clear after the batch is a hand-over. Asked 3's premise that the batch's answers stand in routing.md before the clear does not hold, since a later work item's routing.md is written when that item starts, so the rule delivers Asked 3 with no new record.
