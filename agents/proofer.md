@@ -134,7 +134,8 @@ the records:
 - `routing.md`;
 - of `frame/design.md`, *Scope*, *User scenarios & acceptance*, *Data &
   interfaces*, `## Rule changes`, each row read against the document the
-  diff wrote for it, and `## Removes`, and of `frame/plan.md`,
+  diff wrote for it, `## Statements of a rewritten fact`, and `## Removes`,
+  and of `frame/plan.md`,
   the `chosen` and `left to the build` rows of *Alternatives considered*,
   *Phases*, *Overlap with the release* and *Operational impact*; `## Removes`
   and *Operational impact* are read also against what the repository's
@@ -220,6 +221,12 @@ it stands. Reach each verdict again at the new target, the close of a
 finding you raised and each axis you found clean among them, and judge each
 record sentence your context holds against the fix diff, since the range's
 diff shows the records that changed and not a record the fix made false.
+
+**A finding round reads each statement the frame lists of a rewritten fact.**
+For each row of each table of `frame/design.md` `## Statements of a rewritten
+fact`, read the statement at the target against the fact as the work leaves
+it. A statement that still states the old fact, or that the target
+contradicts, is a finding located at that statement.
 
 **A round reads where the diff put each subject the frame placed.** A
 subject is what `agents/framer.md` *A new subject lives in a module of its
