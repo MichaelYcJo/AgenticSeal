@@ -150,9 +150,12 @@ CI runs these jobs: lint (`ruff check` and `ruff format --check`);
 `version-only`, which runs on a pull request into a release branch whose
 event payload counts one changed file and reports a skip where that file is
 `.claude-plugin/plugin.json`, the pull request that moves the version, whose
-tree the release pull request runs again on every leg; `pytest`,
+tree the release pull request runs again on every leg; `division`, which
+restores the durations union the cache holds and hands it to the Windows
+shards, on every run whose `pytest` job runs; `pytest`,
 the suite on ubuntu and Windows at the floor stated above, Windows in four
-shards that `pytest-split` divides by the durations union the cache holds,
+shards that `pytest-split` divides by the durations union `division` hands
+them,
 and ubuntu as one job, on every run but one on which `version-only` reported
 a skip; `pytest-wide`, the suite on macOS at
 the floor and on ubuntu at Python 3.14, each as one job, on every run but a
@@ -190,8 +193,11 @@ measures it: each Windows shard runs with `--store-durations
 unions the parts, writes each shard's measured seconds and their spread to
 its summary, and uploads the union as the `test-durations` artifact. On a
 run that is no pull request's, a push to `main` among them, the job also
-saves the union to the cache under a key starting `test-durations-`, and
-each Windows shard restores the newest such key before it divides.
+saves the union to the cache under a key starting `test-durations-`. The
+`division` job of a later run restores the newest such key once and uploads
+it as the artifact `division-durations`, which each Windows shard downloads
+before it divides, in the first attempt and in a rerun, so the shards of one
+run divide by one file. A shard that cannot download it fails.
 `.gitignore` names `.test_durations`, so
 a restored or downloaded copy is never committed. Where no cache matches,
 or the cache was evicted, every shard splits by count: the shards come out

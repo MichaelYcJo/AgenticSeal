@@ -513,7 +513,7 @@ def test_a_pull_request_into_a_release_branch_runs_ubuntu_3_12_and_windows():
     assert legs == {"pytest": RELEASE_BRANCH_LEGS, "pytest-wide": WIDE_LEGS}, legs
     release, wide = jobs["pytest"], jobs["pytest-wide"]
     assert release.get("if") == PYTEST_IF, release.get("if")
-    assert release.get("needs") == "version-only", release.get("needs")
+    assert release.get("needs") == ["version-only", "division"], release.get("needs")
     assert wide.get("if") == WIDE_IF, wide.get("if")
     assert wide.get("name") == WIDE_NAME, wide.get("name")
     for key in ("runs-on", "timeout-minutes"):
@@ -531,7 +531,7 @@ def test_version_only_runs_only_where_a_skip_is_possible_and_passes_its_answer_o
     so a pull request into `main`, a push and a dispatch pay nothing for it
     and run every leg. It reads the list through
     `.github/scripts/version_only.py` and hands the script's `skip` output to
-    `pytest`, whose condition reads it. Its name stays outside the pattern
+    `pytest` and `division`, whose conditions read it. Its name stays outside the pattern
     `.github/scripts/release_report.py#PYTEST_JOB` reads a leg's minutes by,
     and it runs no pytest, so it is no job `pytest_jobs` returns. `lint`,
     `pytest-wide` and `release-report` read nothing of it."""

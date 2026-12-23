@@ -3,8 +3,8 @@
 Every Windows shard of the tests workflow stores its own session's
 durations, a step uploads each as a part, and the `durations` job unions the
 parts through this script into the `test-durations` artifact and the cache
-the shards restore (#931, #1486). A part nobody uploads, a part that is the
-union a shard restored, or one that does not parse makes a union that is
+a later run's `division` job restores (#931, #1486, #2136). A part nobody
+uploads, a part that is the union a shard was handed, or one that does not parse makes a union that is
 not the suite, so the script refuses each with exit 2 and writes nothing.
 The cases drive it over fixture parts.
 
@@ -117,7 +117,7 @@ class Test_main:
                 4,
                 "1 ids are in two parts, first 'tests/test_z.py::test_a' in "
                 "test-durations-4 and test-durations-7: a part holding the whole "
-                "suite is the union the shard restored, uploaded by a shard that "
+                "suite is the union the shard was handed, uploaded by a shard that "
                 "never wrote its own",
                 id="duplicate",
             ),

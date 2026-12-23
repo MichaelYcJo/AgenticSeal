@@ -5,10 +5,14 @@ one job. macOS's whole suite finishes inside the slowest Windows shard, so a
 shard of it would shorten no run (#1486).
 
 `pytest-split` divides the suite by each case's duration, read from the
-`.test_durations` the shard restored from the cache before its pytest line,
-and every shard runs the group its matrix entry names. Where no cache
-matches, the file is absent and `pytest-split` divides by count, which
-unbalances the shards and drops no case. The file is measured on the
+`.test_durations` the shard downloaded before its pytest line,
+and every shard runs the group its matrix entry names. One job, `division`,
+restores the newest cached file once for each run and hands it to every
+shard as the artifact `division-durations` (#2136), so the shards of a run
+divide by one file in the first attempt and in a rerun of one of them. Where
+no cache matches, the file holds an empty object and `pytest-split` divides
+by count, which unbalances the shards and drops no case. A shard that cannot
+download the file fails. The file is measured on the
 Windows leg and divides it alone, and no id carries the interpreter's path,
 a key no other runner writes.
 What decides whether a leg's union is the suite is the matrix itself: a
@@ -26,26 +30,26 @@ Windows entry carries `store`, the pytest line hands it to pytest after the
 split, and pytest-split then writes that shard's own session to
 `.test_durations`; a step uploads it as the shard's part, and the `durations` job unions the four parts through
 `.github/scripts/durations_union.py` into the `test-durations` artifact. A
-part nobody uploads, or one that is the union the shard restored, makes a
+part nobody uploads, or one that is the union the shard was handed, makes a
 union that is not the suite, so the cases below hold the entries, the line,
 the step and the job to that shape, and `tests/github/test_durations_union.py`
 drives the script over fixture parts.
 
 The union is kept in `actions/cache`, not in the tree (#1486). A run that is
-no pull request's saves it under a key of its own, and each split shard
+no pull request's saves it under a key of its own, and the `division` job
 restores the newest key that shares its prefix; no file ages, because every
 push to `main` writes a new one, and pytest-split prices only the cases it
-collects. The cases below hold the save and the restore to one path, one
-prefix and one cross-system flag, since a cache saved on ubuntu restores on
-Windows only where both steps set it.
+collects. The cases below hold the save and the restore to one path and one
+prefix.
 """
 
+import json
 import os
 import re
 import sys
 
 import pytest
-from conftest import COLLECTED_NODE_IDS, ROOT
+from conftest import COLLECTED_NODE_IDS, ROOT, posix_row_shell_or_skip
 from workflows import bare, load, pytest_jobs
 
 # No TARGET: its cases read every node id the suite collects, and hold the shards across .github/workflows/test.yml and .github/scripts/durations_union.py.
@@ -169,7 +173,7 @@ def uploads(steps):
 def test_the_upload_step_runs_always_and_only_where_store_is_set():
     """S1. `always()`: a shard with a red case still wrote its part, and
     without it the part is skipped. `matrix.store != ''`: anywhere else the
-    file is the union the shard restored, which the union reads as every id
+    file is the union the shard was handed, which the union reads as every id
     in two parts. `include-hidden-files`: the action skips a name starting with a
     dot, and uploads nothing. Seven days and `overwrite` (round 1's 🟡 1):
     re-running failed jobs re-runs the `durations` job, which reads every
@@ -269,15 +273,13 @@ def cache_step(steps, action):
 RETENTION = "${{ github.event_name == 'pull_request' && 7 || 90 }}"
 
 
-def test_a_run_that_is_no_pull_request_saves_the_union_and_each_split_shard_restores_it():
+def test_a_run_that_is_no_pull_request_saves_the_union_and_the_division_job_restores_it():
     """S4 of #1486. The `durations` job saves the union it wrote to the
     cache on every run that is no pull request's, under a key of its own per
     attempt, since a key is immutable; a pull request's cache would reach no
-    other pull request. Each split shard restores, before its pytest line,
-    the newest key the save's prefix opens. Both steps name one path and set
-    the cross-system flag, because the save runs on ubuntu and the restore on
-    Windows. The upload keeps a push run's union as long as the release
-    table reads it."""
+    other pull request. The `division` job restores the newest key the save's
+    prefix opens. Both steps name one path. The upload keeps a push run's
+    union as long as the release table reads it."""
     steps = job("durations")["steps"]
     union_at, out = union_step(steps)
     save = cache_step(steps, "save")
@@ -289,15 +291,7 @@ def test_a_run_that_is_no_pull_request_saves_the_union_and_each_split_shard_rest
     ((_, upload),) = uploads(steps)
     assert upload["with"].get("retention-days") == RETENTION, upload
 
-    shards = job("pytest")["steps"]
-    restore = cache_step(shards, "restore")
-    (pytest_at,) = [
-        i
-        for i, step in enumerate(shards)
-        if bare(step.get("run", "")).startswith("pytest ")
-    ]
-    assert shards.index(restore) < pytest_at, "the union is restored after the split"
-    assert restore.get("if") == "matrix.split != ''", restore
+    restore = cache_step(job("division")["steps"], "restore")
     saved, restored = save["with"], restore["with"]
     assert saved.get("path") == restored.get("path") == out["--out"], (saved, restored)
     prefix = restored.get("restore-keys", "")
@@ -305,8 +299,139 @@ def test_a_run_that_is_no_pull_request_saves_the_union_and_each_split_shard_rest
     # The expression in the save's key the runner expands per attempt, since
     # a cache key is immutable.
     assert "github.run_attempt" in saved["key"], saved
-    assert saved.get("enableCrossOsArchive") == "true", saved
-    assert restored.get("enableCrossOsArchive") == "true", restored
+
+
+# The two ways a step restores a cache: the action whole, which also saves,
+# and its restore half.
+RESTORES = ("actions/cache@", "actions/cache/restore@")
+
+
+def pytest_line_at(steps):
+    """The index of the one of STEPS that runs pytest."""
+    (at,) = [
+        i
+        for i, step in enumerate(steps)
+        if bare(step.get("run", "")).startswith("pytest ")
+    ]
+    return at
+
+
+def downloads(steps):
+    """`(index, step)` of each of STEPS that downloads an artifact."""
+    return [
+        (i, step)
+        for i, step in enumerate(steps)
+        if step.get("uses", "").startswith("actions/download-artifact@")
+    ]
+
+
+def test_one_job_restores_the_file_and_each_split_shard_downloads_it():
+    """S1 of #2136. Where each shard restored the cache itself, a cache saved
+    between two shards' starts gave them two files, and a case fell between
+    them under a passing `broad gate`. So one job of the workflow restores a
+    cache, that job is `division`, it is one job and no matrix, it runs
+    wherever `pytest` runs, `pytest` waits for it, and each split shard
+    downloads what it uploads, into the directory the pytest line runs in,
+    before that line."""
+    jobs = load(TEST)["jobs"]
+    restoring = [
+        name
+        for name, found in jobs.items()
+        for step in found.get("steps", [])
+        if step.get("uses", "").startswith(RESTORES)
+    ]
+    # `pytest-wide` runs the steps of `pytest` through the alias, so a restore
+    # among them names both here.
+    assert restoring == ["division"], restoring
+    division, shards = jobs["division"], jobs["pytest"]
+    assert "strategy" not in division and "name" not in division, division
+    assert division.get("runs-on") == "ubuntu-latest", division
+    assert division.get("needs") == "version-only", division.get("needs")
+    assert division.get("if") == shards.get("if"), (division.get("if"), shards["if"])
+    assert "division" in shards.get("needs", []), shards.get("needs")
+    ((_, upload),) = uploads(division["steps"])
+    assert "if" not in upload, upload
+    assert division["steps"].index(cache_step(division["steps"], "restore")) < (
+        division["steps"].index(upload)
+    ), "the file is uploaded before it is restored"
+    ((at, download),) = downloads(shards["steps"])
+    assert download.get("with") == {"name": upload["with"]["name"]}, (
+        f"the shard downloads something else, or into another directory: {download}"
+    )
+    assert at < pytest_line_at(shards["steps"]), "downloaded after the split"
+
+
+def test_a_shard_rerun_alone_finds_the_first_attempts_file():
+    """S2 of #2136. A rerun of one shard does not rerun `division`, so the
+    name it downloads by is the one the first attempt uploaded under, with no
+    attempt number or other expression in it. A rerun of the whole run runs
+    `division` again, which overwrites. The name stays outside the pattern
+    the `durations` job downloads the shards' parts by, or the union reads
+    the file as a part."""
+    ((_, upload),) = uploads(job("division")["steps"])
+    fields = upload["with"]
+    assert "${{" not in fields.get("name", "${{"), fields
+    assert fields.get("overwrite") == "true", fields
+    assert fields.get("path") == ".test_durations", fields
+    assert fields.get("include-hidden-files") == "true", fields
+    assert fields.get("if-no-files-found") == "error", fields
+    assert fields.get("retention-days") == "7", fields
+    ((_, parts),) = downloads(job("durations")["steps"])
+    pattern = parts["with"]["pattern"]
+    assert not fields["name"].startswith(pattern.rstrip("*")), (fields, pattern)
+
+
+def test_a_shard_that_cannot_download_the_file_fails_before_its_pytest_line():
+    """S3 of #2136. The download's one condition is that the entry has a
+    split, and nothing lets it fail quietly, so a shard with no file stops
+    there and runs no case under a division the other shards do not share.
+    `pytest` keeps a status function in its `if:`, so a failed `division`
+    fails the shards rather than skipping the job."""
+    shards = job("pytest")
+    ((_, download),) = downloads(shards["steps"])
+    assert download.get("if") == "matrix.split != ''", download
+    assert "continue-on-error" not in download, download
+    assert "continue-on-error" not in shards, shards
+    assert shards.get("if") == (
+        "${{ !cancelled() && needs.version-only.outputs.skip != 'true' }}"
+    ), shards.get("if")
+
+
+@pytest.mark.parametrize(
+    "restored",
+    [None, '{"tests/test_a.py::test_one": 1.5}'],
+    ids=["no-cache", "restored"],
+)
+def test_the_division_job_hands_over_an_empty_object_where_nothing_was_restored(
+    restored, tmp_path
+):
+    """S4 of #2136. No cache matches, it was evicted, or the service answers
+    nothing: the job still passes and uploads an empty object, which
+    pytest-split reads as no file, so every shard divides by count and no
+    case is dropped. A restored file is left as it is. The case runs the
+    job's own script between the restore and the upload."""
+    run = posix_row_shell_or_skip()
+    steps = job("division")["steps"]
+    restore = cache_step(steps, "restore")
+    assert "fail-on-cache-miss" not in restore.get("with", {}), restore
+    ((upload_at, _),) = uploads(steps)
+    (write,) = [
+        step for step in steps[steps.index(restore) + 1 : upload_at] if "run" in step
+    ]
+    assert "if" not in write, write
+    path = tmp_path / ".test_durations"
+    if restored is not None:
+        path.write_text(restored, encoding="utf-8")
+    done = run(
+        write["run"],
+        cwd=tmp_path,
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    assert done.returncode == 0, done.stderr
+    found = json.loads(path.read_text(encoding="utf-8"))
+    assert found == json.loads(restored or "{}"), found
 
 
 def collects_the_suite(args, invocation_dir, rootdir):

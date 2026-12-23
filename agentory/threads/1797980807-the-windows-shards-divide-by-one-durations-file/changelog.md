@@ -1,0 +1,3 @@
+### Fixed
+
+- **The four Windows shards of a `tests` run divide the suite by one file, so a case can no longer fall between two shards under a passing `broad gate` (#2136).** Each shard used to restore the file of case durations from the cache on its own. A cache saved between two shards' starts, by another run or before a rerun of one shard, gave them two files. A new job, `division`, now restores the file once for each run and uploads it, and every shard downloads it before its pytest line. A shard that cannot download it fails. Where no cache is there, the file holds no case and every shard divides by count.

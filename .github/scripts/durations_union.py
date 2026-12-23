@@ -14,16 +14,17 @@ exactly `--count` of them, unions them into `--out` -- keys sorted, four-space
 indent, LF line ends, the shape pytest-split writes -- and reports the union.
 The report goes to `$GITHUB_STEP_SUMMARY` when that is set and to stdout
 otherwise. The job uploads the union as the `test-durations` artifact and,
-on a run that is no pull request's, saves it to the cache every split shard
-restores before it divides. No file's age is read: the union is
+on a run that is no pull request's, saves it to the cache, from which the
+`division` job of a later run restores it for the split shards to divide by.
+No file's age is read: the union is
 measured on every run that runs the Windows leg, and pytest-split prices
 only the cases it collects.
 
 **The union is the whole suite or nothing.** A part missing, an id in two
 parts, a part that does not parse as a durations map, an empty part, or a
 `--count` below one, and the script writes nothing and exits 2, saying
-which. A shard killed at its `timeout` uploads no part or the union it
-restored, whole, and either way the parts no longer make the suite; a
+which. A shard killed at its `timeout` uploads no part or the file
+`division` handed it, whole, and either way the parts no longer make the suite; a
 smaller file uploaded as the whole would price every case it lost at the
 mean on the next division.
 
@@ -32,7 +33,7 @@ artifact's name, and never prints a path of the machine it ran on. A shard's
 *measured seconds* is the sum of its part, every case's setup, call and
 teardown as pytest-split adds them, summed over the xdist workers; the spread
 is the slowest part's seconds over the parts' mean.
-A count split, where no shard restored a union, widens the spread.
+A count split, where `division` restored no union, widens the spread.
 
 Exit codes: 0 wrote the union and its report; 2 refused and wrote nothing.
 
@@ -126,7 +127,7 @@ def union(parts):
         raise Refusal(
             f"{len(twice)} ids are in two parts, first {node!r} in {first} and "
             f"{second}: a part holding the whole suite is the union the shard "
-            "restored, uploaded by a shard that never wrote its own"
+            "was handed, uploaded by a shard that never wrote its own"
         )
     return merged
 

@@ -67,11 +67,53 @@ jobs:
       - run: python3 lib/stop_commands.py ruff check .
       - run: python3 lib/stop_commands.py ruff format --check .
 
-  # Runs on every run but one on which `version-only` reported a skip. The
-  # status function keeps it running where that job was skipped or failed:
-  # without one, a skipped or failed `needs:` job skips this one.
-  pytest:
+  # The one job that restores the file of durations the Windows leg's split
+  # divides by, for one run, and hands it to every shard (#2136). Where each
+  # shard restored the cache on its own, a cache saved between one shard's
+  # start and another's, by another run or before a rerun of one shard, gave
+  # two shards two files, and a case could fall between them under a passing
+  # `broad gate`. It runs wherever `pytest` runs, on ubuntu.
+  #
+  # What it restores is the union the `durations` job below saved on the
+  # newest run that was no pull request's (#1486). A run on any branch restores
+  # a cache a run on `main` saved. Where no key matches, or the cache service
+  # answers nothing, the file it hands over holds an empty object, which
+  # pytest-split reads as no file and divides by count.
+  #
+  # The artifact's name carries no attempt number, so a shard rerun alone
+  # downloads the file the first attempt's shards had. A rerun of the whole
+  # run runs this job again first and replaces it. The name stays outside
+  # `test-durations-*`, the pattern the `durations` job downloads the shards'
+  # parts by.
+  division:
     needs: version-only
+    if: ${{ !cancelled() && needs.version-only.outputs.skip != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: .test_durations
+          key: test-durations-${{ github.run_id }}
+          restore-keys: test-durations-
+      # exempt from stop_commands: it prints nothing
+      - run: "[ -f .test_durations ] || echo '{}' > .test_durations"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: division-durations
+          path: .test_durations
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  # Runs on every run but one on which `version-only` reported a skip. The
+  # status function keeps it running where `version-only` was skipped or
+  # failed and where `division` failed: without one, a skipped or failed
+  # `needs:` job skips this one. A shard whose `division` handed it nothing
+  # fails at its download step.
+  pytest:
+    needs: [version-only, division]
     if: ${{ !cancelled() && needs.version-only.outputs.skip != 'true' }}
     strategy:
       fail-fast: false
@@ -104,11 +146,11 @@ jobs:
         include:
           - { os: ubuntu-latest, python: "3.12", timeout: 5 }
           # Windows in four shards (#841). `pytest-split` divides the suite by
-          # each case's duration, read from the `.test_durations` the shard
-          # restored from the cache, so every shard collects the whole suite
-          # and runs its own disjoint part, and the leg's parts are the whole
-          # suite. A case missing from the file is given the average, and
-          # where no file was restored every case is priced alike; either way
+          # each case's duration, read from the one `.test_durations` the
+          # `division` job hands every shard, so every shard collects the whole
+          # suite and runs its own disjoint part, and the leg's parts are the
+          # whole suite. A case missing from the file is given the average, and
+          # where the file holds no case every case is priced alike; either way
           # each case runs in exactly one shard, so the shards come out
           # unbalanced and no case is dropped. A shard's job is a fixed cost
           # plus the leg's case time over the count.
@@ -180,18 +222,14 @@ jobs:
       - run: |
           git config --global user.email ci@ci
           git config --global user.name ci
-      # The union the `durations` job below saved on the newest run that was
-      # no pull request's, restored for the split to divide by (#1486). A run
-      # on any branch restores a cache a run on `main` saved. The save ran on
-      # ubuntu, so the cross-system flag is set on both sides. Where no key
-      # matches, nothing is restored and pytest-split divides by count.
+      # The file the `division` job above restored, for the split to divide by
+      # (#2136). Every shard of a run takes it from there, and a shard that
+      # cannot fails here: one that fell back to a cache or to a division by
+      # count, while the others held the file, would divide another way.
       - if: matrix.split != ''
-        uses: actions/cache/restore@v4
+        uses: actions/download-artifact@v4
         with:
-          path: .test_durations
-          key: test-durations-${{ github.run_id }}
-          restore-keys: test-durations-
-          enableCrossOsArchive: true
+          name: division-durations
       # `--durations=50`: each leg prints its own 50 slowest phases, so a figure
       # for one operating system is read off that operating system (#841).
       # `-rfEs --no-fold-skipped`: each leg's short summary names every case
@@ -223,7 +261,7 @@ jobs:
         run: python lib/stop_commands.py pytest tests/ -q -n auto --durations=50 -rfEs --no-fold-skipped ${{ matrix.split }} ${{ matrix.store }}
       # A shard's part, uploaded whether its cases passed or failed: a red
       # case still has a price. Only where `store` is set, because anywhere
-      # else `.test_durations` is the union the shard restored, and a part
+      # else `.test_durations` is the file `division` handed over, and a part
       # holding the whole suite would read to the union as every id in two
       # parts. The name starts with a dot, which the action skips by default.
       # A part is kept as long as the union it makes: re-running failed jobs
@@ -305,7 +343,6 @@ jobs:
         with:
           path: .test_durations
           key: test-durations-${{ github.run_id }}-${{ github.run_attempt }}
-          enableCrossOsArchive: true
 
   # The one check that holds the broad gate on a pull request's head
   # (#2067): the lint and the whole suite under one name that carries no
