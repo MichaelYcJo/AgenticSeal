@@ -350,7 +350,7 @@ and the resumed proofer reaches each verdict again at the new target. Each round
 rejected with its grounds, or deferred to a named home. The rounds end with a
 verifying round, which reads the last fixes and the work item's records again,
 unless those fixes touched the records alone or are small by count, and the
-inspector reads them instead (`skills/code-review/orchestration.md`
+inspector reads them instead (`skills/code-review/the-rounds.md`
 *Orchestrator: the rounds end with a verifying round*). A `should` with a small
 fix is fixed in the run, and the inspector reads that fix, or the verifying
 round of an open `must` beside it; every other `should` goes to an issue, so

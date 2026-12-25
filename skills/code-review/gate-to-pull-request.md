@@ -1,7 +1,7 @@
 # code-review, from the preflight to the open pull request
 
 This file is the orchestrator's, opened at the step
-`skills/code-review/SKILL.md` names. `skills/code-review/orchestration.md`
+`skills/code-review/SKILL.md` names. `skills/code-review/dispatch-and-opening.md`
 *Orchestrator: the pull request opens once the work item is cleared* states when
 the pull request opens, and `skills/code-review/pr-first-part.md`
 *Orchestrator: the pull request body's first part* what the body's first
@@ -48,7 +48,7 @@ reads the pull request's state alone, waits on nothing, and exits 0, 4 or
 | Exit | When | What the orchestrator does |
 |---|---|---|
 | 0 | every check on HEAD passed or was skipped; under `--once`, the pull request is open | treats the pull request as checked at HEAD, except after a merge whose broad run the pull request's checks stood in for, where it first takes the conditions `skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the base into the branch* gives that stand-in; under `--once`, pushes |
-| 1 | a check on HEAD failed or was cancelled, or, where `agentory/config.json` names a check in `Test runner`, that check is skipped or not listed, and the output names each such check | for a named check that was cancelled and whose line does not say that no runner took its job, reads that check's run by `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* before any log, and for a job no runner took reruns once and runs the wait again, and at a second time says so in its report, does not treat the pull request as checked and does not return the work to the loop; takes a named check of that run that failed and whose job needs the job no runner took, the check `Test runner` names among them, as part of the same state, so it opens no log of it and counts neither its first nor its second failure as a failure of the work; does not rerun where that section withholds the rerun for another failed job; for every other named check, reads its log and repairs the work, except where the check failed only in a test file the newest run block of `trail/gate.md` names on its `on-base:` or `on-base-by-hand:` line, where a gate record stands and it repairs nothing, says in its report the file and the check, does not treat the pull request as checked, asks the person nothing and leaves the pull request open for the person; for the check `Test runner` names, where its logs show a failure in a file the diff does not reach, reruns the failed jobs once with `gh run rerun <run> --failed` and waits again, and at a second failure, or at a failure the diff reaches, returns the work to the implement and review loop, which `skills/verify/orchestration.md` *The broad gate*'s *Three returns and stop* counts; for a check whose line says that no runner took its job, which names no defect of the work, reads no log, runs the wait once more, and at a second exit 1 that names the same check says so in its report and does not treat the pull request as checked |
+| 1 | a check on HEAD failed or was cancelled, or, where `agentory/config.json` names a check in `Test runner`, that check is skipped or not listed, and the output names each such check | for a named check that was cancelled and whose line does not say that no runner took its job, reads that check's run by `skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull request opens once the work item is cleared* before any log, and for a job no runner took reruns once and runs the wait again, and at a second time says so in its report, does not treat the pull request as checked and does not return the work to the loop; takes a named check of that run that failed and whose job needs the job no runner took, the check `Test runner` names among them, as part of the same state, so it opens no log of it and counts neither its first nor its second failure as a failure of the work; does not rerun where that section withholds the rerun for another failed job; for every other named check, reads its log and repairs the work, except where the check failed only in a test file the newest run block of `trail/gate.md` names on its `on-base:` or `on-base-by-hand:` line, where a gate record stands and it repairs nothing, says in its report the file and the check, does not treat the pull request as checked, asks the person nothing and leaves the pull request open for the person; for the check `Test runner` names, where its logs show a failure in a file the diff does not reach, reruns the failed jobs once with `gh run rerun <run> --failed` and waits again, and at a second failure, or at a failure the diff reaches, returns the work to the implement and review loop, which `skills/verify/orchestration.md` *The broad gate*'s *Three returns and stop* counts; for a check whose line says that no runner took its job, which names no defect of the work, reads no log, runs the wait once more, and at a second exit 1 that names the same check says so in its report and does not treat the pull request as checked |
 | 2 | the command could not ask `gh` or `git`, or could not read the answer, and the output names the command and what it printed | reads the output, and takes nothing about the pull request as known |
 | 3 | within the limit on the start, the pull request's head never became HEAD, GitHub never said whether the pull request is mergeable, or no check of a `pull_request` run was listed on HEAD; or, after the start, the head left HEAD. The output names the one cause that held and the commits it concerns | says in its report the cause the output names about those commits, waits no longer, and does not treat the pull request as checked |
 | 4 | `state` is `MERGED` | pushes nothing more to the branch, and puts the repair on a new branch cut from the base, which holds the work |
@@ -85,7 +85,7 @@ orchestrator takes what the paragraph above gives a refusal.
 **The stated limit: a defect that only one platform shows is found when the
 pull request opens, after the inspector, where no dispatched run is read
 before the inspector.** The paragraphs of
-`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
+`skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull request opens
 once the work item is cleared* that dispatch the repository's CI state in
 which cases that is. Its fix is a commit outside the work item's records, so
 it takes the repair path below: a verifying round on its diff where the
@@ -95,7 +95,7 @@ path, the broad run again where one is taken, and the inspector again, which fol
 preflight as the paragraph opening **Every spawn of the inspector follows the
 preflight** below states. Nothing else is built for it. The pull request
 stays open through that repair, the inspector's next spawn waits as that
-section of `skills/code-review/orchestration.md` states for a repair pushed
+section of `skills/code-review/dispatch-and-opening.md` states for a repair pushed
 to an open pull request, and no run of `agentic pr-body` on its body
 file comes before the repair's inspection.
 Whenever the inspector's next `cleared` verdict is committed while the pull
@@ -152,7 +152,7 @@ gate's record that answers it where a gate ran. The pull request's checks row, w
 gives a platform's cases to the checks of this work item's own pull
 request, stays open through the inspection and the pull request, and
 `agentic pr-wait` reads its answer once the pull request opens, unless
-the dispatched run of `skills/code-review/orchestration.md`, read before
+the dispatched run of `skills/code-review/dispatch-and-opening.md`, read before
 the inspector's spawn, answered it and closed its row. Every
 other row stays as it stands. The command decides nothing.
 `docs/layout/the-record-layout.md` *A change writes fragments, never a shared
@@ -166,7 +166,7 @@ and spawn `inspector` at the same commit**, the audited commit, with the base,
 the work item's directory, the issue and the path of `trail/gate.md` in the
 branch's working tree, where the gate writes, and with no pull request body.
 Each spawn of the inspector waits on the dispatched run that
-`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
+`skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull request opens
 once the work item is cleared* gives it to wait on. No other run of the
 suite and no build runs beside the gate, and the
 inspector does. The gate takes the one broad pass now that the build and
@@ -383,7 +383,7 @@ commit, and on its exit 0 start the inspector again at the new HEAD, giving
 a repaired body to a pull request already open once the verdict
 is `cleared`, as the stated limit above says. No verdict is located in `pr.md`
 or `pr.<lang>.md`, which the inspector does not read. Whether the broad run is owed
-again for that commit is `skills/code-review/orchestration.md`
+again for that commit is `skills/code-review/dispatch-and-opening.md`
 *Orchestrator: the pull request opens once the work item is cleared*'s.
 A repair outside the records goes to the inspector as well where the commits
 after the last round record, the repair's among them, are small by count by
@@ -467,7 +467,7 @@ its exit code directly and take the broad run only on 0. On 1 its
 file holding the rest. Where a line names a round record with the words
 `skills/code-review/scripts/chain_check.py#VERIFYING_ROUND` holds, no edit
 of a record answers it: start the verifying round it owes, as
-`skills/code-review/orchestration.md` *Orchestrator: the rounds end with a
+`skills/code-review/the-rounds.md` *Orchestrator: the rounds end with a
 verifying round* states, commit its record, and run the preflight again.
 The records arm (`skills/verify/scripts/gate_records.py`) names a record
 of a judged work item that its own reader refuses, or a fact of it the tree

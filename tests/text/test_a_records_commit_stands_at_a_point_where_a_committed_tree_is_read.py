@@ -28,6 +28,8 @@ KEPT = os.path.join(ROOT, "skills", "implement", "kept-corrections.md")
 KEPT_HEADING = "## Orchestrator: a correction the person gives is kept"
 START = os.path.join(ROOT, "skills", "implement", "start-of-a-run.md")
 REVIEW = os.path.join(ROOT, "skills", "code-review", "orchestration.md")
+# The rounds, cut from `REVIEW` in #2155.
+ROUNDS = os.path.join(ROOT, "skills", "code-review", "the-rounds.md")
 GATE = os.path.join(ROOT, "skills", "code-review", "gate-to-pull-request.md")
 SKILL = os.path.join(ROOT, "skills", "implement", "SKILL.md")
 FIX_PASS = os.path.join(ROOT, "skills", "implement", "fix-pass.md")
@@ -181,7 +183,7 @@ def test_a_round_record_waits_for_its_fix_pass_and_reaches_the_branch_once():
     """Row A4. The read of whether a round follows a pass takes the working
     tree, so the record of a round whose pass follows is not committed before
     the pass, and the sentence that kept it alone in a commit is gone."""
-    review = flattened(read(REVIEW))
+    review = flattened(read(REVIEW) + "\n\n" + read(ROUNDS))
     _holds(
         review,
         (
@@ -303,7 +305,7 @@ def test_the_orchestrators_own_closes_wait_for_the_next_point():
     """Round 2 finding 3. The close blocks of a stop and of the framer's route
     reach the branch at the next point, not at their own step, and a person's
     answer that removes a kept row reaches it the same way."""
-    review = flattened(read(REVIEW))
+    review = flattened(read(REVIEW) + "\n\n" + read(ROUNDS))
     assert "commits the close blocks of that step together" not in review
     assert "and commits every such block in one commit" not in review
     assert (

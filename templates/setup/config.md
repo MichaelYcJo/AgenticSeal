@@ -367,7 +367,7 @@ The gate grows no reading for any such shape, because each one read is
 one more piece of a model of `cmd.exe`, and the gate carries none.
 
 **A commit after the run that changes only the work item's records does not
-run the command again** (`skills/code-review/orchestration.md`
+run the command again** (`skills/code-review/dispatch-and-opening.md`
 *Orchestrator: the pull request opens once the work item is cleared*). So a part of
 the command that reads those records, such as a Markdown lint over every
 `.md` file or a suite case over `agentory/threads/`, reads them as they stood at

@@ -55,6 +55,10 @@ RECORD = ("docs", "running", "the-run.md")
 SKILL = ("skills", "code-review", "SKILL.md")
 # The orchestrator's half of the review skill (#265).
 ORCH = ("skills", "code-review", "orchestration.md")
+# The rounds and the regression's route, and the dispatch with the opening,
+# cut from `ORCH` in #2155.
+ROUNDS = ("skills", "code-review", "the-rounds.md")
+DISPATCH = ("skills", "code-review", "dispatch-and-opening.md")
 # The steps from the preflight to the open pull request, cut from `ORCH` in
 # #1579 so the orchestrator opens them at the moment `SKILL` names.
 GATE_TO_PR = ("skills", "code-review", "gate-to-pull-request.md")
@@ -126,8 +130,8 @@ ONE_INSPECTION_IS_FINAL = (
     "the one inspection is the inspector's*"
 )
 AFTER_THE_INSPECTION = (
-    "`skills/code-review/orchestration.md` *Orchestrator: the pull request "
-    "opens once the work item is cleared*"
+    "`skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull "
+    "request opens once the work item is cleared*"
 )
 CONTRIBUTING = ("CONTRIBUTING.md",)
 # The sentence both carriers say it in: the section holds rules 1 and 2 and
@@ -208,7 +212,7 @@ RULES = {
     # #943: a pull request opened before round 1 ran the suite on three
     # platforms at every push of every round, and its Ready press once more.
     "6 the pull request opens once the work item is cleared": (
-        ORCH,
+        DISPATCH,
         (),
         {ORCH_IMPL: AFTER_THE_INSPECTION, CONTRIBUTING: AFTER_THE_INSPECTION},
     ),
@@ -280,7 +284,7 @@ RULES = {
             # proofer writes and the chain check reads.
             *LINE_KEYWORDS,
         ),
-        {PROOFER: EARLIER_ROUNDS, RECORD: EARLIER_ROUNDS, ORCH: EARLIER_ROUNDS},
+        {PROOFER: EARLIER_ROUNDS, RECORD: EARLIER_ROUNDS, ROUNDS: EARLIER_ROUNDS},
     ),
     # #1476: five files each gave the condition on which a fix owes no
     # verifying round, and the core's row gave one half of it. The row
@@ -444,7 +448,7 @@ RULES = {
             FIX_PASS_PROCEDURE: "contract rule 19",
             FOLD: "contract rule 19",
             ORCH_IMPL: "contract rule 19",
-            ORCH: "contract rule 19",
+            ROUNDS: "contract rule 19",
         },
     ),
     # #1612: a finding named one place stating a fact and its fix left the
@@ -767,7 +771,7 @@ def test_the_framers_route_closes_each_finding_with_a_close_block_in_one_commit(
     the orchestrator closes every open finding itself; row *The record*
     names the close block's `answer:` beside `deferred the frame`. That one
     commit holds every block is the proofer's to read."""
-    regression = flattened(section(read(*ORCH), REGRESSION))
+    regression = flattened(section(read(*ROUNDS), REGRESSION))
     row = regression[
         regression.index("| The record |") : regression.index("| The framer |")
     ]
@@ -875,7 +879,7 @@ def test_the_owner_names_the_dispatch_command():
     orchestrator types. The section names the workflow by its role, since
     the skill is read in every repository that runs the chain; the trigger
     it reads first, and the limit left, are the proofer's to read."""
-    text = flat(*ORCH)
+    text = flat(*DISPATCH)
     # The command the orchestrator types to dispatch the repository's
     # workflow that runs its tests on the other platforms, on its branch.
     assert "runs `gh workflow run <that workflow> --ref <branch>`" in text
@@ -2409,10 +2413,10 @@ def test_the_orchestrators_run_judgments_are_rows_of_the_plan():
     orchestrator acts from, not `docs/running/the-run.md` *The run*."""
     run = flattened(
         opening_of(
-            read(*ORCH), "## Orchestrator: the rounds end with a verifying round"
+            read(*ROUNDS), "## Orchestrator: the rounds end with a verifying round"
         )
     )
-    regression = flattened(section(read(*ORCH), REGRESSION))
+    regression = flattened(section(read(*ROUNDS), REGRESSION))
     # The citation the orchestrator resolves to write a judgment at the cap.
     assert JUDGMENTS in run, run
     row = regression[
@@ -2583,7 +2587,9 @@ def test_the_owner_cites_the_order_for_the_moment_and_names_no_reader():
     assert "the inspector reads it" not in language, (
         "the paragraph on `pr.<lang>.md` still names the inspector as its reader"
     )
-    owed = paragraph(ORCH, "**A commit after the newest broad run that changes only")
+    owed = paragraph(
+        DISPATCH, "**A commit after the newest broad run that changes only"
+    )
     assert "owes the inspector again and then the body's write" in owed, (
         "the paragraph on a commit after the newest broad run no longer has a "
         "record outside the closing records owe the inspector, then the body"

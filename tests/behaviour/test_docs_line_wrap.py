@@ -140,6 +140,10 @@ COVERED = [
     # was cut from — dropping it here would lose coverage 418 lines
     # of prose already had.
     "skills/code-review/orchestration.md",
+    # The rounds, and the dispatch with the opening, cut from it in #2155,
+    # wrapped as they were.
+    "skills/code-review/the-rounds.md",
+    "skills/code-review/dispatch-and-opening.md",
     # Its steps from the preflight to the open pull request, cut from it in
     # #1579, wrapped as they were.
     "skills/code-review/gate-to-pull-request.md",

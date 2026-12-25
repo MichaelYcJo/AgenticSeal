@@ -33,7 +33,7 @@ earlier close and row as on one branch, and only items 1, 4 and 6 apply.
    earlier close that turns out not to hold is answered by a new finding of a new
    round.
 4. **The later part owes what commits after a last round owe on one branch**, over its
-   own commits and not the base's, as `skills/code-review/orchestration.md`
+   own commits and not the base's, as `skills/code-review/the-rounds.md`
    *Orchestrator: the rounds end with a verifying round* states.
    - With no round of its own, no round is owed where its commits touch the work
      item's records alone or are small by count, and no merge of the base owes one as

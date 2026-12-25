@@ -1,7 +1,7 @@
 """Whether the stop at a chain's third finding forbids a close block, and in
 which words.
 
-`skills/code-review/orchestration.md` *Orchestrator: the rounds end with a
+`skills/code-review/the-rounds.md` *Orchestrator: the rounds end with a
 verifying round*, the paragraph opening **A chain of findings that reaches
 its third finding**, states the stop. `agentic close`
 (`skills/implement/scripts/close_blocks.py`) asks `judge` before it places a

@@ -384,7 +384,7 @@ step acts on** names those records, and the inspector's read
 is `agents/inspector.md` step 4's. Whether a pass is the inspector's is the
 row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is
 not licence to skip a party*, which the orchestrator reads through the
-chain check's `--worktree` run, as `skills/code-review/orchestration.md`
+chain check's `--worktree` run, as `skills/code-review/the-rounds.md`
 *Orchestrator: the rounds end with a verifying round* states.
 check: tests/behaviour/test_the_inspector_inspects.py
 

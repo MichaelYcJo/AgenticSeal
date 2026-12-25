@@ -28,7 +28,7 @@ The one pull request into `release/next` that runs no suite is the
 maintainer's that moves the version alone (*Running the checks*).
 macOS and Python 3.14 run on the release pull request into `main`. So the
 branch is pushed as often as the contributor likes, and the pull request
-opens once nothing is left to push. `skills/code-review/orchestration.md`
+opens once nothing is left to push. `skills/code-review/dispatch-and-opening.md`
 *Orchestrator: the pull request opens once the work item is cleared* owns the order
 a maintainer's run follows.
 

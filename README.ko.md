@@ -350,7 +350,7 @@ MCP 서버 하나를 에이전트 하나에만 열려면 그 서버를 `agentic-
 하나로 닫습니다. 회차는 마지막 수정과 작업 항목의 기록을 다시 읽는 검증
 회차로 끝납니다. 마지막 수정이 기록만 건드렸거나 개수로 보아 작으면, 검증
 회차 대신 inspector 가 그 수정을 읽습니다
-(`skills/code-review/orchestration.md` *Orchestrator: the rounds end with a
+(`skills/code-review/the-rounds.md` *Orchestrator: the rounds end with a
 verifying round*). `should` 는 고치는 양이 작을 때만 그 실행에서
 고치고, 그 수정은 inspector 가 읽거나 열린 `must` 가 있으면 그 `must` 의 수정이
 부르는 검증 회차가 읽습니다. 그렇지 않으면 이슈로 넘기므로, `should` 의 수정만

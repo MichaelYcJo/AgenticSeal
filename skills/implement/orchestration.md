@@ -76,13 +76,17 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    `questions.md`. The orchestrator
    reads the frame against the issue, settles what it finds with the framer
    and spawns the crafter, or builds itself where `routing.md` answers
-   `Implementation` with `the session`. It opens
+   `Implementation` with `the session`. Before the first phase is spawned or
+   built, the orchestrator opens `skills/code-review/orchestration.md`. It opens
    `skills/implement/frame-reading.md` *The frame is read against the issue
    at the spawn* for that reading once the framer hands the frame back, and
    again for a finding or a `withheld` reason whose cause is a frame that
    departs from the issue. The proofer's rounds follow the build's last
-   phase. At that phase's close, and after each fix pass, the orchestrator
-   takes what `skills/code-review/orchestration.md` *Orchestrator: the pull
+   phase. Before round 1 is spawned, the orchestrator opens
+   `skills/code-review/the-rounds.md`. When the build's last phase closes, it
+   opens `skills/code-review/dispatch-and-opening.md`. At that phase's close,
+   and after each fix pass, the orchestrator takes what
+   `skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull
    request opens once the work item is cleared* gives on dispatching the
    repository's CI. Before a round, the orchestrator opens
    `skills/implement/before-the-preflight.md` for a leftover a hand-back
@@ -91,7 +95,7 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    or once the build's last phase has closed where `routing.md` answers
    `Review` with `straight to the PR` and no round runs, the orchestrator
    waits on a dispatched run of the repository's CI as that section of
-   `skills/code-review/orchestration.md` gives, then
+   `skills/code-review/dispatch-and-opening.md` gives, then
    takes its runs on the real path, as
    `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
    real path* states.
@@ -106,7 +110,7 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    among them, the orchestrator obtains it next, before the run below:
    who draws it and how it is committed are the paragraph opening
    **Where `frame/design.md` `## User flow` says the work changes a flow**
-   of `skills/code-review/orchestration.md` *Orchestrator: the rounds end
+   of `skills/code-review/the-rounds.md` *Orchestrator: the rounds end
    with a verifying round*. It then reads `changelog.md` whole, each
    sentence as `skills/implement/sentences-against-the-code.md` *The
    sentences the change wrote* states, and rewrites in place each sentence
@@ -135,7 +139,7 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    `pr.<lang>.md` where the two language keys differ, commits
    them, runs `agentic pr-body` to write the pull request body from them and
    the records, and the pull request opens
-   (`skills/code-review/orchestration.md` *Orchestrator: the pull request
+   (`skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull request
    opens once the work item is cleared* owns when). The two files are a
    report of the result: no round and no inspection reads them. Once the
    pull request is open,
@@ -179,7 +183,7 @@ reader reads the tree a commit holds, and the points are these:
   appends its closes, and reaches the branch once with them: in the commit
   before a verifying round's spawn, or, where no round follows the pass, in
   the commit before the preflight. The read of whether a round follows the
-  pass takes the working tree (`skills/code-review/orchestration.md`
+  pass takes the working tree (`skills/code-review/the-rounds.md`
   *Orchestrator: the rounds end with a verifying round*).
 - A script that reads HEAD: the commit before `agentic gate --preflight`
   holds every record written since the last point, and the gate's record
@@ -223,7 +227,7 @@ What a spawn prompt sends, the findings and the files or sections a fold or a fi
 pass is given, is its decision and the decision's coordinates, and not
 that inventory. `git show <commit>` is that account once the commit exists.
 A row whose judgment is about a change, such as a regression's route
-(`skills/code-review/orchestration.md` *A regression is routed by comparing
+(`skills/code-review/the-rounds.md` *A regression is routed by comparing
 the fix with the frame*) or why the title takes its prefix, states as its
 grounds what the change means against the document it judges against, and
 no inventory of it.

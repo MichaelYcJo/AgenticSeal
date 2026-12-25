@@ -339,7 +339,7 @@ class TestDefinition:
         over it. Seen red against the orchestration before #1872. Which
         party resumes is the paragraph's it cites, read by the proofer."""
         text = " ".join(
-            (ROOT / "skills" / "code-review" / "orchestration.md")
+            (ROOT / "skills" / "code-review" / "the-rounds.md")
             .read_text(encoding="utf-8")
             .split()
         )
@@ -388,7 +388,7 @@ class TestDefinition:
             "the orchestrator obtains it next, before the run below",
             # The one home for who draws, by its paragraph's opening.
             "the paragraph opening **Where `frame/design.md` `## User flow` says "
-            "the work changes a flow** of `skills/code-review/orchestration.md` "
+            "the work changes a flow** of `skills/code-review/the-rounds.md` "
             "*Orchestrator: the rounds end with a verifying round*",
         ):
             assert fact in step, f"step 2 no longer says {fact!r}"
@@ -396,7 +396,7 @@ class TestDefinition:
         assert drawing < step.index("runs `agentic pr-body <item> --records`"), step
         # The cited paragraph stands with those opening words.
         review = " ".join(
-            (ROOT / "skills" / "code-review" / "orchestration.md")
+            (ROOT / "skills" / "code-review" / "the-rounds.md")
             .read_text(encoding="utf-8")
             .split()
         )
@@ -472,11 +472,11 @@ class TestDefinition:
         ), clause
         assert "`agentic pr-wait` reads once the pull request opens" in clause, clause
         assert (
-            "unless a dispatched run of `skills/code-review/orchestration.md` answered it and closed its row before the inspector's spawn"
+            "unless a dispatched run of `skills/code-review/dispatch-and-opening.md` answered it and closed its row before the inspector's spawn"
             in clause
         ), clause
         assert (
-            "unless the dispatched run of `skills/code-review/orchestration.md`, read before the inspector's spawn, answered it"
+            "unless the dispatched run of `skills/code-review/dispatch-and-opening.md`, read before the inspector's spawn, answered it"
             in sentence
         ), sentence
         # The two sentences that make a platform's run a person's row read a
@@ -770,7 +770,7 @@ class TestDefinition:
         a change to the check's line turns this red. When the orchestrator
         stops instead is the proofer's to read."""
         text = " ".join(
-            (ROOT / "skills" / "code-review" / "orchestration.md")
+            (ROOT / "skills" / "code-review" / "the-rounds.md")
             .read_text(encoding="utf-8")
             .split()
         )
@@ -856,7 +856,7 @@ class TestDefinition:
         words come from the module, so a change to the check's line turns
         this red. Shown red with the sentences removed."""
         text = " ".join(
-            (ROOT / "skills" / "code-review" / "orchestration.md")
+            (ROOT / "skills" / "code-review" / "the-rounds.md")
             .read_text(encoding="utf-8")
             .split()
         )
@@ -1092,7 +1092,7 @@ class TestDefinition:
         ):
             assert fact in paragraph, f"the paragraph lost {fact!r}"
         order = " ".join(
-            (ROOT / "skills" / "code-review" / "orchestration.md")
+            (ROOT / "skills" / "code-review" / "the-rounds.md")
             .read_text(encoding="utf-8")
             .split()
         )
@@ -1418,7 +1418,7 @@ class TestDefinition:
             "the step the core's row names no longer opens with the reading"
         )
         for parts in (
-            ("skills", "code-review", "orchestration.md"),
+            ("skills", "code-review", "dispatch-and-opening.md"),
             ("README.md",),
             ("README.ko.md",),
         ):

@@ -18,7 +18,7 @@ The proofer opens this file at step 1 of `agents/proofer.md` *Order of
 work* and follows it, and each instruction of the file that names no actor
 binds the proofer. The orchestrator reads this file with
 `skills/code-review/orchestration.md`. A session orchestrating a review
-run opens `skills/code-review/orchestration.md` before round 1. The
+run opens `skills/code-review/the-rounds.md` before round 1. The
 orchestrator of any work item opens
 `skills/code-review/gate-to-pull-request.md` at the moment
 `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*,
@@ -434,7 +434,7 @@ round writes, are among what stays English.
   a defect to fix before merge; `should` is a defect the
   release would ship, a tool doing something wrong or telling a person
   something wrong; whether its fix is made in the run is the
-  orchestrator's, as `skills/code-review/orchestration.md` *Orchestrator: the
+  orchestrator's, as `skills/code-review/the-rounds.md` *Orchestrator: the
   rounds end with a verifying round* states in the paragraph opening **A
   `should` is deferred unless its fix is small**. Unless it leaves the issue
   unmet or two sentences disagreeing as above, a wrong sentence an agent

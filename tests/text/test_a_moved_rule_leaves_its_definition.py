@@ -798,6 +798,8 @@ def test_a_crafter_takes_its_act_from_the_sentence_that_cites_an_orchestrators_f
         "`skills/implement/decisions-after-the-frame.md`",
         "`skills/implement/before-the-preflight.md`",
         "`skills/code-review/merge-of-the-base.md`",
+        "`skills/code-review/the-rounds.md`",
+        "`skills/code-review/dispatch-and-opening.md`",
         "`skills/code-review/pr-first-part.md`",
     ):
         assert path in bar, f"the sentence under the title no longer bars {path}"
@@ -1057,13 +1059,13 @@ def test_the_core_does_not_state_where_the_check_refuses():
     )
     # The heading the paragraph stands under.
     body = flattened_section(
-        CODE_REVIEW_ORCHESTRATION,
+        DISPATCH,
         "## Orchestrator: the pull request opens once the work item is cleared",
     )
     assert opening in body, (
         "the paragraph on where the check refuses stands under no heading of "
-        "`skills/code-review/orchestration.md` *Orchestrator: the pull request "
-        "opens once the work item is cleared*"
+        "`skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull "
+        "request opens once the work item is cleared*"
     )
     # The table's rows are cited by the core's section, which the moved
     # paragraph reads them from.
@@ -1568,6 +1570,8 @@ KEPT = os.path.join("skills", "implement", "kept-corrections.md")
 CLEARED = "## Orchestrator: the pull request opens once the work item is cleared"
 REVIEW_ORCHESTRATION = os.path.join("skills", "code-review", "orchestration.md")
 GATE_TO_PR = os.path.join("skills", "code-review", "gate-to-pull-request.md")
+THE_ROUNDS = os.path.join("skills", "code-review", "the-rounds.md")
+DISPATCH = os.path.join("skills", "code-review", "dispatch-and-opening.md")
 # The lead the rule on what every row of *Judgments of the run* states takes
 # where it stays in the order, out of the paragraph that moved (H3).
 ROW_LEAD = (
@@ -1661,6 +1665,71 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
                 BATCH,
                 "**Once the batch is answered",
                 "Before the first reply of the run",
+            ),
+        ),
+    },
+    THE_ROUNDS: {
+        "left": REVIEW_ORCHESTRATION,
+        "heading": "## Orchestrator: the rounds end with a verifying round",
+        "leads": (
+            "**Whether a round follows a fix pass is read off the chain check,",
+            "**Where `frame/design.md` `## User flow` says the work changes a flow",
+            "**A `should` is deferred unless its fix is small,",
+            "**A chain of findings that reaches its third finding stops the fixes,",
+            "**Where the signal is one mechanism whose edges each fix pass chased,",
+            "**The orchestrator routes a regression before it obtains a fix pass",
+        ),
+        "also": {
+            "## Orchestrator: verify the proofer's report before acting on it": (
+                "Test-pass claims: run them, and count the skips",
+                "**An orchestrator whose context has compacted works from the "
+                "round record,",
+            ),
+        },
+        "opened": ("before round 1 is spawned",),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "2. The framer writes",
+                "Before round 1 is spawned",
+            ),
+            (
+                REVIEW_ORCHESTRATION,
+                "# code-review, the orchestrator's half",
+                "This file is the orchestrator's",
+                "opened before round 1 is spawned",
+            ),
+        ),
+    },
+    DISPATCH: {
+        "left": REVIEW_ORCHESTRATION,
+        "heading": CLEARED,
+        "leads": (
+            "**The pull request opens ready, once the work item is cleared,",
+            "**A merge of the base into the branch is weighed in a file of its own.**",
+            "**A commit after the newest broad run that changes only files",
+            "**A dispatch of the repository's CI on the work item's branch",
+            "**Where `Test runner` names a check, files decide whether to dispatch,",
+            "**The newest dispatched run is waited on before the runs on the real",
+            "**A dispatched run passes where it completed",
+            "**Every other failure of the run is read as a failed check",
+            "**Where no run can be read, and once the pull request is open,",
+            "**Where `Test runner` reads `local` or is absent, dispatch only",
+        ),
+        "opened": ("when the build's last phase closes",),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "2. The framer writes",
+                "When the build's last phase closes",
+            ),
+            (
+                REVIEW_ORCHESTRATION,
+                "# code-review, the orchestrator's half",
+                "This file is the orchestrator's",
+                "opened when the build's last phase closes",
             ),
         ),
     },
@@ -1836,13 +1905,13 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
         ),
         "named by": (
             (
-                REVIEW_ORCHESTRATION,
+                DISPATCH,
                 CLEARED,
                 "**A merge of the base into the branch is weighed",
                 "about to merge the base into the work item's branch",
             ),
             (
-                REVIEW_ORCHESTRATION,
+                DISPATCH,
                 CLEARED,
                 "**A merge of the base into the branch is weighed",
                 "*Overlap with the release* orders it after has landed",

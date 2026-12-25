@@ -183,7 +183,7 @@ rounds. A `new` file of a failed gate run is a return, a failure of the check
 `Test runner` names that sends the work back to the loop, as
 `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
 preflight to the open pull request* gives, is one too, so is a failure of
-the dispatched run that `skills/code-review/orchestration.md`
+the dispatched run that `skills/code-review/dispatch-and-opening.md`
 *Orchestrator: the pull request opens once the work item is cleared* sends
 to a fix pass or to a repair of its own, and so is the
 inspector's `withheld` over a file a gate run read `failing in
@@ -219,7 +219,7 @@ rule name its test* states, and the orchestrator puts it to the person.
 and the pull request.** The tree that passed is the tree that ships. One
 more small fix outside those records after the run makes the run stale, and
 the gate is paid for again. What a commit after the run owes is stated in
-`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
+`skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull request opens
 once the work item is cleared*.
 
 ## Measure the run, and feed the flow log

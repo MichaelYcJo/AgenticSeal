@@ -1533,7 +1533,11 @@ def test_a_route_that_ends_at_a_person_is_taken_on_its_default_under_agentic():
             "# code-review, the orchestrator's half",
         )
     )
-    lead = "**Under `agentic`, a route of this file that ends at a person"
+    lead = (
+        "**Under `agentic`, a route of this file, of "
+        "`skills/code-review/the-rounds.md` or of "
+        "`skills/code-review/dispatch-and-opening.md` that ends at a person"
+    )
     assert text.count(lead) == 1, "the file does not state the default once"
     paragraph = text[text.index(lead) :]
     for part in (

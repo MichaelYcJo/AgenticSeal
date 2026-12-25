@@ -31,7 +31,7 @@ round unless the row *No fix that no round reads* of
 the pass to the inspector. A `should` is fixed in the run only where
 its fix is small, read by the inspector or, beside an open `must`, by the
 verifying round that `must`'s fix pass owes, and otherwise goes to an
-issue, as `skills/code-review/orchestration.md` *Orchestrator: the rounds end
+issue, as `skills/code-review/the-rounds.md` *Orchestrator: the rounds end
 with a verifying round* states in the paragraph that opens **A `should`
 is deferred unless its fix is small**. While a `should` bought a round,
 21 of this repository's 32 rounds after a work item's first, and 93 of
@@ -62,7 +62,7 @@ rows below; the cheapest home that fits is the one to take, and a new
 issue is taken only where no open issue owns the ground. A `must` takes rung
 1. A `should` takes rung 1 only where its fix is small, and rung 2 or rung
 3 otherwise, as
-`skills/code-review/orchestration.md` *Orchestrator: the rounds end with
+`skills/code-review/the-rounds.md` *Orchestrator: the rounds end with
 a verifying round* states once, in the paragraph that opens **A
 `should` is deferred unless its fix is small**, and past a chain's
 third finding in the paragraph that opens **A chain of findings that
@@ -143,7 +143,7 @@ a leftover finding opens, as the table above gives them; the run's
 measurement comment on the work item's own pull request
 (`skills/verify/orchestration.md` *Measure the run, and feed the flow
 log*); and a workflow run on the work
-item's branch (`skills/code-review/orchestration.md` *Orchestrator: the
+item's branch (`skills/code-review/dispatch-and-opening.md` *Orchestrator: the
 pull request opens once the work item is cleared*). What the run writes to
 its own repository's pull requests and issues can be edited or closed, and
 a workflow run on the branch writes nothing the branch does not own. A

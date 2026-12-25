@@ -2,7 +2,7 @@
 orchestrator dispatches that check's workflow on the work item's branch and
 reads the result before the inspector.
 
-The rule stands once, in `skills/code-review/orchestration.md`
+The rule stands once, in `skills/code-review/dispatch-and-opening.md`
 *Orchestrator: the pull request opens once the work item is cleared*. The
 other files cite it at the moments they order. Each case pins a sentence the
 orchestrator acts on, so a later edit that takes it back is red. Whether the
@@ -13,11 +13,11 @@ from conftest import flat, flattened, read, section
 
 # No TARGET: its cases read the orchestrator's texts of the review, implement and verify skills.
 
-ORCH = ("skills", "code-review", "orchestration.md")
+ORCH = ("skills", "code-review", "dispatch-and-opening.md")
 OWNER = "## Orchestrator: the pull request opens once the work item is cleared"
 CITED = (
-    "`skills/code-review/orchestration.md` *Orchestrator: the pull request "
-    "opens once the work item is cleared*"
+    "`skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull "
+    "request opens once the work item is cleared*"
 )
 
 

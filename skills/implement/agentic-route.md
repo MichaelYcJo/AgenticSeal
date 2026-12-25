@@ -122,7 +122,7 @@ for what their reader will do with them*), and a finding round reads the
 whole range, so a split shrinks
 what each round of each part reads; a verifying round run by a fresh
 proofer costs close to a finding round for the same reason
-(`skills/code-review/orchestration.md`
+(`skills/code-review/the-rounds.md`
 *Orchestrator: the rounds end with a verifying round*). Each extra work item
 costs a broad run, an inspection and a pull request, which a small part
 does not repay. The name families of one rename stay phases of one work
