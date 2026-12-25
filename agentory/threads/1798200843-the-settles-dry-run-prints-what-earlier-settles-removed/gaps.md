@@ -6,14 +6,16 @@
 unverified: 1
 item: the whole suite, the repository-wide lint and the typecheck at the phase's HEAD
 answerer: the broad run
-state: open
+state: closed
+closure: ran `gh run watch 51788191312 --exit-status` at `1f5adcc0ca85e5ae3fe3093f658a3701d4ec2e0d`
 ```
 
 ```aicd
 unverified: 2
 item: the cases phase 1 adds or rewrites in tests/skills/test_settle.py and tests/skills/test_earlier_counts.py on Windows
 answerer: the pull request checks, `.github/workflows/test.yml`
-state: open
+state: closed
+closure: ran `gh run watch 51788191312 --exit-status` at `1f5adcc0ca85e5ae3fe3093f658a3701d4ec2e0d`
 ```
 
 ```aicd
@@ -27,7 +29,8 @@ state: open
 unverified: 4
 item: the case phase 2 adds in tests/text/test_settle_reads_before_it_removes.py on Windows
 answerer: the pull request checks, `.github/workflows/test.yml`
-state: open
+state: closed
+closure: ran `gh run watch 51788191312 --exit-status` at `1f5adcc0ca85e5ae3fe3093f658a3701d4ec2e0d`
 ```
 
 ## Not done
