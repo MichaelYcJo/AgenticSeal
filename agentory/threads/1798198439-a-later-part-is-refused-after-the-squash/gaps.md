@@ -16,6 +16,13 @@ answerer: the pull request checks, `.github/workflows/test.yml`: the pytest jobs
 state: open
 ```
 
+```aicd
+unverified: 3
+item: phase 2's cases of the records arm on Linux and Windows
+answerer: the pull request checks, `.github/workflows/test.yml`: the pytest jobs
+state: open
+```
+
 ## Not done
 
 nothing
