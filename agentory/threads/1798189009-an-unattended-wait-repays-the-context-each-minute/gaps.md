@@ -6,7 +6,8 @@
 unverified: 1
 item: S1 to S4 on the real path (Done when 1)
 answerer: before the preflight: the orchestrator takes the run: one claude -p session on a cheap model with --plugin-dir at a clone of the branch, in a scratch repository with a marked agentory/ root: it opens the-run.md The handoff, spawns one agent of the plugin whose task waits about three minutes, then resumes it with SendMessage for a second such wait. No model call between the spawn and the first hand-back; after the resume one refused stop and one wait that ends within 5 seconds of the second hand-back. Cited: skills/implement/before-the-preflight.md, Orchestrator: the runs on the real path
-state: open
+state: closed
+closure: ran `claude -p 'You are the orchestrator of the agentic plugin'"'"'s AICD process in this repository. This is a trial of how you wait for an agent' --plugin-dir '<scratch>/plugin' --model claude-sonnet-5-6 --output-format json` at `a63b7ef10`: exit 0 on 2026-12-25, Claude Code 2.1.357, permission mode auto, Sonnet, 0.27 USD, no permission refusal: no model call between the first spawn and its hand-back; after the resume one refused stop and one foreground wait of 444 seconds, which ended 2 seconds after the hand-back and was not moved to the background. The first agent ran one second here; at 274cf0f24 and ccd8e9319, whose spawn text is the same, it ran about 170 seconds with no model call either. At ccd8e9319 the wait ran past the hand-back to its bound (frame/grounding.md F17)
 ```
 
 ```aicd
