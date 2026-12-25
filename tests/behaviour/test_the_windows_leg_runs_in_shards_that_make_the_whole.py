@@ -127,9 +127,9 @@ def test_every_group_of_each_sharded_leg_runs_exactly_once():
             f"{system} groups {groups} of {k}: a group named twice runs twice, "
             "and one named by no entry runs nowhere"
         )
-    # Every other entry of every job that runs the suite, `pytest-wide`'s
-    # among them, carries no split. Seen red with a split added to
-    # `pytest-wide`'s macOS entry (#1516).
+    # Every other entry of every job that runs the suite, those of
+    # `pytest-wide` and `pytest-macos` among them, carries no split. Seen red
+    # with a split added to the macOS entry (#1516).
     others = [(n, e) for n, e in suite_entries() if e.get("os") not in SHARDED]
     assert others and not any("split" in e for _, e in others), others
 

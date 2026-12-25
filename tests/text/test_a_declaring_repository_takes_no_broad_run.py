@@ -253,7 +253,7 @@ def test_the_policy_says_what_answers_a_leg_no_runner_took():
         flat("docs", "releasing", "branch-and-release.md"),
         "A required check that is red is answered by the commit that turns it "
         "green, except where no hosted runner took the `lint` job or a `pytest` "
-        "leg: the `broad gate` check stays red, its log names that job as "
+        "leg other than macOS: the `broad gate` check stays red, its log names that job as "
         "`not taken: no runner took at least one of its jobs`, and a rerun of "
         "the failed jobs answers it",
     )

@@ -38,6 +38,8 @@ above. The tests workflow hands the tag a fixed number of releases before
                       read from a job list as `gh api …/jobs --paginate
                       --jq '.jobs[]'` prints it; `no run found` where the
                       file is absent, empty or holds no such job
+                      that has ended, so a leg still running when the table
+                      is drawn reads so
   `<leg> <python>` leg
                       the same, for the jobs at another Python: one row for
                       each, after the three, where either job list holds it.
