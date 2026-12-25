@@ -62,6 +62,8 @@ The six runs are the plugin's side of #1922 on Owlery, one transcript folder eac
 
 **F16. Every hand-back line holds `:\"Report delivered to your caller`, and not every one holds `:"Report delivered to your caller`.** `executed` on 2026-12-25, a script over the agent transcripts of the six kept runs, of this release's run and of its headless sessions, on Claude Code 2.1.356 and 2.1.357. It took a line as a hand-back where it holds the result of a `SubagentHandback` call. All 39 hold the first form, in the call's result, a JSON string inside a JSON string. 13 hold the second too, in a field that a headless session does not write. A pattern with the second form would let every other wait run to its bound. 12 of 52 other lines hold the first form: they are of agents that built or probed this hook with lines of their own.
 
+**F17. A model that copies the command can drop a backslash from it.** `executed`, a `claude -p` session on Sonnet at `ccd8e9319`, 2026-12-25. The hook gave `grep -cF ':\"Report delivered to your caller'` and the session ran it without the backslash. The agent handed back after 169 seconds and the wait went on, since no line held the copied text. The same wait ran past 180 seconds in the foreground, so Claude Code did not move it to the background there, as it did with two calls of an attended session's agent. The expression `:[^ ][^ ]Report delivered to your caller` counted the same lines as the escaped form in each of the 605 agent transcripts of the seven days before that hold a hand-back, 1,284 lines.
+
 ## Alternatives dropped
 
 | Approach | Failure scenario | Why dropped |
@@ -80,3 +82,4 @@ The six runs are the plugin's side of #1922 on Owlery, one transcript folder eac
 | The wait for a resumed inspector also ends at `gate.exit` | One more turn at every such inspection, to stop an inspector that ends by itself after the gate | F12, and one rule for both kinds of wait |
 | Keeping #1927's reason against the foreground, that an agent that hangs holds the run | A stalled agent holds the session until Claude Code's own timeout | F11 names a timeout #1927 did not know of, and F1 the cost of the alternative; Q1 holds what is left |
 | The phrase with a plain quotation mark before it, `:"Report delivered to your caller`, which round 1 proposed | 26 of 39 hand-back lines do not hold it, so those waits run 540 seconds | F16 |
+| The phrase with a colon and an escaped quotation mark before it, matched as a fixed string | The session's model dropped the backslash when it copied the command, so the wait went on past the hand-back | F17 |
