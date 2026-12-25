@@ -171,6 +171,7 @@ Where a cited lead and the lead itself come to stand in two files, and the paste
 | J27 | `skills/implement/kept-corrections.md`, its opening | "the paragraph on how a later run reads the row this file has written among it" | that paragraph stands in `start-of-a-run.md`, in the batch's section |
 | J28 | `skills/implement/SKILL.md`, its opening | the list of the orchestrator's files the crafter does not open | gains each new file of H1 that the phase writes |
 | J29 | `implement/orchestration.md`, step 1 and step 2 | the sentences H1 asks for | added, each naming the file and its condition where the sentence that stands there does not already name them |
+| J30 | each piece whose text uses a word that another sentence of its old file defined | the definition, which stands in one piece alone | a sentence in the opening of each other piece that uses the word says what it means there. Phase 2 found one, "the check", in `code-review/orchestration.md` and `dispatch-and-opening.md`; the build of each later cut looks for the same |
 
 ### H4, the check of the bound
 
