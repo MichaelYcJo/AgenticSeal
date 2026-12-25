@@ -244,6 +244,7 @@ def test_the_skill_read_is_the_one_beside_an_orchestration_file():
     paths = [
         "skills/a/SKILL.md",
         "skills/a/orchestration.md",
+        "skills/a/other.md",
         "skills/b/SKILL.md",
         "skills/b/other.md",
     ]
