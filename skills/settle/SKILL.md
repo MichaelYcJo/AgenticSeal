@@ -110,8 +110,8 @@ and writes nothing:
   against` cell names, one line gives its count of rows in each release, the
   release being the one the plan shipped in. A row whose cell names two
   documents is counted on both lines, and rows whose cell names none stand on
-  the line `no document named`. The plans read are those the two newest
-  commits on `--released-at` that removed a plan deleted. Where older commits
+  the line `no document named`. The plans read are the ones deleted by the two
+  newest commits on `--released-at` that removed a plan. Where older commits
   removed a plan too, the section ends with a line counting them, and
   `agentic settle --all-earlier` reads the plans of every one.
   `agentic settle --earlier-rows <document>` prints the rows of a document,
@@ -172,9 +172,10 @@ could not read and an open row are all shown.
 5. Open `## Rule changes` of each work item listed to read whole, and write
    by hand a rule it states that the policy root does not hold, an operation
    in the form designs took before builds wrote their rules among them, as
-   step 4 writes a group's. Then read *The judgments* and *The judgments
-   earlier settles removed*, and read each kind of judgment there against what
-   it cost and what it caught: where one kind of judgment recurs across work
+   step 4 writes a group's. Then read the counts of *The judgments earlier
+   settles removed*. Read *The judgments*, and read each kind of judgment
+   there against what it cost and what it caught: where one kind of judgment
+   recurs across work
    items or across releases, kept costing rounds, or keeps costing more than
    it returns, rewrite the section that kind stands on in this settle, as step
    4 writes a group's, so the guidance improves from the record

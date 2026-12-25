@@ -5,7 +5,8 @@
 dry run that counts the rows of the removed plans (#2159). The rows themselves
 are tens of kilobytes on a repository that has settled a few releases, so the
 section prints one line for each document judged against, and
-`--earlier-rows` prints the rows of the documents a person names.
+`--earlier-rows` prints the rows: those of the documents a person names, or
+every row with no value.
 
 **A document is read out of a cell by its spelling, never by its words.** It
 is a backticked span of the `Judged against` cell with no white space whose
