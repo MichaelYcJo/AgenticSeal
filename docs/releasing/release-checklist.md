@@ -162,7 +162,10 @@ macOS leg meets, or only the moved version meets, such as a loaded
 document that `tests/behaviour/test_release_hygiene.py` refuses for naming
 a version at or above the running one, is fixed by a pull request into
 `release/next`, which the release pull request's next run reads, and at
-whose push the number is read again. The orchestrator
+whose push the number is read again. A dispatch of `tests` runs neither the
+ubuntu 3.14 nor the macOS leg unless it is given `-f wide=true` or its branch
+is under `release/`, so the release pull request is where those legs first
+read a release's code. The orchestrator
 reads that moment from two commands after `git fetch origin`.
 `gh pr list --base release/next --state open` lists no pull request; a
 settle's pull request closes no issue, so only this command sees it. And the
