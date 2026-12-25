@@ -72,9 +72,12 @@ def run(**env):
 
 class Test_main:
     def test_accepts_where_lint_and_both_suites_succeeded(self):
-        """S1, scenario 1."""
+        """S1, scenario 1, and the passing line says nothing of a version
+        move (#2154)."""
         code, out = run(**OK, BASE_REF="main")
         assert code == 0, out
+        line = "broad gate: each check passed or was skipped as the event allows"
+        assert out.splitlines() == [line], out
 
     @pytest.mark.parametrize("key", ["LINT", "PYTEST", "PYTEST_WIDE"])
     @pytest.mark.parametrize("result", ["failure", "cancelled"])

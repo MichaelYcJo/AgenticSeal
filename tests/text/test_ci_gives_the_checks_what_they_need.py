@@ -537,7 +537,9 @@ def test_a_dispatch_asks_for_the_two_wide_legs_by_one_input():
     """#2154 H1, H2. The input is a boolean that defaults to `false`, and its
     description says it runs the two legs, which the `if` of `pytest-wide`
     reads (`WIDE_IF`, compared by the case of the two leg sets)."""
-    wide = dict(load(TEST)["on"]["workflow_dispatch"]["inputs"]["wide"])
+    dispatch = load(TEST)["on"]["workflow_dispatch"]
+    assert dispatch and "wide" in dispatch["inputs"], dispatch
+    wide = dict(dispatch["inputs"]["wide"])
     description = " ".join(wide.pop("description").split())
     assert wide == WIDE_INPUT, wide
     assert "macOS" in description and "3.14" in description, description
