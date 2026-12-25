@@ -1,0 +1,35 @@
+# Closing memo: 1798200841-the-dispatch-waits-on-legs-its-pull-request-skips
+
+## Not verified
+
+```aicd
+unverified: 1
+item: the suite, the repository-wide lint and the typecheck on the branch's last tree
+answerer: the broad run
+state: open
+```
+
+```aicd
+unverified: 2
+item: the cases phase 1 added or changed, on Windows
+answerer: the pull request checks, `.github/workflows/test.yml`: the Windows shards of the job pytest
+state: open
+```
+
+```aicd
+unverified: 3
+item: promise 1: a dispatch without the input lists pytest-wide as skipped and broad gate as passed, and one with wide=true runs both of its legs
+answerer: before the preflight: the orchestrator, by the three runs of phase 2 (frame/plan.md, The three runs), per skills/implement/before-the-preflight.md *Orchestrator: the runs on the real path*
+state: open
+```
+
+```aicd
+unverified: 4
+item: promise 2: a pull request into main and a push to main run both legs and fail broad gate on a skip; the act applies the promise first
+answerer: a later act, phase 1: the tests run of the release pull request, read by the orchestrator that opens it
+state: open
+```
+
+## Not done
+
+nothing
