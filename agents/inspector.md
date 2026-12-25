@@ -437,13 +437,13 @@ whose verdict was written before an audit, as *Job* writes one, or a
 for, as an inspector of an earlier release wrote one before its audit, or a
 block whose `target:` names a commit HEAD does not descend from, stands on
 no audit, and the run after it audits as a first run does, every step whole.
-The same holds where the first command exits non-zero. A run after a block
-where a commit the first command lists touches a path under
+The same holds where the first command exits non-zero. Any other run after a
+block where a commit the first command lists touches a path under
 `agentory/threads/<item>/trail/rounds/`, since a round record was written or
-changed after the block, and each run where the records root stands under the
-common git directory, as in local mode, since no commit holds a round record
-there and the listing cannot show one, gives all that the list above gives and
-takes steps 2 and 4 whole, the check step 4 runs among them. In place of step
+changed after the block, and any other run where the records root stands under
+the common git directory, as in local mode, since no commit holds a round
+record there and the listing cannot show one, gives all that the list above
+gives and takes steps 2 and 4 whole, the check step 4 runs among them. In place of step
 3's sample it re-runs the touched claims alone. So it reads the round's record
 and its closes as a first run reads them, judges no commit that round read as
 a fix no round read, and carries a `confirms:` line only as step 4 carries

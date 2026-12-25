@@ -383,8 +383,9 @@ preflight, as the paragraph opening **The orchestrator commits its
 records at the points** of `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket* states. A repair that the
 inspector's withheld verdict asks for is no finding and takes no close, so
-this rule does not reach it. A round reads that repair unless the core's
-row gives it to the inspector.
+this rule does not reach it. A round reads that repair where the reason says
+that a verifying round reads the pass, and otherwise unless the core's row
+gives it to the inspector.
 
 **The signals that a run is not converging** are what *A regression is
 routed by comparing the fix with the frame* below and the paragraph opening

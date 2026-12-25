@@ -1072,7 +1072,9 @@ class TestDefinition:
         paths the `tests` globs match goes to the inspector's next run, a test
         file no glob matches is counted, and a reason that says a verifying
         round reads the pass still gets its round, as a reason an earlier
-        release wrote does. Seen red against the text before #2147."""
+        release wrote does. The verifying round's own sentence on the repair
+        says the same (round 1's finding 2). Seen red against the text before
+        #2147."""
         text = " ".join(GATE_TO_PR.read_text(encoding="utf-8").split())
         start = text.index(
             "**Commit `inspection.md`; a verdict other than `cleared` opens no pull"
@@ -1089,6 +1091,16 @@ class TestDefinition:
             "reads the repair whatever the count gives.",
         ):
             assert fact in paragraph, f"the paragraph lost {fact!r}"
+        order = " ".join(
+            (ROOT / "skills" / "code-review" / "orchestration.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        assert (
+            "A round reads that repair where the reason says that a verifying "
+            "round reads the pass, and otherwise unless the core's row gives it "
+            "to the inspector."
+        ) in order, "the verifying round's section sends such a repair elsewhere"
 
     def test_a_run_after_a_round_read_repair_reruns_the_touched_claims_alone(self):
         """#1954, and #2147 *Scope* items 7 and 8, rows A9 to A11. Where a
@@ -1106,8 +1118,10 @@ class TestDefinition:
         rule = text[text.index("**The inspection covers HEAD") :]
         for fact in (
             # The condition, read in the listing the rule already runs.
-            "a commit the first command lists touches a path under "
-            "`agentory/threads/<item>/trail/rounds/`",
+            # Neither exception reaches a run that audits as a first run does
+            # (round 1's finding 1).
+            "Any other run after a block where a commit the first command lists "
+            "touches a path under `agentory/threads/<item>/trail/rounds/`",
             # What it means, and what the run then does.
             "a round record was written or changed after the block",
             "takes steps 2 and 4 whole, the check step 4 runs among them",
@@ -1116,7 +1130,7 @@ class TestDefinition:
             "audits as a first run does, every step whole. The same holds where "
             "the first command exits non-zero.",
             # A root no commit holds, where the listing shows no round record.
-            "each run where the records root stands under the common git "
+            "any other run where the records root stands under the common git "
             "directory, as in local mode",
             # The consequence for the closes and the commits the round read.
             "judges no commit that round read as a fix no round read",
