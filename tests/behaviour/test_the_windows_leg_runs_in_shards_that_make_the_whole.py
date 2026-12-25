@@ -138,8 +138,8 @@ def test_the_pytest_line_hands_the_split_to_pytest():
     """The split, then the store (#931): pytest-split reads both, and the
     store is about the session the split leaves, so it follows it. Before
     them a shard, and no other leg, gets `--dist worksteal` (#2154): the
-    expression is empty where the entry has no split, no other job that runs
-    the suite names `--dist`, and no matrix entry holds it, where it would
+    expression is empty where the entry has no split, no pytest line names
+    `--dist` outside it, and no matrix entry holds it, where it would
     lengthen the leg's job name."""
     runs = [
         bare(step["run"])

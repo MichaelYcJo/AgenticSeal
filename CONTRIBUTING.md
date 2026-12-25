@@ -178,7 +178,7 @@ document's change since an older release tag beside it, and fails nothing;
 and the hygiene workflow that guards releases. A change to any gate needs a
 test that fails without it, as the counterfeit rule below says.
 
-**A dispatch runs the legs its pull request runs.** The `tests` workflow takes
+**A dispatch runs macOS and Python 3.14 when asked.** The `tests` workflow takes
 the input `wide`, a boolean that is off by default, and
 `gh workflow run test.yml --ref <branch> -f wide=true` runs macOS and ubuntu
 at Python 3.14 beside the other legs. The orchestrator passes it where an open
