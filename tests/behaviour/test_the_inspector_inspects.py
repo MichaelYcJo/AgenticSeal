@@ -1110,8 +1110,9 @@ class TestDefinition:
         them, re-runs the touched claims alone, and judges no commit the round
         read as a fix no round read. The same where the records root stands
         under the common git directory, as in local mode, since the listing
-        shows no round record there (round-1#1). A listing that exits non-zero
-        audits as a first run does. Seen red against the definition before
+        shows no round record there (round-1#1). Neither reaches a run that
+        audits as a first run does, after a block that stands on no audit or a
+        listing that exits non-zero. Seen red against the definition before
         #2147. Whether a commit touched a round record is the inspector's to
         read in the listing."""
         text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
