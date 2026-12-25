@@ -16,6 +16,20 @@ answerer: the pull request checks, `.github/workflows/test.yml`
 state: open
 ```
 
+```aicd
+unverified: 3
+item: the next settle after the release applies step 5's instruction on printing the earlier rows first (S11 of the design); a case holds the step's words, and no settling session has followed them
+answerer: a later act, phase 2: the settling session takes it at that settle
+state: open
+```
+
+```aicd
+unverified: 4
+item: the case phase 2 adds in tests/text/test_settle_reads_before_it_removes.py on Windows
+answerer: the pull request checks, `.github/workflows/test.yml`
+state: open
+```
+
 ## Not done
 
 nothing
