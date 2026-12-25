@@ -31,7 +31,7 @@ The spawn names #2147 and #2148 as the release's other open work items. Neither 
 |---|---|---|---|
 | #2147 | No file is known to be changed by both. That work changes the building texts and what the inspector reads after a repair of tests, and this one leaves `agents/crafter.md`, `skills/implement/fix-pass.md`, `skills/implement/SKILL.md` and `agents/inspector.md` as they are. The two can meet in `docs/running/the-agent-set.md`, where each may write a rule, and in the check of `tests/text/test_no_passage_is_pasted_into_a_second_file.py`, which reads the texts of both | #2147 | This work runs its measurement before its first round, so it is likely to be cleared later, and the integration then falls into rounds it takes anyway |
 
-The merge order is #2148, which waits on nothing here, then #2147, then this work.
+#2147 merges before this work. #2148 meets nothing here, so it may merge before or after either.
 
 ## Operational impact
 
