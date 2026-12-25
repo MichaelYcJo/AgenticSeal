@@ -379,14 +379,21 @@ again for that commit is `skills/code-review/orchestration.md`
 *Orchestrator: the pull request opens once the work item is cleared*'s.
 A repair outside the records goes to the inspector as well where the commits
 after the last round record, the repair's among them, are small by count by
-`skills/implement/orchestration.md` *A small change*, and to a round where
-they are not. Commit it and run `agentic gate --preflight --base <base>`,
+`skills/implement/orchestration.md` *A small change* and the reason does not
+say that a verifying round reads the pass, and to a round otherwise. Commit
+it and run `agentic gate --preflight --base <base>`,
 which reads the count: where a line names the last round record in the
 words of `skills/code-review/scripts/chain_check.py#VERIFYING_ROUND`, the
 core's row gives the repair to a round, and otherwise to the inspector's
 next run, which reads it in place of a round as step 4 of
 `agents/inspector.md` reads a fix no round read.
-Where the core's row gives it to a round it is a fix nobody reviewed: start
+A path the `tests` globs of the `Small change` key match is not counted, so a
+repair that touches such paths alone adds nothing to the count, and the
+inspector's next run reads it, with no verifying round. A test file no glob
+matches is counted as any other file. Where the reason says that a verifying
+round reads the pass, a round reads the repair whatever the count gives.
+Where the core's row gives it to a round, or the reason does, it is a fix
+nobody reviewed: start
 a verifying round on its diff, as the paragraph opening **A verifying round
 and an inspection** of `skills/code-review/orchestration.md` gives, and once
 that round leaves no finding open take
@@ -396,7 +403,7 @@ the pass that made the fix can hand one back `unverified`, then run
 `agentic pr-body <item> --records`, commit every record written since the last
 point, the round's record among them, in one commit, run the preflight at that
 commit, and on its exit 0 start the broad gate again and start the inspector
-beside it at the same commit, as above. Where it gives it to the
+beside it at the same commit, as above. Where it goes to the
 inspector, take the same runs, `agentic pr-body <item> --records`, the broad
 gate again and the spawn beside it, with no round. The orchestrator's broad
 run asks the records arm after its suite, and where the commits are not

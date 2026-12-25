@@ -290,7 +290,8 @@ close in `inspection.md`. Before the orchestrator leaves it there, it
 weighs the two judged clauses of `skills/implement/orchestration.md` *A
 small change* against the pass's diff: where either fails, it starts the
 verifying round as above, since a pass the inspector withholds over a clause costs
-an inspection and then the round. Where a line names that record with
+a second inspection with a repair, and a round besides where the second judged
+clause failed. Where a line names that record with
 other words, the check could not read the record as the pass left it.
 The orchestrator has the party that wrote the named line repair it, the
 fix pass where the line is a close block and the proofer where it is
@@ -382,8 +383,9 @@ preflight, as the paragraph opening **The orchestrator commits its
 records at the points** of `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket* states. A repair that the
 inspector's withheld verdict asks for is no finding and takes no close, so
-this rule does not reach it. A round reads that repair unless the core's
-row gives it to the inspector.
+this rule does not reach it. A round reads that repair where the reason says
+that a verifying round reads the pass, and otherwise unless the core's row
+gives it to the inspector.
 
 **The signals that a run is not converging** are what *A regression is
 routed by comparing the fix with the frame* below and the paragraph opening
