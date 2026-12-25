@@ -76,7 +76,9 @@ other than the closing records follows that commit (`docs/forms/the-inspection.m
 - Some links of the chain no party may skip on its own judgment, and a
   mechanism holds each of them. No review without a build, and no pull
   request without a cleared inspection, are among them (the table of
-  `skills/core/SKILL.md` *Judgment is not licence to skip a party*).
+  `skills/core/SKILL.md` *Judgment is not licence to skip a party*, and the
+  mechanism of each in `docs/running/what-a-script-gates.md` *What holds each
+  invariant*).
 - A mechanism, such as a gate, a check or a rule, is kept only while what
   it has caught is worth more than its cost, and each fact is stated in one
   place that the others link to (`skills/core/SKILL.md` *The rule a

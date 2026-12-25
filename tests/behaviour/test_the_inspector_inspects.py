@@ -1374,25 +1374,29 @@ class TestDefinition:
         `skills/code-review/orchestration.md` and the README in both
         editions name the inspector's reading of the gate's record by its
         lead, so none cites a step number that the move made false. The
-        `Held by` cell of the core's row *No merge without the broad gate*
-        names step 5, the step that lead opens: the lead does not fit
-        under the cap `lib/core.py#CAP` puts on the core's hook output,
-        which `tests/lib/test_core.py` holds. Seen red against the texts
+        `Held by` cell of the row *No merge without the broad gate* in
+        `docs/running/what-a-script-gates.md` *What holds each invariant*
+        names step 5, the step that lead opens. Seen red against the texts
         before #1925, which cited step 1."""
-        core = (ROOT / "skills" / "core" / "SKILL.md").read_text(encoding="utf-8")
+        gates = section(
+            (ROOT / "docs" / "running" / "what-a-script-gates.md").read_text(
+                encoding="utf-8"
+            ),
+            "## What holds each invariant",
+        )
         row = next(
             line
-            for line in core.splitlines()
+            for line in gates.splitlines()
             if line.startswith("| No merge without the broad gate |")
         )
-        held_by = row.strip().strip("|").split(" | ")[2]
+        held_by = row.strip().strip("|").split(" | ")[1]
         assert (
             "else `agents/inspector.md` step 5, the same check's broad gate arm"
         ) in held_by, held_by
         lead = "**Read the gate's record.**"
         steps = section(INSPECTOR.read_text(encoding="utf-8"), "## Order of work")
         assert re.search(r"^5\. \*\*Read the gate's record\.\*\*", steps, re.M), (
-            "the step the core's row names no longer opens with the reading"
+            "the step the row names no longer opens with the reading"
         )
         for parts in (
             ("skills", "code-review", "dispatch-and-opening.md"),

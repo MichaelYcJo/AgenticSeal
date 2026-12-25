@@ -1082,10 +1082,50 @@ def test_the_core_does_not_state_where_the_check_refuses():
     assert "| No pull request without a cleared inspection |" in core
 
 
+def _invariant_table(text):
+    """The rows of TEXT's table of invariants as lists of cells, the header
+    first and the separator left out."""
+    lines = text.split("\n")
+    start = next(i for i, line in enumerate(lines) if line.startswith("| Invariant |"))
+    rows = []
+    for line in lines[start:]:
+        if not line.startswith("|"):
+            break
+        rows.append([cell.strip() for cell in line.strip().strip("|").split(" | ")])
+    return [rows[0], *rows[2:]]
+
+
+def test_the_core_keeps_each_invariant_and_says_where_its_mechanism_is_named():
+    """#2158, H1 and A2. The core's table holds each invariant and what it
+    protects, and no holder, and the sentence before it says that a mechanism
+    holds each and where it is named. Seen red with the sentence's citation
+    taken out."""
+    core = read(CORE)
+    assert _invariant_table(core)[0] == ["Invariant", "What it protects"]
+    assert (
+        "held by a mechanism, which `docs/running/what-a-script-gates.md` "
+        "*What holds each invariant* names;"
+    ) in flat(core)
+
+
+def test_the_section_holds_a_row_for_each_invariant_of_the_core():
+    """#2158, H1 and A3. `docs/running/what-a-script-gates.md` *What holds
+    each invariant* has one row for each invariant of the core, in the core's
+    order, each naming what holds it. Seen red with one row taken out of the
+    section."""
+    gates = read(os.path.join("docs", "running", "what-a-script-gates.md"))
+    held = _invariant_table(section(gates, "## What holds each invariant"))
+    assert held[0] == ["Invariant", "Held by"]
+    names = [row[0] for row in _invariant_table(read(CORE))[1:]]
+    assert [row[0] for row in held[1:]] == names
+    assert all(len(row) == 2 and row[1] for row in held[1:]), held
+
+
 def test_the_core_row_of_the_inspection_lets_the_first_part_follow():
     """S21 of #1888. The row *No pull request without a cleared inspection*
-    names the files that may follow a verdict as `chain_check.py#CLOSING_RECORDS`
-    and `#CLOSING_PATTERN` give them, and says the body's first part is a
+    names, in its `Held by` cell, the files that may follow a verdict as
+    `chain_check.py#CLOSING_RECORDS` and `#CLOSING_PATTERN` give them, and its
+    cell on what it protects says the body's first part is a
     report written after the verdict that no party clears, with every closing
     record committed after the verdict excepted as the row *No fix that no
     round reads* excepts it, so a `trail/gate.md` committed after the verdict
@@ -1097,10 +1137,16 @@ def test_the_core_row_of_the_inspection_lets_the_first_part_follow():
         for line in read(CORE).split("\n")
         if line.startswith("| No pull request without a cleared inspection |")
     )
+    gates = read(os.path.join("docs", "running", "what-a-script-gates.md"))
+    holder = next(
+        flat(line)
+        for line in section(gates, "## What holds each invariant").split("\n")
+        if line.startswith("| No pull request without a cleared inspection |")
+    )
     assert (
         "a commit that only `trail/gate.md`, `inspection.md`, `pr.md` and each "
         "`pr.<lang>.md` follow"
-    ) in row, row
+    ) in holder, holder
     assert (
         "the closing records committed after the verdict excepted: the broad "
         "run's record of a merge after it, and the body's first part, a report "

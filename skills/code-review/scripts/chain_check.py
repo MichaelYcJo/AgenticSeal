@@ -1415,7 +1415,7 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
     behind HEAD; and a merge commit after the last record's `target:` that
     `merge_owing` reads as owing a round. A finding is named by its line and
     its heading. This is the rule the row *No fix that no round reads* of
-    `skills/core/SKILL.md` cites.
+    `docs/running/what-a-script-gates.md` *What holds each invariant* cites.
 
     **What an earlier part of the work item merged stands by the base's copy
     of it.** A `fixed` close whose commit HEAD does not descend from, and

@@ -374,7 +374,7 @@ request 는 작업 항목이 `cleared` 를 받은 뒤에 열립니다. 본문은
 request 검사를 설치한 곳에서는, 리뷰 준비가 된 pull request 라도 맨 위
 커밋에서 합격한 검수가 없거나, 마지막 수정을 어느 회차도 읽지 않았거나,
 본문이 그 커밋에서 `agentic pr-body` 가 만드는 본문과 다르면 검사가 실패합니다
-(`skills/core/SKILL.md` *Judgment is not licence to skip a party*). **체인은
+(`docs/running/what-a-script-gates.md` *What holds each invariant*). **체인은
 pull request 에서 끝나고, 머지는 그 뒤에 옵니다. 머지는 사용자가 하거나,
 사용자가 맡긴 경우에는 실행이 릴리스 브랜치로 합니다.**
 
