@@ -2,6 +2,10 @@
 end while one of the plugin's agents it spawned runs (#1927 S1 to S8), and the
 hook exits 0 on every path.
 
+The refusal gives a wait that ends at the hand-back (#2148 S2 to S6, S8 and
+S11). Those cases lay the transcripts out as the harness does and run the
+command the hook printed through a POSIX shell.
+
 The cases run the hook's command as `hooks/hooks.json` spells it, at the
 `Stop` entry that names the script, through
 `tests/hooks/test_core_start.py#command`, with the payload on stdin and
@@ -10,11 +14,13 @@ The cases run the hook's command as `hooks/hooks.json` spells it, at the
 
 import json
 import os
+import re
 import shutil
 import subprocess
+import threading
 
 import pytest
-from conftest import ROOT, census_case, git_repo, mark_root
+from conftest import ROOT, census_case, git_repo, mark_root, posix_row_shell_or_skip
 from test_core_start import command
 from test_spawn_marks_orchestrator import opted_in
 
@@ -95,9 +101,10 @@ def test_an_unattended_session_is_held_while_an_agent_of_the_plugin_runs(tmp_pat
         assert named in reason, (named, reason)
     assert "a9" not in reason and "Look around" not in reason
     assert "docs/running/the-run.md" in reason
-    # The wait is short, so a hand-back is taken soon after it arrives: the
-    # real path of 2026-12-10 spent 540 seconds in one wait on a 155-second
-    # agent under a reason that set no length.
+    # #2148 S6: the payload names no transcript, so nothing can end a wait at
+    # the hand-back, and the wait stays short. The real path of 2026-12-10
+    # spent 540 seconds in one blind wait on a 155-second agent under a reason
+    # that set no length.
     assert "foreground" in reason and "a minute at most" in reason
 
 
@@ -267,6 +274,166 @@ def test_a_git_that_does_not_start_holds_nothing(tmp_path):
         env=env,
     )
     assert (r.returncode, r.stdout, r.stderr) == (0, "", "")
+
+
+# The line Claude Code writes when an agent's hand-back succeeds, which is
+# itself a `user` record, and the record a resume writes.
+HAND_BACK = json.dumps({"type": "user", "message": "Report delivered to your caller."})
+RESUME = json.dumps({"type": "user", "message": "one more thing"})
+ASSISTANT = json.dumps({"type": "assistant", "message": "working"})
+
+
+def session(tmp_path):
+    """The session transcript's path, under a directory whose name a shell
+    must be given quoted."""
+    return tmp_path / "it's a project" / "s1.jsonl"
+
+
+def transcript(tmp_path, ident, *lines):
+    """The agent IDENT's transcript beside `session`, holding LINES."""
+    path = session(tmp_path).parent / "s1" / "subagents" / f"agent-{ident}.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(line + "\n" for line in lines), encoding="utf-8")
+    return path
+
+
+def held(tmp_path, *idents, **more):
+    """The reason of the refusal for the running agents IDENTS of `session`."""
+    repo = opted_in(tmp_path / "repo")
+    more.setdefault("transcript_path", str(session(tmp_path)))
+    tasks = [agent(ident=i) for i in idents or ("a1",)]
+    return refusal(run(stopped(repo, tasks, **more)))
+
+
+def command_of(reason):
+    """The one command the reason gives."""
+    (found,) = re.findall(r"set to 600000: `(.+?)` It ends", reason)
+    return found
+
+
+def waited(command, meanwhile=None, limit=30):
+    """Run COMMAND to its end within LIMIT seconds. Where MEANWHILE is a
+    (file, line) pair, append the line to the file one second in, and check
+    that the command did not end before it."""
+    shell = posix_row_shell_or_skip()
+    added = threading.Event()
+
+    def add():
+        with open(meanwhile[0], "a", encoding="utf-8") as handle:
+            handle.write(meanwhile[1] + "\n")
+        added.set()
+
+    timer = threading.Timer(1, add)
+    if meanwhile:
+        timer.start()
+    try:
+        done = shell(
+            command,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=limit,
+        )
+        assert done.returncode == 0, done.returncode
+        assert added.is_set() or not meanwhile, "ended before the hand-back"
+    finally:
+        timer.cancel()
+
+
+def test_the_refusal_gives_one_wait_that_ends_at_the_hand_back(tmp_path):
+    """#2148 S2 and S8. The command, the timeout to give the call, and the
+    bound that ends the wait where an agent ends with no hand-back; no wait
+    of a minute. The next spawn is named a foreground call."""
+    transcript(tmp_path, "a1", ASSISTANT)
+    reason = held(tmp_path)
+    assert '[ "$i" -ge 540 ]' in command_of(reason)
+    assert "after 540 seconds" in reason
+    assert "a minute" not in reason
+    assert "run_in_background set to false" in reason
+
+
+def test_the_wait_ends_when_the_agent_hands_back(tmp_path):
+    """#2148 S3."""
+    path = transcript(tmp_path, "a1", ASSISTANT)
+    waited(command_of(held(tmp_path)), meanwhile=(path, HAND_BACK))
+
+
+def test_an_earlier_hand_back_of_a_resumed_agent_does_not_end_the_wait(tmp_path):
+    """#2148 S4."""
+    path = transcript(tmp_path, "a1", ASSISTANT, HAND_BACK, RESUME, ASSISTANT)
+    waited(command_of(held(tmp_path)), meanwhile=(path, HAND_BACK))
+
+
+def test_one_command_ends_at_the_first_of_several_hand_backs(tmp_path):
+    """#2148 S5: the second agent hands back and the first does not."""
+    transcript(tmp_path, "a1", ASSISTANT)
+    second = transcript(tmp_path, "a2", ASSISTANT)
+    command = command_of(held(tmp_path, "a1", "a2"))
+    waited(command, meanwhile=(second, HAND_BACK))
+
+
+@pytest.mark.parametrize(
+    "lines",
+    [
+        (ASSISTANT, HAND_BACK, ASSISTANT, '{"type": "us'),
+        (ASSISTANT, HAND_BACK, RESUME, ASSISTANT, HAND_BACK),
+    ],
+    ids=["first-run", "after-a-resume"],
+)
+def test_a_hand_back_that_lands_before_the_hook_reads_ends_at_once(tmp_path, lines):
+    """#2148 S11. No `user` record follows the last hand-back, so it is not
+    counted as an earlier one, and the command ends at its first look. The
+    limit is below the one sleep of 5 seconds. The line that does not parse
+    is no `user` record."""
+    transcript(tmp_path, "a1", *lines)
+    waited(command_of(held(tmp_path)), limit=4)
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "no-transcript-path",
+        "path-not-a-string",
+        "path-not-jsonl",
+        "id-not-a-string",
+        "id-with-a-slash",
+        "id-with-a-backslash",
+        "missing-file",
+        "not-a-file",
+        "one-of-two-missing",
+    ],
+)
+def test_an_unreadable_transcript_keeps_the_short_wait(tmp_path, case):
+    """#2148 S6. Each case but the two on a missing file has a file where the
+    hook would look without the check the case is for."""
+    path = transcript(tmp_path, "a1", ASSISTANT)
+    idents, more = ["a1"], {}
+    if case == "no-transcript-path":
+        more["transcript_path"] = None
+    elif case == "path-not-a-string":
+        more["transcript_path"] = [str(session(tmp_path))]
+    elif case == "path-not-jsonl":
+        more["transcript_path"] = str(session(tmp_path).with_suffix(".trace"))
+    elif case == "id-not-a-string":
+        transcript(tmp_path, "7", ASSISTANT)
+        idents = [7]
+    elif case == "id-with-a-slash":
+        (path.parent / "agent-x").mkdir()
+        (path.parent / "b.jsonl").write_text(ASSISTANT, encoding="utf-8")
+        idents = ["x/../b"]
+    elif case == "id-with-a-backslash":
+        (path.parent / "agent-b").mkdir()
+        transcript(tmp_path, "b\\c", ASSISTANT)
+        idents = ["b\\c"]
+    elif case == "missing-file":
+        idents = ["a2"]
+    elif case == "not-a-file":
+        path.unlink()
+        path.mkdir()
+    else:
+        idents = ["a1", "a2"]
+    reason = held(tmp_path, *idents, **more)
+    assert "one short foreground command, a minute at most." in reason
+    assert "600000" not in reason and "grep" not in reason
 
 
 test_census = census_case(TARGET)

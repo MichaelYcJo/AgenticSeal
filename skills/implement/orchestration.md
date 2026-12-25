@@ -252,6 +252,12 @@ who acts, on which file, and what counts as done.
 `docs/running/the-agent-set.md` *One contract every agent receives, and one
 definition each*, the paragraph opening **Each agent's model is stated here**.
 
+**Where nobody attends the session, spawn each of the plugin's agents in a
+foreground call, `run_in_background` set to `false`.**
+`echo "$CLAUDE_CODE_SESSION_ATTENDED"` prints `0` there. The call returns at
+the agent's hand-back. `docs/running/the-run.md` *The handoff* states the
+exception and how an agent that runs in the background is waited for.
+
 ## Orchestrator: what needs a person is asked in one batch, before the first edit
 
 **Collect what needs a person before the first edit, and ask it in one batch.**

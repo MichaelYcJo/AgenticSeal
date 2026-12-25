@@ -184,7 +184,11 @@ With `<dir>` for `<scratchpad>/<work-item-id>`, `rm -f <dir>/gate.exit;
 >"<dir>/gate.exit") & echo $! >"<dir>/gate.pid"` is such a command. Spawn
 the inspector once `gate.pid` stands, and name in its prompt the PID the
 file holds, as a number, and no path of `gate.pid`, `gate.exit` or
-`gate.log`. Once the run ends,
+`gate.log`. Where nobody
+attends the session, the inspector's spawn is a foreground call and a
+resumed inspector is waited for with the call the `Stop` hook gives, both as
+`docs/running/the-run.md` *The handoff* states, and no call of the
+orchestrator waits on the gate meanwhile. Once the run ends,
 as `gate.exit` or the PID's absence shows, read the whole log and the exit code
 from `gate.exit` directly. Where
 `gh` cannot read the issue, in the cases `agents/inspector.md` *Job* names,
@@ -310,6 +314,10 @@ a run block takes the order again from the preflight. An inspector of an
 earlier release that wrote `withheld reason: no broad run at HEAD` beside
 the failed run has its block committed and answered as the paragraph
 opening **Commit `trail/gate.md` once the gate has written it** states.
+Where nobody attends the session, the orchestrator stops no inspector, on
+exit 1 or on exit 2, in place of the stop above: it reads `gate.exit` once
+the inspector has handed back, and then goes on as this section gives for
+that exit.
 Where a failing file reads `new?`,
 or the command left no record,
 `skills/verify/orchestration.md` *The broad gate* says what the orchestrator
