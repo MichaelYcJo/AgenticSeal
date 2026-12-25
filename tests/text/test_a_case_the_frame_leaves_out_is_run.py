@@ -1,0 +1,207 @@
+"""A case the frame leaves out is run, and the frame's word does not settle it.
+
+#2146: a review round passed a case that the frame had narrowed or dropped, on
+the frame's word. The frame now lists such a case, the orchestrator reads that
+list before the build, and the finding round runs each row and answers the
+issue in each case its words cover. Each case here holds what the work item's
+design asks of a text, in an acceptance row or in *Scope*. Whether a party does what the
+text says is the party's act, which no case holds.
+"""
+
+import os
+import subprocess
+import sys
+
+from conftest import ROOT, flattened, read, section
+
+# No TARGET: its cases hold the texts that state the rules of #2146.
+
+TEMPLATE = os.path.join("templates", "records", "sdd-design.md")
+FRAMING = os.path.join("skills", "implement", "framing.md")
+READING = os.path.join("skills", "implement", "frame-reading.md")
+REVIEW = os.path.join("skills", "code-review", "SKILL.md")
+PROOFER = os.path.join("agents", "proofer.md")
+AGENTIC = os.path.join(ROOT, "skills", "implement", "scripts", "agentic.py")
+
+TABLE = "### Cases left out"
+HEADER = (
+    "| The issue's words | Case left out "
+    "| What the tree gives in it once the work is built | Why it is left out |"
+)
+# The kinds of a case, which the framer's template and the round's text each
+# name: the round does not open the template, and the framer not the round's
+# text. The fourth is worded in each file's own sentence.
+KINDS = "an input, a state, an order of two events, "
+TEMPLATE_KINDS = f"{KINDS}or one of several members"
+ROUND_KINDS = f"{KINDS}or one member of several"
+HANDLED = "**A case the issue's words cover is handled or listed as left out.**"
+LATER = (
+    "**A result that a later act brings is stated with the state in which that "
+    "act does not come.**"
+)
+ANSWERED = "**An item of the issue is answered in each case its words cover.**"
+FOUR_WAYS = "**A promise is read four ways.**"
+LEFT_OUT = (
+    "**A case the frame leaves out is run, and the frame's word does not settle it.**"
+)
+KEPT = (
+    "**A promise that a later act keeps is read in the state where that act does "
+    "not come.**"
+)
+
+
+def paragraphs(path):
+    return [flattened(p) for p in read(path).split("\n\n")]
+
+
+def paragraph(path, lead):
+    found = [p for p in paragraphs(path) if p.startswith(lead)]
+    assert len(found) == 1, f"{path} holds {lead!r} {len(found)} times"
+    return found[0]
+
+
+def position(path, lead):
+    return paragraphs(path).index(paragraph(path, lead))
+
+
+def holds(text, facts, where):
+    for fact in facts:
+        assert fact in text, f"{where} lost {fact!r}"
+
+
+def test_one_command_prints_the_table_of_cases_left_out_alone():
+    """Row A1."""
+    run = subprocess.run(
+        [sys.executable, AGENTIC, "section", os.path.join(ROOT, TEMPLATE), TABLE],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        cwd=ROOT,
+    )
+    assert run.returncode == 0, run.stderr
+    holds(run.stdout, (HEADER, "one row for each case the frame leaves out"), TABLE)
+    assert "## User scenarios" not in run.stdout
+    assert "what is out with why" not in run.stdout
+    scope = section(read(TEMPLATE), "## Scope")
+    assert f"\n{TABLE}\n" in scope
+    holds(
+        flattened(scope.split(TABLE)[0]),
+        ("*Cases left out*", "in no other item of *Scope*"),
+        "the placeholder of *Scope*",
+    )
+
+
+def test_the_framer_handles_or_lists_each_case_and_reads_past_a_later_act():
+    """Row A2."""
+    order = [
+        position(FRAMING, lead)
+        for lead in (HANDLED, LATER, "**Bound each call, not the reading.**")
+    ]
+    assert order == list(range(order[0], order[0] + 3))
+    # The checklist's bullets stand in one paragraph.
+    assert (
+        "- **A test the work removes, moves or narrows.**"
+        in (paragraphs(FRAMING)[order[0] - 1])
+    )
+    holds(
+        paragraph(FRAMING, HANDLED),
+        (
+            "each *Done when* item, each decision of the issue and the harm",
+            "not from the issue's examples",
+            "A case that a probe of yours showed is on the list",
+            "Handle a case in which the harm comes",
+            "never a `left to the build` row",
+        ),
+        HANDLED,
+    )
+    holds(
+        paragraph(FRAMING, LATER),
+        ("when the act stops coming", "state in the same row what stands then"),
+        LATER,
+    )
+    assert "the rows of *Cases left out* among them" in flattened(read(FRAMING))
+
+
+def test_the_reading_of_the_frame_looks_for_each_case():
+    """Row A3."""
+    holds(
+        flattened(read(READING)),
+        (
+            "weaker than the issue asks, case by case",
+            "a case that neither an acceptance row nor a row of *Cases left out* holds",
+            "a row of that table in which the harm the issue describes comes",
+            "a result that a later act brings, stated with no word on the state",
+            "It also looks for where the frame departs from the issue's direction",
+        ),
+        READING,
+    )
+
+
+def test_a_round_answers_the_issue_in_each_case_before_the_promises():
+    """Row A4."""
+    assert position(REVIEW, ANSWERED) + 1 == position(REVIEW, FOUR_WAYS)
+    holds(
+        paragraph(REVIEW, ANSWERED),
+        (
+            "before it opens the frame",
+            "answers the first question of stage 1 in each",
+            "the third question in each case the diff changes",
+            "names the cases it was answered in",
+        ),
+        ANSWERED,
+    )
+    assert (
+        "does what the issue asks (*An item of the issue is answered in each case "
+        "its words cover*)"
+    ) in flattened(read(REVIEW))
+    template = flattened(section(read(TEMPLATE), "## Scope"))
+    holds(template, (TEMPLATE_KINDS,), TEMPLATE)
+    holds(paragraph(REVIEW, ANSWERED), (ROUND_KINDS,), ANSWERED)
+
+
+def test_a_case_left_out_is_a_finding_by_what_the_target_gives():
+    """Row A5."""
+    assert position(REVIEW, FOUR_WAYS) + 1 == position(REVIEW, LEFT_OUT)
+    holds(
+        paragraph(REVIEW, LEFT_OUT),
+        (
+            "takes each row of `### Cases left out`",
+            "runs the case at the target",
+            "`frame/design.md`, each item that *Scope* puts out",
+            "each acceptance row whose *Given* says less than the issue's words",
+            "a *Done when* item or a decision of the issue not met",
+            "the harm the issue describes, or something that worked at the base",
+            "None of these is a ground for passing it: a *Scope* item, an acceptance "
+            "row, a `chosen` row, a row of `gaps.md`, a test that pins the result, "
+            "that the issue does not name the case, or that the base gives the same",
+            "Two grounds pass it",
+        ),
+        LEFT_OUT,
+    )
+
+
+def test_a_promise_a_later_act_keeps_is_read_where_the_act_does_not_come():
+    """Row A6."""
+    assert position(REVIEW, LEFT_OUT) + 1 == position(REVIEW, KEPT)
+    holds(
+        paragraph(REVIEW, KEPT),
+        (
+            "the state in which the act no longer comes",
+            "for a change that moved the act behind that state",
+            "A promise the code does not keep there is a finding",
+        ),
+        KEPT,
+    )
+
+
+def test_the_frames_word_is_no_ground_for_a_case_it_leaves_out():
+    """*Scope* item 5 and H5."""
+    holds(
+        paragraph(PROOFER, "**The implementer's account is a claim.**"),
+        (
+            "and never for a case the frame leaves out",
+            "*A case the frame leaves out is run, and the frame's word does not "
+            "settle it*",
+        ),
+        PROOFER,
+    )

@@ -116,7 +116,8 @@ other party acts from it, so it addresses the framer as you.
    - The phases, one line each.
    - What the frame says the work removes: the `## Removes` rows, or its
      no-change block.
-   - What you put out of scope, and why, one line each.
+   - What you put out of scope, and why, one line each, the rows of *Cases
+     left out* among them.
    - The rows of `plan.md` *Overlap with the release* and the merge order
      they state, or its one sentence where none meets.
    - What `agents/framer.md` *A row only a person can answer is reproduced
@@ -294,6 +295,29 @@ leaves a design choice open.
   behaviour after the change. A case that holds a function the work
   extracts does not hold the call that wires it in. Where no case would
   hold the behaviour, the frame keeps the test and writes no row for it.
+
+**A case the issue's words cover is handled or listed as left out.** Take
+each *Done when* item, each decision of the issue and the harm it describes,
+and list the cases they cover, a case being what
+`templates/records/sdd-design.md` *Cases left out* says it is. Take them
+from the code the work changes, such as the values a state takes, and not
+from the issue's examples. Then find each case in an acceptance row, its
+*Given* read against the issue's words: where the issue says "after the
+step" and the *Given* says "an open release", a release that is no longer
+open is a case no row holds. A case that a probe of yours showed is on the
+list whatever you conclude about it. Handle a case in which the harm comes,
+unless the issue or an answer of the owner's leaves it out: the finding
+round raises it whatever the frame says, so leaving it out moves its cost to
+a later step. A case not handled is a row of *Cases left out*, and never a
+`left to the build` row.
+
+**A result that a later act brings is stated with the state in which that act
+does not come.** A later act is a retry, a later read or the next start, for
+example. Where a row says that such an act puts a failure, an interruption
+or a race right, read in the code when the act stops coming, such as for an
+object that is no longer read once it is closed, and state in the same row
+what stands then. A result that holds "as today" is read the same way at the
+commit you read, since the work can move the act behind that state.
 
 **Bound each call, not the reading.** The files your spawn prompt names go
 out in one call whatever their number, as rule 10 says. Each call of the
