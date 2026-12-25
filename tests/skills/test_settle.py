@@ -693,7 +693,7 @@ def judged_history(repo):
         "1700000001-old",
         judgments_plan(
             [
-                ("2026-10-01", "one", "y", "`docs/a.md` *S*"),
+                ("2026-10-01", "one", "y", "the S section of `docs/a.md`"),
                 ("2026-10-02", "plain", "y", "contract rule 22"),
             ]
         ),

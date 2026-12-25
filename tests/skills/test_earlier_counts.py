@@ -24,7 +24,7 @@ class Test_documents:
         [
             pytest.param("`docs/a.md`", ["docs/a.md"], id="a-path"),
             pytest.param(
-                "`docs/a.md` *A heading* and `lib/b.md#s`",
+                "`docs/a.md`, a heading, and `lib/b.md#s`",
                 ["docs/a.md", "lib/b.md"],
                 id="two-and-a-fragment",
             ),
