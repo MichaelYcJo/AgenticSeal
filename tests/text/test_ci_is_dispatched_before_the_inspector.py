@@ -356,7 +356,8 @@ def test_a_withheld_verdict_reads_the_run_before_its_repair():
         "one dispatch and one inspection after it",
         "a run in progress holds no repair",
         "After a repair of the records alone the run still covers",
-        "after a repair outside them the dispatch at the repair supersedes the run",
+        "after a repair outside them under a named check a new dispatch supersedes "
+        "the run",
     )
     _has(
         flat("skills", "code-review", "after-the-inspection.md"),

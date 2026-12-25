@@ -144,7 +144,9 @@ background.
 dispatched run has passed, in whichever order the two came.** The run the
 opening reads covers the audited commit, except under a `Test runner` that
 reads `local` or is absent, as the last paragraph of this section states.
-While that run is in progress the orchestrator may write and commit `pr.md`
+Where no dispatch was made, or a paragraph below leaves the opening unheld on
+the run, the opening waits on none. While that run is in progress the
+orchestrator may write and commit `pr.md`
 and write the body, and it waits on the run with `gh run watch <run>
 --exit-status` directly before `gh pr create`.
 
@@ -211,8 +213,8 @@ run gives.** Before a repair for such a verdict the orchestrator reads the
 run's state once: a run that has failed for a defect is answered in the same
 repair, with one dispatch and one inspection after it, and a run in progress
 holds no repair. After a repair of the records alone the run still covers the
-new audited commit, and after a repair outside them the dispatch at the
-repair supersedes the run.
+new audited commit, and after a repair outside them under a named check a
+new dispatch supersedes the run.
 
 **A row of `gaps.md` that the run answers closes in the commit before the
 preflight where the run has passed by then.** For an open row spelt `the
