@@ -203,24 +203,30 @@ on the macOS leg.** The macOS leg runs in `pytest-macos`, a job no other job
 needs, so `broad gate` passes without it. `agentic pr-wait <N>`, and
 `gh pr checks <N> --watch` without `--required`, read every check and so
 wait for macOS; neither is used at this pull request. The wait is these
-three commands, `<N>` being the pull request:
+four commands, `<N>` being the pull request:
 
 ```bash
 gh pr view <N> --json headRefOid,mergeable
 until gh pr checks <N> --required --json name --jq '.[].name' | grep -qx 'broad gate'; do sleep 20; done
 gh pr checks <N> --required --watch
+gh pr checks <N> --required --json name,bucket --jq '.[] | select(.bucket != "pass") | [.name, .bucket] | @tsv'
 ```
 
 Read what the first prints before the others run: `headRefOid` is the commit
-`origin/release/next` holds, and `mergeable` does not read `CONFLICTING`.
-GitHub starts no run for a pull request that conflicts with `main`, so
+`origin/release/next` holds, and `mergeable` reads `MERGEABLE`. Where it
+reads `UNKNOWN`, GitHub has not computed it yet, and the first command is run
+again. GitHub starts no run for a pull request that conflicts with `main`, so
 `broad gate` is never listed there, and the conflict is resolved first. The
 loop stands before the watch because GitHub lists `broad gate` only once the
 jobs it needs have ended, so a watch started earlier can end with `lint` and
-`release` alone. The watch exits 0 where each required check passed and
-non-zero where one failed. A push to the open release pull request cancels
-the run of the older head, macOS among it, so the commands are run again once
-the pull request's head is the pushed commit.
+`release` alone. The required checks have passed where the last command exits
+0 and prints nothing. It names each required check that did not pass. The
+watch's own exit code is not that answer, because it is 0 on a check that was
+cancelled, as GitHub cancels a job no runner took. A cancelled check is
+answered by a rerun of the failed jobs of its run, and the commands are run
+again. A push to the open release pull request cancels the run of the older
+head, macOS among it, so the commands are run again once the pull request's
+head is the pushed commit.
 check: tests/text/test_ci_gives_the_checks_what_they_need.py
 
 **Once the required checks have passed, the orchestrator reads the macOS leg
@@ -424,14 +430,19 @@ python3 .github/scripts/plugin_directory_check.py   # what the marketplace files
       `gh release edit --notes-file`.
 - [ ] **A macOS leg that had not passed by the merge has been read.** The
       orchestrator runs the macOS command of *The release pull request* at
-      the release pull request's head, and where that leg did not pass or
-      fail, at the merge commit, which
+      the release pull request's head. Where that leg neither passed nor
+      failed on a case the release's code caused, it runs the command at the
+      merge commit, which
       `gh pr view <N> --json mergeCommit --jq .mergeCommit.oid` prints: the
-      push to `main` runs the same tree. A failing case the release's code
-      caused is an issue for the next release, and the owner is told. Where
-      the leg of the push was not taken either, or ran past its time, it is
-      rerun once; where the rerun gives no result, the owner is told that no
-      macOS run read the release.
+      push to `main` runs the same tree. Where the leg of the push waits or
+      runs, this box stays open and the leg is read again once its run has
+      ended, and nothing is held by it. A leg that passed, at either commit,
+      ends the read. A failing case the release's code caused, at either
+      commit, is an issue for the next release, and the owner is told. Where
+      the leg of the push ended with no reading of the release, not taken,
+      past its time or failed for a reason the code did not cause, it is
+      rerun once and read once that run has ended. Where the rerun gives no
+      reading either, the owner is told that no macOS run read the release.
       check: tests/text/test_ci_gives_the_checks_what_they_need.py
 - [ ] **The marketplace files and the directory's page have been read**, by
       `python3 .github/scripts/plugin_directory_check.py`. It reads the two marketplace
