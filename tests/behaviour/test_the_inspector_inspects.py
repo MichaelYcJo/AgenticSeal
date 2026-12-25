@@ -629,6 +629,9 @@ class TestDefinition:
         # and a record with no run block at the audited commit keeps its
         # verdict.
         assert "`on-base:` or an `on-base-by-hand:` line" in step, step
+        # Round 1 of #2158: the write that *go on* led to stayed in the
+        # definition, so the file says where the reading goes on to.
+        assert "go on to the writing of `inspection.md` at step 5." in step, step
         assert "`skills/verify/failing-on-base.md`" in step, step
         assert "The rows of the audit stand in `inspection.md`" in step, step
         assert "and after it each reason the audit found" in step, step

@@ -94,9 +94,9 @@ each is read by whoever changes one.
 
 | Invariant | Held by |
 |---|---|
-| No review without a build | `skills/code-review/scripts/chain_check.py`'s records arm: every record carries one `target:` line, and HEAD descends from the last record's commit and from every `fixed` commit, or the base already holds the same record of it, as after an earlier part of the work item merged by a squash or a rebase |
+| No review without a build | `skills/code-review/scripts/chain_check.py`'s records arm: every round record carries one `target:` line, and HEAD descends from the last record's commit and from every `fixed` commit, or the base already holds the same record of it, as after an earlier part of the work item merged by a squash or a rebase |
 | No fix that no round reads | the same check's records arm, as `skills/code-review/scripts/chain_check.py#records` states |
-| No merge without the broad gate | `agentic pr-wait`, `agentic pr-merge` and the ruleset where the key names a check; else `agents/inspector.md` step 5, which reads by `skills/code-review/gate-record.md`, the same check's broad gate arm and, after a merge of the base, the broad run or `agentic pr-wait` |
+| No merge without the broad gate | `agentic pr-wait`, `agentic pr-merge` and the ruleset where `Test runner` names a check; else `agents/inspector.md` step 5, which reads by `skills/code-review/gate-record.md`, the same check's broad gate arm and, after a merge of the base, the broad run or `agentic pr-wait` |
 | No pull request without a cleared inspection | the same check's inspection arm: a ready pull request fails without `Verdict: cleared` at HEAD or at a commit that only `trail/gate.md`, `inspection.md`, `pr.md` and each `pr.<lang>.md` follow; and its body arm: a ready pull request fails where its body is not what `agentic pr-body` composes at HEAD, the inspection mark among it |
 check: tests/text/test_a_moved_rule_leaves_its_definition.py
 

@@ -1120,6 +1120,9 @@ def test_the_section_holds_a_row_for_each_invariant_of_the_core():
     names = [row[0] for row in _invariant_table(read(CORE))[1:]]
     assert [row[0] for row in held[1:]] == names
     assert all(len(row) == 2 and row[1] for row in held[1:]), held
+    # Round 1 of #2158: the core's cell on what the first row protects stayed
+    # there, so the moved cell says which record it means.
+    assert "every round record carries one `target:` line" in held[1][1], held[1]
 
 
 def test_the_core_row_of_the_inspection_lets_the_first_part_follow():
@@ -2463,6 +2466,10 @@ RULE_22_KEEPS = (
     "Open `skills/agent-contract/another-commits-code.md` before the first run "
     "of another commit's code, and before the first run of the repository's "
     "code in a clone, whoever made the clone.",
+    # Round 1 of #2158: `agentic red` runs an earlier commit's code and uses
+    # none of the forms, so it opens nothing.
+    "A run of `agentic red` in your own worktree uses none of that file's forms "
+    "and does not call for opening it.",
 )
 
 # (party, file, heading, the block of the step, what the step is) for each

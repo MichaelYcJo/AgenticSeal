@@ -54,8 +54,8 @@ def test_the_core_row_names_the_declared_check_and_its_holders():
     )
     _has(
         held_by,
-        "`agentic pr-wait`, `agentic pr-merge` and the ruleset where the key "
-        "names a check",
+        "`agentic pr-wait`, `agentic pr-merge` and the ruleset where `Test "
+        "runner` names a check",
     )
 
 

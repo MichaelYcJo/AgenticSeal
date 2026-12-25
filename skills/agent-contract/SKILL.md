@@ -292,7 +292,8 @@ shown red against the code before a change runs through `agentic red`
 (rule 15), which keeps it too. Open
 `skills/agent-contract/another-commits-code.md` before the first run of another
 commit's code, and before the first run of the repository's code in a clone,
-whoever made the clone.
+whoever made the clone. A run of `agentic red` in your own worktree uses none
+of that file's forms and does not call for opening it.
 
 Never `git stash`: the clone has one stash list for every worktree, and a
 push that saves nothing leaves the next pop to apply and drop another
