@@ -7,7 +7,7 @@ unverified: 1
 item: S1 and S13 on GitHub's runners, the half of the issue's second Done-when item on the gate: the dispatched run of frame/plan.md *The runs before the pull request* with -f wide=true lists pytest (macos-latest, 3.12, 10) beside ubuntu 3.14, and broad gate does not wait for it
 answerer: before the preflight: the orchestrator, as skills/implement/before-the-preflight.md *Orchestrator: the runs on the real path* states
 state: closed
-closure: ran `gh run view 51800984837 --json status,jobs` at `5b96c6690709fd1a366f18f0e7b63653873f4845`: a dispatch with -f wide=true listed pytest (macos-latest, 3.12, 10) beside pytest (ubuntu-latest, 3.14, 5); broad gate was created at 14:43:54Z, after the last needed leg ended at 14:43:40Z, and passed at 14:44:00Z on 2026-12-25 while the macOS leg stood queued with no runner; no later commit changed the workflow
+closure: ran `gh run view 51800984837 --json status,jobs` at `5b96c6690709fd1a366f18f0e7b63653873f4845`: a dispatch with -f wide=true listed pytest (macos-latest, 3.12, 10) beside pytest (ubuntu-latest, 3.14, 5); broad gate was created at 14:43:40Z, the second the last needed leg ended, and passed at 14:44:00Z on 2026-12-25 while the macOS leg stood queued, and GitHub cancelled that leg with no runner at 14:53:35Z; no later commit changed the workflow
 ```
 
 ```aicd
