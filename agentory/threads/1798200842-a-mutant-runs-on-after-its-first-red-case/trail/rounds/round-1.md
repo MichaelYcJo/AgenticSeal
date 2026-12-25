@@ -39,6 +39,11 @@ The fix moves the comment's text into the docstring, so the fact keeps one home.
     stated before."""
 ```
 
+```aicd
+verdict: fixed 4038288cc
+answer: The blank space rule stands in the docstring of `shell_operators` and the comment that said it is gone, and a new case reads that docstring, seen red with `agentic red --from f5903ef05`. The evidence search prints that docstring, the new case, the comment in `tests/skills/test_mutation_check.py`, which explains that case's input and stands, and `skills/verify/scripts/session_cost.py`, whose "either end" is about a range of numbers.
+```
+
 ### 2. An inspector that makes a break by hand is not told to stop at the first failing case
 
 ```aicd
@@ -63,6 +68,11 @@ Such breaks are the exception, and the verdict is right either way, so this is a
 # test_step_3_reruns_the_claims_of_one_file_and_cases_in_one_call
             "make it through the `Edit` tool and run the claim's cases before the "
             "break and under it, with the same flag.",
+```
+
+```aicd
+verdict: fixed 4038288cc
+answer: Step 3 of `agents/inspector.md` now gives the break made through the `Edit` tool the same flag, and the case pins that phrase, seen red with `agentic red --from f5903ef05`. The evidence search prints that sentence alone outside the work item's records and the cases.
 ```
 
 ## Confirmations
