@@ -72,7 +72,7 @@ AXES = (
 ORCH = ("skills", "implement", "start-of-a-run.md")
 
 # The routing question itself — the tables the person is asked, the
-# shape of the asking, the ceiling, the mark and the two language keys — is
+# shape of the asking, the mark and the two language keys — is
 # `routing-question.md` since #1477, with question 3 on the merge since
 # #1682, which the orchestrator opens when it puts the batch to a person.
 # Each case reads the file its sentence stands in.
