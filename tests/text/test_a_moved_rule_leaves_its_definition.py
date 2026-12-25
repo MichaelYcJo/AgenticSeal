@@ -1692,13 +1692,14 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
                 ORCHESTRATION,
                 TICKET,
                 "2. The framer writes",
-                "Before round 1 is spawned",
+                "Before round 1 is spawned, the orchestrator opens "
+                "`skills/code-review/the-rounds.md`",
             ),
             (
                 REVIEW_ORCHESTRATION,
                 "# code-review, the orchestrator's half",
                 "This file is the orchestrator's",
-                "opened before round 1 is spawned",
+                "`skills/code-review/the-rounds.md`, opened before round 1 is spawned",
             ),
         ),
     },
@@ -1723,13 +1724,15 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
                 ORCHESTRATION,
                 TICKET,
                 "2. The framer writes",
-                "When the build's last phase closes",
+                "When the build's last phase closes, it opens "
+                "`skills/code-review/dispatch-and-opening.md`",
             ),
             (
                 REVIEW_ORCHESTRATION,
                 "# code-review, the orchestrator's half",
                 "This file is the orchestrator's",
-                "opened when the build's last phase closes",
+                "`skills/code-review/dispatch-and-opening.md`, opened when the "
+                "build's last phase closes",
             ),
         ),
     },
