@@ -30,6 +30,20 @@ answerer: a later act, phase 1: the tests run of the release pull request, read 
 state: open
 ```
 
+```aicd
+unverified: 5
+item: promise 3: in three consecutive dispatched runs, the job of Windows group 4 takes at most 60 s longer than the slowest of the other three groups
+answerer: before the preflight: the orchestrator, by the three runs of phase 2 (frame/plan.md, The three runs), per skills/implement/before-the-preflight.md *Orchestrator: the runs on the real path*
+state: open
+```
+
+```aicd
+unverified: 6
+item: the case phase 2 changed, on Windows
+answerer: the pull request checks, `.github/workflows/test.yml`: the Windows shards of the job pytest
+state: open
+```
+
 ## Not done
 
 nothing
