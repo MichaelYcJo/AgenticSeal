@@ -386,14 +386,18 @@ def test_one_command_ends_at_the_first_of_several_hand_backs(tmp_path):
     waited(command, meanwhile=(second, HAND_BACK))
 
 
+@pytest.mark.parametrize("after", [(ASSISTANT,), (RESUME, ASSISTANT)])
 @pytest.mark.parametrize("read_file", [TARGET, "tests/hooks/" + SELF])
-def test_an_agent_that_read_the_hooks_file_has_not_handed_back(tmp_path, read_file):
-    """#2148 S12. The agent's last `user` record holds the text of the hook or
-    of this module, so the hook does not count it as an earlier hand-back,
-    and the command must not take it for a new one."""
+def test_an_agent_that_read_the_hooks_file_has_not_handed_back(
+    tmp_path, read_file, after
+):
+    """#2148 S12. A `user` record holds the text of the hook or of this module.
+    Where it is the last one the command must not take it for a new hand-back,
+    and where a later one follows the hook must not count it as an earlier
+    one, or the command would miss the agent's own."""
     with open(os.path.join(ROOT, *read_file.split("/")), encoding="utf-8") as f:
         text = f.read()
-    path = transcript(tmp_path, "a1", ASSISTANT, tool_result(text), ASSISTANT)
+    path = transcript(tmp_path, "a1", ASSISTANT, tool_result(text), *after)
     waited(command_of(held(tmp_path)), meanwhile=(path, HAND_BACK))
 
 
