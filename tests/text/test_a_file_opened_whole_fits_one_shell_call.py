@@ -1,4 +1,4 @@
-"""A file a party opens whole fits what the shell shows of one command's output.
+"""A supporting file under `skills/` fits what the shell shows of one command's output.
 
 The shell shows `BOUND` bytes of one command's output and saves a longer one to
 a file, so a party that prints a longer file through it misses the end (#2155).

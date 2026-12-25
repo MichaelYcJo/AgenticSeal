@@ -16,7 +16,10 @@ under `agentic` in `skills/implement/agentic-route.md`, a decision made after
 the frame is committed in `skills/implement/decisions-after-the-frame.md`, the
 runs on the real path and the drain of the rows in
 `skills/implement/before-the-preflight.md`, and a correction the person gives
-during a run in `skills/implement/kept-corrections.md`. Where no
+during a run in `skills/implement/kept-corrections.md`. The measurement of
+the run stands in `skills/verify/orchestration.md`, opened once the pull
+request is open and the work item's last segment has handed back, and at a
+section of it, where a text cites one. Where no
 `agentory/` whose `README.md` opens with the marker stands at any of the
 places the opening paragraph of `skills/core/SKILL.md` names, which
 `agentic mode` answers by exiting 1, the orchestrator reads
@@ -144,8 +147,11 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    the records, and the pull request opens
    (`skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull request
    opens once the work item is cleared* owns when). The two files are a
-   report of the result: no round and no inspection reads them. Once the
-   pull request is open,
+   report of the result: no round and no inspection reads them. Once the pull
+   request is open and the work item's last segment has handed back, the
+   orchestrator opens `skills/verify/orchestration.md` *Measure the run, and
+   feed the flow log*, measures the run and posts the reading as that section
+   states. Once the pull request is open,
    the orchestrator removes the work item's scratch directory,
    `<scratchpad>/<work-item-id>/`, in one `rm -rf` whose path is written
    out in full, with no variable in it, and removes nothing else of the

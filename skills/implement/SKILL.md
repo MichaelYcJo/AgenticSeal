@@ -19,9 +19,8 @@ that names it, and the framer reads the sections that step 1 of
 | The orchestrator opens | At this step |
 |---|---|
 | *1. Read the documents that outrank the code first* | before it collects the questions of the batch |
-| *The language the records are written in*, *Document layout* | before it writes the work item's first record |
+| *The language the records are written in*, *Document layout*, *3. The SDD file set* | before it creates the work item's directory and writes its first record |
 | *A commit names its repository in the command that makes it*, *A work item's branch is never rewritten, and a correction is a new commit* | before its first commit |
-| *3. The SDD file set* | once the framer hands the frame back, or before it draws one itself |
 | *The builder is the party that builds a phase or makes a fix pass*, *2. Implement test-first, and let each rule name its test* | before it builds a phase or writes a fix itself |
 | *5. Incorporate review: read the round records first* | once a round's record stands |
 | *4. The closing memo holds only what the diff cannot show* | before it writes, closes or drains a row of the memo |

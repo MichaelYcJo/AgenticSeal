@@ -18,7 +18,8 @@ The proofer opens this file at step 1 of `agents/proofer.md` *Order of
 work* and follows it, and each instruction of the file that names no actor
 binds the proofer. The orchestrator opens the parts of this file that the
 table below names, each at its step. A session orchestrating a review
-run opens `skills/code-review/the-rounds.md` before round 1. The
+run opens `skills/code-review/orchestration.md` and then
+`skills/code-review/the-rounds.md` before round 1, each in a call of its own. The
 orchestrator of any work item opens
 `skills/code-review/preflight.md` at the moment
 `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*,

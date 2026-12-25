@@ -2348,3 +2348,42 @@ def test_a_posted_token_table_holds_the_orchestrators_row():
         "asks for no table where none is posted",
     ):
         assert said in measure, f"*Measure the run* lost {said!r}"
+
+
+def test_a_session_asked_only_for_a_review_is_sent_to_both_files_before_round_1():
+    """Round 1's finding 1 of #2155. A review request reaches
+    `skills/code-review/SKILL.md` and not the order inside a ticket, so the
+    sentence on such a session names the file that says how a round is
+    spawned and the file that says how the rounds end."""
+    opening = flat(
+        read(os.path.join("skills", "code-review", "SKILL.md")).split("\n## ")[0]
+    )
+    start = "A session orchestrating a review run opens"
+    assert start in opening, "the sentence on a review session is gone"
+    sentence = opening[opening.index(start) :].split(" The orchestrator of any")[0]
+    for said in (
+        "`skills/code-review/orchestration.md`",
+        "`skills/code-review/the-rounds.md`",
+        "before round 1",
+    ):
+        assert said in sentence, f"a review session is not sent to {said}"
+
+
+def test_the_run_is_measured_at_a_step_of_the_order_that_names_the_file():
+    """Round 1's finding 2 of #2155. `skills/verify/orchestration.md` holds
+    the measurement of a run and the rule on a posted token table, so step 2
+    names it before the scratch directory is removed, and the opening of the
+    orchestrator's file lists it."""
+    step = _block(ORCHESTRATION, TICKET, "2. The framer writes")
+    said = (
+        "the orchestrator opens `skills/verify/orchestration.md` *Measure the "
+        "run, and feed the flow log*"
+    )
+    assert said in step, "step 2 does not open the measurement"
+    assert step.index(said) < step.index("removes the work item's scratch"), (
+        "the run is measured after the scratch directory is removed"
+    )
+    opening = _block(
+        ORCHESTRATION, "# implement, the orchestrator's half", "This file is the"
+    )
+    assert "`skills/verify/orchestration.md`, opened once the pull" in opening

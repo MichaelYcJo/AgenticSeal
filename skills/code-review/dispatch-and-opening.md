@@ -44,8 +44,10 @@ that this item's `frame/plan.md` *Overlap with the release* orders it after
 has landed, before the branch's next round, or before its broad run where
 no round is to follow; and where it is about to hand over or merge a pull
 request whose branch holds such a merge. That file states when and how a
-conflict with the base is integrated, and what the merge owes a round, the
-broad run and the inspector.
+conflict with the base is integrated, and what the merge owes a round and the
+inspector; what it owes the broad run is `skills/code-review/broad-run.md`
+*Orchestrator: a merge after the newest broad run*'s, where `Test runner` reads
+`local` or is absent.
 
 **A commit after the newest broad run that changes only files under
 `agentory/threads/<work-item-id>/` owes no broad run.** Where
@@ -71,8 +73,8 @@ The step of `agents/inspector.md` whose lead is **Read the gate's record.**
 and the pull request check's broad gate arm read the same rule over the
 branch's own commits
 (`skills/code-review/scripts/chain_check.py#follows`), so neither reads a
-merge, which `skills/code-review/merge-of-the-base.md` *Orchestrator: a
-merge of the base into the branch* holds to its own rule. What a `Broad gate`
+merge, which `skills/code-review/broad-run.md` *Orchestrator: a merge after
+the newest broad run* holds to its own rule. What a `Broad gate`
 command that reads the records misses then is `templates/setup/config.md`
 *Broad gate*'s.
 

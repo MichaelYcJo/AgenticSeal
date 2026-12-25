@@ -220,8 +220,9 @@ them measures a tree that is going to change.
 | Review rounds 1..n | the cases the fixes added or changed and each test file the fixes changed, with one command for each suite that owns a file of the set; each test file that reads a path the fixes changed and the tree-wide test files are the broad run's, in the last row, where the `Broad gate` key's command runs their suite, and stay in this set where it does not | `executed`, scoped |
 | **Once the build and any review rounds have ended** | full suite, lint, typecheck, **once**, by the orchestrator | `executed`, broad, once |
 
-The last row is the orchestrator's, and `skills/verify/orchestration.md` *The
-broad gate* holds it, read against the base commit.
+The last row is the orchestrator's: `skills/verify/orchestration.md` *The
+broad gate* says when it is taken, and `skills/code-review/broad-run.md` how
+it is read against the base commit.
 
 **The builder runs the `Fast checks` key's command once over the tree at
 each hand-back.** `templates/setup/config.md` *Fast checks* gives the key: the
@@ -360,7 +361,7 @@ command from:
 | Logic | The tests covering that file. |
 | Names or places only: a unit, file or directory renamed or moved, with its body, signature and output unchanged | Every file that named the old name or path. The existing cases, run at the new name or path, prove it, with a census showing the old spelling is gone from the files no case imports: an entry in the census of old spellings where the repository keeps one, and otherwise the frame's commands for the old spelling printing nothing, the commands of *An absence claim is only as good as the search behind it* where the design keeps a line, each command named in the phase record. It owes no case written new, and no `agentic mutate` run where the move touches no seam of the next row, because it adds no behaviour. A case only re-pointed to the new name or path, with its assertions unchanged, touches no seam. A unit whose body, signature or output changes beside its name is the *Logic* row. |
 | A seam the change touches: a call that wires in a unit the change moves out of a module it splits, or a behaviour a case held that the change removes, moves or narrows | A break of the seam that a case left after the change fails: the call taken out or turned into a failed try, or the removed assertion made false. A call a split wires in is held by the cases of the modules on both sides of it, and a case that holds only the extracted unit does not hold the call. A break that no case fails on leaves the seam unheld, and the case or the assertion that held it stays, or a case that fails on the break is written, whether or not a case at the base failed on the same break. No party breaks a seam at the base to decide whether a case is owed. |
-| A merge, or a dependency bump | The broad gate's checks over the merged tree. What breaks is outside what was edited, so a scope drawn around the edit cannot see it. For a merge of the base into a work item's branch, `skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the base into the branch* says which run takes those checks: the broad run again, or the pull request's checks at HEAD in its place, or, where `Test runner` names a check, that check's run at the merge's push. |
+| A merge, or a dependency bump | The broad gate's checks over the merged tree. What breaks is outside what was edited, so a scope drawn around the edit cannot see it. For a merge of the base into a work item's branch, `skills/code-review/broad-run.md` *Orchestrator: a merge after the newest broad run* says whether the broad run or the pull request's checks at HEAD take them, and where `Test runner` names a check, that check's run at the merge's push does (`skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the base into the branch*). |
 
 check: evals/behaviour/crafter/rule-crafter-rename/
 

@@ -133,7 +133,8 @@ and then runs
 `agentic pr-body` on the body file, after the verifying round's record is
 committed where one is owed, and after the
 broad run's record is committed or, where the stand-in is taken, once the
-conditions that section gives it hold at HEAD. Before it starts the inspector
+conditions `skills/code-review/broad-run.md` *Orchestrator: a merge after the
+newest broad run* gives it hold at HEAD. Before it starts the inspector
 after a merge past the newest broad run, the orchestrator writes one row of
 `frame/plan.md` *Judgments of the run* for that merge. The row names the
 merge commit, the paths the command above printed, what the merge owed,
