@@ -20,7 +20,8 @@ state: open
 unverified: 3
 item: promise 1: a dispatch without the input lists pytest-wide as skipped and broad gate as passed, and one with wide=true runs both of its legs
 answerer: before the preflight: the orchestrator, by the three runs of phase 2 (frame/plan.md, The three runs), per skills/implement/before-the-preflight.md *Orchestrator: the runs on the real path*
-state: open
+state: closed
+closure: ran `gh run watch 51787875072 --exit-status` at `e047f04274a8671013040e838aec80e8bb01deb4`: exit 0; pytest-wide skipped and broad gate passed here and in run 51785238944, and both legs passed in run 51787060819
 ```
 
 ```aicd
@@ -34,7 +35,8 @@ state: open
 unverified: 5
 item: promise 3: in three consecutive dispatched runs, the job of Windows group 4 takes at most 60 s longer than the slowest of the other three groups
 answerer: before the preflight: the orchestrator, by the three runs of phase 2 (frame/plan.md, The three runs), per skills/implement/before-the-preflight.md *Orchestrator: the runs on the real path*
-state: open
+state: closed
+closure: recorded in `frame/plan.md`: *Judgments of the run* holds each shard's seconds in the three runs
 ```
 
 ```aicd
