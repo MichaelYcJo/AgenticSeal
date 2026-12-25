@@ -239,6 +239,15 @@ Contract rule 19 still reaches each other statement of the same fact, so the
 rule narrows what a repair adds and not what it corrects.
 check: tests/text/test_a_change_reads_its_sentences_against_the_code.py
 
+**The builder, the crafter or the session, reads the description of a racing
+case before it writes or changes one that drives a window or a process that is
+not the case's own.** The inspector was the first party to see such a case in
+two runs of #1922, and each cost a repair and a second inspection (#2147). The
+rule stands in `skills/implement/SKILL.md` *2. Implement test-first, and let
+each rule name its test*, and the description in
+`skills/code-review/when-a-case-acts.md`.
+check: tests/text/test_a_moved_rule_leaves_its_definition.py
+
 ## What each party writes, and when
 
 **A review round is one file the proofer writes, the fix pass writes two lines
@@ -259,6 +268,15 @@ the code's quality, which stay the framer's and the proofer's.
 runs on is stated in *One contract every agent receives, and one definition
 each*, in the paragraph opening **Each agent's model is stated here**.
 check: tests/behaviour/test_the_inspector_inspects.py tests/text/test_the_rules_have_one_owner.py
+
+**A repair after a `withheld` verdict that touches test files alone is read
+by the inspector's next run and by no round, unless the reason says that a
+round reads it.** The count of a small change leaves test files out, so such
+a repair adds nothing to it. A test file is a path the `tests` globs of the
+`Small change` key match. `skills/code-review/gate-to-pull-request.md`
+*Orchestrator: from the preflight to the open pull request* states the
+repair's readers.
+check: tests/behaviour/test_the_inspector_inspects.py
 
 **A build phase leaves a record, the way a review round does.** What a phase discovers
 reaches the next phase only if somebody retypes it into the next spawn prompt. So a
