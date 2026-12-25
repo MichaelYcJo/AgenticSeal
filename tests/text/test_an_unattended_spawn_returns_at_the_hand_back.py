@@ -37,7 +37,8 @@ def test_the_handoff_spawns_in_a_foreground_call():
         "`run_in_background` set to `false`",
         '`echo "$CLAUDE_CODE_SESSION_ATTENDED"` prints `0`',
         "a step of its own to take",
-        "The gate's run is no such step.",
+        "The gate's run is no such step, and nor is a wait on a dispatched run "
+        "of the repository's CI.",
     ):
         assert fact in text, fact
 
@@ -79,7 +80,8 @@ def test_the_gate_section_and_the_hook_agree():
     for fact in (
         "the inspector's spawn is a foreground call",
         "a resumed inspector is waited for with the call the `Stop` hook gives",
-        "no call of the orchestrator waits on the gate meanwhile",
+        "no call of the orchestrator waits on the gate or on the dispatched run "
+        "while the inspector works",
     ):
         assert fact in gate, fact
     for fact in (

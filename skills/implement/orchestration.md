@@ -98,9 +98,10 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    `skills/code-review/preflight.md` before the runs on the real path. Once
    the last round leaves no finding open, or once the build's last phase has
    closed where `routing.md` answers `Review` with `straight to the PR` and no
-   round runs, the orchestrator waits on a dispatched run of the repository's
-   CI as that section of `skills/code-review/dispatch-and-opening.md` gives,
-   then takes its runs on the real path, as
+   round runs, the orchestrator reads the dispatched run's state, without
+   waiting on it, here and again before the commit that precedes the
+   preflight, as that section of `skills/code-review/dispatch-and-opening.md`
+   gives, then takes its runs on the real path, as
    `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
    real path* states.
    The orchestrator then drains the rows
@@ -146,7 +147,8 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    them, runs `agentic pr-body` to write the pull request body from them and
    the records, and the pull request opens
    (`skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull request
-   opens once the work item is cleared* owns when). The two files are a
+   opens once the work item is cleared* owns when, the dispatched run's pass
+   among its conditions). The two files are a
    report of the result: no round and no inspection reads them. Once the pull
    request is open and the work item's last segment has handed back, the
    orchestrator opens `skills/verify/orchestration.md` *Measure the run, and
