@@ -33,6 +33,11 @@ GitHub cancels a job no runner took. A cancelled check is answered by a rerun
 of the failed jobs of its run, and the commands are run again.
 ```
 
+```aicd
+verdict: fixed b5a35cdf7
+answer: H3 takes a fourth command after the watch, `gh pr checks <N> --required --json name,bucket` filtered to every bucket but `pass`, and the paragraph says the required checks have passed where it exits 0 and prints nothing and that a cancelled check is answered by a rerun. The watch's exit code decided each result of a required check: passed (kept, the read prints nothing), failed (kept, the read names it), still pending (kept, the watch waits), cancelled (dropped, it read as a pass and is the defect), skipped (dropped, the read names it; no required job of these three is meant to skip on this pull request). `WAIT_COMMANDS` and the pinned sentences hold them; `agentic red` against b066a7421 was red, and `agentic mutate` with the fourth line or a pinned sentence taken out was red each time (33 mutants, none survived, the run shared with findings 2 and 3). The command ran read only against #2153, printed nothing and exited 0; the failed and cancelled results rest on the round's probe. The evidence search still prints the watch line in the checklist, in `WAIT_COMMANDS` and in H3 of `frame/design.md`, each now followed by the fourth command, and this record's own lines, which state the round's reading.
+```
+
 ### 2. After the merge, a macOS leg that still waits, or that failed for a reason outside the code, has no act
 
 ```aicd
@@ -68,6 +73,11 @@ The answer reaches the box, the sentences the case pins for *After the merge*,
 and S8 and S9.
 ```
 
+```aicd
+verdict: fixed b5a35cdf7
+answer: The box of *After the merge* now follows S8 and S9: the leg of the push is read where the head's leg neither passed nor failed on a case the code caused, the box stays open while it waits or runs, and a leg of the push with no reading (not taken, past its time, or failed for a reason outside the code) takes one rerun and then the sentence to the owner. It also says a pass at either commit ends the read, so each result has one act; no row states that sentence. The pinned sentences for the section were seen red against b066a7421 and each one taken out alone. `trail/phases/phase-1.md` quotes the box as "was not taken either, or ran past its time", which was so at its commit; the box at HEAD reads as above.
+```
+
 ### 3. A pull request whose `mergeable` is not computed yet passes the read that guards the endless loop
 
 ```aicd
@@ -85,6 +95,11 @@ The search prints the sentence in the checklist, in the test file and in H3 of `
 Read what the first prints before the others run: `headRefOid` is the commit
 `origin/release/next` holds, and `mergeable` reads `MERGEABLE`. Where it reads
 `UNKNOWN`, GitHub has not computed it yet, and the first command is run again.
+```
+
+```aicd
+verdict: fixed b5a35cdf7
+answer: The checklist asks that `mergeable` read `MERGEABLE` and runs the first command again while it reads `UNKNOWN`; the pinned sentences follow and were seen red. The evidence search for "mergeable` does not read" prints only this record's own line. `gh pr view 2153` read `UNKNOWN` on a merged pull request at this pass, so the value does occur.
 ```
 
 ## Confirmations
