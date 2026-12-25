@@ -14,8 +14,9 @@ to write the body file, and open the pull request with it,
 `gh pr create --body-file <that file>`. Where
 `skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull request
 opens once the work item is cleared* holds the opening on a dispatched run,
-the wait on it stands directly before `gh pr create`, and `pr.md` and the
-body may be written before that wait. That run writes the inspection mark
+the wait on it stands before `gh pr create`, followed only by the look for
+skipped cases that section gives, and `pr.md` and the body may be written
+before that wait. The run of `agentic pr-body` writes the inspection mark
 where the repository turns it on (`docs/forms/the-inspection.md` *The
 inspection*). CI runs then, and again on every push to it. The pull request's
 check reads the body against what `agentic pr-body` composes at HEAD and

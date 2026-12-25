@@ -175,7 +175,7 @@ def test_a_commit_no_run_covers_is_dispatched_in_the_spawns_turn():
     """S3 and S5 of #2156."""
     _has(
         _covered(),
-        "`git diff --name-only <run's commit> <audited commit>` lists only files "
+        "`git diff --name-only <run's commit> <commit>` lists only files "
         "under `agentory/threads/<work-item-id>/`, or nothing",
         "Where the paragraph above dispatches and the pull request is not yet open",
         "the orchestrator then pushes, dispatches and spawns the inspector in the "
@@ -191,11 +191,16 @@ def test_the_pull_request_opens_on_a_cleared_verdict_and_a_passed_run():
     ticket and the opening's file."""
     _has(
         _opened(),
-        "once the work item is cleared and the newest dispatched run has passed, "
+        "once the work item is cleared and the run the opening reads has passed, "
         "in whichever order the two came",
-        "covers the audited commit",
+        "That run is the newest dispatched run that covers the audited commit",
+        "under a `Test runner` that reads `local` or is absent the newest "
+        "dispatched run whether or not it covers it",
+        "Where no dispatch was made, or a paragraph below leaves the opening "
+        "unheld on the run, the opening waits on none",
         "may write and commit `pr.md` and write the body",
-        "`gh run watch <run> --exit-status` directly before `gh pr create`",
+        "`gh run watch <run> --exit-status` before `gh pr create`, with nothing "
+        "between the two but the look for skipped cases",
     )
     assert "its pass is the opening's second condition" in _owner()
     _has(
@@ -204,9 +209,10 @@ def test_the_pull_request_opens_on_a_cleared_verdict_and_a_passed_run():
     )
     _has(
         flat("skills", "code-review", "open-pull-request.md"),
-        "holds the opening on a dispatched run, the wait on it stands directly "
-        "before `gh pr create`, and `pr.md` and the body may be written before "
-        "that wait",
+        "holds the opening on a dispatched run, the wait on it stands before `gh "
+        "pr create`, followed only by the look for skipped cases that section "
+        "gives, and `pr.md` and the body may be written before that wait",
+        "The run of `agentic pr-body` writes the inspection mark",
     )
 
 
@@ -217,6 +223,9 @@ def test_a_resumed_session_and_a_superseded_run():
         "A session that resumes after a stop finds it the same way, by the "
         "branch, the event and the commit, reads the verdict from the newest "
         "block of `inspection.md`",
+        "Where the pull request is not yet open and no dispatched run it finds "
+        "covers the audited commit, it dispatches at HEAD where a dispatch is "
+        "owed, and the opening waits on that run",
         "a newer dispatch on the same branch has superseded is left to finish "
         "and decides nothing",
         "each work item reads only its own branch's run",
@@ -229,8 +238,8 @@ def test_what_a_passing_run_is_and_how_a_failure_is_read():
     as a failed check of the pull request is."""
     _has(
         _passes() + _defect(),
-        "completed with the conclusion `success` and lists a job of the key's "
-        "name that concluded `success`",
+        "completed with the conclusion `success` and, under a named check, lists "
+        "a job of the key's name that concluded `success`",
         "the row of exit 1 of the table",
         "`gh run rerun <run> --failed`",
     )
@@ -372,28 +381,36 @@ def test_the_rows_close_before_the_preflight_only_where_the_run_has_passed():
     the runs on the real path."""
     _has(
         _rows(),
-        "where the run has passed at the read before that commit, each "
-        "`gaps.md` row the run answered closes through `agentic close-row`",
+        "where a run that covers HEAD has passed at the read before that commit, "
+        "each `gaps.md` row the run answered closes through `agentic close-row`",
+        "Where no such run has passed by then",
         "the rows stay open through the inspection, the opening and the merge, "
         "and `agentic pr-wait` reads their answer",
         "No commit closes a row of either kind on the dispatched run between the "
         "audited commit and the merge",
         "whose commit takes these rows again",
+        "where the run passed later, once: directly after the wait that precedes "
+        "`gh pr create`, over each row still open",
+        "takes its row in a commit that is a repair of the records alone and "
         "owes the inspector again",
-        "waits on that run and closes the row before the preflight",
+        "Where the opening waits on no run, it takes no such look, and once the "
+        "pull request is open none is owed",
+        "waits on such a run that covers HEAD, dispatching it first where none "
+        "does, and closes the row before the preflight",
     )
     _has(
         flat("skills", "code-review", "preflight.md"),
-        "unless the dispatched run of `skills/code-review/dispatch-and-opening.md` "
-        "had passed at the read before the preflight's commit, which then closes "
+        "unless a dispatched run of `skills/code-review/dispatch-and-opening.md` "
+        "that covers HEAD had passed at the read before the preflight's commit, which then closes "
         "the row the run answered",
     )
     _has(
         flat("skills", "implement", "before-the-preflight.md"),
         "unless the orchestrator's read before the preflight's commit found a "
         "dispatched run",
-        "so that this commit closed the row",
-        "the orchestrator waits on that run and closes the row before the preflight",
+        "that covers HEAD passed, so that this commit closed the row",
+        "the orchestrator waits on a run that covers HEAD before it closes the "
+        "row, and dispatches one where none does",
     )
 
 
@@ -402,11 +419,12 @@ def test_a_run_that_cannot_be_read_holds_nothing_and_an_open_pull_request_dispat
     _has(
         _unread(),
         "neither the spawn nor the opening is held",
-        "Where `gh` refuses the dispatch, no dispatched run of the branch can be found",
-        "lists no job of the key's name or lists it skipped",
+        "Where `gh` refuses the dispatch, a dispatch leaves no run of the branch "
+        "that can be found, or, where `Test runner` names a check, the run lists "
+        "no job of the key's name or lists it skipped",
         "`agentic pr-wait` stays the gate at the pull request",
         "Where `Test runner` names a check and the pull request has opened, the "
-        "orchestrator dispatches nothing, since a repair's push starts",
+        "orchestrator dispatches nothing for a repair, since a repair's push starts",
         "The inspector is started again with no wait on the pushed commit's checks",
         "`agentic pr-wait <N>` reads every check at HEAD, and its exit 1 names a "
         "failure the repair left",
@@ -422,6 +440,8 @@ def test_a_local_key_keeps_the_judgment_of_a_platform_risk():
         "Line endings, the shell and the Python version are such risks",
         "Neither the broad run nor the spawn waits on that run, and the opening does",
         "whether or not the run covers the audited commit",
+        "since this key owes no dispatch after a fix pass",
+        "A dispatched run passes here where it completed with the conclusion `success`",
         "the dispatch after its repair is the run the opening waits on",
     )
 

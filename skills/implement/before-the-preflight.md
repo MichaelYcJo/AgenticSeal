@@ -24,12 +24,11 @@ machine lacks that the checks of the work item's own pull request take,
 its row spelt `` the pull request checks, `<path>` ``, which `agentic
 pr-wait` reads once the pull request opens, unless the orchestrator's read
 before the preflight's commit found a dispatched run of
-`skills/code-review/dispatch-and-opening.md` passed, so that this commit
-closed the row. A promise whose cell gives its run to a later act has no
-run here: the orchestrator closes none of its row, spelt
-`a later act, phase <N>`, which stays open naming the act and the party
-the cell names, as `skills/code-review/SKILL.md` *A promise is read four
-ways* states.
+`skills/code-review/dispatch-and-opening.md` that covers HEAD passed, so that
+this commit closed the row. A promise whose cell gives its run to a later act
+has no run here: the orchestrator closes none of its row, spelt `a later act,
+phase <N>`, which stays open naming the act and the party the cell names, as
+`skills/code-review/SKILL.md` *A promise is read four ways* states.
 
 **The rows the orchestrator closes here are those spelt `before the
 preflight`**, the kind `skills/implement/SKILL.md` *4. The closing memo
@@ -49,8 +48,8 @@ spelling for it, the orchestrator closes the row `` recorded in
 `frame/questions.md` ``. A row that can take neither keeps its spelling,
 and the preflight refuses it until its run is taken and the row closed.
 Where only a dispatched run of the repository's CI answers such a row, such as
-a leg the pull request's own checks skip, the orchestrator waits on that run
-and closes the row before the preflight, as
+a leg the pull request's own checks skip, the orchestrator waits on a run that
+covers HEAD before it closes the row, and dispatches one where none does, as
 `skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull request
 opens once the work item is cleared* gives it.
 

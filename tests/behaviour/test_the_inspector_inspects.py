@@ -467,11 +467,11 @@ class TestDefinition:
         ), clause
         assert "`agentic pr-wait` reads once the pull request opens" in clause, clause
         assert (
-            "unless the orchestrator's read before the preflight's commit found a dispatched run of `skills/code-review/dispatch-and-opening.md` passed, so that this commit closed the row"
+            "unless the orchestrator's read before the preflight's commit found a dispatched run of `skills/code-review/dispatch-and-opening.md` that covers HEAD passed, so that this commit closed the row"
             in clause
         ), clause
         assert (
-            "unless the dispatched run of `skills/code-review/dispatch-and-opening.md` had passed at the read before the preflight's commit"
+            "unless a dispatched run of `skills/code-review/dispatch-and-opening.md` that covers HEAD had passed at the read before the preflight's commit"
             in sentence
         ), sentence
         # The two sentences that make a platform's run a person's row read a

@@ -51,46 +51,41 @@ broad run's row stays open through the inspection, whose step 5 reads the
 gate's record that answers it where a gate ran. The pull request's checks
 row, which gives a platform's cases to the checks of this work item's own
 pull request, stays open through the inspection and the pull request, and
-`agentic pr-wait` reads its answer once the pull request opens, unless the
-dispatched run of `skills/code-review/dispatch-and-opening.md` had passed at
-the read before the preflight's commit, which then closes the row the run
-answered. Every other row stays
-as it stands. The command decides nothing.
-`docs/layout/the-record-layout.md` *A change writes fragments, never a
-shared file* names the party that writes that fragment. The preflight and
-the broad run are the orchestrator's, and no agent takes either. **Run
-`agentic pr-body <item> --records` on the working tree and repair each
+`agentic pr-wait` reads its answer once the pull request opens, unless a
+dispatched run of `skills/code-review/dispatch-and-opening.md` that covers
+HEAD had passed at the read before the preflight's commit, which then closes
+the row the run answered. Every other row stays as it stands. The command
+decides nothing. `docs/layout/the-record-layout.md` *A change writes
+fragments, never a shared file* names the party that writes that fragment. The
+preflight and the broad run are the orchestrator's, and no agent takes either.
+**Run `agentic pr-body <item> --records` on the working tree and repair each
 record it refuses, commit every record written since the last point in one
 commit, run `agentic gate --preflight --base <base>` at that commit, and on
 its exit 0 start `agentic gate --base <base> --record <item>` in the
 background and spawn `inspector` at the same commit**, the audited commit,
 with the base, the work item's directory, the issue and the path of
-`trail/gate.md` in the branch's working tree, where the gate writes, and
-with no pull request body. No spawn of the inspector waits on the
-dispatched run: `skills/code-review/dispatch-and-opening.md`
-*Orchestrator: the pull request opens once the work item is cleared* states
-when the run is read and what it holds. Where `Test runner` reads `local` or
-is absent, the
-orchestrator opens `skills/code-review/broad-run.md` before it starts the
-gate, for the gate's log and PID, for what the spawn's prompt then names,
-and for what follows the run's end. Where nobody attends the session, the
-inspector's spawn is a foreground call and a resumed inspector is waited for
-with the call the `Stop` hook gives, both as `docs/running/the-run.md` *The
-handoff* states, and no call of the orchestrator waits on the gate or on
-the dispatched run while the inspector works. Where `gh` cannot read the
-issue, in the cases
-`agents/inspector.md` *Job* names, name
-`<scratchpad>/<work-item-id>/issue.md` in every spawn of the inspector the
-run makes: this one, each one again that this file,
-`skills/code-review/after-the-inspection.md`,
-`skills/code-review/broad-run.md` or
-`skills/code-review/open-pull-request.md` gives, and the one after a merge
-from the base that `skills/code-review/merge-of-the-base.md` *Orchestrator:
-a merge of the base into the branch* gives. Before each such spawn, write
-the issue body there, as the session read it, where the scratchpad of the
-session that spawns does not hold the file, as before the first spawn and in
-a later session that resumes the run. Where `gh` reads the issue, write no
-file and name none.
+`trail/gate.md` in the branch's working tree, where the gate writes, and with
+no pull request body. No spawn of the inspector waits on the dispatched run:
+`skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull request
+opens once the work item is cleared* states when the run is read and what it
+holds. Where `Test runner` reads `local` or is absent, the orchestrator opens
+`skills/code-review/broad-run.md` before it starts the gate, for the gate's
+log and PID, for what the spawn's prompt then names, and for what follows the
+run's end. Where nobody attends the session, the inspector's spawn is a
+foreground call and a resumed inspector is waited for with the call the `Stop`
+hook gives, both as `docs/running/the-run.md` *The handoff* states, and no
+call of the orchestrator waits on the gate or on the dispatched run while the
+inspector works. Where `gh` cannot read the issue, in the cases
+`agents/inspector.md` *Job* names, name `<scratchpad>/<work-item-id>/issue.md`
+in every spawn of the inspector the run makes: this one, each one again that
+this file, `skills/code-review/after-the-inspection.md`,
+`skills/code-review/broad-run.md` or `skills/code-review/open-pull-request.md`
+gives, and the one after a merge from the base that
+`skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the base
+into the branch* gives. Before each such spawn, write the issue body there, as
+the session read it, where the scratchpad of the session that spawns does not
+hold the file, as before the first spawn and in a later session that resumes
+the run. Where `gh` reads the issue, write no file and name none.
 
 **Where `agentory/config.json` names a check in `Test runner`, no broad run
 is a step of the order above, and the inspector is spawned with no PID.**
