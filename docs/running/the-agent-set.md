@@ -273,8 +273,8 @@ check: tests/behaviour/test_the_inspector_inspects.py tests/text/test_the_rules_
 by the inspector's next run and by no round, unless the reason says that a
 round reads it.** The count of a small change leaves test files out, so such
 a repair adds nothing to it. A test file is a path the `tests` globs of the
-`Small change` key match. `skills/code-review/gate-to-pull-request.md`
-*Orchestrator: from the preflight to the open pull request* states the
+`Small change` key match. `skills/code-review/after-the-inspection.md`
+*Orchestrator: once the inspector hands back* states the
 repair's readers.
 check: tests/behaviour/test_the_inspector_inspects.py
 

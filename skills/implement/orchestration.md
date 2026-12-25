@@ -91,12 +91,13 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    repository's CI. Before a round, the orchestrator opens
    `skills/implement/before-the-preflight.md` for a leftover a hand-back
    names, or a finding it defers, whose row is bound for a place outside
-   the work item's directory. Once the last round leaves no finding open,
-   or once the build's last phase has closed where `routing.md` answers
-   `Review` with `straight to the PR` and no round runs, the orchestrator
-   waits on a dispatched run of the repository's CI as that section of
-   `skills/code-review/dispatch-and-opening.md` gives, then
-   takes its runs on the real path, as
+   the work item's directory. Once no round is to follow, it opens
+   `skills/code-review/preflight.md` before the runs on the real path. Once
+   the last round leaves no finding open, or once the build's last phase has
+   closed where `routing.md` answers `Review` with `straight to the PR` and no
+   round runs, the orchestrator waits on a dispatched run of the repository's
+   CI as that section of `skills/code-review/dispatch-and-opening.md` gives,
+   then takes its runs on the real path, as
    `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
    real path* states.
    The orchestrator then drains the rows
@@ -128,12 +129,14 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    preflight refuses is repaired in a commit of its own. Then the
    orchestrator starts `agentic gate --record`
    and spawns the inspector at the same commit, with no body file in its
-   spawn (`skills/code-review/gate-to-pull-request.md` *Orchestrator: from
-   the preflight to the open pull request*), where `agentory/config.json`
+   spawn (`skills/code-review/preflight.md` *Orchestrator: from the preflight
+   to the inspector's spawn*), where `agentory/config.json`
    names a check in `Test runner` it starts no gate and spawns the inspector
-   with no PID. Once `inspection.md` reading
-   `cleared` is committed, the
-   orchestrator opens `skills/code-review/pr-first-part.md` *Orchestrator:
+   with no PID. Once the inspector has handed back, the orchestrator opens
+   `skills/code-review/after-the-inspection.md`. Once `inspection.md` reading
+   `cleared` is committed, the orchestrator opens
+   `skills/code-review/open-pull-request.md`, and then
+   `skills/code-review/pr-first-part.md` *Orchestrator:
    the pull request body's first part* and writes the work item's `pr.md`,
    the pull request body's first part, as that section gives it, with its
    `pr.<lang>.md` where the two language keys differ, commits
@@ -188,8 +191,8 @@ reader reads the tree a commit holds, and the points are these:
 - A script that reads HEAD: the commit before `agentic gate --preflight`
   holds every record written since the last point, and the gate's record
   with `inspection.md` reach the branch in one commit before the push, as
-  `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-  preflight to the open pull request* states. A failing run's lines in
+  `skills/code-review/broad-run.md` *Orchestrator: the broad run beside the
+  inspector's spawn* states. A failing run's lines in
   `trail/gate.md` are committed alone before anything else.
 - The end of a run, and a hand-over to another session or machine: what
   stands uncommitted is committed. A run that stops between two points leaves

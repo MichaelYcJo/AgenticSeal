@@ -276,7 +276,7 @@ def test_the_order_of_a_ticket_cites_the_rule_at_both_moments():
 def test_the_pull_requests_half_cites_the_rule():
     """*Scope* item 3: the stated limit holds only where no dispatched run is
     read, and the repair and the inspector's spawn cite the owner."""
-    text = flat("skills", "code-review", "gate-to-pull-request.md")
+    text = flat("skills", "code-review", "open-pull-request.md")
     start = text.index("**The stated limit:")
     limit = text[start : text.index("**A repository that still opens a draft", start)]
     _has(
@@ -285,6 +285,7 @@ def test_the_pull_requests_half_cites_the_rule():
         CITED,
         "the inspector's next spawn waits as that section",
     )
+    text = flat("skills", "code-review", "preflight.md")
     start = text.index("**Run `agentic pr-body <item> --records` on the working tree")
     spawn = text[start : text.index("**Where `agentory/config.json` names a", start)]
     _has(spawn, f"waits on the dispatched run that {CITED}")
@@ -295,7 +296,7 @@ def test_a_cancelled_check_at_the_pull_request_is_read_by_its_run_first():
     before any log, and states what a job no runner took gets there, and what
     a failed check whose job needs that job gets. Seen red with each part of
     the row taken out."""
-    text = flat("skills", "code-review", "gate-to-pull-request.md")
+    text = flat("skills", "code-review", "open-pull-request.md")
     row = text[text.index("| 1 | a check on HEAD failed") :]
     row = row[: row.index("| 2 | ")]
     _has(

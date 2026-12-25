@@ -56,8 +56,7 @@ fix pass where the line is a close block and the proofer where it is
 the finding's own block, and runs the read again. Where no line of its
 output names that record, or each that does holds the words of
 `CONFIRMATION_OWED` and both judged clauses hold, no round follows the
-pass, and the orchestrator opens
-`skills/code-review/gate-to-pull-request.md`.
+pass, and the orchestrator opens `skills/code-review/preflight.md`.
 
 **Where `frame/design.md` `## User flow` says the work changes a flow a
 user follows, the builder draws that flow from the code once no round

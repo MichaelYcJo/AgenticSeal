@@ -8,7 +8,9 @@ merge comes ahead of the branch's next round, or ahead of the broad run
 where the work runs no round. `skills/code-review/dispatch-and-opening.md`
 *Orchestrator: the pull request opens once the work item is cleared* names
 it, and that section holds the rest of what the pull request owes before it
-opens.
+opens. The stand-in this file speaks of is the pull request's checks taken for
+the broad run a merge would owe, as `skills/code-review/broad-run.md`
+*Orchestrator: a merge after the newest broad run* gives it.
 
 ## Orchestrator: a merge of the base into the branch
 
@@ -65,27 +67,11 @@ nothing, no round is owed.
 **Where `agentory/config.json` names a check in `Test runner`, a merge owes
 no broad run and no stand-in.** The check runs again at the merge's push,
 and `agentic pr-wait <N>` reads it at HEAD before the orchestrator treats
-the pull request as checked. The paragraphs below on the broad run, the
-stand-in and the broad run's record read where the key reads `local` or is
-absent; the read of the base's tip below holds the same for the check, since
-GitHub runs it once at each push.
-
-**A merge after the newest broad run owes the broad run again, unless the
-pull request's checks stand in for it.** They stand in where three
-conditions hold. The pull request is open. Its `pull_request` run runs
-each check the `Broad gate` command runs, which the orchestrator judges in
-the workflow files at HEAD as `skills/verify/SKILL.md` *The answerer has to
-exist* judges an answerer. And `agentic pr-wait <N>` exits 0 at HEAD, where
-HEAD is the merge commit or a commit after it that changes only the work
-item's records, and `gh pr checks <N>` lists as passed, not skipped, each
-job the orchestrator judged to run those checks, because the wait's exit 0
-counts a skipped check as one that passed. The stand-in applies whatever
-the command above names. A
-commit of the branch's own after the newest broad run that changes a path
-outside the records owes the broad run all the same, as the broad gate arm
-reads it. Under `stop before the pull request`, before the pull request
-opens, or where the run reads less than the `Broad gate` command, the
-orchestrator runs the broad gate again and commits its record.
+the pull request as checked. The section *Orchestrator: a merge after the
+newest broad run* of `skills/code-review/broad-run.md`, and the sentences
+below on the stand-in and the broad run's record, read where the key reads
+`local` or is absent; the read of the base's tip below holds the same for the
+check, since GitHub runs it once at each push.
 
 **The stand-in counts only while the base's tip is in HEAD, read when the
 orchestrator hands the pull request over.** GitHub runs a pull request's
@@ -98,16 +84,16 @@ with `<base>` resolved as `agentic gate` resolves it
 (`skills/verify/scripts/gate_base.py#resolve_base`). Exit 0 means every
 run at HEAD tested the tree that merging HEAD into the base as it stands
 gives. Exit 1 means the base has moved past the run, and the stand-in has
-lapsed: the orchestrator merges the base again, that merge owes what this
-section gives a merge after the newest broad run, and its push starts the
+lapsed: the orchestrator merges the base again, that merge owes what
+`skills/code-review/broad-run.md` *Orchestrator: a merge after the newest
+broad run* gives a merge after the newest broad run, and its push starts the
 run that stands in, read again the same way. Any other exit code means the
 base was not read, and the stand-in does not count. The merge comes after
 this read: the owner's, which no read the orchestrator takes holds, or,
 where the work item's `routing.md` reads `Merge` `the orchestrator`,
 `agentic pr-merge`'s, which reads the base's tip again at the merge and
-refuses where HEAD does not hold it
-(`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request*).
+refuses where HEAD does not hold it (`skills/code-review/open-pull-request.md`
+*Orchestrator: the open pull request*).
 
 **A merge after the inspector's verdict owes `agentic pr-body --base <base>`
 on the body file, and owes the inspector again only where its resolution
@@ -141,21 +127,21 @@ inspection* states: the orchestrator compares the files its report names with
 those of the block the inspector read, and starts the inspector as for a merge
 that owes one. The
 orchestrator starts the inspector where one is owed, naming the issue body
-file `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request* gives where `gh` cannot read the issue,
+file `skills/code-review/preflight.md` *Orchestrator: from the preflight to
+the inspector's spawn* gives where `gh` cannot read the issue,
 and then runs
 `agentic pr-body` on the body file, after the verifying round's record is
 committed where one is owed, and after the
-broad run's record is committed or, where the stand-in is taken, once its
-conditions above hold at HEAD. Before it starts the inspector after a merge
-past the newest broad run, the orchestrator writes one row of
+broad run's record is committed or, where the stand-in is taken, once the
+conditions that section gives it hold at HEAD. Before it starts the inspector
+after a merge past the newest broad run, the orchestrator writes one row of
 `frame/plan.md` *Judgments of the run* for that merge. The row names the
 merge commit, the paths the command above printed, what the merge owed,
 and, where the stand-in was taken, the workflow and job whose run stood in,
 with the grounds of that judgment. Each spawn
 of the inspector in this paragraph follows the preflight at the commit it
-audits, as `skills/code-review/gate-to-pull-request.md` *Orchestrator: from
-the preflight to the open pull request* states in the paragraph opening
+audits, as `skills/code-review/preflight.md` *Orchestrator: from the preflight
+to the inspector's spawn* states in the paragraph opening
 **Every spawn of the inspector follows the preflight**. A merge
 after the verdict that owes no inspector writes no row, since the row's
 commit of `frame/plan.md` would lapse the inspection the merge keeps. Its

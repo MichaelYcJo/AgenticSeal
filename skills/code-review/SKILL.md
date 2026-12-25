@@ -20,7 +20,7 @@ binds the proofer. The orchestrator reads this file with
 `skills/code-review/orchestration.md`. A session orchestrating a review
 run opens `skills/code-review/the-rounds.md` before round 1. The
 orchestrator of any work item opens
-`skills/code-review/gate-to-pull-request.md` at the moment
+`skills/code-review/preflight.md` at the moment
 `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*,
 step 2, gives for its runs on the real path.
 

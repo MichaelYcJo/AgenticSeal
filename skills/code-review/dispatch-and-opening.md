@@ -16,9 +16,11 @@ reviewed: the `hygiene` workflow the plugin ships starts only on a
 it, and what else a push starts is the repository's own. Under `stop
 before the pull request`
 nothing is pushed, and the branch is handed back committed and unpushed.
-The steps from the preflight to the open pull request are
-`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request*'s.
+Its steps follow in order: `skills/code-review/preflight.md` *Orchestrator:
+from the preflight to the inspector's spawn*, then
+`skills/code-review/after-the-inspection.md` *Orchestrator: once the inspector
+hands back*, then `skills/code-review/open-pull-request.md` *Orchestrator: the
+open pull request*.
 
 The check refuses at a ready pull request, where its GitHub Actions workflow
 is installed, and in `agentic gate`'s preflight and broad run whatever the pull
@@ -54,8 +56,8 @@ read where the key reads `local` or is absent. Where such a commit
 changes a record other than `trail/gate.md`, `inspection.md`, `pr.md` and
 `pr.<lang>.md` after the inspector has written its verdict, it owes the
 inspector again and then the body's write
-(`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request*), and the inspector reads HEAD as
+(`skills/code-review/after-the-inspection.md` *Orchestrator: once the
+inspector hands back*), and the inspector reads HEAD as
 `agents/inspector.md` *Order of work* states. No run of `agentic pr-body`
 on a body file comes before that inspection. Those files may follow the verdict's
 commit, as the inspection arm reads it
@@ -164,11 +166,11 @@ not hold the inspector on it.
 
 **Every other failure of the run is read as a failed check of the pull
 request is**, by the row of exit 1 of the table in
-`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request*: the orchestrator reads its log and
-reruns a failure in a file the diff does not reach once with `gh run rerun
-<run> --failed`. A failure for a defect of the work goes to a fix pass before
-any inspection: the fix pass of the round in progress where that pass is still
+`skills/code-review/open-pull-request.md` *Orchestrator: the open pull
+request*: the orchestrator reads its log and reruns a failure in a file the
+diff does not reach once with `gh run rerun <run> --failed`. A failure for a
+defect of the work goes to a fix pass before any inspection: the fix pass of
+the round in progress where that pass is still
 to be spawned, and otherwise a repair of its own. That repair takes no close
 block, a round reads it unless the row *No fix that no round reads* of
 `skills/core/SKILL.md` *Judgment is not licence to skip a party* gives it to
@@ -193,9 +195,8 @@ inspector is not held on it. The spawn does not wait for `agentic pr-wait
 <N>` to exit 0, since the pull request's check of the records refuses the
 lapsed inspection and the body until the inspector has cleared HEAD and the
 body is written again. `agentic pr-wait <N>` runs once the inspection and the
-body's write are pushed, as
-`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request* gives.
+body's write are pushed, as `skills/code-review/open-pull-request.md`
+*Orchestrator: the open pull request* gives.
 
 **Where `Test runner` reads `local` or is absent, dispatch only where the
 work's risk is platform-specific, before the broad run.** Line endings, the

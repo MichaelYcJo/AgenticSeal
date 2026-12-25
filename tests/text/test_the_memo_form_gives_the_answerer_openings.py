@@ -81,13 +81,13 @@ PARTIES = (
         ANSWERER.OPENINGS,
     ),
     (
-        ("skills", "code-review", "gate-to-pull-request.md"),
+        ("skills", "code-review", "preflight.md"),
         "Each row the command prints as open",
         "The command decides nothing",
         (ANSWERER.BEFORE, ANSWERER.BROAD_RUN, ANSWERER.CHECKS),
     ),
     (
-        ("skills", "code-review", "gate-to-pull-request.md"),
+        ("skills", "code-review", "preflight.md"),
         "**The preflight is the orchestrator's, and it is not the broad gate.**",
         "On any other refusal",
         (ANSWERER.BEFORE,),

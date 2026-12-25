@@ -144,9 +144,13 @@ COVERED = [
     # wrapped as they were.
     "skills/code-review/the-rounds.md",
     "skills/code-review/dispatch-and-opening.md",
-    # Its steps from the preflight to the open pull request, cut from it in
-    # #1579, wrapped as they were.
-    "skills/code-review/gate-to-pull-request.md",
+    # The steps from the preflight until the pull request is open, and the
+    # broad run's, cut in #2155 out of the file #1579 cut, wrapped as they
+    # were.
+    "skills/code-review/preflight.md",
+    "skills/code-review/broad-run.md",
+    "skills/code-review/after-the-inspection.md",
+    "skills/code-review/open-pull-request.md",
     # A merge of the base into the branch and the pull request body's first
     # part, cut from it in #2032, the same way.
     "skills/code-review/merge-of-the-base.md",

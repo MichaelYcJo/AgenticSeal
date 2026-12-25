@@ -30,7 +30,9 @@ START = os.path.join(ROOT, "skills", "implement", "start-of-a-run.md")
 REVIEW = os.path.join(ROOT, "skills", "code-review", "orchestration.md")
 # The rounds, cut from `REVIEW` in #2155.
 ROUNDS = os.path.join(ROOT, "skills", "code-review", "the-rounds.md")
-GATE = os.path.join(ROOT, "skills", "code-review", "gate-to-pull-request.md")
+PREFLIGHT = os.path.join(ROOT, "skills", "code-review", "preflight.md")
+BROAD_RUN = os.path.join(ROOT, "skills", "code-review", "broad-run.md")
+AFTER = os.path.join(ROOT, "skills", "code-review", "after-the-inspection.md")
 SKILL = os.path.join(ROOT, "skills", "implement", "SKILL.md")
 FIX_PASS = os.path.join(ROOT, "skills", "implement", "fix-pass.md")
 FRAMING = os.path.join(ROOT, "skills", "implement", "framing.md")
@@ -214,7 +216,7 @@ def test_the_records_check_runs_on_the_working_tree_before_the_one_commit():
     """Row A5 and row A6. `agentic pr-body --records` repairs a record before
     the commit that precedes the preflight, and the gate's record and the
     inspection are one commit."""
-    gate = flattened(read(GATE))
+    gate = " ".join(flattened(read(p)) for p in (PREFLIGHT, BROAD_RUN, AFTER))
     _holds(
         gate,
         (
@@ -238,8 +240,8 @@ def test_the_records_check_runs_on_the_working_tree_before_the_one_commit():
     assert (
         "run `agentic pr-body <item> --records` on the working tree and repair "
         "what it refuses, commit what it changed in the records in one commit, "
-        "run `agentic gate --preflight --base <base>` at that commit, and on its "
-        "exit 0 start the inspector again"
+        "run `agentic gate --preflight --base <base>` at that commit, and when "
+        "that exits 0 start the inspector again"
     ) in gate
     assert "commit what it changed in the records, run" not in gate
     # Round 2 finding 2: the verifying round's record rides in the one commit

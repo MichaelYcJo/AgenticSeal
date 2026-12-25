@@ -19,7 +19,7 @@ import sys
 
 from conftest import ROOT, flat, flattened, load_module, read, section
 
-# No TARGET: its cases hold the stamp across docs/checks/the-stamp.md, skills/code-review/gate-to-pull-request.md, agents/inspector.md and both READMEs, and hold stamp.py's and broad_gate.py's --help to one fact.
+# No TARGET: its cases hold the stamp across docs/checks/the-stamp.md, skills/code-review/after-the-inspection.md, agents/inspector.md and both READMEs, and hold stamp.py's and broad_gate.py's --help to one fact.
 
 
 STAMP = os.path.join(ROOT, "skills", "verify", "scripts", "stamp.py")
@@ -61,8 +61,8 @@ def test_the_orchestrator_is_given_the_stamps_commands_and_the_runs_lines():
     orchestrator opens at the moment `skills/code-review/SKILL.md` names."""
     spawn = flattened(
         section(
-            read("skills", "code-review", "gate-to-pull-request.md"),
-            "## Orchestrator: from the preflight to the open pull request",
+            read("skills", "code-review", "after-the-inspection.md"),
+            "## Orchestrator: once the inspector hands back",
         )
     )
     for fact in (

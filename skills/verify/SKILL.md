@@ -189,7 +189,8 @@ run.
   inspector's inspection covers a tree that nobody edits outside the work
   item's records, which is why the rule that nothing outside those records
   is edited between the broad run and the pull request
-  (`skills/verify/orchestration.md` *The broad gate*) is one that inspection
+  (`skills/code-review/broad-run.md` *Orchestrator: what the broad run covers
+  and how it is read*) is one that inspection
   rests on.
 - **Form.** The inspector's inspection is the only one drawn, and only over a verdict
   that earned it: the stamp is drawn from the inspector's `inspection.md` reading
@@ -260,8 +261,8 @@ built-app or end-to-end suite a repository keeps out of it, has no later
 run, so the last phase or the fix pass runs it under its own suite. A
 change that breaks a test file of the broad run's suites that it did not
 change fails the broad run there, which names the file, and the work
-returns to the implement and review loop as
-`skills/verify/orchestration.md` *The broad gate* states of a `new`
+returns to the implement and review loop as `skills/code-review/broad-run.md`
+*Orchestrator: what the broad run covers and how it is read* states of a `new`
 failure. A phase a later phase builds on keeps the wide set, since the
 next phase's builder starts on its tree before any broad run reads it.
 

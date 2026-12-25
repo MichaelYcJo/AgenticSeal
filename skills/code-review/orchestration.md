@@ -10,11 +10,14 @@ routed and how the proofer's report is verified in
 pull request opens and the dispatch of the repository's CI in
 `skills/code-review/dispatch-and-opening.md`, opened when the build's last
 phase closes. "The check" in this file means
-`skills/code-review/scripts/chain_check.py`. The steps from the preflight to
-the open pull request are `skills/code-review/gate-to-pull-request.md`'s, a
-merge of the base into the branch is
-`skills/code-review/merge-of-the-base.md`'s, and the pull request body's
-first part is `skills/code-review/pr-first-part.md`'s, each opened where a
+`skills/code-review/scripts/chain_check.py`. What runs from the preflight
+until the pull request is open stands in three files:
+`skills/code-review/preflight.md` up to the inspector's spawn,
+`skills/code-review/after-the-inspection.md` for the verdict, and
+`skills/code-review/open-pull-request.md` for the pull request itself. A merge
+of the base into the branch is `skills/code-review/merge-of-the-base.md`'s,
+and the pull request body's first part is
+`skills/code-review/pr-first-part.md`'s, each opened where a
 step of this file or of `skills/implement/orchestration.md` names it.
 
 `skills/code-review/SKILL.md` is the other half and holds the review itself:
@@ -75,7 +78,7 @@ An orchestrator in a new session reads the routing from the work item's
 **A verifying round and an inspection after the work item's first each
 resume one agent.** A verifying round resumes the proofer that wrote the
 round record the round answers. An inspection after the work item's first,
-by `skills/code-review/gate-to-pull-request.md` or by
+by `skills/code-review/preflight.md` or by
 `skills/code-review/merge-of-the-base.md`, resumes the inspector that ran
 last for the work item. Each agent belongs to the work item, so two work
 items run side by side resume none of each other's. A fresh spawn is owed
@@ -248,8 +251,8 @@ prompt holds what is specific to this round and nothing else.
 *Job* gives.** It names the issue's number where `gh issue view <N>` reads
 it, and otherwise the file `<scratchpad>/<work-item-id>/issue.md` holding
 the issue body, which the orchestrator writes before the spawn where its
-scratchpad does not hold it, as `skills/code-review/gate-to-pull-request.md`
-*Orchestrator: from the preflight to the open pull request* has it written
+scratchpad does not hold it, as `skills/code-review/preflight.md`
+*Orchestrator: from the preflight to the inspector's spawn* has it written
 for the inspector. The round reads the issue before the frame
 (`agents/proofer.md` *Order of work*), and a prompt that names neither
 leaves the round's first question unanswered.

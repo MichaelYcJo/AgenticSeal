@@ -52,11 +52,16 @@ check: tests/github/test_publish_release_note.py
 fragment.** A work item whose diff changes `skills/core/SKILL.md`,
 `CLAUDE.md`, an `agents/*.md` file, a `skills/*/orchestration.md` file, or
 one of the files cut from those for the step that opens them,
+`skills/code-review/after-the-inspection.md`,
+`skills/code-review/broad-run.md`,
+`skills/code-review/dispatch-and-opening.md`,
 `skills/code-review/file-length.md`,
-`skills/code-review/gate-to-pull-request.md`,
 `skills/code-review/merge-of-the-base.md`,
 `skills/code-review/merge-round.md`,
+`skills/code-review/open-pull-request.md`,
+`skills/code-review/preflight.md`,
 `skills/code-review/pr-first-part.md`,
+`skills/code-review/the-rounds.md`,
 `skills/code-review/when-a-case-acts.md`,
 `skills/implement/agentic-route.md`,
 `skills/implement/before-the-preflight.md`, `skills/implement/bootstrap.md`,
@@ -67,8 +72,10 @@ one of the files cut from those for the step that opens them,
 `skills/implement/merge-order.md`,
 `skills/implement/multi-repository.md`,
 `skills/implement/merged-in-parts.md`,
+`skills/implement/reports-and-lessons.md`,
 `skills/implement/routing-question.md`,
-`skills/implement/sentences-against-the-code.md` and
+`skills/implement/sentences-against-the-code.md`,
+`skills/implement/start-of-a-run.md` and
 `skills/verify/one-run-of-two.md`, ends its `changelog.md` with the line
 `### Process changes` and a table in the shape `templates/records/process.md`
 gives: one row per change, holding the date, the change, one line of why,

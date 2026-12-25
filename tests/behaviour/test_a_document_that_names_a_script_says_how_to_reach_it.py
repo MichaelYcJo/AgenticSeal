@@ -102,7 +102,7 @@ NO_SUBCOMMAND = {
         "An arm of `agentic gate`, which `broad_gate.py` starts as a process "
         "in the preflight and the broad run with the base it resolved: "
         "`docs/running/the-broad-gate.md` and "
-        "`skills/code-review/gate-to-pull-request.md` name it as the arm, and "
+        "`skills/code-review/preflight.md` name it as the arm, and "
         "no shipped document shows the file with a flag, since the inspector "
         "runs no arm (#2066)."
     ),

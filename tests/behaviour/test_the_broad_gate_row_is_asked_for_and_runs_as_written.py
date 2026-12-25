@@ -29,9 +29,9 @@ from test_gate_key import unquoted_flat
 TEMPLATE = ("templates", "setup", "config.md")
 CONFIG_SKILL = ("skills", "config", "SKILL.md")
 ORCH = ("skills", "implement", "orchestration.md")
-# The orchestrator's steps from the preflight to the open pull request, where
+# The orchestrator's steps from the preflight to the inspector's spawn, where
 # the broad run and its refusals stand since #1579.
-GATE_TO_PR = ("skills", "code-review", "gate-to-pull-request.md")
+GATE_TO_PR = ("skills", "code-review", "preflight.md")
 
 REFUSED_AND_ALLOWED = "### What is refused, and what stays allowed"
 

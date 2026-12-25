@@ -134,13 +134,12 @@ those documents order of a run.** The writes named here are examples of
 that rule, and a write a document orders later is the run's own by the
 same rule. Among them are the update of the work item's own pull request
 body with what `agentic pr-body` composes
-(`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request*); a decision folded into an issue's
-body and a comment on an issue that owns a prevention home
-(`skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket*); a comment on an issue that owns a deferred finding and an issue
-a leftover finding opens, as the table above gives them; the run's
-measurement comment on the work item's own pull request
+(`skills/code-review/open-pull-request.md` *Orchestrator: the open pull
+request*); a decision folded into an issue's body and a comment on an issue
+that owns a prevention home (`skills/implement/orchestration.md`
+*Orchestrator: the order inside a ticket*); a comment on an issue that owns a
+deferred finding and an issue a leftover finding opens, as the table above
+gives them; the run's measurement comment on the work item's own pull request
 (`skills/verify/orchestration.md` *Measure the run, and feed the flow
 log*); and a workflow run on the work
 item's branch (`skills/code-review/dispatch-and-opening.md` *Orchestrator: the

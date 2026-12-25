@@ -32,9 +32,9 @@ def test_the_broad_gate_section_cites_the_owner_of_its_timing():
     run comes. #943 renamed that section, and a citation left at the old
     name points at a heading no file has; #1579 moved it to its own file.
     When the gate fires is the proofer's to read."""
-    scope = read("skills", "verify", "orchestration.md")
+    scope = read(*BROAD_FILE)
     flat = " ".join(
-        section(scope, "## The broad gate").split()
+        section(scope, COVERS_SECTION).split()
     )  # re-wrapping a paragraph is not a regression
     # The citation the orchestrator resolves to learn when the run comes:
     # the backticked path and the heading in italics, as since #940.
@@ -51,7 +51,7 @@ def test_the_new_word_cites_the_owner_of_when_the_gate_runs_again():
     The bullet keeps the loop and cites that section for when the gate runs
     again. Whether the bullet states an order of its own is the proofer's
     to read."""
-    body = section(read("skills", "verify", "orchestration.md"), "## The broad gate")
+    body = section(read(*BROAD_FILE), COVERS_SECTION)
     found = [
         bullet
         for bullet in (" ".join(b.split()) for b in body.split("\n- "))
@@ -65,7 +65,7 @@ def test_the_new_word_cites_the_owner_of_when_the_gate_runs_again():
     )
     # The section that owns when the gate runs again after that repair, in
     # place of an order of the bullet's own.
-    assert f"`{'/'.join(SPAWN_FILE)}` *{SPAWN_SECTION}*" in bullet, (
+    assert f"`{'/'.join(AFTER_FILE)}` *{AFTER_SECTION}*" in bullet, (
         "the bullet on `new` no longer cites the owner of when the gate runs again"
     )
     # The order the bullet gave of its own, which went from the loop to the
@@ -97,7 +97,10 @@ def test_the_orchestration_names_the_broad_run_command():
     and in what order the steps come are the proofer's to read. Contract
     rule 2 named the run's command too until #1312, which took that copy out
     of every agent's preload, since only the orchestrator types it."""
-    order = joined(section(read(*SPAWN_FILE), "## " + SPAWN_SECTION).split("\n"))
+    order = joined(
+        section(read(*SPAWN_FILE), "## " + SPAWN_SECTION).split("\n")
+        + section(read(*BROAD_FILE), "## " + BROAD_SECTION).split("\n")
+    )
     steps = [
         # The command the orchestrator types before the broad run.
         PREFLIGHT,
@@ -140,8 +143,13 @@ def test_the_broad_gate_state_survives_a_handoff():
 PREFLIGHT = "agentic gate --preflight"
 # The orchestrator's steps from the preflight to the inspector's spawn, cut from
 # `skills/code-review/orchestration.md` in #1579.
-SPAWN_FILE = ("skills", "code-review", "gate-to-pull-request.md")
-SPAWN_SECTION = "Orchestrator: from the preflight to the open pull request"
+SPAWN_FILE = ("skills", "code-review", "preflight.md")
+SPAWN_SECTION = "Orchestrator: from the preflight to the inspector's spawn"
+BROAD_FILE = ("skills", "code-review", "broad-run.md")
+BROAD_SECTION = "Orchestrator: the broad run beside the inspector's spawn"
+COVERS_SECTION = "## Orchestrator: what the broad run covers and how it is read"
+AFTER_FILE = ("skills", "code-review", "after-the-inspection.md")
+AFTER_SECTION = "Orchestrator: once the inspector hands back"
 
 
 def joined(lines):
@@ -186,7 +194,7 @@ def test_the_broad_gate_section_names_the_preflight():
     run."""
     text = joined(
         section(
-            read("skills", "verify", "orchestration.md"), "## The broad gate"
+            read(*BROAD_FILE), COVERS_SECTION
         ).split("\n")
     )
     # The command the orchestrator runs before the inspector is spawned.
@@ -438,7 +446,7 @@ def test_the_crafter_opens_the_sections_of_the_verify_skill_it_names():
 
 def test_the_review_skill_cites_the_owner_for_when_the_orchestrator_opens_the_gate_file():
     """#1710, design *Scope* item 3. The paragraph under the title gave the
-    moment the orchestrator opens `skills/code-review/gate-to-pull-request.md`
+    moment the orchestrator opens `skills/code-review/preflight.md`
     as the last round record with no finding open, and named a session
     orchestrating a review run, so the orchestrator of a work item with no
     round read no moment there. Its subject is the orchestrator of any work
@@ -451,9 +459,9 @@ def test_the_review_skill_cites_the_owner_for_when_the_orchestrator_opens_the_ga
     )
     assert (
         "The orchestrator of any work item opens "
-        "`skills/code-review/gate-to-pull-request.md`" in opening
+        "`skills/code-review/preflight.md`" in opening
     ), "the opening addresses no orchestrator of a work item with no round"
-    sentence = opening.split("`skills/code-review/gate-to-pull-request.md`", 1)[1]
+    sentence = opening.split("`skills/code-review/preflight.md`", 1)[1]
     assert OWNER in sentence, "the opening no longer cites the owner of the moment"
 
 

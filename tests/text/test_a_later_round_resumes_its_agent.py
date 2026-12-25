@@ -18,7 +18,8 @@ from test_review_axes import led
 ORCH = "skills/code-review/orchestration.md"
 # The rounds, cut from `ORCH` in #2155.
 ROUNDS = "skills/code-review/the-rounds.md"
-GATE = "skills/code-review/gate-to-pull-request.md"
+GATE = "skills/code-review/preflight.md"
+AFTER = "skills/code-review/after-the-inspection.md"
 ROUTE = "skills/implement/agentic-route.md"
 PROOFER = "agents/proofer.md"
 INSPECTOR = "agents/inspector.md"
@@ -163,12 +164,14 @@ def test_each_sentence_that_starts_a_later_round_starts_it_by_the_rule():
     the path: the gate's repair of a record the core gives to a round, the
     merge of the base, the weighing of a small change and the review whose
     HEAD moved. Seen red with each sentence put back."""
-    gate = flat(GATE)
-    for fact in (
-        "start a verifying round on its diff, as the paragraph opening **A verifying round and an inspection** of `skills/code-review/orchestration.md` gives",
-        "start the verifying round it owes, as `skills/code-review/the-rounds.md`",
+    for path, fact in (
+        (
+            AFTER,
+            "start a verifying round on its diff, as the paragraph opening **A verifying round and an inspection** of `skills/code-review/orchestration.md` gives",
+        ),
+        (GATE, "start the verifying round it owes, as `skills/code-review/the-rounds.md`"),
     ):
-        assert fact in gate, f"{GATE} lost {fact!r}"
+        assert fact in flat(path), f"{path} lost {fact!r}"
     merge = flat(MERGE)
     assert (
         "It starts a verifying round on the resolution, as the paragraph opening **A verifying round and an inspection** of `skills/code-review/orchestration.md` gives"

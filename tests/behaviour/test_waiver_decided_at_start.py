@@ -1506,7 +1506,8 @@ def test_no_question_holds_an_agentic_run_after_the_batch():
         # What stops one work item and lets the others go on.
         "the one work item it belongs to",
         "other work items",
-        "`skills/code-review/gate-to-pull-request.md`",
+        "`skills/code-review/preflight.md`",
+        "`skills/code-review/after-the-inspection.md`",
         "`skills/verify/orchestration.md`",
         # What refuses the call.
         "`hooks/ask-under-automation.py`",

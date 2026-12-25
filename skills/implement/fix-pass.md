@@ -39,9 +39,8 @@ the finding.
 Where the pass makes the repair an inspector's `withheld` verdict asks for,
 the repair changes the words the reason names, and it adds no clause the
 reason did not name. Every other statement of that fact is corrected as
-contract rule 19 states. `skills/code-review/gate-to-pull-request.md`
-*Orchestrator: from the preflight to the open pull request* states that of
-the repair.
+contract rule 19 states. `skills/code-review/after-the-inspection.md`
+*Orchestrator: once the inspector hands back* states that of the repair.
 
 ## A paste-ready fix is read before it is applied
 

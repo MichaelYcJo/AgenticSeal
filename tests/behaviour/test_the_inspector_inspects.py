@@ -32,6 +32,9 @@ from test_fields import TEMPLATE, fields
 
 ROOT = pathlib.Path(conftest.ROOT)
 READER = ROOT / "lib" / "lines.py"
+PREFLIGHT_FILE = ROOT / "skills" / "code-review" / "preflight.md"
+BROAD_RUN_FILE = ROOT / "skills" / "code-review" / "broad-run.md"
+AFTER_FILE = ROOT / "skills" / "code-review" / "after-the-inspection.md"
 INSPECTOR = ROOT / "agents" / "inspector.md"
 DOCUMENT = ROOT / "docs" / "forms" / "the-inspection.md"
 # The lead of step 4 of the inspector's *Order of work*, by which the cases
@@ -414,7 +417,7 @@ class TestDefinition:
         it before the preflight. Whether the words admit one reading is the
         proofer's to read."""
         tail = " ".join(
-            (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
+            PREFLIGHT_FILE
             .read_text(encoding="utf-8")
             .split()
         )
@@ -448,7 +451,7 @@ class TestDefinition:
         opens. Whether the words admit one reading is the proofer's to
         read."""
         tail = " ".join(
-            (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
+            PREFLIGHT_FILE
             .read_text(encoding="utf-8")
             .split()
         )
@@ -1075,7 +1078,7 @@ class TestDefinition:
         release wrote does. The verifying round's own sentence on the repair
         says the same (round 1's finding 2). Seen red against the text before
         #2147."""
-        text = " ".join(GATE_TO_PR.read_text(encoding="utf-8").split())
+        text = " ".join(AFTER_FILE.read_text(encoding="utf-8").split())
         start = text.index(
             "**Commit `inspection.md`; a verdict other than `cleared` opens no pull"
         )
@@ -1152,7 +1155,7 @@ class TestDefinition:
         which named no repair small by count. Whether a
         repair holds the judged clauses is the inspector's to judge."""
         text = " ".join(
-            (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
+            AFTER_FILE
             .read_text(encoding="utf-8")
             .split()
         )
@@ -1186,7 +1189,7 @@ class TestDefinition:
         against the text before #1925. Which row's run is the
         orchestrator's is its judgment, and the proofer's to read."""
         text = " ".join(
-            (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
+            PREFLIGHT_FILE
             .read_text(encoding="utf-8")
             .split()
         )
@@ -1223,17 +1226,15 @@ class TestDefinition:
         removing an earlier run's exit file first, and the spawn goes out
         once the PID file stands and names the PID it holds, as a number and
         no path."""
-        text = " ".join(
-            (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
-            .read_text(encoding="utf-8")
-            .split()
-        )
+        text = " ".join(PREFLIGHT_FILE.read_text(encoding="utf-8").split())
+        broad = " ".join(BROAD_RUN_FILE.read_text(encoding="utf-8").split())
         start = text.index(
             "**Run `agentic pr-body <item> --records` on the working tree"
         )
         paragraph = text[
             start : text.index("**`agentic pr-body <item> --records` runs")
         ]
+        paragraph += " " + broad[: broad.index("**On the broad run's exit 1")]
         for fact in (
             # #1938: the records check on the working tree, the one commit,
             # then the preflight, and then the start of both.
@@ -1278,7 +1279,7 @@ class TestDefinition:
         assert "for nothing" not in paragraph, paragraph
         assert "as while the gate still runs" not in paragraph, paragraph
         for gone in ("with nothing else running", "On exit 0 commit `trail/gate.md`"):
-            assert gone not in text, f"the file still says {gone!r}"
+            assert gone not in text + broad, f"a file still says {gone!r}"
         records = text.index("**`agentic pr-body <item> --records` runs before")
         assert (
             "so a record the body would refuse is repaired inside that commit, "
@@ -1318,7 +1319,7 @@ class TestDefinition:
         ) in earned, earned
         assert "was read at HEAD" not in earned, earned
         gate = " ".join(
-            (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
+            BROAD_RUN_FILE
             .read_text(encoding="utf-8")
             .split()
         )
@@ -1332,7 +1333,7 @@ class TestDefinition:
             "**On the broad run's exit 1 spawn nothing more.**",
             "takes one of the three readers the paragraph opening **Commit "
             "`inspection.md`; a verdict other than `cleared` opens no pull "
-            "request.** gives it",
+            "request.** of `skills/code-review/after-the-inspection.md` gives it",
         ):
             assert fact in gate, f"the steps no longer say {fact!r}"
 
@@ -1349,7 +1350,7 @@ class TestDefinition:
         Protects: a `withheld` verdict that restates the gate's exit code,
         and its second inspection."""
         gate = " ".join(
-            (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
+            BROAD_RUN_FILE
             .read_text(encoding="utf-8")
             .split()
         )
@@ -1436,7 +1437,7 @@ class TestDefinition:
         #1925. Why the inspector's runs are allowed there is the frame's
         (G5), and the proofer's to read."""
         for parts in (
-            ("skills", "verify", "orchestration.md"),
+            ("skills", "code-review", "broad-run.md"),
             ("templates", "setup", "config.md"),
             ("skills", "verify", "scripts", "broad_gate.py"),
         ):
@@ -1452,9 +1453,9 @@ class TestDefinition:
         is a line a reader learns from nowhere else, and the orchestrator who
         runs the gate is the one who quotes it. The other lines it quotes, and
         that the inspector carries none, are the proofer's to read. Since #1579
-        the run's steps stand in `skills/code-review/gate-to-pull-request.md`."""
+        the run's steps stand in `skills/code-review/preflight.md`."""
         text = " ".join(
-            (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
+            PREFLIGHT_FILE
             .read_text(encoding="utf-8")
             .split()
         )
@@ -1533,8 +1534,9 @@ class TestDefinition:
 
 # --- the preflight that runs before each spawn of the inspector -------------------
 
-GATE_TO_PR = ROOT / "skills" / "code-review" / "gate-to-pull-request.md"
 MERGE_OF_THE_BASE = ROOT / "skills" / "code-review" / "merge-of-the-base.md"
+# The files whose text spawns the inspector.
+SPAWNING_FILES = (PREFLIGHT_FILE, BROAD_RUN_FILE, AFTER_FILE, MERGE_OF_THE_BASE)
 # The lead of the one paragraph that states the preflight before each spawn
 # (#2066, H3), and the words each other paragraph cites it by.
 PREFLIGHT_LEAD = (
@@ -1559,11 +1561,11 @@ def paragraphs(path):
 
 class TestPreflightBeforeEachSpawn:
     def test_the_paragraph_states_the_rule_once(self):
-        """#2066, H3 and S3: one paragraph of `gate-to-pull-request.md` has
+        """#2066, H3 and S3: one paragraph of `preflight.md` has
         the preflight, exit 0, at the commit each spawn audits, the spawn
         after a repair of the records alone among them, and states that no
         inspector is spawned where it exits other than 0 (S9)."""
-        found = [p for p in paragraphs(GATE_TO_PR) if p.startswith(PREFLIGHT_LEAD)]
+        found = [p for p in paragraphs(PREFLIGHT_FILE) if p.startswith(PREFLIGHT_LEAD)]
         assert len(found) == 1, found
         rule = found[0]
         for phrase in (
@@ -1582,21 +1584,37 @@ class TestPreflightBeforeEachSpawn:
         whose text spawns the inspector, except the rule's own, cites the
         rule by its lead, so a spawn added without the preflight names the
         rule it follows. The paragraphs are listed by what spawns the
-        inspector, not by the ones this work read."""
+        inspector, not by the ones this work read. The one paragraph that runs
+        the preflight itself ahead of its spawn is cited by that run. Of the
+        broad run's file the section on what that run covers is not listed,
+        since it was never text of these steps (#2155)."""
         found = []
-        for path in (GATE_TO_PR, MERGE_OF_THE_BASE):
-            for paragraph in paragraphs(path):
-                if paragraph.startswith(PREFLIGHT_LEAD):
+        for path in SPAWNING_FILES:
+            listed = paragraphs(path)
+            if path == BROAD_RUN_FILE:
+                listed = listed[
+                    : listed.index(
+                        "## Orchestrator: what the broad run covers and how it is "
+                        "read"
+                    )
+                ]
+            for paragraph in listed:
+                # A heading and a file's opening name the spawn and order
+                # none.
+                if paragraph.startswith(
+                    (PREFLIGHT_LEAD, "#", "The orchestrator opens this file")
+                ):
                     continue
                 if SPAWNS_THE_INSPECTOR.search(paragraph):
-                    found.append(
-                        (path.name, paragraph[:60], PREFLIGHT_CITED in paragraph)
+                    preceded = PREFLIGHT_CITED in paragraph or (
+                        "run `agentic gate --preflight --base <base>` at that "
+                        "commit, and on its exit 0 start" in paragraph
                     )
+                    found.append((path.name, paragraph[:60], preceded))
         assert len(found) >= 4, found
         assert all(cited for _name, _head, cited in found), found
         assert {name for name, _head, _cited in found} == {
-            GATE_TO_PR.name,
-            MERGE_OF_THE_BASE.name,
+            path.name for path in SPAWNING_FILES
         }, found
 
     def test_a_repair_of_the_records_alone_runs_the_preflight_before_its_spawn(self):
@@ -1604,13 +1622,13 @@ class TestPreflightBeforeEachSpawn:
         records-only repair, and an `Answered` line, run the preflight at the
         new commit before the spawn, where it had spawned with no preflight
         (#1938)."""
-        text = " ".join(GATE_TO_PR.read_text(encoding="utf-8").split())
+        text = " ".join(AFTER_FILE.read_text(encoding="utf-8").split())
         start = text.index("**Commit `inspection.md`; a verdict other than `cleared`")
-        paragraph = text[start : text.index("**The preflight is the orchestrator's")]
+        paragraph = text[start : text.index("**A note of `inspection.md`")]
         for phrase in (
             "commit what it changed in the records in one commit, run "
-            "`agentic gate --preflight --base <base>` at that commit, and on its exit 0 "
-            "start the inspector again at the new HEAD",
+            "`agentic gate --preflight --base <base>` at that commit, and when that "
+            "exits 0 start the inspector again at the new HEAD",
             "commit, run the preflight at that commit, and start the inspector again on "
             "its exit 0",
         ):
@@ -1641,7 +1659,7 @@ class TestPreflightReadsACrafterRoute:
             "the `Implementation` row of `routing.md`, with the presence of "
             "`frame/design.md` and `frame/plan.md` under a `crafter` row"
         ) in script
-        orchestration = " ".join(GATE_TO_PR.read_text(encoding="utf-8").split())
+        orchestration = " ".join(PREFLIGHT_FILE.read_text(encoding="utf-8").split())
         assert (
             "under the same route a work item that holds no frame, which is no "
             "`frame/design.md`, no `frame/plan.md`, or a plan whose `## Phases` table "
@@ -1657,7 +1675,7 @@ class TestANote:
         the inspector again. Shown red with the paragraph absent."""
         found = [
             p
-            for p in paragraphs(GATE_TO_PR)
+            for p in paragraphs(AFTER_FILE)
             if p.startswith("**A note of `inspection.md` opens no repair before")
         ]
         assert len(found) == 1, found
@@ -1690,7 +1708,7 @@ class TestANote:
         ) in route[0]
         note = [
             p
-            for p in paragraphs(GATE_TO_PR)
+            for p in paragraphs(AFTER_FILE)
             if p.startswith("**A note of `inspection.md` opens no repair before")
         ]
         assert len(note) == 1, note

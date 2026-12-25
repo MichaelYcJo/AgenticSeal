@@ -32,8 +32,8 @@ CITATION = (
 CITING = [
     ("skills/code-review/orchestration.md", "# code-review, the orchestrator's half"),
     (
-        "skills/code-review/gate-to-pull-request.md",
-        "# code-review, from the preflight to the open pull request",
+        "skills/code-review/preflight.md",
+        "# code-review, from the preflight to the inspector's spawn",
     ),
     ("skills/verify/orchestration.md", "# verify, the orchestrator's half"),
 ]

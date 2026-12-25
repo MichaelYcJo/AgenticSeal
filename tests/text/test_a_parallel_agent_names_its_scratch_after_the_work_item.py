@@ -50,9 +50,10 @@ INSPECTOR = os.path.join(ROOT, "agents", "inspector.md")
 FRAMER = os.path.join(ROOT, "agents", "framer.md")
 CRAFTER = os.path.join(ROOT, "agents", "crafter.md")
 CONTRACT = os.path.join(ROOT, "skills", "agent-contract", "SKILL.md")
-# The orchestrator's steps from the preflight to the open pull request, cut
+# The orchestrator's steps beside the inspector's spawn, cut
 # from `skills/code-review/orchestration.md` in #1579.
-GATE_TO_PR = os.path.join(ROOT, "skills", "code-review", "gate-to-pull-request.md")
+BROAD_RUN = os.path.join(ROOT, "skills", "code-review", "broad-run.md")
+PREFLIGHT = os.path.join(ROOT, "skills", "code-review", "preflight.md")
 VERIFY = os.path.join(ROOT, "skills", "verify", "SKILL.md")
 IMPLEMENT_ORCH = os.path.join(ROOT, "skills", "implement", "orchestration.md")
 
@@ -179,8 +180,12 @@ def test_the_gates_capture_file_carries_the_work_item_id():
     its own scratch: the clone a `seen red` is re-run in."""
     command = flattened(
         section(
-            read(GATE_TO_PR),
-            "## Orchestrator: from the preflight to the open pull request",
+            read(BROAD_RUN), "## Orchestrator: the broad run beside the inspector's spawn"
+        )
+    )
+    quoted = flattened(
+        section(
+            read(PREFLIGHT), "## Orchestrator: from the preflight to the inspector's spawn"
         )
     )
     # The path the orchestrator redirects the gate's output to.
@@ -190,7 +195,7 @@ def test_the_gates_capture_file_carries_the_work_item_id():
     )
     # The spelling of the gate's own line, which the orchestrator finds in
     # the output and quotes.
-    assert "outputs kept under" in command, (
+    assert "outputs kept under" in quoted, (
         "the section does not tell the orchestrator to quote the gate's "
         "`outputs kept under` line, which is the one name per run the gate "
         "itself makes"

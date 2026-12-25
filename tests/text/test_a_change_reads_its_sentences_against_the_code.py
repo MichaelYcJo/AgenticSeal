@@ -25,7 +25,8 @@ CRAFTER = os.path.join("agents", "crafter.md")
 IMPLEMENT = os.path.join("skills", "implement", "SKILL.md")
 FIX_PASS = os.path.join("skills", "implement", "fix-pass.md")
 ORCHESTRATION = os.path.join("skills", "implement", "orchestration.md")
-GATE = os.path.join("skills", "code-review", "gate-to-pull-request.md")
+PREFLIGHT = os.path.join("skills", "code-review", "preflight.md")
+AFTER = os.path.join("skills", "code-review", "after-the-inspection.md")
 START = os.path.join("skills", "implement", "start-of-a-run.md")
 REVIEW = os.path.join("skills", "code-review", "orchestration.md")
 LAYOUT = os.path.join("docs", "layout", "the-record-layout.md")
@@ -56,7 +57,7 @@ def test_the_file_names_who_opens_it_and_at_which_step():
             "range*",
             "`skills/implement/orchestration.md` *Orchestrator: the order inside a "
             "ticket*",
-            "`skills/code-review/gate-to-pull-request.md`",
+            "`skills/code-review/after-the-inspection.md`",
         ),
         "the file's opening",
     )
@@ -201,14 +202,14 @@ def test_the_orchestrator_reads_the_fragment_before_the_body_is_composed():
 def test_a_repair_adds_no_clause_its_reason_did_not_name():
     """Row *Repair*."""
     holds(
-        said(GATE),
+        said(AFTER),
         (
             "The repair changes the words the reason names and adds no clause the "
             "reason did not name, for a repair to the records alone and for one "
             "outside them",
             f"{CITED} *The sentences the change wrote* states",
         ),
-        "`skills/code-review/gate-to-pull-request.md`",
+        "`skills/code-review/after-the-inspection.md`",
     )
     # The fix pass opens no file of the orchestrator's, so the sentence that
     # cites the rule carries it (`skills/implement/SKILL.md`, its preface).
@@ -302,7 +303,7 @@ def test_the_version_move_cites_the_one_list_of_fragment_writers():
         "the sentence on the version's move",
     )
     assert "crafter" not in sentence
-    gate = said(GATE)
+    gate = said(PREFLIGHT)
     assert (
         "`docs/layout/the-record-layout.md` *A change writes fragments, never a "
         "shared file* names the party that writes that fragment" in gate

@@ -59,7 +59,7 @@ earlier close and row as on one branch, and only items 1, 4 and 6 apply.
 7. **Until the later part has its own inspection, `agentic path` draws no step to
    come**, since the newest verdict it reads is the earlier part's, at a commit HEAD
    does not descend from. Read what is owed from the chain check that the preflight
-   runs (`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the preflight
-   to the open pull request*).
+   runs (`skills/code-review/preflight.md` *Orchestrator: from the preflight
+   to the inspector's spawn*).
 
 check: tests/text/test_a_work_item_merged_in_parts_has_a_method.py

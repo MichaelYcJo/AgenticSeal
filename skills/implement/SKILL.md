@@ -26,7 +26,10 @@ nor `skills/implement/start-of-a-run.md`,
 `skills/implement/before-the-preflight.md`,
 `skills/code-review/merge-of-the-base.md`,
 `skills/code-review/the-rounds.md`,
-`skills/code-review/dispatch-and-opening.md` or
+`skills/code-review/dispatch-and-opening.md`,
+`skills/code-review/preflight.md`, `skills/code-review/broad-run.md`,
+`skills/code-review/after-the-inspection.md`,
+`skills/code-review/open-pull-request.md` or
 `skills/code-review/pr-first-part.md`, which hold parts cut from those
 two, and everything below is the crafter's and the orchestrator's alike. Where a
 sentence of this file, of `skills/implement/fix-pass.md` or of

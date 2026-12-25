@@ -59,9 +59,12 @@ ORCH = ("skills", "code-review", "orchestration.md")
 # cut from `ORCH` in #2155.
 ROUNDS = ("skills", "code-review", "the-rounds.md")
 DISPATCH = ("skills", "code-review", "dispatch-and-opening.md")
-# The steps from the preflight to the open pull request, cut from `ORCH` in
-# #1579 so the orchestrator opens them at the moment `SKILL` names.
-GATE_TO_PR = ("skills", "code-review", "gate-to-pull-request.md")
+# The steps from the preflight until the pull request is open, cut from `ORCH`
+# in #1579 and into the pieces below in #2155.
+PREFLIGHT_STEPS = ("skills", "code-review", "preflight.md")
+BROAD_RUN = ("skills", "code-review", "broad-run.md")
+AFTER_INSPECTION = ("skills", "code-review", "after-the-inspection.md")
+OPEN_PR = ("skills", "code-review", "open-pull-request.md")
 PROOFER = ("agents", "proofer.md")
 IMPLEMENT = ("skills", "implement", "SKILL.md")
 # The fix pass's procedure, cut from `IMPLEMENT` *5.* and `agents/crafter.md`
@@ -389,7 +392,7 @@ RULES = {
     # mean, and the one the other two cited labelled its bullets with none
     # of the words the gate prints. Its bullets now open with them.
     "27 what the word beside a failing file tells the orchestrator": (
-        VERIFY_ORCH,
+        BROAD_RUN,
         (
             # The three words `gate_compare.py#ON_BASE`, `#NEW` and
             # `#NOT_MEASURED` print, which the orchestrator reads in the
@@ -416,7 +419,7 @@ RULES = {
             "`<base>@{upstream}`",
             "`origin/<base>`",
         ),
-        {VERIFY_ORCH: WHAT_THE_GATE_RUNS, GATE_TO_PR: WHAT_THE_GATE_RUNS},
+        {BROAD_RUN: WHAT_THE_GATE_RUNS, PREFLIGHT_STEPS: WHAT_THE_GATE_RUNS},
     ),
     # #1578: a document of `docs/forms/` and the agent set each stated what
     # a frame removes, under the same `check:` line. The document went, and
@@ -657,7 +660,7 @@ RULES = {
             # The read after the commit stays (A4).
             "the second method of contract rule 12",
         ),
-        {GATE_TO_PR: FOLD_SEARCH},
+        {AFTER_INSPECTION: FOLD_SEARCH},
     ),
 }
 
@@ -789,7 +792,7 @@ def test_the_framers_route_closes_each_finding_with_a_close_block_in_one_commit(
 
 def test_the_orchestrator_writes_the_body_file_after_the_verdict():
     """S8 of #943 and S12 of #1044, the orchestrator's half, and S20 of
-    #1888. The steps from the preflight to the open pull request name the
+    #1888. The steps from the preflight until the pull request is open name the
     commands that write the pull request body's file and send it, and the
     constant that marks where the copy of the records starts. Each is
     something the orchestrator types or opens, so each is held by its
@@ -798,7 +801,7 @@ def test_the_orchestrator_writes_the_body_file_after_the_verdict():
     `agentic pr-body <item> --records`, then the broad run and the inspector
     with no body file, started together (#1925), then, once `inspection.md`
     reading `cleared` is committed, the body's write."""
-    text = flat(*GATE_TO_PR)
+    text = flat(*PREFLIGHT_STEPS) + " " + flat(*OPEN_PR)
     pinned = [
         # The command the orchestrator types to open the pull request from
         # the body file.
@@ -841,7 +844,7 @@ def test_no_orchestrator_text_puts_the_gate_or_the_broad_run_after_pr_md():
     records alone, and no sentence says those runs come after `pr.md`. The
     second sentence stands in the file of the body's first part, cut from
     `ORCH` in #2032, and neither file says the runs come after."""
-    gate = flat(*GATE_TO_PR)
+    gate = flat(*PREFLIGHT_STEPS)
     orch = flat(*PR_FIRST_PART) + flat(*ORCH)
     assert (
         "no record holds it, so `pr.md`, which quotes records alone, cannot quote it"
@@ -861,7 +864,7 @@ def test_the_steps_list_what_the_body_holds_below_the_heading_in_its_order():
     section between the heading's line and the changelog fragment, as H2
     places them, so a reader who checks the written body against the list
     finds no line the list leaves out."""
-    text = flat(*GATE_TO_PR)
+    text = flat(*OPEN_PR)
     heading = text.index(
         "then the line `skills/code-review/scripts/pr_body.py#HEADING`"
     )
@@ -908,8 +911,8 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
     case holds those commands, each exit code with the states that name
     exits 4 to 6, and the flag the orchestrator reads the branch's commits
     with; each row's act is the proofer's to read. Since #1579 the merge
-    stands in the owner section and the wait in the steps from the
-    preflight to the open pull request, so the case reads both. #1583 and
+    stands in the owner section and the wait in the file of the open
+    pull request, so the case reads both. #1583 and
     #1631 gave the orchestrator the read of what a merge's resolution
     changed from the merge commit, by a command any later reader re-runs
     on it, and #1884 moves that read to the records arm, so the case holds
@@ -923,15 +926,19 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
     so the case reads the command from that module and holds the arm's
     citation in the section, and the records arm's with it. #2032 cut the
     paragraphs on a merge of the base into a file of their own, so the owner
-    section is that file's, and the exit 0 row cites it."""
+    section is that file's, and the exit 0 row cites it. #2155 moved the
+    stand-in's conditions to the broad run's file, so the case reads that
+    section too."""
     owner = flattened(section(read(*MERGE_OF_THE_BASE), MERGE_HEADING))
     steps = flattened(
+        section(read(*OPEN_PR), "## Orchestrator: the open pull request")
+    )
+    stand_in = flattened(
         section(
-            read(*GATE_TO_PR),
-            "## Orchestrator: from the preflight to the open pull request",
+            read(*BROAD_RUN), "## Orchestrator: a merge after the newest broad run"
         )
     )
-    both = owner + steps
+    both = owner + steps + stand_in
     # The `state` each of `pr_wait.py#STATES` names, by the exit code it
     # stops on, and the one that stops on none, which the conflict code
     # pairs with `mergeable`.
@@ -1323,7 +1330,7 @@ def test_the_steps_from_the_preflight_on_wait_for_the_runs_on_the_real_path():
     them, and the repair after a failing broad run takes the repair path
     by its lead (#1925). Whether the steps the paragraphs list read with
     them is the proofer's to read."""
-    text = flat(*GATE_TO_PR)
+    text = flat(*PREFLIGHT_STEPS)
     order = (
         "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*"
     )
@@ -1340,6 +1347,7 @@ def test_the_steps_from_the_preflight_on_wait_for_the_runs_on_the_real_path():
     assert order in condition, "the condition no longer cites the order for the runs"
     # The stated limit's summary of the repair path: the runs, listed
     # between the verifying round and the broad run taken again.
+    text = flat(*OPEN_PR)
     start = text.index("it takes the repair path below")
     limit = text[start : text.index("Nothing else is built for it", start)]
     assert "runs on the real path" in limit, (
@@ -1354,16 +1362,19 @@ def test_the_steps_from_the_preflight_on_wait_for_the_runs_on_the_real_path():
     # The repair after a failing broad run takes the repair path below, by
     # the lead of the paragraph that holds it (#1925, design row A12), so
     # the runs that path orders are the ones it takes.
+    text = flat(*BROAD_RUN)
     start = text.index("**On the broad run's exit 1 spawn nothing more.**")
     failing = text[start : text.index("On the broad run's exit 2", start)]
     assert (
         "the paragraph opening **Commit `inspection.md`; a verdict other than "
-        "`cleared` opens no pull request.** gives it"
+        "`cleared` opens no pull request.** of "
+        "`skills/code-review/after-the-inspection.md` gives it"
     ) in failing, "the repair after a failing broad run no longer takes the repair path"
     # The repair path, which the inspector's verdict sends a repair to: the
     # runs, taken between the round's record and the broad gate taken
     # again, and the section that places them. The repair path is found by
     # its own lead first.
+    text = flat(*AFTER_INSPECTION)
     start = text.index("Where the core's row gives it to a round")
     start = text.index("once that round leaves no finding open", start)
     repair = text[start : text.index("start the inspector", start)]

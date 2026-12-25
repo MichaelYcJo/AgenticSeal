@@ -2253,7 +2253,7 @@ def test_an_absent_gate_record_and_inspection_name_the_tail_as_it_runs(
 ):
     """#1925, round 1's finding 3. The broad gate arm and the inspection arm
     each name an absent record by the order
-    `skills/code-review/gate-to-pull-request.md` gives the tail: the gate
+    `skills/code-review/preflight.md` gives the tail: the gate
     started beside the inspector's spawn. Seen red against the messages
     that put the gate before the spawn."""
     root, _audited = _item_template

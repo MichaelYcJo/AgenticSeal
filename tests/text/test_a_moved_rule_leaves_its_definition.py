@@ -800,6 +800,10 @@ def test_a_crafter_takes_its_act_from_the_sentence_that_cites_an_orchestrators_f
         "`skills/code-review/merge-of-the-base.md`",
         "`skills/code-review/the-rounds.md`",
         "`skills/code-review/dispatch-and-opening.md`",
+        "`skills/code-review/preflight.md`",
+        "`skills/code-review/broad-run.md`",
+        "`skills/code-review/after-the-inspection.md`",
+        "`skills/code-review/open-pull-request.md`",
         "`skills/code-review/pr-first-part.md`",
     ):
         assert path in bar, f"the sentence under the title no longer bars {path}"
@@ -1569,7 +1573,14 @@ BEFORE_PREFLIGHT = os.path.join("skills", "implement", "before-the-preflight.md"
 KEPT = os.path.join("skills", "implement", "kept-corrections.md")
 CLEARED = "## Orchestrator: the pull request opens once the work item is cleared"
 REVIEW_ORCHESTRATION = os.path.join("skills", "code-review", "orchestration.md")
-GATE_TO_PR = os.path.join("skills", "code-review", "gate-to-pull-request.md")
+PREFLIGHT = os.path.join("skills", "code-review", "preflight.md")
+BROAD_RUN = os.path.join("skills", "code-review", "broad-run.md")
+AFTER_INSPECTION = os.path.join("skills", "code-review", "after-the-inspection.md")
+OPEN_PR = os.path.join("skills", "code-review", "open-pull-request.md")
+MERGE_OF_BASE = os.path.join("skills", "code-review", "merge-of-the-base.md")
+VERIFY_ORCHESTRATION = os.path.join("skills", "verify", "orchestration.md")
+SPAWN_HEADING = "## Orchestrator: from the preflight to the inspector's spawn"
+NAMES_A_CHECK = "**Where `agentory/config.json` names a check in `Test runner`,"
 THE_ROUNDS = os.path.join("skills", "code-review", "the-rounds.md")
 DISPATCH = os.path.join("skills", "code-review", "dispatch-and-opening.md")
 # The lead the rule on what every row of *Judgments of the run* states takes
@@ -1736,6 +1747,122 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
             ),
         ),
     },
+    PREFLIGHT: {
+        "left": (AFTER_INSPECTION, OPEN_PR),
+        "heading": SPAWN_HEADING,
+        "leads": (
+            "**Where `agentory/config.json` holds `Test runner` at `local` or no "
+            "such key,",
+            NAMES_A_CHECK + " no broad run is a step",
+            "**`agentic pr-body <item> --records` runs before",
+            "**Pass the base as a plain branch name,",
+            "**The preflight is the orchestrator's,",
+            "**Every spawn of the inspector follows the preflight",
+            "**A refusal about the `Broad gate` key goes to a person,",
+        ),
+        "opened": ("once no round is to follow, before the runs on the real path",),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "2. The framer writes",
+                "Once no round is to follow, it opens",
+            ),
+            (
+                os.path.join("skills", "code-review", "SKILL.md"),
+                "# code-review, the issue and the code first, then the frame",
+                "The proofer opens this file",
+                "gives for its runs on the real path",
+            ),
+        ),
+    },
+    BROAD_RUN: {
+        "left": (VERIFY_ORCHESTRATION, MERGE_OF_BASE, PREFLIGHT),
+        "heading": "## Orchestrator: the broad run beside the inspector's spawn",
+        "leads": ("**On the broad run's exit 1 spawn nothing more.**",),
+        "also": {
+            "## Orchestrator: what the broad run covers and how it is read": (
+                "**It belongs to the orchestrator.**",
+                "**An expensive suite argues for this placement, not against it.**",
+                "**Which base, and it is the one the merge is judged by.**",
+                "**That comparison is reactive.**",
+                "Without the comparison, every failure that was already there",
+                "**Nothing outside the work item's records is edited between",
+            ),
+            "## Orchestrator: a merge after the newest broad run": (
+                "**A merge after the newest broad run owes the broad run again,",
+            ),
+        },
+        "opened": (
+            "where `Test runner` reads `local` or is absent",
+            "before `agentic gate --record` is started",
+            "when a gate run ends",
+            "when a merge of the base follows a broad run",
+        ),
+        "named by": (
+            (
+                PREFLIGHT,
+                SPAWN_HEADING,
+                "**Where `agentory/config.json` holds",
+                "before it starts the gate",
+            ),
+            (
+                VERIFY_ORCHESTRATION,
+                "## The broad gate",
+                NAMES_A_CHECK,
+                "where the key reads `local` or is absent",
+            ),
+            (
+                MERGE_OF_BASE,
+                "## Orchestrator: a merge of the base into the branch",
+                NAMES_A_CHECK,
+                "read where the key reads `local` or is absent",
+            ),
+        ),
+    },
+    AFTER_INSPECTION: {
+        "left": (PREFLIGHT, OPEN_PR),
+        "heading": "## Orchestrator: once the inspector hands back",
+        "leads": (
+            "**Commit `inspection.md`; a verdict other than `cleared`",
+            "**A note of `inspection.md` opens no repair before the pull request.**",
+            "**The stamp is drawn at the end of the turn",
+        ),
+        "opened": ("once the inspector has handed back",),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "2. The framer writes",
+                "Once the inspector has handed back, the orchestrator opens",
+            ),
+        ),
+    },
+    OPEN_PR: {
+        "left": (PREFLIGHT, AFTER_INSPECTION),
+        "heading": "## Orchestrator: the open pull request",
+        "leads": (
+            "**The orchestrator runs `agentic pr-wait <N> --once`",
+            "**Where the work item's `routing.md` reads `Merge`",
+            "**Where every work item the release brought reads `Merge`",
+            "**The stated limit:",
+            "**A repository that still opens a draft is not refused.**",
+            "**The orchestrator writes the pull request body once",
+        ),
+        "opened": (
+            "once `inspection.md` reading `cleared` is committed, before `pr.md` "
+            "is written",
+        ),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "2. The framer writes",
+                "is committed, the orchestrator opens "
+                "`skills/code-review/open-pull-request.md`",
+            ),
+        ),
+    },
     os.path.join("skills", "implement", "frame-reading.md"): {
         "left": ORCHESTRATION,
         "heading": "## The frame is read against the issue at the spawn",
@@ -1892,7 +2019,6 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
             "**A conflict with the base is integrated by merging the base into the "
             "branch, never by a rebase.**",
             "**What a merge owes a round is read from the merge commit,",
-            "**A merge after the newest broad run owes the broad run again,",
             "**The stand-in counts only while the base's tip is in HEAD,",
             "**A merge after the inspector's verdict owes `agentic pr-body --base "
             "<base>`",
@@ -1952,8 +2078,8 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
                 "`inspection.md` reading `cleared` is committed",
             ),
             (
-                GATE_TO_PR,
-                "## Orchestrator: from the preflight to the open pull request",
+                OPEN_PR,
+                "## Orchestrator: the open pull request",
                 "**The orchestrator writes the pull request body once",
                 "once `inspection.md` reading `cleared` is committed",
             ),
@@ -1995,34 +2121,36 @@ def test_each_part_cut_from_an_orchestration_file_stands_once_in_its_file():
     for path, part in CUT_FROM_AN_ORCHESTRATION_FILE.items():
         body = section(read(path), part["heading"])
         title = part["heading"].lstrip("#").strip()
-        left = read(part["left"])
-        assert not any(
-            line.startswith("#") and line.lstrip("#").strip() == title
-            for line in left.splitlines()
-        ), f"`{part['left']}` holds the heading *{title}* again, which `{path}` holds"
-        paragraphs = _opening_paragraphs(body)
-        for lead in part["leads"]:
-            opens = [p for p in paragraphs if p.startswith(lead)]
-            assert len(opens) == 1, f"`{path}` *{title}* does not hold {lead}"
-            assert not any(p.startswith(lead) for p in _opening_paragraphs(left)), (
-                f"`{part['left']}` holds {lead} again, which `{path}` holds"
-            )
-        for heading, sentences in part.get("also", {}).items():
-            title = heading.lstrip("#").strip()
+        lefts = part["left"]
+        for where in (lefts,) if isinstance(lefts, str) else lefts:
+            left = read(where)
             assert not any(
                 line.startswith("#") and line.lstrip("#").strip() == title
                 for line in left.splitlines()
-            ), (
-                f"`{part['left']}` holds the heading *{title}* again, which `{path}` holds"
-            )
-            moved = flat(section(read(path), heading))
-            for sentence in sentences:
-                assert sentence in moved, (
-                    f"`{path}` *{title}* does not hold {sentence!r}"
+            ), f"`{where}` holds the heading *{title}* again, which `{path}` holds"
+            paragraphs = _opening_paragraphs(body)
+            for lead in part["leads"]:
+                opens = [p for p in paragraphs if p.startswith(lead)]
+                assert len(opens) == 1, f"`{path}` *{title}* does not hold {lead}"
+                assert not any(p.startswith(lead) for p in _opening_paragraphs(left)), (
+                    f"`{where}` holds {lead} again, which `{path}` holds"
                 )
-                assert sentence not in flat(left), (
-                    f"`{part['left']}` holds {sentence!r} again, which `{path}` holds"
+            for heading, sentences in part.get("also", {}).items():
+                title = heading.lstrip("#").strip()
+                assert not any(
+                    line.startswith("#") and line.lstrip("#").strip() == title
+                    for line in left.splitlines()
+                ), (
+                    f"`{where}` holds the heading *{title}* again, which `{path}` holds"
                 )
+                moved = flat(section(read(path), heading))
+                for sentence in sentences:
+                    assert sentence in moved, (
+                        f"`{path}` *{title}* does not hold {sentence!r}"
+                    )
+                    assert sentence not in flat(left), (
+                        f"`{where}` holds {sentence!r} again, which `{path}` holds"
+                    )
 
 
 def test_each_file_cut_from_an_orchestration_file_names_its_reader_and_when():
@@ -2087,3 +2215,53 @@ def test_the_rule_on_what_a_row_states_stays_in_the_order_under_its_own_lead():
         "names a judgment**"
     ) in run, "`docs/running/the-run.md` does not cite the lead"
     assert ROW_LEAD.startswith("**A row the orchestrator writes names a judgment")
+
+
+def test_a_repository_whose_test_runner_names_a_check_is_sent_to_the_broad_run_nowhere():
+    """A7 of #2155. An orchestrator whose `Test runner` names a check reaches
+    the open pull request with no step that sends it to the broad run's file,
+    so each text that sends one there says when: the preflight's two
+    paragraphs, the broad gate's section and the opening of the verify
+    orchestrator's file, and the merge of the base. And the paragraphs that
+    bind such a repository too stay in the files it opens."""
+    for path, sentence in (
+        (
+            PREFLIGHT,
+            "Where `Test runner` reads `local` or is absent, the orchestrator opens "
+            "`skills/code-review/broad-run.md` before it starts the gate",
+        ),
+        (
+            PREFLIGHT,
+            "of `skills/code-review/broad-run.md` reads where a gate runs",
+        ),
+        (
+            VERIFY_ORCHESTRATION,
+            "which the orchestrator opens where `Test runner` reads `local` or is "
+            "absent",
+        ),
+        (
+            VERIFY_ORCHESTRATION,
+            "`skills/code-review/broad-run.md` describes the recorded run, which "
+            "stands where the key reads `local` or is absent",
+        ),
+        (
+            MERGE_OF_BASE,
+            "of `skills/code-review/broad-run.md`, and the sentences below on the "
+            "stand-in and the broad run's record, read where the key reads `local` "
+            "or is absent",
+        ),
+    ):
+        assert sentence in flat(read(path)), (
+            f"`{path}` does not say when the broad run's file is read: {sentence!r}"
+        )
+    broad = flat(read(BROAD_RUN))
+    for lead, path in (
+        ("**It fires once the build and any review rounds have ended,", VERIFY_ORCHESTRATION),
+        ("**A record shows that the build and any review rounds have ended.**", VERIFY_ORCHESTRATION),
+        (NAMES_A_CHECK + " no broad run is taken.**", VERIFY_ORCHESTRATION),
+        ("**Three returns and stop.**", VERIFY_ORCHESTRATION),
+        (NAMES_A_CHECK + " a merge owes no broad run", MERGE_OF_BASE),
+        ("**The stand-in counts only while the base's tip is in HEAD,", MERGE_OF_BASE),
+    ):
+        assert lead in flat(read(path)), f"`{path}` lost {lead}"
+        assert lead not in broad, f"`{BROAD_RUN}` holds {lead}, which `{path}` holds"
