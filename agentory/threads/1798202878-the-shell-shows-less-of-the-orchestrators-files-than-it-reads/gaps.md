@@ -51,6 +51,13 @@ answerer: the pull request checks, `.github/workflows/test.yml`: the work item's
 state: open
 ```
 
+```aicd
+unverified: 8
+item: the cases of the fix pass of round 1 on Windows and Linux: the two new cases of tests/text/test_a_moved_rule_leaves_its_definition.py ran on macOS alone
+answerer: the pull request checks, `.github/workflows/test.yml`: the work item's own pull request runs them
+state: open
+```
+
 ## Not done
 
 nothing
