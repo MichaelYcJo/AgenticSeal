@@ -393,6 +393,17 @@ the frame is a finding are `skills/code-review/SKILL.md` *Two stages, in
 order* and *Probes and regression tests*.
 check: tests/text/test_review_axes.py
 
+**A frame lists each case the issue's words cover that it leaves out, and the
+finding round runs each and raises the ones in which the issue is not met,
+its harm comes or something that worked is broken, whatever the frame says
+of them.** In the comparison of #1922, as #2146 reports it, a review round
+passed a case that the frame had narrowed or dropped, on the frame's word.
+The list is made as `skills/implement/framing.md` *A case the issue's words
+cover is handled or listed as left out* states, and the round reads it as
+`skills/code-review/SKILL.md` *A case the frame leaves out is run, and the
+frame's word does not settle it* states.
+check: tests/text/test_a_case_the_frame_leaves_out_is_run.py
+
 ## What a spawn costs
 
 **A spawn's payload is measurable, and it is written into the context of every
