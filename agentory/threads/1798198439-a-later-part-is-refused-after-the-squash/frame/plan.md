@@ -33,7 +33,7 @@ The spawn names no other work item of the release, and the issue orders this wor
 - **Failure direction.** The two checks refuse less: a close, a `target:` and a closed row that the base already holds. The wrong allow is a close that an earlier pull request carried in over a red check. The wrong deny, today's, stops every later part of a work item until a session joins two histories by hand.
 - **Prompt budget.** None: no question goes to a person.
 - **What it reads.** The round records and `gaps.md` at each commit `git merge-base --all` prints for HEAD and the base, through the readers the checks already use. A record there with a line its reader refuses holds nothing, and the check does not name it. Whether an earlier fix holds is read by the next round or the inspector, as on one branch.
-- **Platforms not tested.** The probes ran on macOS with git 2.54. The commands are `git merge-base --all` and `git show <commit>:<path>`. Linux and Windows are the pull request's checks'.
+- **Platforms not tested.** The probes ran on macOS with git 2.54. The commands are `git merge-base --all` and `git cat-file blob <commit>:<path>`, since `git show` prints a directory too. Linux and Windows are the pull request's checks'.
 - **Older builds.** A connected repository's workflow runs the check of the release its gate record names, so a later part is refused there until a session gates its work with a release that holds this. No record changes its form.
 - No migration, no new environment variable and no new dependency. This pull request carries no version move.
 
