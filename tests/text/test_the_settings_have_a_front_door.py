@@ -91,7 +91,7 @@ def test_the_rerun_wait_key_is_stated_where_a_person_and_the_orchestrator_read_i
     assert "`agentic pr-wait <N>` and `agentic pr-merge` print the refusal" in " ".join(
         text.split()
     )
-    gate = flat("skills", "code-review", "gate-to-pull-request.md")
+    gate = flat("skills", "code-review", "open-pull-request.md")
     assert "`Rerun wait`" in gate, "the orchestrator's step does not name the key"
     assert "no runner took its job" in gate, "the exit 1 row says nothing of the line"
 

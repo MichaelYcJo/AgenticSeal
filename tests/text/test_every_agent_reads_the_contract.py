@@ -372,8 +372,8 @@ def test_each_readme_names_the_server_that_reaches_one_agent(path, heading):
 ISSUE_FILE = "`<scratchpad>/<work-item-id>/issue.md`"
 CANNOT_READ = "`gh` cannot read the issue"
 VIEW = "`gh issue view <N>`"
-GATE = "skills/code-review/gate-to-pull-request.md"
-GATE_SECTION = "## Orchestrator: from the preflight to the open pull request"
+GATE = "skills/code-review/preflight.md"
+GATE_SECTION = "## Orchestrator: from the preflight to the inspector's spawn"
 # The merge of the base, cut from `skills/code-review/orchestration.md` in
 # #2032.
 MERGE = "skills/code-review/merge-of-the-base.md"

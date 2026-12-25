@@ -337,7 +337,7 @@ def gate(args, ascii_marks=False):
     checks = {}
     # The first of `verify`'s four conditions is to name the command before
     # running it, and the command is the only part of this run the gate did
-    # not choose. `skills/code-review/gate-to-pull-request.md` asks the
+    # not choose. `skills/code-review/preflight.md` asks the
     # orchestrator to quote the gate's lines and let the reader judge them,
     # so the command is written here, on stderr: `run` writes it only to the
     # kept output file, which the report does not quote.

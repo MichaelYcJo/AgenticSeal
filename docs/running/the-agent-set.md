@@ -273,8 +273,8 @@ check: tests/behaviour/test_the_inspector_inspects.py tests/text/test_the_rules_
 by the inspector's next run and by no round, unless the reason says that a
 round reads it.** The count of a small change leaves test files out, so such
 a repair adds nothing to it. A test file is a path the `tests` globs of the
-`Small change` key match. `skills/code-review/gate-to-pull-request.md`
-*Orchestrator: from the preflight to the open pull request* states the
+`Small change` key match. `skills/code-review/after-the-inspection.md`
+*Orchestrator: once the inspector hands back* states the
 repair's readers.
 check: tests/behaviour/test_the_inspector_inspects.py
 
@@ -372,7 +372,7 @@ check: tests/text/test_the_rules_have_one_owner.py
 **A round's findings on a work item's records are bounded to the
 records some later step acts on, and the inspector reads, in place of a
 round, a fix pass that touched the records alone or whose commits are small
-by `skills/implement/orchestration.md` *A small change*.** One release of
+by `skills/implement/start-of-a-run.md` *A small change*.** One release of
 a repository that runs the chain left 214 findings in its round records, and
 121 of them were located in the work items' own records, which that
 release's settle then rewrote or removed (#1703). In releases 0.0.2 to 0.0.4
@@ -384,7 +384,7 @@ step acts on** names those records, and the inspector's read
 is `agents/inspector.md` step 4's. Whether a pass is the inspector's is the
 row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is
 not licence to skip a party*, which the orchestrator reads through the
-chain check's `--worktree` run, as `skills/code-review/orchestration.md`
+chain check's `--worktree` run, as `skills/code-review/the-rounds.md`
 *Orchestrator: the rounds end with a verifying round* states.
 check: tests/behaviour/test_the_inspector_inspects.py
 

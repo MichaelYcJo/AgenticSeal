@@ -50,7 +50,7 @@ frame's commit over the paths the decisions name, and you do not repeat the read
 `skills/implement/framing.md` *Order of work* steps 2 and 3. Your hand-back also names
 each row you added by coordinate. On the review chain's route, the orchestrator spawns
 you again when it routes a `regression:` to you, with that run's round records. The row
-*The framer* of the framer's route in `skills/code-review/orchestration.md` *A
+*The framer* of the framer's route in `skills/code-review/the-rounds.md` *A
 regression is routed by comparing the fix with the frame* states what you then rewrite,
 and the `Reframed` line you add under your mark is the run document's:
 `docs/running/the-run.md` *The run* owns that rule.

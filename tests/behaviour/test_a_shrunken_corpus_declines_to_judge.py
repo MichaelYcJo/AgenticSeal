@@ -73,6 +73,9 @@ APPLIES_THE_SHARED_GUARD = {
     # module listed and not on disk would end the enumeration at it --
     # this case reporting no offender because it read almost nothing.
     "tests/behaviour/test_a_shrunken_corpus_declines_to_judge.py#suite_modules": 1,
+    # #2155's read of every file under `skills/` against the shell's bound.
+    # It names what it finds past the bound, so it skips the missing half.
+    "tests/text/test_a_file_opened_whole_fits_one_shell_call.py#files_under_skills": 1,
     # #730's paste check. It names every pair of the files it finds that
     # shares a run, so a file listed and not on disk removes pairs and adds
     # none; it skips the missing half and does not decline.

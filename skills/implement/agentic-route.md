@@ -3,7 +3,7 @@
 The orchestrator opens this file where the person's answer to question 1
 of `skills/implement/routing-question.md` is `agentic`, before it writes
 `routing.md`, and a party opens it where a text it works from sends it to a
-paragraph of the file. `skills/implement/orchestration.md` *Orchestrator:
+paragraph of the file. `skills/implement/start-of-a-run.md` *Orchestrator:
 how the work is routed* holds the rest of the routing, the rows of the
 declaration among it.
 
@@ -47,7 +47,7 @@ reads `Merge` `the orchestrator`. It leaves the merge to the person, and
 its report names the row that waits on the person's look.
 
 **Each row is chosen for what the item needs**, in the vocabulary of
-`skills/implement/orchestration.md` *What the answer writes*:
+`skills/implement/start-of-a-run.md` *What the answer writes*:
 
 - **Planning**: `framer` where the issue leaves a design choice open: more
   than one approach meets the issue's words, and the approaches differ in a
@@ -69,7 +69,7 @@ its report names the row that waits on the person's look.
   `crafter` on its own.
 - **Review**: `straight to the PR` where the issue fixes the change, as the
   **Planning** bullet says, and the first and the second judged clause of
-  `skills/implement/orchestration.md` *A small change* hold of the diff the
+  `skills/implement/start-of-a-run.md` *A small change* hold of the diff the
   orchestrator expects; the counted
   clause is no ground for the route. Every other change takes `through the
   review chain`, whose fix pass keeps the reader the row *No fix that no
@@ -80,7 +80,7 @@ its report names the row that waits on the person's look.
   change that removes, moves or narrows an existing test, each takes the
   review chain and never goes `straight to the PR`. *Why
   this way* says which the item takes. Work never headed for a reviewer,
-  which `skills/implement/orchestration.md` *Orchestrator: how the work is
+  which `skills/implement/start-of-a-run.md` *Orchestrator: how the work is
   routed* sends `straight to the PR`, and work whose done is a person's
   eye, which the paragraph opening
   **Work whose done is a person's eye is not routed through review rounds**
@@ -122,7 +122,7 @@ for what their reader will do with them*), and a finding round reads the
 whole range, so a split shrinks
 what each round of each part reads; a verifying round run by a fresh
 proofer costs close to a finding round for the same reason
-(`skills/code-review/orchestration.md`
+(`skills/code-review/the-rounds.md`
 *Orchestrator: the rounds end with a verifying round*). Each extra work item
 costs a broad run, an inspection and a pull request, which a small part
 does not repay. The name families of one rename stay phases of one work
@@ -225,11 +225,12 @@ answer and how to reverse it. An answer the person gives later is taken
 up as that paragraph states. What only a person can give stops the one work
 item it belongs to, and no other: an act that leaves the machine and a
 refused merge (`docs/running/the-run.md` *The run*), a refusal about the
-`Broad gate` key and an `undecided` verdict
-(`skills/code-review/gate-to-pull-request.md`), the architecture question
-after a fourth return (`skills/verify/orchestration.md`), a row of
-`frame/questions.md` whose default leaves the issue's decisions or its
-*Done when* (`docs/running/the-run.md` *The run*), and a row that
+`Broad gate` key and an `undecided` verdict (`skills/code-review/preflight.md`
+for the key, `skills/code-review/after-the-inspection.md` for the verdict),
+the architecture question after a fourth return
+(`skills/verify/orchestration.md`), a row of `frame/questions.md` whose
+default leaves the issue's decisions or its *Done when*
+(`docs/running/the-run.md` *The run*), and a row that
 waits on a person's look (the paragraph above opening **Work whose done
 is a person's eye is not routed through review rounds**). For each, the
 orchestrator goes on with the request's other work items, puts no

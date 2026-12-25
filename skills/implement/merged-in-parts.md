@@ -2,7 +2,7 @@
 
 The orchestrator opens this file where a work item one of whose pull requests has
 merged goes on in another, before the first commit of the later branch, and not
-otherwise. `skills/implement/orchestration.md` holds the rest of starting a work
+otherwise. `skills/implement/start-of-a-run.md` holds the rest of starting a work
 item.
 
 ## Orchestrator: a later part of a work item
@@ -33,7 +33,7 @@ earlier close and row as on one branch, and only items 1, 4 and 6 apply.
    earlier close that turns out not to hold is answered by a new finding of a new
    round.
 4. **The later part owes what commits after a last round owe on one branch**, over its
-   own commits and not the base's, as `skills/code-review/orchestration.md`
+   own commits and not the base's, as `skills/code-review/the-rounds.md`
    *Orchestrator: the rounds end with a verifying round* states.
    - With no round of its own, no round is owed where its commits touch the work
      item's records alone or are small by count, and no merge of the base owes one as
@@ -59,7 +59,7 @@ earlier close and row as on one branch, and only items 1, 4 and 6 apply.
 7. **Until the later part has its own inspection, `agentic path` draws no step to
    come**, since the newest verdict it reads is the earlier part's, at a commit HEAD
    does not descend from. Read what is owed from the chain check that the preflight
-   runs (`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the preflight
-   to the open pull request*).
+   runs (`skills/code-review/preflight.md` *Orchestrator: from the preflight
+   to the inspector's spawn*).
 
 check: tests/text/test_a_work_item_merged_in_parts_has_a_method.py

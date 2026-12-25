@@ -2,8 +2,9 @@
 
 The inspector opens this file at step 3 of `agents/inspector.md` *Order of
 work*, where `trail/gate.md` holds a line that names a file `failing in one
-run of two`, and not otherwise. `skills/verify/orchestration.md` *The broad
-gate* says what the word means and how the gate writes the line. This file
+run of two`, and not otherwise. `skills/code-review/broad-run.md`
+*Orchestrator: what the broad run covers and how it is read* says what the
+word means and how the gate writes the line. This file
 holds what the inspector does with each such line.
 
 ## The inspector reads each such line against the diff

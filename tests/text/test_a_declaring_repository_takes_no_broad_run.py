@@ -109,9 +109,13 @@ def test_the_orchestrator_takes_no_broad_run_where_a_check_is_named():
         order,
         "where `agentory/config.json` names a check in `Test runner` it starts "
         "no gate and spawns the inspector with no PID",
+    )
+    routed = flat("skills", "implement", "start-of-a-run.md")
+    _has(
+        routed,
         "the broad run, or the check `Test runner` names, is owed just the same",
     )
-    review = flat("skills", "code-review", "orchestration.md")
+    review = flat("skills", "code-review", "dispatch-and-opening.md")
     _has(
         review,
         "Where `agentory/config.json` names a check in `Test runner`, no broad "
@@ -130,7 +134,7 @@ def test_the_pull_request_steps_read_a_declared_check_and_rerun_it_once():
     that failed in a file the diff does not reach once, and return the work to
     the loop at a second failure or a failure the diff reaches. Seen red with
     the rerun taken out."""
-    text = flat("skills", "code-review", "gate-to-pull-request.md")
+    text = flat("skills", "code-review", "preflight.md")
     _has(
         text,
         "**Where `agentory/config.json` names a check in `Test runner`, no broad "
@@ -140,6 +144,9 @@ def test_the_pull_request_steps_read_a_declared_check_and_rerun_it_once():
         "The broad run's row of the closing memo, spelt `the broad run`, stays "
         "open into the pull request, where `agentic pr-wait <N>` reads the "
         "check's result, as the pull request's checks row stays open",
+    )
+    _has(
+        flat("skills", "code-review", "open-pull-request.md"),
         "reruns the failed jobs once with `gh run rerun <run> --failed` and "
         "waits again, and at a second failure, or at a failure the diff reaches, "
         "returns the work to the implement and review loop",

@@ -29,7 +29,7 @@ class Test_the_texts:
     def test_the_orchestrator_merges_the_version_pull_request_last(self):
         """S13: the orchestrator's step and the merge order name the pull
         request that moves the version alone, through `agentic pr-merge`."""
-        step = flat("skills/code-review/gate-to-pull-request.md")
+        step = flat("skills/code-review/open-pull-request.md")
         assert (
             "the orchestrator runs `agentic pr-merge <N>` for the pull request "
             "that moves the version alone**, from a checkout of that pull "

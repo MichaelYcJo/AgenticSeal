@@ -16,7 +16,7 @@ from test_review_axes import led
 
 stop = load_lib_module("chain_stop.py", "chain_stop_for_its_texts")
 
-ORCH = "skills/code-review/orchestration.md"
+ORCH = "skills/code-review/the-rounds.md"
 PLAN_TEMPLATE = "templates/records/sdd-plan.md"
 LEAD = "A chain of findings that reaches its third finding"
 

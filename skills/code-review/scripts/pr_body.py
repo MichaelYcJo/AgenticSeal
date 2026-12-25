@@ -165,7 +165,7 @@ to `HEADING`, a `details` tag, and a path of this machine. A work item with no
 such file has no such section and no line about its absence. The command
 reads no `## User flow` of the frame and judges of no work item whether it
 owes the drawing: the orchestrator does, at its step that obtains it
-(`skills/code-review/orchestration.md` *Orchestrator: the rounds end with a
+(`skills/code-review/the-rounds.md` *Orchestrator: the rounds end with a
 verifying round*). `--check` and `--records` compose the
 section as the write form does.
 

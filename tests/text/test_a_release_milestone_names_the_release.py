@@ -5,7 +5,7 @@ A release's run opens one milestone, `release: X.Y.Z`, on the owner's answer
 in the batch, and the number in it is the owner's word and no copy of the
 number the commit subjects read. The rule stands in
 `docs/releasing/issues-and-milestones.md` *A release milestone names the
-release while it is built*; `skills/implement/orchestration.md` carries one
+release while it is built*; `skills/implement/start-of-a-run.md` carries one
 paragraph that cites it, and the release checklist says what the
 orchestrator does at the cut and after the merge. Each case reads the text
 in the tree and fails where the sentence it pins goes.
@@ -17,12 +17,12 @@ import subprocess
 
 from conftest import ROOT, section
 
-# No TARGET: its cases read three documents of docs/releasing/ and a section of skills/implement/orchestration.md, which no one module of the plugin holds.
+# No TARGET: its cases read three documents of docs/releasing/ and a section of skills/implement/start-of-a-run.md, which no one module of the plugin holds.
 
 MILESTONES = os.path.join(ROOT, "docs", "releasing", "issues-and-milestones.md")
 BRANCH = os.path.join(ROOT, "docs", "releasing", "branch-and-release.md")
 CHECKLIST = os.path.join(ROOT, "docs", "releasing", "release-checklist.md")
-ORCHESTRATION = os.path.join(ROOT, "skills", "implement", "orchestration.md")
+ORCHESTRATION = os.path.join(ROOT, "skills", "implement", "start-of-a-run.md")
 
 SECTION = "A release milestone names the release while it is built"
 BATCH = "Orchestrator: what needs a person is asked in one batch, before the first edit"
@@ -179,7 +179,7 @@ OLD_RULE_TEXTS = (
     "docs/releasing/issues-and-milestones.md",
     "docs/releasing/branch-and-release.md",
     "docs/releasing/release-checklist.md",
-    "skills/implement/orchestration.md",
+    "skills/implement/start-of-a-run.md",
 )
 
 

@@ -31,7 +31,7 @@ from test_the_agent_contract_holds_the_universal_rules import CONTRACT, bodies
 
 VERIFY = ("skills", "verify", "SKILL.md")
 IMPLEMENT = ("skills", "implement", "SKILL.md")
-VERIFY_ORCHESTRATION = ("skills", "verify", "orchestration.md")
+BROAD_RUN = ("skills", "code-review", "broad-run.md")
 CRAFTER = ("agents", "crafter.md")
 
 SCRATCH_INDEX = "GIT_INDEX_FILE=<scratch>/index "
@@ -269,10 +269,10 @@ def test_the_crafter_runs_a_new_file_at_the_base_as_rule_22_states():
 
 
 def test_the_orchestrator_runs_a_file_at_the_base_as_rule_22_states():
-    text = read(*VERIFY_ORCHESTRATION)
+    text = read(*BROAD_RUN)
     opening = "**That comparison is reactive.**"
     # The citation for a file run at the base by hand.
     assert "contract rule 22 states" in paragraph(text, opening)
-    gate = text[text.index("## The broad gate") : text.index("## Measure the run")]
+    gate = text[text.index("## Orchestrator: what the broad run covers") :]
     # The spelling rule 22 bars, which the broad gate no longer prescribes.
     assert "git worktree add" not in gate

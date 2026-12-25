@@ -16,13 +16,24 @@ description: |
 
 The proofer opens this file at step 1 of `agents/proofer.md` *Order of
 work* and follows it, and each instruction of the file that names no actor
-binds the proofer. The orchestrator reads this file with
-`skills/code-review/orchestration.md`. A session orchestrating a review
-run opens `skills/code-review/orchestration.md` before round 1. The
+binds the proofer. The orchestrator opens the parts of this file that the
+table below names, each at its step. A session orchestrating a review
+run opens `skills/code-review/orchestration.md` and then
+`skills/code-review/the-rounds.md` before round 1, each in a call of its own. The
 orchestrator of any work item opens
-`skills/code-review/gate-to-pull-request.md` at the moment
+`skills/code-review/preflight.md` at the moment
 `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*,
 step 2, gives for its runs on the real path.
+
+| The orchestrator opens | At this step |
+|---|---|
+| *Two stages, in order* | before it spawns round 1 |
+| *The record* | once a round's record stands, before it routes a finding |
+| *Comparison axes*, *Probes and regression tests* | before it verifies the proofer's report |
+| *Earlier rounds* | before it starts a verifying round |
+
+Where a text cites a part of this file, the orchestrator opens it at the step
+that holds the citation.
 
 The proofer assumes the code has defects, and looks for them. A pass with
 no grounds is forbidden: where the proofer is unsure, it writes a
@@ -439,7 +450,7 @@ round writes, are among what stays English.
   a defect to fix before merge; `should` is a defect the
   release would ship, a tool doing something wrong or telling a person
   something wrong; whether its fix is made in the run is the
-  orchestrator's, as `skills/code-review/orchestration.md` *Orchestrator: the
+  orchestrator's, as `skills/code-review/the-rounds.md` *Orchestrator: the
   rounds end with a verifying round* states in the paragraph opening **A
   `should` is deferred unless its fix is small**. Unless it leaves the issue
   unmet or two sentences disagreeing as above, a wrong sentence an agent

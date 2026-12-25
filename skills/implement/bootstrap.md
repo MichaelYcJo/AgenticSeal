@@ -4,7 +4,7 @@ This file is the orchestrator's, read before the first edit only where no
 `agentory/` root carrying the marker stands yet at any of the places the opening
 paragraph of `skills/core/SKILL.md` names. It creates the root, asks where it
 lands with the other questions of step 1, and then the orchestrator
-goes back to `skills/implement/orchestration.md` for the routing question.
+goes back to `skills/implement/start-of-a-run.md` for the routing question.
 
 ## Orchestrator: Bootstrap
 

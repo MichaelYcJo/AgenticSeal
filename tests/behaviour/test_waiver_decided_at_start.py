@@ -69,14 +69,18 @@ AXES = (
 # The routing section — the rows an answer writes, the file, the four
 # combinations — is `implement`'s orchestrator half since #292: the session
 # that asks reads `orchestration.md`, and no crafter spawn preloads it.
-ORCH = ("skills", "implement", "orchestration.md")
+ORCH = ("skills", "implement", "start-of-a-run.md")
 
 # The routing question itself — the tables the person is asked, the
-# shape of the asking, the ceiling, the mark and the two language keys — is
+# shape of the asking, the mark and the two language keys — is
 # `routing-question.md` since #1477, with question 3 on the merge since
 # #1682, which the orchestrator opens when it puts the batch to a person.
 # Each case reads the file its sentence stands in.
 QUESTION = ("skills", "implement", "routing-question.md")
+
+# The reasons for the question's shape, the cap on its options among them,
+# since #2155.
+SHAPE_DOC = ("docs", "running", "the-routing-declaration.md")
 
 # The route the orchestrator chooses under `agentic`, *Under agentic*, and the
 # orchestrator's reading of the frame at the spawn are files of their own
@@ -171,7 +175,7 @@ def test_the_optional_row_cites_where_its_criterions_grounds_stand():
     measured against the same class of change done in the parent session.
 
     The criterion stands where the orchestrator, who fills the row, reads how
-    the work is routed: `skills/implement/orchestration.md` *What the answer
+    the work is routed: `skills/implement/start-of-a-run.md` *What the answer
     writes*. Since #1148 the skill states the criterion in one sentence and
     the grounds stand in the policy root, `docs/running/the-agent-set.md` *What a
     spawn costs*, which the skill cites. Since #2032 the citation stands in
@@ -500,12 +504,13 @@ def test_the_boxes_are_in_the_stated_order():
 
 def test_the_ceiling_is_stated_beside_the_shape():
     """S7. The next person meets the constraint instead of discovering it:
-    the section states the cap on a question's options. Where the room for
+    the section states the cap on a question's options, in the file that
+    holds the reasons for the question's shape since #2155. Where the room for
     the fourth box came from, and what a fifth does to the shape, are the
     proofer's to read. Since #1459 question 1 sits at four too, so the
     paragraph names it beside question 2.
     """
-    raw = read(*QUESTION)
+    raw = read(*SHAPE_DOC)
     skill = flattened(raw)
     # The value four, the most options the harness's `AskUserQuestion`
     # takes per question, which bounds the boxes the orchestrator puts.
@@ -668,8 +673,8 @@ def test_the_test_of_a_small_change_is_stated_once_outside_under_agentic():
     read."""
     text = read(*ORCH)
     # The heading every other text cites the test by, and its place: the
-    # orchestrator's file, which every ticket opens, and not the file of
-    # the routes under `agentic`.
+    # orchestrator's file of the start of a run, which every run opens, and
+    # not the file of the routes under `agentic`.
     headings = [ln for ln in text.splitlines() if ln.startswith("#")]
     assert SMALL_CHANGE in headings, "the test of a small change has no heading"
     assert "### Under agentic" not in headings, (
@@ -737,7 +742,7 @@ def test_the_review_bullet_routes_by_what_the_item_needs():
     assert f"`{routing.DIRECT}` where the issue fixes the change" in bullet, bullet
     assert (
         "the first and the second judged clause of "
-        "`skills/implement/orchestration.md` *A small change*" in bullet
+        "`skills/implement/start-of-a-run.md` *A small change*" in bullet
     )
     assert "the counted clause is no ground for the route" in bullet
     assert f"Every other change takes `{routing.CHAIN}`" in bullet
@@ -1325,7 +1330,7 @@ def test_the_planning_row_is_a_record_and_not_a_checkbox():
 
     # The box tables the orchestrator puts to the person carry no `Planning`
     # box, so the person is never asked an axis the SDD ladder, or under
-    # `agentic` the orchestrator, decides. `skills/implement/orchestration.md`
+    # `agentic` the orchestrator, decides. `skills/implement/start-of-a-run.md`
     # *The declaration has one more row, and nobody is asked about it.*
     # forbids the box, and a box labelled so is one the orchestrator would
     # put to the person.
@@ -1506,7 +1511,8 @@ def test_no_question_holds_an_agentic_run_after_the_batch():
         # What stops one work item and lets the others go on.
         "the one work item it belongs to",
         "other work items",
-        "`skills/code-review/gate-to-pull-request.md`",
+        "`skills/code-review/preflight.md`",
+        "`skills/code-review/after-the-inspection.md`",
         "`skills/verify/orchestration.md`",
         # What refuses the call.
         "`hooks/ask-under-automation.py`",
@@ -1533,7 +1539,11 @@ def test_a_route_that_ends_at_a_person_is_taken_on_its_default_under_agentic():
             "# code-review, the orchestrator's half",
         )
     )
-    lead = "**Under `agentic`, a route of this file that ends at a person"
+    lead = (
+        "**Under `agentic`, a route of this file, of "
+        "`skills/code-review/the-rounds.md` or of "
+        "`skills/code-review/dispatch-and-opening.md` that ends at a person"
+    )
     assert text.count(lead) == 1, "the file does not state the default once"
     paragraph = text[text.index(lead) :]
     for part in (

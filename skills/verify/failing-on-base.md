@@ -31,7 +31,8 @@ No record of the gate shows such a file failing at the base: the orchestrator
 ran it and named it. Do not take its word. For each file:
 
 1. Open the row of `frame/plan.md` *Judgments of the run* that names the file,
-   in the form `skills/verify/orchestration.md` *The broad gate* gives it, and
+   in the form `skills/code-review/broad-run.md` *Orchestrator: what the broad
+   run covers and how it is read* gives it, and
    take the command its `Grounds` cell holds. A file with no such row, or a
    row with no command, is a `withheld` reason that names the file and what is
    missing.

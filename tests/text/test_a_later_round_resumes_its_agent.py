@@ -16,7 +16,10 @@ from test_review_axes import led
 # No TARGET: its cases hold sentences of the review skill's orchestrator half, the pull request gate, the proofer's and the inspector's definitions and two cost statements.
 
 ORCH = "skills/code-review/orchestration.md"
-GATE = "skills/code-review/gate-to-pull-request.md"
+# The rounds, cut from `ORCH` in #2155.
+ROUNDS = "skills/code-review/the-rounds.md"
+GATE = "skills/code-review/preflight.md"
+AFTER = "skills/code-review/after-the-inspection.md"
 ROUTE = "skills/implement/agentic-route.md"
 PROOFER = "agents/proofer.md"
 INSPECTOR = "agents/inspector.md"
@@ -98,9 +101,9 @@ def test_the_steps_that_start_the_acts_cite_the_rule():
     preflight paragraph cite the rule's paragraph."""
     cite = f"the paragraph opening **{RULE}**"
     ending = flattened(
-        section(read(ORCH), "## Orchestrator: the rounds end with a verifying round")
+        section(read(ROUNDS), "## Orchestrator: the rounds end with a verifying round")
     )
-    assert cite in ending, f"{ORCH}: the verifying round's spawn cites no rule"
+    assert cite in ending, f"{ROUNDS}: the verifying round's spawn cites no rule"
     spawn = led(GATE, "Every spawn of the inspector follows the preflight")
     assert "the paragraph opening **A verifying round and an inspection**" in spawn, (
         f"{GATE}: the inspector's spawns cite no rule"
@@ -143,7 +146,7 @@ def test_the_resumed_inspector_takes_its_context_as_a_place_to_look():
 def test_the_cost_statements_name_the_proofer_that_runs_the_round():
     """S6: a verifying round run by a fresh proofer runs close to a finding
     round, in both sentences."""
-    target = flat(ORCH)
+    target = flat(ROUNDS)
     assert "a verifying round run by a fresh proofer pays the frame" in target
     assert (
         "so it runs close to a finding round, and one run by a resumed proofer pays its held context instead"
@@ -161,23 +164,28 @@ def test_each_sentence_that_starts_a_later_round_starts_it_by_the_rule():
     the path: the gate's repair of a record the core gives to a round, the
     merge of the base, the weighing of a small change and the review whose
     HEAD moved. Seen red with each sentence put back."""
-    gate = flat(GATE)
-    for fact in (
-        "start a verifying round on its diff, as the paragraph opening **A verifying round and an inspection** of `skills/code-review/orchestration.md` gives",
-        "start the verifying round it owes, as `skills/code-review/orchestration.md`",
+    for path, fact in (
+        (
+            AFTER,
+            "start a verifying round on its diff, as the paragraph opening **A verifying round and an inspection** of `skills/code-review/orchestration.md` gives",
+        ),
+        (
+            GATE,
+            "start the verifying round it owes, as `skills/code-review/the-rounds.md`",
+        ),
     ):
-        assert fact in gate, f"{GATE} lost {fact!r}"
+        assert fact in flat(path), f"{path} lost {fact!r}"
     merge = flat(MERGE)
     assert (
         "It starts a verifying round on the resolution, as the paragraph opening **A verifying round and an inspection** of `skills/code-review/orchestration.md` gives"
         in merge
     ), f"{MERGE} lost the citation at the verifying round's start"
-    orch = flat(ORCH)
+    rounds = flat(ROUNDS)
     for fact in (
         "where either fails, it starts the verifying round as above",
-        "it starts the round again on the new HEAD, as the paragraph opening **A verifying round and an inspection after the work item's first each resume one agent** gives",
+        "it starts the round again on the new HEAD, as the paragraph opening **A verifying round and an inspection after the work item's first each resume one agent** of `skills/code-review/orchestration.md` gives",
     ):
-        assert fact in orch, f"{ORCH} lost {fact!r}"
+        assert fact in rounds, f"{ROUNDS} lost {fact!r}"
 
 
 def test_the_word_spawn_of_another_text_means_the_rule():

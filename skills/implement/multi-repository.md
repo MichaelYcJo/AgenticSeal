@@ -1,7 +1,7 @@
 # implement, a work item across repositories
 
 The orchestrator opens this file where a work item commits in more than one
-repository, and not otherwise. `skills/implement/orchestration.md` holds the
+repository, and not otherwise. `skills/implement/start-of-a-run.md` holds the
 rest of starting a work item.
 
 ## Orchestrator: a work item that commits in more than one repository

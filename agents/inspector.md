@@ -206,7 +206,7 @@ return.
    `skills/implement/fix-pass.md` *A fix covers the class, not the
    coordinate* names. Re-run each case the close names against the code
    before the fix, as step 3 re-runs a `seen red`, and read the two judged
-   clauses of `skills/implement/orchestration.md` *A small change* against
+   clauses of `skills/implement/start-of-a-run.md` *A small change* against
    the fix's diff. Each case you re-run and each judged clause you read is
    a row of `## Claims re-run`, one claim to a row. Where the
    close holds and both clauses hold, the verdict block names the finding

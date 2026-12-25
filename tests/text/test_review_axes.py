@@ -291,6 +291,8 @@ def test_a_later_round_re_runs_an_executed_line():
 
 FIX_PASS = "skills/implement/fix-pass.md"
 ORCH = "skills/code-review/orchestration.md"
+# The rounds and the regression's route, cut from `ORCH` in #2155.
+ROUNDS = "skills/code-review/the-rounds.md"
 # The section of the fix pass's file that holds what a fix owes a finding's
 # class, which the review skill and the orchestrator's half cite.
 CLASS_HEADING = "## A fix covers the class, not the coordinate"
@@ -445,15 +447,17 @@ def test_the_orchestrator_reads_a_recurs_line_as_a_signal_and_routes_nothing():
     with the row's key and each fact below removed in turn, each failing at
     its own assertion. How the orchestrator weighs the signal is the
     proofer's to read."""
-    run = section(read(ORCH), "## Orchestrator: the rounds end with a verifying round")
+    run = section(
+        read(ROUNDS), "## Orchestrator: the rounds end with a verifying round"
+    )
     row = next(
         line
         for line in run.split("\n")
         if line.startswith("| The signals that the run is not converging |")
     )
-    assert f"`{fields.RECURS}`" in row, f"{ORCH} names no `recurs:` line as a signal"
+    assert f"`{fields.RECURS}`" in row, f"{ROUNDS} names no `recurs:` line as a signal"
     chased = led(
-        ORCH,
+        ROUNDS,
         "Where the signal is one mechanism whose edges each fix pass chased",
     )
     for fact in (
@@ -466,7 +470,7 @@ def test_the_orchestrator_reads_a_recurs_line_as_a_signal_and_routes_nothing():
         "routes nothing on the line",
     ):
         assert fact in chased, (
-            f"{ORCH} *Where the signal is one mechanism* lost {fact!r}"
+            f"{ROUNDS} *Where the signal is one mechanism* lost {fact!r}"
         )
 
 
@@ -483,16 +487,18 @@ def test_the_orchestrator_stops_the_fixes_at_a_chains_third_finding():
     `tests/text/test_the_stop_at_a_chains_third_finding_holds.py` holds the
     rows it writes and what `agentic close` refuses."""
     chain = load_lib_module("finding_chain.py", "finding_chain_for_review_axes")
-    run = section(read(ORCH), "## Orchestrator: the rounds end with a verifying round")
+    run = section(
+        read(ROUNDS), "## Orchestrator: the rounds end with a verifying round"
+    )
     row = next(
         line
         for line in run.split("\n")
         if line.startswith("| The signals that the run is not converging |")
     )
     assert "a chain of findings joined by `reopens:` or `recurs:` lines" in row, (
-        f"{ORCH} names no chain of findings as a signal"
+        f"{ROUNDS} names no chain of findings as a signal"
     )
-    stop = led(ORCH, "A chain of findings that reaches its third finding")
+    stop = led(ROUNDS, "A chain of findings that reaches its third finding")
     for fact in (
         f'the words `lib/finding_chain.py#REACHED` holds, "{chain.REACHED}"',
         "an open `must` gets its fix pass",
@@ -502,7 +508,7 @@ def test_the_orchestrator_stops_the_fixes_at_a_chains_third_finding():
         "A chain's second finding, a first reopen among them, gets its fix pass",
         "Only a design change ends the stop",
     ):
-        assert fact in stop, f"{ORCH} *A chain of findings* lost {fact!r}"
+        assert fact in stop, f"{ROUNDS} *A chain of findings* lost {fact!r}"
 
 
 def test_a_should_is_deferred_unless_its_fix_is_small():
@@ -516,7 +522,7 @@ def test_a_should_is_deferred_unless_its_fix_is_small():
     carries a `regression:` or `reopens:` line the same rule, and yields to
     the chain's stop. The routes of a regression cite it. Seen red with
     each fact below removed in turn."""
-    rule = led(ORCH, "A `should` is deferred unless its fix is small")
+    rule = led(ROUNDS, "A `should` is deferred unless its fix is small")
     for fact in (
         "A `must` gets its fix pass",
         "Before any fix of a round",
@@ -524,7 +530,7 @@ def test_a_should_is_deferred_unless_its_fix_is_small():
         "at rung 2 or rung 3 of the homes",
         "go to one new `from-review` issue for that round",
         "each finding a numbered item of it",
-        "`skills/implement/orchestration.md` *A small change*",
+        "`skills/implement/start-of-a-run.md` *A small change*",
         "the counted clause judged on the finding's paste-ready fix",
         "It commits a fix only where the commits after the round's `target:` stay "
         "small by count with it",
@@ -537,7 +543,7 @@ def test_a_should_is_deferred_unless_its_fix_is_small():
         "holds, and gives no fix",
         "each open `should` that the exception below does not hold",
     ):
-        assert fact in rule, f"{ORCH} *A `should` is deferred* lost {fact!r}"
+        assert fact in rule, f"{ROUNDS} *A `should` is deferred* lost {fact!r}"
     sentence = (
         "A `should` is fixed in the run only where its fix is small, read by the "
         "inspector or, beside an open `must`, by the verifying round that "
@@ -566,7 +572,7 @@ def test_a_should_is_deferred_unless_its_fix_is_small():
         "a sentence the change wrote that says otherwise than another sentence "
         "the tree holds outside the work item's records" in record
     )
-    deferred = " ".join(read(ORCH).split())
+    deferred = " ".join(read(ROUNDS).split())
     assert (
         "is a `must` by `skills/code-review/SKILL.md` *The record*, so it is fixed "
         "in the work item's own pull request and never closed `deferred`"
@@ -576,11 +582,11 @@ def test_a_should_is_deferred_unless_its_fix_is_small():
         "A wrong sentence that leaves a decision or a *Done when* item of the issue "
         "unmet is `must`" in form
     )
-    routes = led(ORCH, "The orchestrator routes a regression before it obtains")
+    routes = led(ROUNDS, "The orchestrator routes a regression before it obtains")
     assert "A `should` is deferred unless its fix is small" in routes
     ends = next(
         " ".join(p.split())
-        for p in read(ORCH).split("\n\n")
+        for p in read(ROUNDS).split("\n\n")
         if p.startswith("The rounds do not end on the condition")
     )
     assert "takes the rule of the paragraph opening **A `should` is deferred" in ends

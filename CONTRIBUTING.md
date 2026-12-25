@@ -28,7 +28,7 @@ The one pull request into `release/next` that runs no suite is the
 maintainer's that moves the version alone (*Running the checks*).
 macOS and Python 3.14 run on the release pull request into `main`. So the
 branch is pushed as often as the contributor likes, and the pull request
-opens once nothing is left to push. `skills/code-review/orchestration.md`
+opens once nothing is left to push. `skills/code-review/dispatch-and-opening.md`
 *Orchestrator: the pull request opens once the work item is cleared* owns the order
 a maintainer's run follows.
 
@@ -474,7 +474,7 @@ The prompt budget and what a change removes are the two a passing suite
 cannot report on: nothing counts interruptions, and nothing weighs a
 mechanism's catches against its cost. Both are answered in the pull request
 body, by that copy or in the contribution's own words, or they are not
-answered. `skills/implement/orchestration.md`
+answered. `skills/implement/start-of-a-run.md`
 *Orchestrator: what needs a person is asked in one batch, before the first
 edit* holds the reasoning the budget is drawn against: the cost of a
 question is not its difficulty, it is when it arrives.

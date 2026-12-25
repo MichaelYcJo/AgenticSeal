@@ -10,8 +10,8 @@ and in each fix pass (`skills/implement/fix-pass.md` *The narrow set, then the
 read of the range*). The orchestrator opens it at step 2 of
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket*, where it reads `changelog.md`, where it repairs a `withheld`
-reason (`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request*), and where it defers the last rows of
+reason (`skills/code-review/after-the-inspection.md` *Orchestrator: once the
+inspector hands back*), and where it defers the last rows of
 `frame/plan.md` *Phases* after the phase before them closed with neither
 read.
 

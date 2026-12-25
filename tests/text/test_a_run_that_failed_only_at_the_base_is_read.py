@@ -20,9 +20,14 @@ from conftest import ROOT, flattened, read
 
 READING = flattened(read(os.path.join(ROOT, "skills", "verify", "failing-on-base.md")))
 INSPECTOR = flattened(read(os.path.join(ROOT, "agents", "inspector.md")))
-GATE_TEXT = flattened(read(os.path.join(ROOT, "skills", "verify", "orchestration.md")))
-STEPS = flattened(
-    read(os.path.join(ROOT, "skills", "code-review", "gate-to-pull-request.md"))
+# The orchestrator's half of the broad gate keeps what binds a declared check
+# too; what reads the orchestrator's own run is `broad-run.md`'s.
+RETURNS_TEXT = flattened(
+    read(os.path.join(ROOT, "skills", "verify", "orchestration.md"))
+)
+GATE_TEXT = flattened(read(os.path.join(ROOT, "skills", "code-review", "broad-run.md")))
+OPEN_STEPS = flattened(
+    read(os.path.join(ROOT, "skills", "code-review", "open-pull-request.md"))
 )
 CORE = flattened(read(os.path.join(ROOT, "skills", "core", "SKILL.md")))
 
@@ -113,15 +118,18 @@ def test_the_orchestrators_half_of_the_gate_records_the_base_failure_and_runs_ne
         "`--on-base-by-hand <path>` for each such file",
         "the file `suite.txt`",
         "A later run of the gate in the same work item names the same files again",
+        "so a case the branch added or broke in a file the base fails keeps the file "
+        "from this word",
+    ):
+        assert fact in GATE_TEXT, f"broad-run.md no longer says: {fact}"
+    for fact in (
         "A run the gate recorded over files that read `failing on base too` exited 0 "
         "and is no failed run",
         "a failed run whose files read only `failing in one run of two` or "
         "`failing on base too` shows no breakage",
-        "so a case the branch added or broke in a file the base fails keeps the file "
-        "from this word",
+        "so it sends nothing back",
     ):
-        assert fact in GATE_TEXT, f"*The broad gate* no longer says: {fact}"
-    assert "so it sends nothing back" in GATE_TEXT
+        assert fact in RETURNS_TEXT, f"*The broad gate* no longer says: {fact}"
 
 
 def test_the_steps_to_the_pull_request_leave_a_ci_failure_in_a_named_file_to_the_person():
@@ -134,10 +142,13 @@ def test_the_steps_to_the_pull_request_leave_a_ci_failure_in_a_named_file_to_the
         "Where a failing file reads `new?`, or the command left no record",
         "`--on-base-by-hand <path>` for each file",
         "naming that directory in the inspector's spawn",
+    ):
+        assert fact in GATE_TEXT, f"the steps no longer say: {fact}"
+    for fact in (
         "failed only in a test file the newest run block of `trail/gate.md` names on its `on-base:` or `on-base-by-hand:` line",
         "does not treat the pull request as checked, asks the person nothing and leaves the pull request open for the person",
     ):
-        assert fact in STEPS, f"the steps no longer say: {fact}"
+        assert fact in OPEN_STEPS, f"the steps no longer say: {fact}"
 
 
 def test_a_run_block_after_the_verdict_owes_the_inspector_where_it_names_a_new_file():

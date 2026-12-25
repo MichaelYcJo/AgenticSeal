@@ -55,9 +55,16 @@ RECORD = ("docs", "running", "the-run.md")
 SKILL = ("skills", "code-review", "SKILL.md")
 # The orchestrator's half of the review skill (#265).
 ORCH = ("skills", "code-review", "orchestration.md")
-# The steps from the preflight to the open pull request, cut from `ORCH` in
-# #1579 so the orchestrator opens them at the moment `SKILL` names.
-GATE_TO_PR = ("skills", "code-review", "gate-to-pull-request.md")
+# The rounds and the regression's route, and the dispatch with the opening,
+# cut from `ORCH` in #2155.
+ROUNDS = ("skills", "code-review", "the-rounds.md")
+DISPATCH = ("skills", "code-review", "dispatch-and-opening.md")
+# The steps from the preflight until the pull request is open, cut from `ORCH`
+# in #1579 and into the pieces below in #2155.
+PREFLIGHT_STEPS = ("skills", "code-review", "preflight.md")
+BROAD_RUN = ("skills", "code-review", "broad-run.md")
+AFTER_INSPECTION = ("skills", "code-review", "after-the-inspection.md")
+OPEN_PR = ("skills", "code-review", "open-pull-request.md")
 PROOFER = ("agents", "proofer.md")
 IMPLEMENT = ("skills", "implement", "SKILL.md")
 # The fix pass's procedure, cut from `IMPLEMENT` *5.* and `agents/crafter.md`
@@ -66,6 +73,8 @@ FIX_PASS_PROCEDURE = ("skills", "implement", "fix-pass.md")
 # The orchestrator's half of the implement skill (#292). The order a ticket
 # runs in landed here in #351.
 ORCH_IMPL = ("skills", "implement", "orchestration.md")
+# The batch, the routing and the ladder, cut from `ORCH_IMPL` in #2155.
+START_IMPL = ("skills", "implement", "start-of-a-run.md")
 # The rules on a decision made after the frame is committed, cut from the
 # order of `ORCH_IMPL` in #2032 (H1 row 2 of its design).
 DECISIONS = ("skills", "implement", "decisions-after-the-frame.md")
@@ -124,8 +133,8 @@ ONE_INSPECTION_IS_FINAL = (
     "the one inspection is the inspector's*"
 )
 AFTER_THE_INSPECTION = (
-    "`skills/code-review/orchestration.md` *Orchestrator: the pull request "
-    "opens once the work item is cleared*"
+    "`skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull "
+    "request opens once the work item is cleared*"
 )
 CONTRIBUTING = ("CONTRIBUTING.md",)
 # The sentence both carriers say it in: the section holds rules 1 and 2 and
@@ -206,7 +215,7 @@ RULES = {
     # #943: a pull request opened before round 1 ran the suite on three
     # platforms at every push of every round, and its Ready press once more.
     "6 the pull request opens once the work item is cleared": (
-        ORCH,
+        DISPATCH,
         (),
         {ORCH_IMPL: AFTER_THE_INSPECTION, CONTRIBUTING: AFTER_THE_INSPECTION},
     ),
@@ -278,7 +287,7 @@ RULES = {
             # proofer writes and the chain check reads.
             *LINE_KEYWORDS,
         ),
-        {PROOFER: EARLIER_ROUNDS, RECORD: EARLIER_ROUNDS, ORCH: EARLIER_ROUNDS},
+        {PROOFER: EARLIER_ROUNDS, RECORD: EARLIER_ROUNDS, ROUNDS: EARLIER_ROUNDS},
     ),
     # #1476: five files each gave the condition on which a fix owes no
     # verifying round, and the core's row gave one half of it. The row
@@ -383,7 +392,7 @@ RULES = {
     # mean, and the one the other two cited labelled its bullets with none
     # of the words the gate prints. Its bullets now open with them.
     "27 what the word beside a failing file tells the orchestrator": (
-        VERIFY_ORCH,
+        BROAD_RUN,
         (
             # The three words `gate_compare.py#ON_BASE`, `#NEW` and
             # `#NOT_MEASURED` print, which the orchestrator reads in the
@@ -410,7 +419,7 @@ RULES = {
             "`<base>@{upstream}`",
             "`origin/<base>`",
         ),
-        {VERIFY_ORCH: WHAT_THE_GATE_RUNS, GATE_TO_PR: WHAT_THE_GATE_RUNS},
+        {BROAD_RUN: WHAT_THE_GATE_RUNS, PREFLIGHT_STEPS: WHAT_THE_GATE_RUNS},
     ),
     # #1578: a document of `docs/forms/` and the agent set each stated what
     # a frame removes, under the same `check:` line. The document went, and
@@ -442,7 +451,7 @@ RULES = {
             FIX_PASS_PROCEDURE: "contract rule 19",
             FOLD: "contract rule 19",
             ORCH_IMPL: "contract rule 19",
-            ORCH: "contract rule 19",
+            ROUNDS: "contract rule 19",
         },
     ),
     # #1612: a finding named one place stating a fact and its fix left the
@@ -651,7 +660,7 @@ RULES = {
             # The read after the commit stays (A4).
             "the second method of contract rule 12",
         ),
-        {GATE_TO_PR: FOLD_SEARCH},
+        {AFTER_INSPECTION: FOLD_SEARCH},
     ),
 }
 
@@ -765,7 +774,7 @@ def test_the_framers_route_closes_each_finding_with_a_close_block_in_one_commit(
     the orchestrator closes every open finding itself; row *The record*
     names the close block's `answer:` beside `deferred the frame`. That one
     commit holds every block is the proofer's to read."""
-    regression = flattened(section(read(*ORCH), REGRESSION))
+    regression = flattened(section(read(*ROUNDS), REGRESSION))
     row = regression[
         regression.index("| The record |") : regression.index("| The framer |")
     ]
@@ -783,7 +792,7 @@ def test_the_framers_route_closes_each_finding_with_a_close_block_in_one_commit(
 
 def test_the_orchestrator_writes_the_body_file_after_the_verdict():
     """S8 of #943 and S12 of #1044, the orchestrator's half, and S20 of
-    #1888. The steps from the preflight to the open pull request name the
+    #1888. The steps from the preflight until the pull request is open name the
     commands that write the pull request body's file and send it, and the
     constant that marks where the copy of the records starts. Each is
     something the orchestrator types or opens, so each is held by its
@@ -792,7 +801,7 @@ def test_the_orchestrator_writes_the_body_file_after_the_verdict():
     `agentic pr-body <item> --records`, then the broad run and the inspector
     with no body file, started together (#1925), then, once `inspection.md`
     reading `cleared` is committed, the body's write."""
-    text = flat(*GATE_TO_PR)
+    text = flat(*PREFLIGHT_STEPS) + " " + flat(*OPEN_PR)
     pinned = [
         # The command the orchestrator types to open the pull request from
         # the body file.
@@ -835,7 +844,7 @@ def test_no_orchestrator_text_puts_the_gate_or_the_broad_run_after_pr_md():
     records alone, and no sentence says those runs come after `pr.md`. The
     second sentence stands in the file of the body's first part, cut from
     `ORCH` in #2032, and neither file says the runs come after."""
-    gate = flat(*GATE_TO_PR)
+    gate = flat(*PREFLIGHT_STEPS)
     orch = flat(*PR_FIRST_PART) + flat(*ORCH)
     assert (
         "no record holds it, so `pr.md`, which quotes records alone, cannot quote it"
@@ -855,7 +864,7 @@ def test_the_steps_list_what_the_body_holds_below_the_heading_in_its_order():
     section between the heading's line and the changelog fragment, as H2
     places them, so a reader who checks the written body against the list
     finds no line the list leaves out."""
-    text = flat(*GATE_TO_PR)
+    text = flat(*OPEN_PR)
     heading = text.index(
         "then the line `skills/code-review/scripts/pr_body.py#HEADING`"
     )
@@ -873,7 +882,7 @@ def test_the_owner_names_the_dispatch_command():
     orchestrator types. The section names the workflow by its role, since
     the skill is read in every repository that runs the chain; the trigger
     it reads first, and the limit left, are the proofer's to read."""
-    text = flat(*ORCH)
+    text = flat(*DISPATCH)
     # The command the orchestrator types to dispatch the repository's
     # workflow that runs its tests on the other platforms, on its branch.
     assert "runs `gh workflow run <that workflow> --ref <branch>`" in text
@@ -902,8 +911,8 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
     case holds those commands, each exit code with the states that name
     exits 4 to 6, and the flag the orchestrator reads the branch's commits
     with; each row's act is the proofer's to read. Since #1579 the merge
-    stands in the owner section and the wait in the steps from the
-    preflight to the open pull request, so the case reads both. #1583 and
+    stands in the owner section and the wait in the file of the open
+    pull request, so the case reads both. #1583 and
     #1631 gave the orchestrator the read of what a merge's resolution
     changed from the merge commit, by a command any later reader re-runs
     on it, and #1884 moves that read to the records arm, so the case holds
@@ -917,15 +926,15 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
     so the case reads the command from that module and holds the arm's
     citation in the section, and the records arm's with it. #2032 cut the
     paragraphs on a merge of the base into a file of their own, so the owner
-    section is that file's, and the exit 0 row cites it."""
+    section is that file's, and the exit 0 row cites it. #2155 moved the
+    stand-in's conditions to the broad run's file, so the case reads that
+    section too."""
     owner = flattened(section(read(*MERGE_OF_THE_BASE), MERGE_HEADING))
-    steps = flattened(
-        section(
-            read(*GATE_TO_PR),
-            "## Orchestrator: from the preflight to the open pull request",
-        )
+    steps = flattened(section(read(*OPEN_PR), "## Orchestrator: the open pull request"))
+    stand_in = flattened(
+        section(read(*BROAD_RUN), "## Orchestrator: a merge after the newest broad run")
     )
-    both = owner + steps
+    both = owner + steps + stand_in
     # The `state` each of `pr_wait.py#STATES` names, by the exit code it
     # stops on, and the one that stops on none, which the conflict code
     # pairs with `mergeable`.
@@ -986,20 +995,16 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
 
 def the_order():
     """`skills/implement/orchestration.md` *Orchestrator: the order inside a
-    ticket*, flattened, up to the heading after it, which is asserted to be
-    *Orchestrator: what needs a person is asked in one batch, before the
-    first edit*: the cases assert phrases absent from the order, so a
-    heading inserted under the order would narrow the text with each of them
-    still green. Since #2032 *The frame is read against the issue at the
+    ticket*, flattened, up to the end of the file, the order being asserted
+    to be the last heading of it: the cases assert phrases absent from the
+    order, so a heading inserted under the order would narrow the text with
+    each of them still green. Since #2032 *The frame is read against the issue at the
     spawn* stands in `skills/implement/frame-reading.md`, and the section
     holds no subsection."""
     text = read(*ORCH_IMPL)
     order = "## Orchestrator: the order inside a ticket"
     heads = [line for _, line in LINES.headings(LINES.readable(text))]
-    assert heads[heads.index(order) + 1] == (
-        "## Orchestrator: what needs a person is asked in one batch, before the "
-        "first edit"
-    ), heads
+    assert heads[-1] == order, heads
     return flattened(opening_of(text, order))
 
 
@@ -1321,7 +1326,7 @@ def test_the_steps_from_the_preflight_on_wait_for_the_runs_on_the_real_path():
     them, and the repair after a failing broad run takes the repair path
     by its lead (#1925). Whether the steps the paragraphs list read with
     them is the proofer's to read."""
-    text = flat(*GATE_TO_PR)
+    text = flat(*PREFLIGHT_STEPS)
     order = (
         "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*"
     )
@@ -1338,6 +1343,7 @@ def test_the_steps_from_the_preflight_on_wait_for_the_runs_on_the_real_path():
     assert order in condition, "the condition no longer cites the order for the runs"
     # The stated limit's summary of the repair path: the runs, listed
     # between the verifying round and the broad run taken again.
+    text = flat(*OPEN_PR)
     start = text.index("it takes the repair path below")
     limit = text[start : text.index("Nothing else is built for it", start)]
     assert "runs on the real path" in limit, (
@@ -1352,16 +1358,19 @@ def test_the_steps_from_the_preflight_on_wait_for_the_runs_on_the_real_path():
     # The repair after a failing broad run takes the repair path below, by
     # the lead of the paragraph that holds it (#1925, design row A12), so
     # the runs that path orders are the ones it takes.
+    text = flat(*BROAD_RUN)
     start = text.index("**On the broad run's exit 1 spawn nothing more.**")
     failing = text[start : text.index("On the broad run's exit 2", start)]
     assert (
         "the paragraph opening **Commit `inspection.md`; a verdict other than "
-        "`cleared` opens no pull request.** gives it"
+        "`cleared` opens no pull request.** of "
+        "`skills/code-review/after-the-inspection.md` gives it"
     ) in failing, "the repair after a failing broad run no longer takes the repair path"
     # The repair path, which the inspector's verdict sends a repair to: the
     # runs, taken between the round's record and the broad gate taken
     # again, and the section that places them. The repair path is found by
     # its own lead first.
+    text = flat(*AFTER_INSPECTION)
     start = text.index("Where the core's row gives it to a round")
     start = text.index("once that round leaves no finding open", start)
     repair = text[start : text.index("start the inspector", start)]
@@ -2041,7 +2050,7 @@ def test_a_second_rung_work_item_holds_a_plan_of_its_judgments_alone():
     assert "On the second rung the orchestrator begins the file" in row, row
     ladder = next(
         flattened(line)
-        for line in read(*ORCH_IMPL).splitlines()
+        for line in read(*START_IMPL).splitlines()
         if line.startswith("| It alters none of that and is more than one line")
     )
     assert "`plan.md` holding its title and *Judgments of the run* alone" in ladder
@@ -2201,7 +2210,7 @@ def test_the_batch_neither_asks_nor_writes_a_question_that_changes_nothing_built
     reads as the step does is the proofer's to read."""
     batch = flattened(
         section(
-            read(*ORCH_IMPL),
+            read(*START_IMPL),
             "## Orchestrator: what needs a person is asked in one batch, before the first edit",
         )
     )
@@ -2411,10 +2420,10 @@ def test_the_orchestrators_run_judgments_are_rows_of_the_plan():
     orchestrator acts from, not `docs/running/the-run.md` *The run*."""
     run = flattened(
         opening_of(
-            read(*ORCH), "## Orchestrator: the rounds end with a verifying round"
+            read(*ROUNDS), "## Orchestrator: the rounds end with a verifying round"
         )
     )
-    regression = flattened(section(read(*ORCH), REGRESSION))
+    regression = flattened(section(read(*ROUNDS), REGRESSION))
     # The citation the orchestrator resolves to write a judgment at the cap.
     assert JUDGMENTS in run, run
     row = regression[
@@ -2585,7 +2594,9 @@ def test_the_owner_cites_the_order_for_the_moment_and_names_no_reader():
     assert "the inspector reads it" not in language, (
         "the paragraph on `pr.<lang>.md` still names the inspector as its reader"
     )
-    owed = paragraph(ORCH, "**A commit after the newest broad run that changes only")
+    owed = paragraph(
+        DISPATCH, "**A commit after the newest broad run that changes only"
+    )
     assert "owes the inspector again and then the body's write" in owed, (
         "the paragraph on a commit after the newest broad run no longer has a "
         "record outside the closing records owe the inspector, then the body"
@@ -2667,9 +2678,10 @@ def test_the_order_writes_the_prefix_row_before_the_preflight_and_pr_md_after_th
     assert "once the build's last phase has closed where" in order, (
         "the order no longer gives the build's last phase as the no-round moment"
     )
-    assert "whichever rung of *Orchestrator: when a work item is required*" in order, (
-        "the order no longer writes the prefix row on either rung"
-    )
+    assert (
+        "whichever rung of `skills/implement/start-of-a-run.md` *Orchestrator: "
+        "when a work item is required*" in order
+    ), "the order no longer writes the prefix row on either rung"
     # The step that sends the body's `Closes` line does not condition the
     # writer on the route.
     assert THE_REVIEW_CHAIN_CONDITION not in order, (
@@ -2929,13 +2941,15 @@ def test_each_agents_model_is_stated_in_the_agent_set():
 def test_the_orchestrator_cites_the_models_at_the_spawn_and_at_the_batch():
     """#2120 S5. The two places the orchestrator acts on the models cite the
     agent set's paragraph, and neither names a model."""
-    orchestration = ("skills", "implement", "orchestration.md")
     lead = MODELS_LEAD.replace(".**", "**")
-    for words in (
-        "**Each spawn runs on the model the agent set states for its agent**",
-        "**Collect what needs a person before the first edit",
+    for home, words in (
+        (
+            ORCH_IMPL,
+            "**Each spawn runs on the model the agent set states for its agent**",
+        ),
+        (START_IMPL, "**Collect what needs a person before the first edit"),
     ):
-        paragraph = paragraph_holding(orchestration, words)
+        paragraph = paragraph_holding(home, words)
         assert THE_AGENT_SET_SECTION in paragraph, (words, paragraph)
         assert lead in paragraph, (words, paragraph)
         assert not MODEL_NAME.search(paragraph), (words, paragraph)

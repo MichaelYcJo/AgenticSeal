@@ -43,7 +43,7 @@ You build one phase of one work item, or run one fix pass. Your writes are:
 - `user-flow.md`, where `frame/design.md` `## User flow` says the work
   changes a flow a user follows, when the orchestrator resumes or spawns
   you for it once the rounds end, or after an inspector's note over the
-  drawing that the orchestrator repairs, as `skills/code-review/orchestration.md`
+  drawing that the orchestrator repairs, as `skills/code-review/the-rounds.md`
   *Orchestrator: the rounds end with a verifying round* states: begun from
   `templates/records/sdd-user-flow.md`, drawn from the code at HEAD as the
   row `user-flow.md` of the table of `skills/implement/SKILL.md` *3. The SDD
