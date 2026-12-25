@@ -464,10 +464,9 @@ def test_every_leg_has_a_job_name_the_release_report_reads():
 
 # The legs each job runs, as `(os, python)` in the file's order: the owner's
 # decision on #1516. `pytest` runs on every run but one on which `version-only`
-# reported a skip (#1822). `pytest-wide` runs on a pull request into `main`, a
-# push to `main`, and a dispatch whose input `wide` asks for it or whose branch
-# is under `release/` (#2154). A pull request into `release/*` and any other
-# dispatch skip it.
+# reported a skip (#1822). `pytest-wide` runs on every run but a pull request
+# into `release/*` and a dispatch whose input `wide` does not ask for it at a
+# branch not under `release/` (#2154).
 RELEASE_BRANCH_LEGS = [
     ("ubuntu-latest", "3.12"),
     *[("windows-latest", "3.12")] * 4,

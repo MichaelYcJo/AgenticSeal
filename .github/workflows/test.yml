@@ -132,10 +132,10 @@ jobs:
         # the whole suite on ubuntu and on Windows at the stated floor, on
         # every run but a version move's own pull request into a release
         # branch (`version-only` above). `pytest-wide` below runs it on macOS
-        # at the floor and on ubuntu at Python 3.14: on a pull request into
-        # `main`, on a push to `main`, and on a dispatch whose input `wide`
-        # asks for it or whose branch is under `release/` (#2154). A pull
-        # request into `release/*` and any other dispatch skip it. Over the
+        # at the floor and on ubuntu at Python 3.14, on every run but two: a
+        # pull request into `release/*`, and a dispatch whose input `wide`
+        # does not ask for it at a branch not under `release/` (#2154). So a
+        # pull request into `main` and a push to `main` run it. Over the
         # feature pull requests before the
         # split, macOS met no defect and every long wait was a macOS job
         # queued for a runner, and ubuntu at 3.14 never failed where ubuntu
