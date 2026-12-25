@@ -28,7 +28,9 @@ break. The file as it is is compiled first, and where it does not compile
 under the interpreter running this command, no mutant is compiled and the
 first line printed says so with that interpreter's version: the cases may
 run under another interpreter that reads the file. No other kind of file is
-compiled. It runs the command once against the file as it is, and goes on only if
+compiled. The compile uses the grammar of the interpreter running `agentic`
+and not the cases', so a construct only one of the two accepts is read wrongly
+in one direction or the other. It runs the command once against the file as it is, and goes on only if
 that passes: a red means a case failed BECAUSE of the break, never because
 the command selected nothing or a case was already failing. Then it writes
 the break, removes the mutated file's cached bytecode for every interpreter
@@ -77,9 +79,9 @@ last line counts the verdicts. The exit is 1 where any mutant survived, 2
 where none did and a run measured nothing, and 0 where every mutant is red.
 A run with no verdict does not stop the batch, but `no baseline`, `not
 restored` and `interrupted` do. Stopping each mutant's run at its first
-failing case is the tests command's job, not this one's: pass `-x` in
-`--tests`, and a red mutant then costs only the cases up to the first one
-that notices it. One pair is the single run above, and prints as that run
+failing case is the tests command's job, not this one's: pass `-x`, pytest's
+flag for stopping at the first failure, in `--tests`, and a red mutant then
+costs only the cases up to the first one that notices it. One pair is the single run above, and prints as that run
 does.
 
 **The bound ends what the run started, not only the process it spawned.**
@@ -853,13 +855,17 @@ def main(argv=None) -> int:
             "not compile is refused before anything is written or run. Given "
             "more than once, each pair is "
             "a mutant of one batch: the baseline runs once, then each mutant "
-            "once, and -x in --tests stops each run at its first failure"
+            "once. -x in --tests, pytest's flag for stopping at the first "
+            "failure, stops each run there"
         ),
     )
     parser.add_argument(
         "--tests",
         required=True,
-        help='the command the cases run as, e.g. --tests "bin/test tests/test_x.py -q -k y"',
+        help=(
+            "the command the cases run as, e.g. "
+            '--tests "bin/test tests/test_x.py -x -q -k y"'
+        ),
     )
     parser.add_argument(
         "--timeout",
@@ -1039,7 +1045,8 @@ def _report_batch(results, started: float, out: str | None = None) -> int:
     says why and shows its output. Where `out` names a directory, each
     mutant's file is written as its result arrives, before its line is
     printed, so an end that cuts the batch leaves the files of the runs that
-    had ended."""
+    had ended. A file that cannot be written ends the call at `could not run`,
+    with the target restored."""
     first = next(results)
     if first[0] != BASELINE:
         verdict, detail, output, seconds = first
