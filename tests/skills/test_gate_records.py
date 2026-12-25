@@ -716,7 +716,7 @@ class Test_closings:
             (
                 closed_row,
                 lambda ran, off: [closed_row(ran, item="another run")],
-                "as no commit|does not descend",
+                "does not descend",
             ),
             (closed_row, lambda ran, off: [closed_row(off)], "does not descend"),
             (
@@ -740,7 +740,7 @@ class Test_closings:
         assert code == 1, out
         (line,) = out.splitlines()
         assert line.startswith(f"{MEMO}:") and records.RAN_NAMES in line, out
-        assert any(word in line for word in said.split("|")), out
+        assert said in line, out
 
     def test_refuses_a_row_of_a_shared_memo_the_reader_refuses(self, tmp_path):
         """A shared copy with a line its reader refuses holds nothing, though
