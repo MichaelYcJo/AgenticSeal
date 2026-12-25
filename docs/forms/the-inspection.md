@@ -222,6 +222,12 @@ inspector withheld on between `v0.60.0` and 2026-12-19, 62 named a record or a
 step of the process and 9 a defect of the code or its tests that no round had
 named (`docs/experiments/2026-12-19-what-the-inspector-caught-since-0600.md`),
 and a withhold costs a fix, a broad run and a second inspection (#2064, #2066).
+An inspection after an earlier verdict, unless it audits as a first run does,
+re-runs the claims that the commits since that verdict touched, also where a
+round record was written in between, and reads that round's record and its
+closes whole. Which claims are touched, and what else such a run reads,
+`agents/inspector.md` *The inspection covers HEAD, and a re-run audits what
+came after* states (#2147).
 check: tests/behaviour/test_the_inspector_inspects.py
 
 **The body names, outside every fold, each test file the newest run block of

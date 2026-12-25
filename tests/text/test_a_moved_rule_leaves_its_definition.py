@@ -1261,7 +1261,9 @@ THE_CLASS = "a case that drives a window or a process it does not own"
 def test_each_reader_of_a_window_case_names_the_file_and_the_condition():
     """S1 and S5 of #1862. Step 4 of each definition names the file and the
     condition that opens it; the inspector's step also says what a case found
-    acting before its state gives, and that a verifying round reads the pass."""
+    acting before its state gives. #2147, *Scope* item 4, rows A3 and A6: the
+    reason names the case and its line, and the sentence that sends a pass to a
+    verifying round names the second judged clause alone."""
     order = section(read(PROOFER), "## Order of work")
     step_4 = flat(
         order[order.index("4. Review the target") : order.index("5. Then read")]
@@ -1288,15 +1290,26 @@ def test_each_reader_of_a_window_case_names_the_file_and_the_condition():
     )
     assert "first judged clause" in step_4
     assert (
-        "is a `withheld` reason that names the case and says a verifying round "
-        "reads the pass"
+        "A case found acting before its state is a `withheld` reason that names "
+        "the case and the line of its act or read, and no verifying round where "
+        "the second judged clause holds."
     ) in step_4, "the inspector's step does not say what a case acting early gives"
+    for sentence in (
+        "where the second judged clause fails, the reason says a verifying round "
+        "reads the pass.",
+        "Where the first judged clause fails and the second holds, the reason "
+        "names the case, or the changed behaviour that no case holds, and names "
+        "no reader of the repair.",
+    ):
+        assert sentence in step_4, f"step 4 no longer says {sentence!r}"
 
 
 def test_the_file_of_a_window_case_names_its_readers_and_when():
     """S2 of #1862, and H3 of #2043. Under its title the file names the
     proofer at step 4 of its definition, the inspector at step 3 and step 4 of
-    theirs, and the condition."""
+    theirs, and the condition. #2147, *Scope* item 3 and row A2: it names the
+    builder, its condition and its places too, and the builder's reading is no
+    finding."""
     opening = flat(read(WHEN_A_CASE_ACTS).split("\n\n", 2)[1])
     assert opening.startswith("The proofer opens this file"), (
         "the file does not open by naming its reader"
@@ -1310,13 +1323,73 @@ def test_the_file_of_a_window_case_names_its_readers_and_when():
         "a case, new or changed, that drives a window or a process it does not own"
         in opening
     ), "the file's opening does not name the condition that opens it"
+    for fact in (
+        "The builder, the crafter or the session that builds, opens it before it "
+        "writes or changes such a case",
+        "`skills/implement/SKILL.md` *2. Implement test-first, and let each rule "
+        "name its test*",
+        "step 5 of `agents/crafter.md` *Order of work*",
+        "`skills/implement/fix-pass.md` *A fix covers the class, not the coordinate*",
+    ):
+        assert fact in opening, f"the file's opening no longer says {fact!r}"
     # #2043, A13: the file says what such a case gives at each of the
-    # inspector's two places.
+    # inspector's two places. #2147, row A3: step 4 names no reader for it.
     text = flat(read(WHEN_A_CASE_ACTS))
     assert (
         "At step 3 the claim the case was run for does not hold for it, and at "
-        "step 4 a verifying round reads the pass."
+        "step 4 the reason gives the case with its line and asks no verifying "
+        "round unless the second judged clause fails."
     ) in text
+    assert (
+        "For the builder the reading is no finding: the builder writes the wait "
+        "into the case."
+    ) in text
+
+
+def test_the_builder_is_told_of_a_window_case_before_it_writes_one():
+    """#2147, *Scope* items 1 and 2, row A1 and *Done when* 1. The rule stands
+    in `skills/implement/SKILL.md` *2.*, and the crafter's step 5 and the fix
+    pass each send the builder to it, naming the condition and the file. Seen
+    red against the three texts before #2147."""
+    paragraph = flat(
+        builder_rule(
+            "A case that drives a window or a process waits for each state it stands on."
+        )
+    )
+    for fact in (
+        "Before the builder writes a case that drives a window or a process that "
+        "is not the case's own, or changes such a case, it opens "
+        f"`{WHEN_A_CASE_ACTS_CITED}`.",
+        "through the harness's own wait for a condition",
+        "the builder adds one to the case or to a helper only the tests read",
+        "A pass of the case at full speed on the builder's machine does not show "
+        "that the case waits.",
+        "check: tests/text/test_a_moved_rule_leaves_its_definition.py",
+    ):
+        assert fact in paragraph, f"the builder's rule no longer says {fact!r}"
+    fix_pass = flat(
+        section(read(FIX_PASS_FILE), "## A fix covers the class, not the coordinate")
+    )
+    for text, condition, where in (
+        (
+            crafter_step(5),
+            f"write or change {THE_CLASS}",
+            "step 5 of `agents/crafter.md`",
+        ),
+        (
+            fix_pass,
+            "about to write a case, or to change one, which drives a window or a "
+            "process that is not the case's own",
+            "`skills/implement/fix-pass.md`",
+        ),
+    ):
+        for fact in (
+            condition,
+            f"`{WHEN_A_CASE_ACTS_CITED}`",
+            "*2. Implement test-first, and let each rule name its test*",
+        ):
+            assert fact in text, f"{where} no longer says {fact!r}"
+    assert "in the repair of a `withheld` verdict too" in fix_pass
 
 
 def test_the_file_of_a_window_case_names_the_three_readings_and_the_cause():
