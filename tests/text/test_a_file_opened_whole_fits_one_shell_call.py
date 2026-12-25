@@ -47,13 +47,10 @@ headings = load_module(
 
 
 def files_under_skills():
-    """Each file git tracks under `skills/`, or would track on an add, that
-    stands on disk, as a path from the repository's top."""
+    """Each file git tracks under `skills/` that stands on disk, as a path
+    from the repository's top."""
     listed = subprocess.run(
-        [
-            *("git", "-C", ROOT, "ls-files", "-z"),
-            *("--cached", "--others", "--exclude-standard", "--", "skills"),
-        ],
+        ["git", "-C", ROOT, "ls-files", "-z", "--", "skills"],
         capture_output=True,
         check=True,
     ).stdout.decode("utf-8")
