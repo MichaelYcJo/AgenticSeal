@@ -861,7 +861,7 @@ a repository runs `agentic pr-checks remove` and then
 ## Small change
 
 The bound of the counted clause of the test of a small change, and the
-paths that clause reads as tests. `skills/implement/orchestration.md` *A
+paths that clause reads as tests. `skills/implement/start-of-a-run.md` *A
 small change* states the test, and this section is the key's one home. Its
 value is one JSON object, because its tests are a list of globs, and a
 list the parser returns is read exactly where a string cut at a separator

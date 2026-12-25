@@ -173,7 +173,7 @@ into that branch once its checks pass and its inspection is cleared. Neither
 answer is marked, and the merge into `main` is always yours.
 
 `skills/implement/routing-question.md` gives each answer, and
-`skills/implement/orchestration.md` *Orchestrator: how the work is routed*
+`skills/implement/start-of-a-run.md` *Orchestrator: how the work is routed*
 gives the rows an answer writes into
 `agentory/threads/<id>/routing.md`, the file the pull request's check reads to
 learn how the branch was routed. Once the batch is answered, the run stops

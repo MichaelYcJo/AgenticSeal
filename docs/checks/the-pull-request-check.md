@@ -56,7 +56,7 @@ findings is `rejected`.** Where HEAD does not descend from the `target:`,
 what follows is read from the shared commit the paragraph opening **What an
 earlier part of the work item merged** below gives. The commits after the last record's `target:`
 are small by count where `lib/small_change.py` reads them so, by the
-counted clause of `skills/implement/orchestration.md` *A small change* and
+counted clause of `skills/implement/start-of-a-run.md` *A small change* and
 `agentory/config.json`'s `Small change` key. A `rejected` finding of the
 last record is refused and owes a verifying round, since no round after it
 read the rejection. A `fixed <commit>` finding of the last record whose

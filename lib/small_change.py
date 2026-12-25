@@ -1,7 +1,7 @@
 """The `Small change` key of `agentory/config.json`, and the count of the
 commits after a commit: the key's grammar and its one reader.
 
-`skills/implement/orchestration.md` *A small change* states the test of a
+`skills/implement/start-of-a-run.md` *A small change* states the test of a
 small change, and this module reads its counted clause; its two judged
 clauses are an agent's. `templates/setup/config.md` *Small change* is the
 key's home. Its value is one JSON object:

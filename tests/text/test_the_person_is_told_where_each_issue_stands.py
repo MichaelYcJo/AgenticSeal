@@ -1,7 +1,7 @@
 """What the person is told during a run has one home, and each text that
 reports to the person cites it (#1869).
 
-The home is `skills/implement/orchestration.md` *Orchestrator: what the
+The home is `skills/implement/reports-and-lessons.md` *Orchestrator: what the
 person is told during a run*. The cases read the tree: the home and each of
 its parts, the example holding none of the words the home leaves out, and the
 sentence each other text of the orchestrator's carries to cite the home. A
@@ -15,12 +15,15 @@ import pytest
 from conftest import flattened, read, section
 from conftest import opening as opening_of
 
-# No TARGET: its cases hold one section of `skills/implement/orchestration.md` and the openings of three files that cite it.
+# No TARGET: its cases hold one section of `skills/implement/reports-and-lessons.md` and the openings of three files that cite it.
 
-HOME_FILE = "skills/implement/orchestration.md"
+HOME_FILE = "skills/implement/reports-and-lessons.md"
+# The order of the parties, and the opening that lists what each file cut from
+# it holds.
+ORDER_FILE = "skills/implement/orchestration.md"
 HOME = "## Orchestrator: what the person is told during a run"
 CITATION = (
-    "`skills/implement/orchestration.md` *Orchestrator: what the person is told "
+    "`skills/implement/reports-and-lessons.md` *Orchestrator: what the person is told "
     "during a run*"
 )
 
@@ -169,7 +172,9 @@ def test_the_home_stands_once_and_the_file_opening_names_it():
     """Scope items 1 and 2 of #1869."""
     text = read(HOME_FILE)
     assert text.count(HOME + "\n") == 1
-    head = flattened(opening_of(text, "# implement, the orchestrator's half"))
+    head = flattened(
+        opening_of(read(ORDER_FILE), "# implement, the orchestrator's half")
+    )
     assert "what the person is told during a run" in head, (
         "the opening of the file lists what the file holds, and leaves the home out"
     )
@@ -205,7 +210,7 @@ def test_a_status_line_holds_four_things_in_order():
 def test_the_status_line_cites_paragraphs_that_stand_where_it_says():
     """The two paragraphs the status line cites stand in the sections it
     names, with the opening it quotes."""
-    text = read(HOME_FILE)
+    text = read(ORDER_FILE)
     ticket = flattened(section(text, "## Orchestrator: the order inside a ticket"))
     assert (
         "**Where a work item stands is read from `plan.md`'s Status column," in ticket
@@ -218,7 +223,9 @@ def test_the_status_line_cites_paragraphs_that_stand_where_it_says():
         in agentic
     )
     line = paragraph(home(), "**A status line holds four things")
-    assert "**Where a work item stands is read from `plan.md`'s Status column," in line
+    # By its opening words: the lead whole is a run of 15 words that the
+    # paste check would count as a copy across the two files.
+    assert "**Where a work item stands**" in line
     assert (
         "**After the batch, no question for the person holds an `agentic` run.**"
         in line

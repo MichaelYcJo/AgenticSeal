@@ -2,7 +2,7 @@
 
 The orchestrator opens this file where a work item one of whose pull requests has
 merged goes on in another, before the first commit of the later branch, and not
-otherwise. `skills/implement/orchestration.md` holds the rest of starting a work
+otherwise. `skills/implement/start-of-a-run.md` holds the rest of starting a work
 item.
 
 ## Orchestrator: a later part of a work item

@@ -66,6 +66,8 @@ FIX_PASS_PROCEDURE = ("skills", "implement", "fix-pass.md")
 # The orchestrator's half of the implement skill (#292). The order a ticket
 # runs in landed here in #351.
 ORCH_IMPL = ("skills", "implement", "orchestration.md")
+# The batch, the routing and the ladder, cut from `ORCH_IMPL` in #2155.
+START_IMPL = ("skills", "implement", "start-of-a-run.md")
 # The rules on a decision made after the frame is committed, cut from the
 # order of `ORCH_IMPL` in #2032 (H1 row 2 of its design).
 DECISIONS = ("skills", "implement", "decisions-after-the-frame.md")
@@ -986,20 +988,16 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
 
 def the_order():
     """`skills/implement/orchestration.md` *Orchestrator: the order inside a
-    ticket*, flattened, up to the heading after it, which is asserted to be
-    *Orchestrator: what needs a person is asked in one batch, before the
-    first edit*: the cases assert phrases absent from the order, so a
-    heading inserted under the order would narrow the text with each of them
-    still green. Since #2032 *The frame is read against the issue at the
+    ticket*, flattened, up to the end of the file, the order being asserted
+    to be the last heading of it: the cases assert phrases absent from the
+    order, so a heading inserted under the order would narrow the text with
+    each of them still green. Since #2032 *The frame is read against the issue at the
     spawn* stands in `skills/implement/frame-reading.md`, and the section
     holds no subsection."""
     text = read(*ORCH_IMPL)
     order = "## Orchestrator: the order inside a ticket"
     heads = [line for _, line in LINES.headings(LINES.readable(text))]
-    assert heads[heads.index(order) + 1] == (
-        "## Orchestrator: what needs a person is asked in one batch, before the "
-        "first edit"
-    ), heads
+    assert heads[-1] == order, heads
     return flattened(opening_of(text, order))
 
 
@@ -2041,7 +2039,7 @@ def test_a_second_rung_work_item_holds_a_plan_of_its_judgments_alone():
     assert "On the second rung the orchestrator begins the file" in row, row
     ladder = next(
         flattened(line)
-        for line in read(*ORCH_IMPL).splitlines()
+        for line in read(*START_IMPL).splitlines()
         if line.startswith("| It alters none of that and is more than one line")
     )
     assert "`plan.md` holding its title and *Judgments of the run* alone" in ladder
@@ -2201,7 +2199,7 @@ def test_the_batch_neither_asks_nor_writes_a_question_that_changes_nothing_built
     reads as the step does is the proofer's to read."""
     batch = flattened(
         section(
-            read(*ORCH_IMPL),
+            read(*START_IMPL),
             "## Orchestrator: what needs a person is asked in one batch, before the first edit",
         )
     )
@@ -2667,9 +2665,10 @@ def test_the_order_writes_the_prefix_row_before_the_preflight_and_pr_md_after_th
     assert "once the build's last phase has closed where" in order, (
         "the order no longer gives the build's last phase as the no-round moment"
     )
-    assert "whichever rung of *Orchestrator: when a work item is required*" in order, (
-        "the order no longer writes the prefix row on either rung"
-    )
+    assert (
+        "whichever rung of `skills/implement/start-of-a-run.md` *Orchestrator: "
+        "when a work item is required*" in order
+    ), "the order no longer writes the prefix row on either rung"
     # The step that sends the body's `Closes` line does not condition the
     # writer on the route.
     assert THE_REVIEW_CHAIN_CONDITION not in order, (
@@ -2929,13 +2928,15 @@ def test_each_agents_model_is_stated_in_the_agent_set():
 def test_the_orchestrator_cites_the_models_at_the_spawn_and_at_the_batch():
     """#2120 S5. The two places the orchestrator acts on the models cite the
     agent set's paragraph, and neither names a model."""
-    orchestration = ("skills", "implement", "orchestration.md")
     lead = MODELS_LEAD.replace(".**", "**")
-    for words in (
-        "**Each spawn runs on the model the agent set states for its agent**",
-        "**Collect what needs a person before the first edit",
+    for home, words in (
+        (
+            ORCH_IMPL,
+            "**Each spawn runs on the model the agent set states for its agent**",
+        ),
+        (START_IMPL, "**Collect what needs a person before the first edit"),
     ):
-        paragraph = paragraph_holding(orchestration, words)
+        paragraph = paragraph_holding(home, words)
         assert THE_AGENT_SET_SECTION in paragraph, (words, paragraph)
         assert lead in paragraph, (words, paragraph)
         assert not MODEL_NAME.search(paragraph), (words, paragraph)

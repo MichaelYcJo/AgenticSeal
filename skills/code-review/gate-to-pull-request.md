@@ -8,7 +8,7 @@ the pull request opens, and `skills/code-review/pr-first-part.md`
 part holds. This file
 holds the steps that get it there and the repairs an open pull request
 takes. What this file has the orchestrator tell the person, a refused merge
-and a failed check among it, is worded as `skills/implement/orchestration.md`
+and a failed check among it, is worded as `skills/implement/reports-and-lessons.md`
 *Orchestrator: what the person is told during a run* states.
 
 ## Orchestrator: from the preflight to the open pull request
@@ -387,7 +387,7 @@ again for that commit is `skills/code-review/orchestration.md`
 *Orchestrator: the pull request opens once the work item is cleared*'s.
 A repair outside the records goes to the inspector as well where the commits
 after the last round record, the repair's among them, are small by count by
-`skills/implement/orchestration.md` *A small change* and the reason does not
+`skills/implement/start-of-a-run.md` *A small change* and the reason does not
 say that a verifying round reads the pass, and to a round otherwise. Commit
 it and run `agentic gate --preflight --base <base>`,
 which reads the count: where a line names the last round record in the

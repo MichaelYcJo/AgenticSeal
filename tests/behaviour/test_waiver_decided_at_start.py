@@ -69,7 +69,7 @@ AXES = (
 # The routing section — the rows an answer writes, the file, the four
 # combinations — is `implement`'s orchestrator half since #292: the session
 # that asks reads `orchestration.md`, and no crafter spawn preloads it.
-ORCH = ("skills", "implement", "orchestration.md")
+ORCH = ("skills", "implement", "start-of-a-run.md")
 
 # The routing question itself — the tables the person is asked, the
 # shape of the asking, the ceiling, the mark and the two language keys — is
@@ -171,7 +171,7 @@ def test_the_optional_row_cites_where_its_criterions_grounds_stand():
     measured against the same class of change done in the parent session.
 
     The criterion stands where the orchestrator, who fills the row, reads how
-    the work is routed: `skills/implement/orchestration.md` *What the answer
+    the work is routed: `skills/implement/start-of-a-run.md` *What the answer
     writes*. Since #1148 the skill states the criterion in one sentence and
     the grounds stand in the policy root, `docs/running/the-agent-set.md` *What a
     spawn costs*, which the skill cites. Since #2032 the citation stands in
@@ -668,8 +668,8 @@ def test_the_test_of_a_small_change_is_stated_once_outside_under_agentic():
     read."""
     text = read(*ORCH)
     # The heading every other text cites the test by, and its place: the
-    # orchestrator's file, which every ticket opens, and not the file of
-    # the routes under `agentic`.
+    # orchestrator's file of the start of a run, which every run opens, and
+    # not the file of the routes under `agentic`.
     headings = [ln for ln in text.splitlines() if ln.startswith("#")]
     assert SMALL_CHANGE in headings, "the test of a small change has no heading"
     assert "### Under agentic" not in headings, (
@@ -737,7 +737,7 @@ def test_the_review_bullet_routes_by_what_the_item_needs():
     assert f"`{routing.DIRECT}` where the issue fixes the change" in bullet, bullet
     assert (
         "the first and the second judged clause of "
-        "`skills/implement/orchestration.md` *A small change*" in bullet
+        "`skills/implement/start-of-a-run.md` *A small change*" in bullet
     )
     assert "the counted clause is no ground for the route" in bullet
     assert f"Every other change takes `{routing.CHAIN}`" in bullet
@@ -1325,7 +1325,7 @@ def test_the_planning_row_is_a_record_and_not_a_checkbox():
 
     # The box tables the orchestrator puts to the person carry no `Planning`
     # box, so the person is never asked an axis the SDD ladder, or under
-    # `agentic` the orchestrator, decides. `skills/implement/orchestration.md`
+    # `agentic` the orchestrator, decides. `skills/implement/start-of-a-run.md`
     # *The declaration has one more row, and nobody is asked about it.*
     # forbids the box, and a box labelled so is one the orchestrator would
     # put to the person.

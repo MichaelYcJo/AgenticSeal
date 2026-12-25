@@ -3,7 +3,7 @@ the settle writes it into the guidance.
 
 Issue #1870. A run kept two corrections of the person in one machine's memory,
 where no later run on another machine and no settle read them.
-`skills/implement/orchestration.md` *Orchestrator: where a decision or a lesson
+`skills/implement/reports-and-lessons.md` *Orchestrator: where a decision or a lesson
 is written* now says who reads the row, and
 `skills/implement/kept-corrections.md` *Orchestrator: a correction the person
 gives is kept*, cut from that section in #2032, says which correction is
@@ -30,11 +30,16 @@ PLAN_TEMPLATE = os.path.join(ROOT, "templates", "records", "sdd-plan.md")
 
 OPENING = "Which correction the person gave holds for the next run:"
 HOME = "## Orchestrator: where a decision or a lesson is written"
+REPORTS = os.path.join(ROOT, "skills", "implement", "reports-and-lessons.md")
+START = os.path.join(ROOT, "skills", "implement", "start-of-a-run.md")
+BATCH = (
+    "## Orchestrator: what needs a person is asked in one batch, before the first edit"
+)
 KEPT_HEADING = "## Orchestrator: a correction the person gives is kept"
 
 
 def _home():
-    return flattened(section(read(ORCHESTRATION), HOME))
+    return flattened(section(read(REPORTS), HOME))
 
 
 def _kept():
@@ -150,7 +155,7 @@ def test_the_person_answers_the_reply_and_where_no_row_can_be_written():
             "plugin's file",
             "the table's second row still has that work item edit the file in "
             "place, and the row is written as well",
-            "The table is the one of `skills/implement/orchestration.md` "
+            "The table is the one of `skills/implement/reports-and-lessons.md` "
             "*Orchestrator: where a decision or a lesson is written*",
             "takes the home the paragraph opening *A problem that recurs "
             "within a run gets a prevention home at once* of "
@@ -165,8 +170,8 @@ def test_a_later_run_reads_the_rows_before_its_batch():
     not git's tracked files, a run with no row reads no kept correction, and
     a row about an agent's act reaches it through `routing.md`."""
     text = _paragraph(
-        section(read(ORCHESTRATION), HOME),
-        "**Two parties read the row.**",
+        section(read(START), BATCH).strip(),
+        "**Two parties read the row of a kept correction.**",
     )
     _holds(
         text,
@@ -199,11 +204,7 @@ def test_the_batch_names_the_row_as_a_third_source_of_a_rule():
     the run's start beside the batch and the policy document, and still
     leaves a rule given for an earlier run alone."""
     text = _paragraph(
-        section(
-            read(ORCHESTRATION),
-            "## Orchestrator: what needs a person is asked in one batch, "
-            "before the first edit",
-        ),
+        section(read(START), BATCH),
         "**A rule that restricts what agents may do in a run comes only from",
     )
     _holds(

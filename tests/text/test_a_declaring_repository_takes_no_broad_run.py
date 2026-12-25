@@ -109,6 +109,10 @@ def test_the_orchestrator_takes_no_broad_run_where_a_check_is_named():
         order,
         "where `agentory/config.json` names a check in `Test runner` it starts "
         "no gate and spawns the inspector with no PID",
+    )
+    routed = flat("skills", "implement", "start-of-a-run.md")
+    _has(
+        routed,
         "the broad run, or the check `Test runner` names, is owed just the same",
     )
     review = flat("skills", "code-review", "orchestration.md")

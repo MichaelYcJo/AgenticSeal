@@ -13,7 +13,7 @@ So each rule was given one home, which states it:
 
   the merge method per direction   docs/releasing/branch-and-release.md
   no real identifiers              CONTRIBUTING.md
-  the question batch               skills/implement/orchestration.md,
+  the question batch               skills/implement/start-of-a-run.md,
                                    *Orchestrator: what needs a person is
                                    asked in one batch, before the first
                                    edit*, since #1312
@@ -52,6 +52,7 @@ BRANCHES = "docs/releasing/branch-and-release.md"
 CONTRIBUTING = "CONTRIBUTING.md"
 IMPLEMENT = "skills/implement/SKILL.md"
 ORCH = "skills/implement/orchestration.md"
+START = "skills/implement/start-of-a-run.md"
 
 # rule: (home, section heading line, the facts the home states under it)
 RULES = {
@@ -68,7 +69,7 @@ RULES = {
     # proofer's to read.
     "identifiers": (CONTRIBUTING, "## House rules", ()),
     "batch": (
-        ORCH,
+        START,
         "## Orchestrator: what needs a person is asked in one batch, before the first edit",
         (),
     ),

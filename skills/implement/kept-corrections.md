@@ -2,10 +2,12 @@
 
 The orchestrator opens this file once the person gives, during a run, a
 correction of an act the orchestrator or an agent takes. The fourth row of
-the table of `skills/implement/orchestration.md` *Orchestrator: where a
+the table of `skills/implement/reports-and-lessons.md` *Orchestrator: where a
 decision or a lesson is written* names it, and that section holds the rest
-of where a decision or a lesson is written, the paragraph on how a later
-run reads the row this file has written among it.
+of where a decision or a lesson is written. The paragraph on how a later run
+reads the row this file has written stands in
+`skills/implement/start-of-a-run.md` *Orchestrator: what needs a person is
+asked in one batch, before the first edit*.
 
 ## Orchestrator: a correction the person gives is kept
 
@@ -70,7 +72,7 @@ the person names the row, for the owner to strike at the settle's pull
 request.
 
 **Where no row can be written, the correction takes the table's third
-row.** The table is the one of `skills/implement/orchestration.md`
+row.** The table is the one of `skills/implement/reports-and-lessons.md`
 *Orchestrator: where a decision or a lesson is written*. Where every work
 item of the run is cleared and none is left to start,
 the correction is an issue in the tracker of the repository that holds the

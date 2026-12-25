@@ -100,7 +100,7 @@ it into the frame in place, as
 decision made after the frame is committed* states, or it goes into the
 code, and it is never deferred to the pull request body. A remark that
 corrects an act a later run takes again is also kept for the runs after
-this one, in the record `skills/implement/orchestration.md` *Orchestrator:
+this one, in the record `skills/implement/reports-and-lessons.md` *Orchestrator:
 where a decision or a lesson is written* names, which the orchestrator of
 each later run reads before its batch until the settle writes it into the
 section it corrects, and the person is asked no question to keep it. The
@@ -200,7 +200,7 @@ it. Nothing refuses a merge typed outside the command, such as a bare
 refuses, the orchestrator merges nothing by other means, writes no record
 for the refusal, since a record after the inspector's verdict would owe the
 inspector again, and names the refusal in its report, worded as
-`skills/implement/orchestration.md` *Orchestrator: what the person is told
+`skills/implement/reports-and-lessons.md` *Orchestrator: what the person is told
 during a run* states; the merge is then the person's, as it is without the
 delegation.
 check: tests/skills/test_pr_merge.py

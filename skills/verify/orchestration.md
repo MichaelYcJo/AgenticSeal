@@ -13,7 +13,7 @@ cites one, as its opening names them, and no agent opens this one, because
 contract rule 2 gives the broad gate to the orchestrator and contract rule
 6 withholds posting from every agent. Each report to the person that this
 file has the orchestrator write, one after a failed broad run among them, is
-worded as `skills/implement/orchestration.md` *Orchestrator: what the person
+worded as `skills/implement/reports-and-lessons.md` *Orchestrator: what the person
 is told during a run* states.
 
 ## The broad gate
@@ -333,7 +333,7 @@ definition says. The read without `--post` prints it where a segment's own
 transcript holds an `Agent` call, and names that segment's file and its
 count, and the posted comment carries the same line inside its fence. The line
 is about the agent's conduct rather than its cost, so the orchestrator gives
-it the home that `skills/implement/orchestration.md` *Orchestrator: where a
+it the home that `skills/implement/reports-and-lessons.md` *Orchestrator: where a
 decision or a lesson is written* gives a lesson about how an act is done.
 Any other lesson about an agent's conduct, such as a broken spawn rule, takes
 that home when the orchestrator sees it, and the run's comment carries what

@@ -16,10 +16,10 @@ than restating it.
 
 from conftest import read
 
-# No TARGET: its cases hold the commit rule across skills/implement/SKILL.md, the agent contract and skills/implement/orchestration.md.
+# No TARGET: its cases hold the commit rule across skills/implement/SKILL.md, the agent contract and skills/implement/start-of-a-run.md.
 
 IMPLEMENT = ("skills", "implement", "SKILL.md")
-ORCHESTRATION = ("skills", "implement", "orchestration.md")
+ORCHESTRATION = ("skills", "implement", "start-of-a-run.md")
 CONTRACT = ("skills", "agent-contract", "SKILL.md")
 LEAD = "**A commit names its repository in the command that makes it.**"
 

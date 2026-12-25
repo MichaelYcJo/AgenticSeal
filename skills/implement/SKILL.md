@@ -19,7 +19,9 @@ that names it, and the framer reads the sections that step 1 of
 **The orchestrator reads this file and `skills/implement/orchestration.md`
 before the first edit of a work item**; the crafter opens neither
 `skills/implement/orchestration.md` nor `skills/code-review/orchestration.md`,
-nor `skills/implement/agentic-route.md`,
+nor `skills/implement/start-of-a-run.md`,
+`skills/implement/reports-and-lessons.md`,
+`skills/implement/agentic-route.md`,
 `skills/implement/decisions-after-the-frame.md`,
 `skills/implement/before-the-preflight.md`,
 `skills/code-review/merge-of-the-base.md` or
@@ -491,11 +493,11 @@ check: tests/text/test_a_moved_rule_leaves_its_definition.py
 ### 3. The SDD file set
 
 Which files of the set a work item has is the orchestrator's to decide, by
-the ladder in `skills/implement/orchestration.md` *Orchestrator: when a work
+the ladder in `skills/implement/start-of-a-run.md` *Orchestrator: when a work
 item is required*.
 
 `questions.md` is not on that ladder: it starts with the batch collected
-before the first edit (`skills/implement/orchestration.md` *Orchestrator:
+before the first edit (`skills/implement/start-of-a-run.md` *Orchestrator:
 what needs a person is asked in one batch, before the first edit*) and
 gains a row whenever an open question appears later, in a work item of any
 size, and the batch is what keeps most questions from arriving that late.
@@ -537,7 +539,7 @@ without a registry; the party that creates the directory takes it from
 | `routing.md` | `templates/records/sdd-routing.md` | the session that spawns the work, from the batch it asked, and never a subagent, which has no way to put the question to anybody | the routing answer | before the first edit, and so before a framer is spawned |
 | `frame/design.md` | `templates/records/sdd-design.md` | the framer | WHAT: the commit the framer read, scope, mandatory user scenarios & acceptance, the rule changes the build writes into the policy root (`## Rule changes`), and the framer's mark at its foot, with a `Reframed` line under it for each time the review chain sent the work item back (`docs/running/the-run.md` *The run* owns that rule and spells the line) | before implementing |
 | `frame/grounding.md` | `templates/records/sdd-grounding.md` | the framer | the grounds of the frame: the policy clauses each scope edge, decision and phase stands on, the facts they stand on with the runs that gave them, and the alternatives dropped. The orchestrator opens it in its reading of the frame, a framer opens it for a fold or a routed `regression:`, and a proofer opens it only before a finding that disputes a fact or a decision the frame states; the crafter and the inspector open no part of it | before implementing |
-| `frame/plan.md` | `templates/records/sdd-plan.md` | the framer; the orchestrator adds the rows of `## Judgments of the run` | HOW: phases as vertical slices, decisions with failure scenarios. It is what the build is approved against, as the sentence under this table states. Its last section holds the orchestrator's judgments of the run, each with its grounds and the document it stands on, which `agentic settle`'s dry run reads | before implementing, for work on the first rung of the ladder in `skills/implement/orchestration.md` *Orchestrator: when a work item is required*; a judgment's row when it is made. On the second rung the orchestrator begins the file from the template with the first row it adds, and the file holds its title line and *Judgments of the run* alone; a crafter's item holds both frame files before the build, whatever its rung, by the row *`crafter` building with no frame* of `skills/implement/agentic-route.md` *Under agentic* |
+| `frame/plan.md` | `templates/records/sdd-plan.md` | the framer; the orchestrator adds the rows of `## Judgments of the run` | HOW: phases as vertical slices, decisions with failure scenarios. It is what the build is approved against, as the sentence under this table states. Its last section holds the orchestrator's judgments of the run, each with its grounds and the document it stands on, which `agentic settle`'s dry run reads | before implementing, for work on the first rung of the ladder in `skills/implement/start-of-a-run.md` *Orchestrator: when a work item is required*; a judgment's row when it is made. On the second rung the orchestrator begins the file from the template with the first row it adds, and the file holds its title line and *Judgments of the run* alone; a crafter's item holds both frame files before the build, whatever its rung, by the row *`crafter` building with no frame* of `skills/implement/agentic-route.md` *Under agentic* |
 | `frame/questions.md` | `templates/records/sdd-questions.md` | the framer opens the rows of the frame, and the orchestrator adds the rows the run writes, for a question it went on by default and for an act it left for the person (`docs/running/the-run.md` *The run*); each row's `Who can answer` cell names who closes it | the open questions, each with who answers it and its default. What stands open in a row is a question the tree and a probe could not settle, or what waits for a person to do: a run on the real path or an act that leaves the machine, as the value `a person` above names them. The file holds them so nothing ships on a silent assumption | one batch before the first edit, then as they arise |
 | `frame/keep-<N>.txt`, and `frame/keep-<N>-paths.txt` where a path holds the old spelling | no template: `skills/verify/SKILL.md` *An absence claim is only as good as the search behind it* gives the form | the framer; the builder keeps it in step with the kinds the design keeps, as that section states | the lines, and the paths, the search of phase `<N>` prints at that phase's close | before implementing, for each phase whose search keeps a line |
 | `gaps.md` | `templates/records/sdd-gaps.md` | the builder; the orchestrator closes the row of each run on the real path it takes, as `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the real path* states | the closing memo: what went out unproved and who answers it, what was within reach and not taken, and what a fix pass that appends no close block would have written in one (below) | written from its template when the first phase closes; every later phase and fix pass adds to it |
@@ -634,7 +636,7 @@ to get a worse answer.
    of the range*) and each gap of the frame it filled (*The frame is judged
    before it is built to* above).
 
-On the ladder's second rung (`skills/implement/orchestration.md`
+On the ladder's second rung (`skills/implement/start-of-a-run.md`
 *Orchestrator: when a work item is required*) where no crafter builds the
 item, `## Scope confirmation`
 holds the one line that stands in place of `plan.md`'s phases and

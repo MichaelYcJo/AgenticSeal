@@ -3,7 +3,7 @@
 `skills/implement/merged-in-parts.md` tells the orchestrator how to take a
 work item on after one of its pull requests merged. A case holds each
 statement of `STATEMENTS`, and another holds the sentence of
-`skills/implement/orchestration.md` that sends the orchestrator there.
+`skills/implement/start-of-a-run.md` that sends the orchestrator there.
 """
 
 import os
@@ -11,10 +11,10 @@ import os
 import pytest
 from conftest import ROOT, flattened, read
 
-# No TARGET: its cases read skills/implement/merged-in-parts.md and the sentence of skills/implement/orchestration.md that names it.
+# No TARGET: its cases read skills/implement/merged-in-parts.md and the sentence of skills/implement/start-of-a-run.md that names it.
 
 METHOD = os.path.join(ROOT, "skills", "implement", "merged-in-parts.md")
-ORCHESTRATION = os.path.join(ROOT, "skills", "implement", "orchestration.md")
+ORCHESTRATION = os.path.join(ROOT, "skills", "implement", "start-of-a-run.md")
 
 STATEMENTS = {
     "the branch": "Cut the later branch from the base after the earlier part merged.",

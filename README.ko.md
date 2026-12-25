@@ -175,7 +175,7 @@ orchestrator 는 코어를 읽고, 사람이 정해야 할 것을 묻고, 에이
 
 답마다 무엇이 정해지는지는 `skills/implement/routing-question.md` 에 있고,
 그 답이 `agentory/threads/<id>/routing.md` 에 쓰는 행은
-`skills/implement/orchestration.md` *Orchestrator: how the work is routed*
+`skills/implement/start-of-a-run.md` *Orchestrator: how the work is routed*
 에 있습니다. pull request 의 검사는 이 파일을 읽고 브랜치가 어떤 길로
 보내졌는지 압니다. 첫 질문 묶음에 답한 뒤로는 브랜치의 내용에 관한 어떤
 결정으로도 실행이 멈추지 않습니다. 예외는 사용자가 `manual` 에서 실행 도중

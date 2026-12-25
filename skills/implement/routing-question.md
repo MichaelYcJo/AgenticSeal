@@ -4,14 +4,14 @@ The orchestrator opens this file on either of two conditions, and not
 otherwise. The first is that it is about to put the batch of questions to a
 person, the routing question among them. The second is that `config.json`
 under the `agentory/` root, read before the routing commit, lacks either of the
-two language keys. `skills/implement/orchestration.md` holds the rest of
+two language keys. `skills/implement/start-of-a-run.md` holds the rest of
 starting a work item, and its *What the answer writes* holds the rows of
 the declaration.
 
 ## Orchestrator: why the routing question is asked once, at the start
 
 **The routing question is one of the questions
-`skills/implement/orchestration.md` *Orchestrator: what needs a person is
+`skills/implement/start-of-a-run.md` *Orchestrator: what needs a person is
 asked in one batch, before the first edit* has the
 orchestrator ask in one batch before the first edit.** It is one decision
 about where the work goes, and asking a part of it later is the mid-run
@@ -82,7 +82,7 @@ each one.
 **Question 1 is put every time, whatever the ladder reads, and `agentic` is
 the answer marked.** The person chooses the route, even for a typo fix, and
 choosing `agentic` leaves each item's route to the orchestrator, which reads
-the item on the ladder of `skills/implement/orchestration.md`
+the item on the ladder of `skills/implement/start-of-a-run.md`
 *Orchestrator: when a work item is required* among what it weighs
 (`skills/implement/agentic-route.md` *Under agentic*). A mark read off the ladder
 would mark `complete` for nearly every item, because nearly every change
@@ -126,7 +126,7 @@ hides the axes. Question 3 holds two answers.
 A single-select question, put once per request in the call that holds
 question 1, and only where the request's pull requests go into a branch
 other than the repository's default branch, such as the release branch
-(`skills/implement/orchestration.md` *Orchestrator: how the work is
+(`skills/implement/start-of-a-run.md` *Orchestrator: how the work is
 routed*). Where they go into the default branch, it is not put.
 
 | Order | Label | Description | Writes |

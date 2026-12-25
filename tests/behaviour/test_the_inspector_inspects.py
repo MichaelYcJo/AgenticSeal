@@ -829,7 +829,7 @@ class TestDefinition:
             "coordinate*",
             # The cases re-run, and the two judged clauses.
             "against the code before the fix",
-            "the two judged clauses of `skills/implement/orchestration.md` "
+            "the two judged clauses of `skills/implement/start-of-a-run.md` "
             "*A small change*",
             "`## Claims re-run`",
             # The line a confirmed close takes, and the verdict one that is not.
@@ -869,7 +869,7 @@ class TestDefinition:
         for fact in (
             f'"{chain.CONFIRMATION_OWED}"',
             "`skills/code-review/scripts/chain_check.py#CONFIRMATION_OWED`",
-            "the two judged clauses of `skills/implement/orchestration.md` "
+            "the two judged clauses of `skills/implement/start-of-a-run.md` "
             "*A small change*",
             "where either fails, it starts the verifying round as above",
             # #2147, *Scope* item 10: what a withheld verdict costs.
@@ -1166,7 +1166,7 @@ class TestDefinition:
             "*Judgment is not licence to skip a party* gives the repair one of "
             "three readers",
             # The case the paragraph left out, and the test it is read by.
-            "small by count by `skills/implement/orchestration.md` *A small change*",
+            "small by count by `skills/implement/start-of-a-run.md` *A small change*",
             "the inspector's next run, which reads it in place of a round",
             # The command whose line tells the two apart, and the constant
             # that holds its words.

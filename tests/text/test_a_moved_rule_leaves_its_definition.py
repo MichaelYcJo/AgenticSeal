@@ -1558,6 +1558,11 @@ ORCHESTRATION = os.path.join("skills", "implement", "orchestration.md")
 ROUTING_QUESTION = os.path.join("skills", "implement", "routing-question.md")
 TICKET = "## Orchestrator: the order inside a ticket"
 DECISIONS = os.path.join("skills", "implement", "decisions-after-the-frame.md")
+START = os.path.join("skills", "implement", "start-of-a-run.md")
+REPORTS = os.path.join("skills", "implement", "reports-and-lessons.md")
+BATCH = (
+    "## Orchestrator: what needs a person is asked in one batch, before the first edit"
+)
 BEFORE_PREFLIGHT = os.path.join("skills", "implement", "before-the-preflight.md")
 KEPT = os.path.join("skills", "implement", "kept-corrections.md")
 CLEARED = "## Orchestrator: the pull request opens once the work item is cleared"
@@ -1579,6 +1584,86 @@ ROW_LEAD = (
 # sentences that moved under it from the middle of a step, each of which
 # stands in the new section and nowhere in the file it left.
 CUT_FROM_AN_ORCHESTRATION_FILE = {
+    START: {
+        "left": ORCHESTRATION,
+        "heading": BATCH,
+        "leads": (
+            "**Two parties read the row of a kept correction.**",
+            "**Collect what needs a person before the first edit, and ask it in "
+            "one batch.**",
+            "**A request that names several issues,",
+            "**In a repository whose policy keeps a release milestone,",
+            "**A rule that restricts what agents may do in a run comes only from",
+            "**Once the batch is answered, the session runs to the pull request,",
+        ),
+        "also": {
+            "## Orchestrator: how the work is routed": (
+                "**The orchestrator writes the answer down before the first edit**",
+                "**The orchestrator decides which branch the pull request lands on,",
+                "**A change is small where three clauses hold,",
+            ),
+            "## Orchestrator: when a work item is required": (
+                "**Behaviour, not file count, and the difference runs both ways.**",
+                "**A crafter's item is framed whatever its rung**",
+            ),
+        },
+        "opened": (
+            "before the orchestrator collects the questions of the batch",
+            "at a section of it, where a text cites one",
+        ),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "1. Before the orchestrator",
+                "Before the orchestrator collects the questions of the batch",
+            ),
+            (
+                ORCHESTRATION,
+                "# implement, the orchestrator's half",
+                "This file is the orchestrator's",
+                "before the orchestrator collects the questions of the batch",
+            ),
+        ),
+    },
+    REPORTS: {
+        "left": ORCHESTRATION,
+        "heading": "## Orchestrator: what the person is told during a run",
+        "leads": (
+            "**Every reply of a run ends with one status line",
+            "**A status line holds four things, in this order:**",
+            "**The words for the steps**",
+            "**The words a report leaves out**",
+            "**A step that failed is said once for the step,",
+            "**A quoted line follows one plain sentence.**",
+            "**The example**",
+        ),
+        "also": {
+            "## Orchestrator: where a decision or a lesson is written": (
+                "**The orchestrator writes each decision, each lesson and each "
+                "correction of a run into the repository,",
+                "**A lesson seen once is given a home or judged not worth one.**",
+            ),
+        },
+        "opened": (
+            "once the batch is answered, before the first reply of the run",
+            "where a decision or a lesson is to be written",
+        ),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "1. Before the orchestrator",
+                "once the batch is answered, before the first reply of the run",
+            ),
+            (
+                START,
+                BATCH,
+                "**Once the batch is answered",
+                "Before the first reply of the run",
+            ),
+        ),
+    },
     os.path.join("skills", "implement", "frame-reading.md"): {
         "left": ORCHESTRATION,
         "heading": "## The frame is read against the issue at the spawn",
@@ -1685,7 +1770,7 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
         ),
         "named by": (
             (
-                ORCHESTRATION,
+                REPORTS,
                 "## Orchestrator: where a decision or a lesson is written",
                 "| What the orchestrator has",
                 "a file the orchestrator opens as soon as the person gives a "
@@ -1715,7 +1800,7 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
         ),
         "named by": (
             (
-                ORCHESTRATION,
+                START,
                 "## Orchestrator: how the work is routed",
                 "The orchestrator opens `skills/implement/routing-question.md`",
                 "answer to question 1 is `agentic`, the orchestrator opens",
@@ -1817,8 +1902,9 @@ def _block(path, heading, start):
     # A numbered step's number is where the split falls, so a block opens
     # with the step's first words.
     blocks = re.split(r"\n(?:[ \t]*\n|\d+\. )", "\n" + text)
+    # The first step follows a blank line, so its block keeps its number.
     words = re.sub(r"^\d+\. ", "", start)
-    found = [b for b in blocks if flat(b).startswith(words)]
+    found = [b for b in blocks if re.sub(r"^\d+\. ", "", flat(b)).startswith(words)]
     assert len(found) == 1, f"`{path}` {heading} holds {len(found)} blocks {start!r}"
     return flat(found[0])
 

@@ -26,6 +26,7 @@ IMPLEMENT = os.path.join("skills", "implement", "SKILL.md")
 FIX_PASS = os.path.join("skills", "implement", "fix-pass.md")
 ORCHESTRATION = os.path.join("skills", "implement", "orchestration.md")
 GATE = os.path.join("skills", "code-review", "gate-to-pull-request.md")
+START = os.path.join("skills", "implement", "start-of-a-run.md")
 REVIEW = os.path.join("skills", "code-review", "orchestration.md")
 LAYOUT = os.path.join("docs", "layout", "the-record-layout.md")
 WRITES = "## A change writes fragments, never a shared file"
@@ -285,7 +286,7 @@ def test_the_policy_names_the_deferred_writer_by_citing_the_two_reads():
 
 def test_the_version_move_cites_the_one_list_of_fragment_writers():
     """Row *Every statement agrees* (#2097)."""
-    routed = said(ORCHESTRATION, ROUTED)
+    routed = said(START, ROUTED)
     start = routed.index("The party that writes that work item's changelog entry")
     sentence = routed[start : routed.index("The orchestrator chooses which", start)]
     holds(

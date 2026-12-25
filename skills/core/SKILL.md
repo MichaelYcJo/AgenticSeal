@@ -92,7 +92,7 @@ catch the same defect, the one that stops to ask a person costs more, and
 the design that asks argues why its question is worth that cost. Whatever
 needs a person is asked once, together, before the first edit, for every
 issue the request names, as
-`skills/implement/orchestration.md` *Orchestrator: what needs a person is
+`skills/implement/start-of-a-run.md` *Orchestrator: what needs a person is
 asked in one batch, before the first edit* states.
 
 **Judgment is not licence to skip a party.** A few invariants hold the chain

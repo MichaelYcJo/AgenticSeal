@@ -524,7 +524,7 @@ def test_a_should_is_deferred_unless_its_fix_is_small():
         "at rung 2 or rung 3 of the homes",
         "go to one new `from-review` issue for that round",
         "each finding a numbered item of it",
-        "`skills/implement/orchestration.md` *A small change*",
+        "`skills/implement/start-of-a-run.md` *A small change*",
         "the counted clause judged on the finding's paste-ready fix",
         "It commits a fix only where the commits after the round's `target:` stay "
         "small by count with it",

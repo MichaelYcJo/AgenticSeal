@@ -23,7 +23,7 @@ line of its report and no question. `skills/implement/agentic-route.md`
 *Under agentic* states what the orchestrator writes for each answer it gives
 and what it does with what only a person can give. Each report to the
 person that this file names, a finding relayed among them, is worded as
-`skills/implement/orchestration.md` *Orchestrator: what the person is told
+`skills/implement/reports-and-lessons.md` *Orchestrator: what the person is told
 during a run* states.
 
 Every `##` heading here opens with `Orchestrator:`.
@@ -287,7 +287,7 @@ finding of that record with the words
 inspector's confirmation is owed", the commits after the record are small
 by count, and the row gives the pass to the inspector, which confirms each
 close in `inspection.md`. Before the orchestrator leaves it there, it
-weighs the two judged clauses of `skills/implement/orchestration.md` *A
+weighs the two judged clauses of `skills/implement/start-of-a-run.md` *A
 small change* against the pass's diff: where either fails, it starts the
 verifying round as above, since a pass the inspector withholds over a clause costs
 a second inspection with a repair, and a round besides where the second judged
@@ -355,7 +355,7 @@ ends with no two sentences that disagree. The person gave that correction on
 - **The exception.** A `should` whose fix the orchestrator judges small,
   before the fix, is fixed: a fix that touches the work item's records
   alone, or one that holds the three clauses of
-  `skills/implement/orchestration.md` *A small change*, the counted clause
+  `skills/implement/start-of-a-run.md` *A small change*, the counted clause
   judged on the finding's paste-ready fix.
 - **A round with no open `must`.** No round follows, so the fix is the
   orchestrator's (the paragraph opening **Two commits after the build are

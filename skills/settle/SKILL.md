@@ -266,7 +266,7 @@ could not read and an open row are all shown.
    opens with `Which correction the person gave holds for the next run:` keeps
    a correction the person gave, and is written into the section its `Judged
    against` cell names in the first settle that reads it, though no other row
-   is of its kind (`skills/implement/orchestration.md` *Orchestrator: where a
+   is of its kind (`skills/implement/reports-and-lessons.md` *Orchestrator: where a
    decision or a lesson is written*). Where that section already states the
    correction, or the code has moved past it, the settling session writes
    nothing into the section and names the row in step 12 with that reason.

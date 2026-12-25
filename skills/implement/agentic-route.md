@@ -3,7 +3,7 @@
 The orchestrator opens this file where the person's answer to question 1
 of `skills/implement/routing-question.md` is `agentic`, before it writes
 `routing.md`, and a party opens it where a text it works from sends it to a
-paragraph of the file. `skills/implement/orchestration.md` *Orchestrator:
+paragraph of the file. `skills/implement/start-of-a-run.md` *Orchestrator:
 how the work is routed* holds the rest of the routing, the rows of the
 declaration among it.
 
@@ -47,7 +47,7 @@ reads `Merge` `the orchestrator`. It leaves the merge to the person, and
 its report names the row that waits on the person's look.
 
 **Each row is chosen for what the item needs**, in the vocabulary of
-`skills/implement/orchestration.md` *What the answer writes*:
+`skills/implement/start-of-a-run.md` *What the answer writes*:
 
 - **Planning**: `framer` where the issue leaves a design choice open: more
   than one approach meets the issue's words, and the approaches differ in a
@@ -69,7 +69,7 @@ its report names the row that waits on the person's look.
   `crafter` on its own.
 - **Review**: `straight to the PR` where the issue fixes the change, as the
   **Planning** bullet says, and the first and the second judged clause of
-  `skills/implement/orchestration.md` *A small change* hold of the diff the
+  `skills/implement/start-of-a-run.md` *A small change* hold of the diff the
   orchestrator expects; the counted
   clause is no ground for the route. Every other change takes `through the
   review chain`, whose fix pass keeps the reader the row *No fix that no
@@ -80,7 +80,7 @@ its report names the row that waits on the person's look.
   change that removes, moves or narrows an existing test, each takes the
   review chain and never goes `straight to the PR`. *Why
   this way* says which the item takes. Work never headed for a reviewer,
-  which `skills/implement/orchestration.md` *Orchestrator: how the work is
+  which `skills/implement/start-of-a-run.md` *Orchestrator: how the work is
   routed* sends `straight to the PR`, and work whose done is a person's
   eye, which the paragraph opening
   **Work whose done is a person's eye is not routed through review rounds**

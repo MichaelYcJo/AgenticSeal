@@ -372,7 +372,7 @@ check: tests/text/test_the_rules_have_one_owner.py
 **A round's findings on a work item's records are bounded to the
 records some later step acts on, and the inspector reads, in place of a
 round, a fix pass that touched the records alone or whose commits are small
-by `skills/implement/orchestration.md` *A small change*.** One release of
+by `skills/implement/start-of-a-run.md` *A small change*.** One release of
 a repository that runs the chain left 214 findings in its round records, and
 121 of them were located in the work items' own records, which that
 release's settle then rewrote or removed (#1703). In releases 0.0.2 to 0.0.4

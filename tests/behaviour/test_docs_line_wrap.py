@@ -151,6 +151,10 @@ COVERED = [
     # fits at birth (83 columns, measured when it was cut), where the file it
     # was cut from does not, so covering it here loses nothing and keeps it.
     "skills/implement/orchestration.md",
+    # The start of a run, and the reports and lessons, cut from it in #2155,
+    # wrapped as they were.
+    "skills/implement/start-of-a-run.md",
+    "skills/implement/reports-and-lessons.md",
     # Cut from it in #1148, wrapped as it was.
     "skills/implement/multi-repository.md",
     # A work item merged in parts (#2145), written wrapped, so it goes in at birth.

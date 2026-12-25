@@ -26,6 +26,7 @@ FRAME_READING = os.path.join(ROOT, "skills", "implement", "frame-reading.md")
 # where a decision or a lesson is written in #2032.
 KEPT = os.path.join(ROOT, "skills", "implement", "kept-corrections.md")
 KEPT_HEADING = "## Orchestrator: a correction the person gives is kept"
+START = os.path.join(ROOT, "skills", "implement", "start-of-a-run.md")
 REVIEW = os.path.join(ROOT, "skills", "code-review", "orchestration.md")
 GATE = os.path.join(ROOT, "skills", "code-review", "gate-to-pull-request.md")
 SKILL = os.path.join(ROOT, "skills", "implement", "SKILL.md")
@@ -165,7 +166,7 @@ def test_each_step_that_ordered_a_commit_cites_the_paragraph():
     assert "commits it before the first crafter spawn" not in orchestration
 
     answer = _paragraph(
-        section(read(ORCHESTRATION), "### What the answer writes"),
+        section(read(START), "### What the answer writes"),
         "**The orchestrator writes the file with the `Write` tool",
     )
     assert answer.startswith(
