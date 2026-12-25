@@ -465,8 +465,8 @@ def test_every_leg_has_a_job_name_the_release_report_reads():
 # The legs each job runs, as `(os, python)` in the file's order: the owner's
 # decision on #1516. `pytest` runs on every run but one on which `version-only`
 # reported a skip (#1822). `pytest-wide` runs on every run but a pull request
-# into `release/*`, so a pull request into `main`, a push to `main` and a
-# dispatch run all seven.
+# into `release/*` and a dispatch whose input `wide` does not ask for it at a
+# branch not under `release/` (#2154).
 RELEASE_BRANCH_LEGS = [
     ("ubuntu-latest", "3.12"),
     *[("windows-latest", "3.12")] * 4,
@@ -476,7 +476,13 @@ WIDE_LEGS = [("ubuntu-latest", "3.14"), ("macos-latest", "3.12")]
 # the name its legs report, which is the name the `pytest` job's legs take
 # by default and the one `.github/scripts/release_report.py#PYTEST_JOB`
 # reads a leg's minutes by.
-WIDE_IF = "${{ !startsWith(github.base_ref, 'release/') }}"
+WIDE_IF = (
+    "${{ !startsWith(github.base_ref, 'release/') "
+    "&& (github.event_name != 'workflow_dispatch' || inputs.wide "
+    "|| startsWith(github.ref_name, 'release/')) }}"
+)
+# The input a dispatch asks for those two legs by (#2154 H1).
+WIDE_INPUT = {"type": "boolean", "required": "false", "default": "false"}
 # The condition of `pytest`: it runs unless `version-only` reported a skip,
 # and the status function keeps it running where that job was skipped or
 # failed, since GitHub skips a job whose `needs:` job was either unless the
@@ -493,10 +499,11 @@ WIDE_NAME = "pytest (${{ matrix.os }}, ${{ matrix.python }}, ${{ matrix.timeout 
 
 def test_a_pull_request_into_a_release_branch_runs_ubuntu_3_12_and_windows():
     """#1516. A pull request into `release/*` runs ubuntu at Python 3.12 and
-    the four Windows shards. A pull request into `main`, a push to `main` and
-    a dispatch run those and ubuntu at Python 3.14 and macOS as well, so the
-    release pull request is where those two legs first read a release's
-    code.
+    the four Windows shards, and so does a dispatch that did not ask for more
+    at a branch not under `release/` (#2154). A pull request into `main`, a
+    push to `main`, a dispatch that asks and a dispatch at a branch under
+    `release/` run ubuntu at Python 3.14 and macOS as well, so the release
+    pull request is where those two legs first read a release's code.
 
     The two leg sets stand in two jobs because a job's `if` cannot read the
     matrix and an `exclude:` cannot remove an `include:` entry. The jobs that
@@ -525,11 +532,46 @@ def test_a_pull_request_into_a_release_branch_runs_ubuntu_3_12_and_windows():
     )
 
 
+def test_a_dispatch_asks_for_the_two_wide_legs_by_one_input():
+    """#2154 H1, H2. The input is a boolean that defaults to `false`, and its
+    description says it runs the two legs, which the `if` of `pytest-wide`
+    reads (`WIDE_IF`, compared by the case of the two leg sets)."""
+    dispatch = load(TEST)["on"]["workflow_dispatch"]
+    assert dispatch and "wide" in dispatch["inputs"], dispatch
+    wide = dict(dispatch["inputs"]["wide"])
+    description = " ".join(wide.pop("description").split())
+    assert wide == WIDE_INPUT, wide
+    assert "macOS" in description and "3.14" in description, description
+
+
+@pytest.mark.parametrize(
+    "path, heading",
+    [
+        ("CONTRIBUTING.md", "Running the checks"),
+        ("docs/releasing/release-checklist.md", "The release pull request"),
+    ],
+)
+def test_the_documents_name_the_input_beside_the_two_legs(path, heading):
+    """#2154, the issue's fourth line. The paragraph that names `wide=true`
+    names macOS and 3.14 too, in the contributing guide and in the release
+    checklist. Seen red with the sentence taken out."""
+    # Fenced blocks off first: a shell comment in one opens with `#` too.
+    text = re.sub(r"^```.*?^```$", "", read(path), flags=re.M | re.S)
+    start = re.search(rf"^#+ {re.escape(heading)}$", text, re.M)
+    assert start, (path, heading)
+    level = len(start.group(0).split()[0])
+    rest = text[start.end() :]
+    end = re.search(rf"^#{{1,{level}}} ", rest, re.M)
+    section = rest[: end.start()] if end else rest
+    named = [" ".join(p.split()) for p in section.split("\n\n") if "wide=true" in p]
+    assert named and all("macOS" in p and "3.14" in p for p in named), (path, named)
+
+
 def test_version_only_runs_only_where_a_skip_is_possible_and_passes_its_answer_on():
     """#1822 S1 to S7. The job runs on a pull request whose base starts with
     `release/` and whose payload counts one changed file, and on no other run,
     so a pull request into `main`, a push and a dispatch pay nothing for it
-    and run every leg. It reads the list through
+    and none of their `pytest` legs is skipped by it. It reads the list through
     `.github/scripts/version_only.py` and hands the script's `skip` output to
     `pytest` and `division`, whose conditions read it. Its name stays outside the pattern
     `.github/scripts/release_report.py#PYTEST_JOB` reads a leg's minutes by,
@@ -560,6 +602,9 @@ BROAD_GATE_ENV = {
     "PYTEST_WIDE": "${{ needs.pytest-wide.result }}",
     "VERSION_SKIP": "${{ needs.version-only.outputs.skip }}",
     "BASE_REF": "${{ github.base_ref }}",
+    "EVENT_NAME": "${{ github.event_name }}",
+    "WIDE": "${{ inputs.wide }}",
+    "REF_NAME": "${{ github.ref_name }}",
 }
 
 
