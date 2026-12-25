@@ -2255,7 +2255,7 @@ class Test_report:
         self, removals
     ):
         """#1481, design S1. Of three commits that each removed one plan,
-        the dry run prints the rows of the two newest commits' plans, none
+        `--earlier-rows` prints the rows of the two newest commits' plans, none
         of the oldest's, and ends the section with the line counting the
         one older removing commit it did not read and naming
         `--all-earlier`. Seen red with the bound alone
