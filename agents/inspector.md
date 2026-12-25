@@ -285,7 +285,7 @@ return.
    row, adds a row for a claim it takes for the first time, and leaves the row
    of an untouched claim as it reads. In `## The change against the issue` it
    fills every row where it takes step 4 whole, and otherwise replaces the rows
-   it read again. Then append one verdict block below every
+   it read again. `## Notes` holds this run's notes. Then append one verdict block below every
    block an earlier run left, each line spelt as `lib/fields.py`
    reads it: `target:` naming the audited commit as `<sha> against <base>`,
    a `confirms:` line for each close step 4 confirmed, and one
