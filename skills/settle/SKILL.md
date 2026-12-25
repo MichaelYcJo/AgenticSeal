@@ -47,9 +47,14 @@ agentic settle                  the dry run: each group of released work items
 agentic settle --from DIR       the dry run, and every document of DIR, a
                              directory a person names, with the commits that
                              added and last changed each; repeatable
-agentic settle --all-earlier    the dry run, with the judgments of the plans
-                             every earlier settle removed, not only those of
-                             the two newest removing commits
+agentic settle --all-earlier    the dry run, counting the judgments of the
+                             plans every earlier settle removed, not only
+                             those of the two newest removing commits; it
+                             prints no row of them by itself
+agentic settle --earlier-rows [DOCUMENT]
+                             the rows of the plans earlier settles removed and
+                             no other section: those naming DOCUMENT, or every
+                             row with no value; repeatable
 agentic settle --apply          remove each released directory whose record
                              holds no open row and whose version's published
                              note, where one is read, carries its entry
@@ -76,27 +81,11 @@ gate refuses a branch over an unsettled work item.
 and writes nothing:
 
 - **Each group**: the work items whose commits changed one section of the
-  policy root, in merge order. A work item's commits are, where the root is
-  shared, each commit on `--released-at` that is no merge and that adds a
-  file inside its directory or carries a routing trailer naming it, and in
-  local mode its pull request's merge commit, read against its first parent.
-  A commit changes a place for each heading that holds a line it changed: a
-  `.md` file of the policy root, or of one of its groups, and the innermost
-  heading above the line, in the commit's text for a line it added and in its
-  parent's text for a line it removed. A document the commit added or deleted,
-  and a changed line above a document's first heading, are a place with no
-  section. A `.ko.md` edition is a document of its own. Two places are one
-  group where one section holds the other, because a section's range holds its
-  sub-sections, and a work item that changed two sections is in both groups.
-  A work item's place in the order is the first commit on `--released-at`
-  that adds its `frame/design.md`, or, for a work item with no design, the first
-  that adds any file of its directory, or in local mode its pull request's merge
-  commit's place on `--released-at`. The group opens with each place's lines
-  in the working tree, or the words saying its heading is not there, and
-  lists each work item with its design's path. Two work items whose commits no
-  ancestry orders are marked `unordered`, for the settling session to order
-  by content. A merge commit shows no diff of its own, so a section only a
-  merge's own resolution changed is not in a group, which no guard covers.
+  policy root, or a section holding it, in merge order. The group opens with
+  each place's lines in the working tree, or the words saying its heading is
+  not there, and lists each work item with its design's path. Two work items
+  whose commits no ancestry orders are marked `unordered`, for the settling
+  session to order by content.
 - **The work items to read whole**: each released work item whose commits
   changed no section, with its design's path where it holds one. A commit
   `git` could not read is named with what git said, and the others are read.
@@ -109,102 +98,39 @@ and writes nothing:
   work item's directory whose name is that of a record the settle reads
   there, `gaps.md`, `frame/design.md` or `frame/plan.md`, at any path but
   that record's own, such as `trail/gaps.md` or a top-level `design.md`,
-  each with the record it is named like. Only the exact name is read, and
-  no file's content, so none of its rows is counted and none keeps its
-  directory: what it holds is the settling session's to judge. The section
-  is printed only where it names a file.
+  each with the record it is named like. No row in them is counted and none
+  keeps its directory: what they hold is the settling session's to judge.
 - **The judgments**: every row of every released `frame/plan.md` *Judgments
   of the run*, the decisions the orchestrator made in its run with their
   grounds, grouped by the `Judged against` cell, the document each stands
-  on, with each work item's round count beside it. A plan with no such
-  section prints nothing. A heading whose letters, case folded, are the
-  section's and that is not it is named as not read at its line, and so is
-  a section whose table is not under the exact header. A `trail/rounds`
-  that is a link, or a directory the dry run cannot list, is named in place
-  of a count.
-- **The judgments earlier settles removed**: every row of the
-  `<name>/threads/<id>/frame/plan.md` files that the two newest removing
-  commits on `--released-at` deleted, where no directory `<id>` stands in
-  the working tree, `<name>` being one directory at the repository's top of
-  any name, so a plan a records root held under an earlier name is read. The
-  names are the history's: no list of them is kept. A plan of an older
-  layout, `<name>/specs/<id>/plan.md` or `specs/<id>/plan.md`, is neither
-  read nor named, because the section is younger than that layout. Each
-  work item is read once, at the parent of the newest commit that deleted
-  its plan under any name.
-  A removing commit is a commit at which a plan is read that way, so a
-  commit whose every deleted plan was deleted again later, or belongs to a
-  directory that stands, is none, and a commit that only moves a plan from
-  one root name to another is none. Where older removing commits stand, the
-  section ends with a line counting them, never their rows, and naming
-  `agentic settle --all-earlier`, which reads the plans of every removing
-  commit and prints no such line.
-  Each plan is read by the reader *The judgments*
-  uses: a near heading and a table not under the exact header are named as
-  not read, at the coordinate `<short>^:<path>`, and so is a plan whose
-  text git does not hold there, with what git answered, and a plan whose
-  path holds a newline, which `git cat-file --batch` would read as two
-  names and so is never asked for. The rows are grouped by the `Judged
-  against` cell exactly as written, in the order first met, the removing
-  commits newest first. Each work item's line gives the lowest `vX.Y.Z`
-  tag that holds the oldest commit adding its plan under any name, or says
-  no tag holds that commit, and the removing commit's short hash with its
-  `(#N)`. A `git` that fails is named with what it said, and the dry run
-  goes on.
-  The section matches no row to another, so a row here sharing a cell with
-  a row above is not a recurrence, and two cells spelt apart are not two
-  kinds: whether two rows are one kind is the settling session's judgment
-  (step 5). The section is printed only where it holds a row, a line not
-  read, or the line counting older removing commits. Two limits no guard
-  covers: a shallow clone lists no plan deleted past its boundary, and a
-  plan only a merge commit's own resolution deleted is not listed, because
-  a deletion is read from the diff of the commit that made it, and a merge
-  commit shows no diff of its own.
+  on, with each work item's round count beside it. A heading or a table the
+  dry run could not read is named as not read.
+- **The judgments earlier settles removed**: counts and no row, of the
+  `frame/plan.md` files earlier settles removed. For each document a `Judged
+  against` cell names, one line gives its count of rows in each release, the
+  release being the one the plan shipped in. A row whose cell names two
+  documents is counted on both lines, and rows whose cell names none stand on
+  the line `no document named`. The plans read are the ones deleted by the two
+  newest commits on `--released-at` that removed a plan. Where older commits
+  removed a plan too, the section ends with a line counting them, and
+  `agentic settle --all-earlier` reads the plans of every one.
+  `agentic settle --earlier-rows <document>` prints the rows of a document,
+  and with no value every row. A count on one document is no recurrence:
+  whether two rows are one kind is the settling session's judgment (step 5).
 - **The commits that add no work item**: each commit on `--released-at`
   after the newest removing commit that is no merge, adds no file inside a
   `<name>/threads/<id>/` directory, `<name>` one directory at the
   repository's top of any name, and carries no `IADD-Routing`,
-  `AICD-Routing` or `Seal-Routing` trailer that names a work item, newest
-  first, each with its short hash, its commit date and its subject, and with
-  the trailer where it reads `no work item`. A squash merge writes its own
-  message and drops the trailer of the branch commit, but its diff stays, so
-  a `direct` change stands here whether or not a trailer was kept. Where no
-  commit removed a plan, the range opens after the oldest commit that adds a
-  file inside a work item's directory, so a repository's first settle does not list each
-  commit made before it adopted the plugin, and the section's first line
-  names that commit; a ref with neither says in one line that it found no
-  commit to start from. The section holds
-  commits that are no route, a settle's commit and a commit that moves the
-  version among them, and, where the repository merges without squashing,
-  each commit of a work item's branch that adds no file under its directory
-  and carries no trailer. The script decides none of them: the settling
-  session reads each line (step 5). A `git` that fails is named with what it
-  said, and none is listed. The section is printed where it lists a commit
-  or says one of those lines, with `--all-earlier` as without it, and not in
-  local mode or under `--apply`. A merge commit shows no diff
-  of its own, so a file only a merge's own resolution added is not read.
-- **The named directories**, printed only with `--from`: each directory
-  named, with its count of documents, and under it one line per document.
-  A document is every file
-  `git ls-files --cached --others --exclude-standard` lists under the
-  directory, at any depth and of any extension, so a file git ignores is
-  not one. Each line holds the file's path, the commit that added it and
-  the commit that last changed it, each as a short hash and a date, read
-  from one `git log` per directory. Renames are off, so a moved file counts
-  as added where it lands, and a merge's own change is read (`--cc`): a
-  merge whose result at the file differs from every parent's changed it,
-  and added it where no parent holds it, however the result came to
-  differ. A commit that deleted the file is neither its add nor its
-  change; for example, a deletion on a branch whose merge kept another
-  branch's content is not the file's last change. A line ends `changed in
-  the working tree` where `git diff HEAD` names the file.
-  A file no commit adds, untracked or staged and never committed, reads
-  `no commit adds it`. Documents are listed in the order of the commits
-  that add them, and those no commit adds come last, in path order. A file
-  two named directories hold is listed under the first one named. A root
-  holding no work item prints the listing before its settled line. No line
-  of it is a proposal (`skills/settle/named-directories.md` *Directories a
-  person names*).
+  `AICD-Routing` or `Seal-Routing` trailer that names a work item. A squash
+  merge writes its own message and drops the trailer of the branch commit,
+  but its diff stays, so a `direct` change stands here whether or not a
+  trailer was kept. A settle's commit and a commit that moves the version
+  stand here too, so the settling session reads each line (step 5).
+- **The named directories**, printed only with `--from`: one line for each
+  document git lists under a named directory, ignored files left out, with its
+  path, the commit that added it, the commit that last changed it and whether
+  the working tree changed it. No line of it is a proposal
+  (`skills/settle/named-directories.md` *Directories a person names*).
 - **What `--apply` removes**, the citations into it from outside
   `agentory/threads/`, and the checks under `tests/` that read `agentory/threads`.
 
@@ -246,9 +172,10 @@ could not read and an open row are all shown.
 5. Open `## Rule changes` of each work item listed to read whole, and write
    by hand a rule it states that the policy root does not hold, an operation
    in the form designs took before builds wrote their rules among them, as
-   step 4 writes a group's. Then read *The judgments* and *The judgments
-   earlier settles removed*, and read each kind of judgment there against what
-   it cost and what it caught: where one kind of judgment recurs across work
+   step 4 writes a group's. Then read the counts of *The judgments earlier
+   settles removed*. Read *The judgments*, and read each kind of judgment
+   there against what it cost and what it caught: where one kind of judgment
+   recurs across work
    items or across releases, kept costing rounds, or keeps costing more than
    it returns, rewrite the section that kind stands on in this settle, as step
    4 writes a group's, so the guidance improves from the record
@@ -261,8 +188,9 @@ could not read and an open row are all shown.
    release made the judgments may read, rewrite and write the same way outside
    a settle. Whether an earlier row is one
    kind with a current row is the settling session's judgment, read from
-   what each row says and not from its cell's spelling: the dry run groups
-   by the cell as written and decides no kind. A row whose `Judgment` cell
+   what each row says and not from its cell's spelling: *The judgments* and
+   `--earlier-rows` group rows by the cell as written and decide no kind. A
+   row whose `Judgment` cell
    opens with `Which correction the person gave holds for the next run:` keeps
    a correction the person gave, and is written into the section its `Judged
    against` cell names in the first settle that reads it, though no other row
@@ -271,11 +199,17 @@ could not read and an open row are all shown.
    correction, or the code has moved past it, the settling session writes
    nothing into the section and names the row in step 12 with that reason.
    *The judgments earlier
-   settles removed* holds the plans the two newest removing commits
-   deleted. Where a kind the settling session reads may have come before
-   them, run `agentic settle --all-earlier` and
-   read the older rows its section adds; a kind standing on a section an
-   older settle rewrote is such a kind. The released routes are judgments
+   settles removed* prints counts and no row, so print the earlier rows of
+   each kind of judgment in *The judgments* whose section this step
+   rewrites, or would rewrite if the kind also stood in an earlier release,
+   before deciding it. Run `agentic settle --earlier-rows <document>` with
+   the document the kind stands on, where the counts list it, and with the
+   file the rule stood in before, where it moved. Where the kind's earlier
+   rows may name no document, run `agentic settle --earlier-rows` with no
+   value. The counts hold the plans the two newest removing commits deleted.
+   Where the kind may have come before them, add `--all-earlier`; a kind
+   standing on a section an older settle rewrote is such a kind. The released
+   routes are judgments
    too: each released `routing.md` whose *Why this way* says the orchestrator
    chose its rows, and each commit *The commits that add no work item* lists
    that was a route chosen to run `direct`, with the grounds its body gives.
