@@ -30,6 +30,10 @@ STATEMENTS = {
         "git may hold no commit an earlier close names, so such a fix is read in "
         "the tree at HEAD."
     ),
+    "the diff from a missing target": (
+        "Where it does not, a diff from that `target:` is taken from a commit "
+        "that `git merge-base --all HEAD <base>` prints and that holds the record."
+    ),
     "the gate and the inspection": (
         "The later part takes a gate run, or the check `Test runner` names, and "
         "an inspection of its own."

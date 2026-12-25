@@ -76,7 +76,7 @@ The file opens by naming its reader and the step: the orchestrator, where a work
 4. What the later part owes is what commits after a last round owe on one branch, over the later part's own commits:
    - with no round of its own, nothing more where the commits touch the work item's records alone or are small by count, except that the inspector confirms each `fixed` finding of the last record that is not a fix of the records alone, on `confirms:` lines of the later part's own verdict block; and a round where they are more than that, or where the later branch holds a merge of the base whose resolution changed a path outside the work item's records or cannot be read, whatever the count;
    - with one round or several, the numbers go on from the last record. The first is a finding round over the later part's own commits, and names each `fixed` or `rejected` finding of the record before it on a `confirms:`, a `reopens:` or a `regression:` line. The rounds end as on one branch.
-5. The spawn prompt of the first round, and of the inspector, says that git may hold no commit an earlier close names, so such a fix is read in the tree at HEAD.
+5. The spawn prompt of the first round, and of the inspector, says that git may hold no commit an earlier close names, so such a fix is read in the tree at HEAD, and that git may not hold the commit of the last earlier record's `target:`, in whose place a diff starts at a shared commit that holds the record.
 6. The later part takes a gate run, or the check `Test runner` names, and an inspection of its own.
 7. Until the later part has its own inspection, `agentic path` draws no step to come, so what is owed is read from the chain check that the preflight runs.
 

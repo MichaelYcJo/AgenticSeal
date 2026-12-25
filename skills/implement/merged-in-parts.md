@@ -51,6 +51,9 @@ earlier close and row as on one branch, and only items 1, 4 and 6 apply.
      `reopens:` or a `regression:` line. The rounds end as on one branch.
 5. **Write in the spawn prompt of the first round, and of the inspector,** that git may
    hold no commit an earlier close names, so such a fix is read in the tree at HEAD.
+   Write there too that git may not hold the commit the last earlier record's `target:`
+   names. Where it does not, a diff from that `target:` is taken from a commit that
+   `git merge-base --all HEAD <base>` prints and that holds the record.
 6. **The later part takes a gate run, or the check `Test runner` names, and an
    inspection of its own.**
 7. **Until the later part has its own inspection, `agentic path` draws no step to
