@@ -11,7 +11,11 @@ for it.
 Once `inspection.md` reading `cleared` is committed, write and commit `pr.md`,
 with `pr.<lang>.md` where the two language keys differ, run `agentic pr-body`
 to write the body file, and open the pull request with it,
-`gh pr create --body-file <that file>`. That run writes the inspection mark
+`gh pr create --body-file <that file>`. Where
+`skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull request
+opens once the work item is cleared* holds the opening on a dispatched run,
+the wait on it stands directly before `gh pr create`, and `pr.md` and the
+body may be written before that wait. That run writes the inspection mark
 where the repository turns it on (`docs/forms/the-inspection.md` *The
 inspection*). CI runs then, and again on every push to it. The pull request's
 check reads the body against what `agentic pr-body` composes at HEAD and
@@ -80,7 +84,7 @@ orchestrator takes what the paragraph above gives a refusal.
 
 **The stated limit: a defect that only one platform shows is found when the
 pull request opens, after the inspector, where no dispatched run is read
-before the inspector.** The paragraphs of
+before the pull request opens.** The paragraphs of
 `skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull request
 opens once the work item is cleared* that dispatch the repository's CI state
 in which cases that is. Its fix is a commit outside the work item's records,
@@ -91,9 +95,10 @@ broad run again where one is taken, and the inspector again, which follows
 the preflight as the paragraph of `skills/code-review/preflight.md` opening
 **Every spawn of the inspector follows the preflight** states. Nothing
 else is built for it. The pull request stays open through that repair, the
-inspector's next spawn waits as that section of
-`skills/code-review/dispatch-and-opening.md` states for a repair pushed to
-an open pull request, and no run of `agentic pr-body` on its body file comes
+inspector is started again with no wait on the pushed commit's checks, as
+that section of `skills/code-review/dispatch-and-opening.md` states for a
+repair pushed to an open pull request, and no run of `agentic pr-body` on its
+body file comes
 before the repair's inspection. Whenever the inspector's next `cleared`
 verdict is committed while the pull request is open, after this repair, a
 merge from the base or any other repair, and after a merge from the base

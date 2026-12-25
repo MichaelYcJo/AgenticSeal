@@ -1,6 +1,7 @@
-"""#2116: where `agentory/config.json` names a check in `Test runner`, the
-orchestrator dispatches that check's workflow on the work item's branch and
-reads the result before the inspector.
+"""#2116 and #2156: where `agentory/config.json` names a check in `Test
+runner`, the orchestrator dispatches that check's workflow on the work item's
+branch, no spawn of the inspector waits on the run, and the pull request opens
+once the run has passed and the inspector has cleared the work.
 
 The rule stands once, in `skills/code-review/dispatch-and-opening.md`
 *Orchestrator: the pull request opens once the work item is cleared*. The
@@ -36,27 +37,81 @@ def _has(text, *facts):
         assert fact in text, f"the text no longer says {fact!r}"
 
 
+LEADS = (
+    "**Where `Test runner` names a check, files decide",
+    "**A dispatched run covers the commit",
+    "**No spawn of the inspector waits on the run.**",
+    "**The pull request opens once the work item is cleared and",
+    "**A dispatched run passes where it completed",
+    "**Every other failure of the run",
+    "**A failure read while the inspector works",
+    "**A verdict of `withheld` or `undecided`",
+    "**A row of `gaps.md` that the run answers",
+    "**Where no run can be read",
+    "**Where `Test runner` reads `local` or is absent",
+)
+
+
+def _between(number):
+    """The paragraphs from `LEADS[number]` to the next lead."""
+    text = _owner()
+    start = text.index(LEADS[number])
+    if number + 1 == len(LEADS):
+        return text[start:]
+    return text[start : text.index(LEADS[number + 1], start)]
+
+
 def _declared():
-    return _paragraph(
-        "**Where `Test runner` names a check, files decide",
-        "**The newest dispatched run",
-    )
+    return _between(0)
 
 
-def _waited():
-    return _paragraph(
-        "**The newest dispatched run", "**A dispatched run passes where it completed"
-    )
+def _covered():
+    return _between(1)
+
+
+def _spawned():
+    return _between(2)
+
+
+def _opened():
+    return _between(3)
 
 
 def _passes():
-    return _paragraph(
-        "**A dispatched run passes where it completed", "**Where no run can be read"
-    )
+    return _between(4)
+
+
+def _defect():
+    return _between(5)
+
+
+def _working():
+    return _between(6)
+
+
+def _refused():
+    return _between(7)
+
+
+def _rows():
+    return _between(8)
 
 
 def _unread():
-    return _paragraph("**Where no run can be read", "**Where `Test runner` reads")
+    return _between(9)
+
+
+def _local():
+    return _between(10)
+
+
+def _order_of_a_ticket():
+    return flattened(
+        section(
+            read("skills", "implement", "orchestration.md"),
+            "## Orchestrator: the order inside a ticket",
+        )
+    )
 
 
 def test_the_facts_and_the_build_close_decide_the_dispatch():
@@ -85,21 +140,87 @@ def test_no_workflow_to_dispatch_is_named_and_dispatches_nothing():
     )
 
 
-def test_the_run_is_waited_on_and_has_passed_before_the_inspector():
-    """S3 and S4, and S13's run of one's own branch, a superseded run and a
-    resumed session."""
+def test_the_run_is_read_once_without_waiting_and_no_spawn_waits_on_it():
+    """S1 and S2 of #2156: the owner, the order of a ticket and the
+    preflight's file."""
     _has(
-        _waited(),
-        "`gh run watch <run> --exit-status` before it takes the runs on the real path",
-        "Before it spawns the inspector, that run has passed at HEAD, or at a "
-        "commit that only commits changing files under "
-        "`agentory/threads/<work-item-id>/` follow",
-        "a merge of the base, the orchestrator dispatches again and waits "
-        "before the spawn",
+        _spawned(),
+        "reads its state before it takes the runs on the real path",
+        "again before it makes the commit that precedes the preflight",
+        "`gh run view <run> --json status,conclusion,jobs`, which does not wait",
+        "the repair of a defect comes before any spawn",
+        "A run still in progress holds neither act",
+        "once the preflight exits 0 the inspector is spawned or resumed with no "
+        "wait on the run",
+    )
+    order = _order_of_a_ticket()
+    _has(
+        order,
+        "the orchestrator reads the dispatched run's state, without waiting on "
+        "it, here and again before the commit that precedes the preflight",
+    )
+    assert "waits on a dispatched run" not in order
+    text = flat("skills", "code-review", "preflight.md")
+    _has(
+        text,
+        f"No spawn of the inspector waits on the dispatched run: {CITED} states "
+        "when the run is read",
+        "no call of the orchestrator waits on the gate or on the dispatched run "
+        "while the inspector works",
+    )
+    assert "Each spawn of the inspector waits" not in text
+
+
+def test_a_commit_no_run_covers_is_dispatched_in_the_spawns_turn():
+    """S3 and S5 of #2156."""
+    _has(
+        _covered(),
+        "`git diff --name-only <run's commit> <audited commit>` lists only files "
+        "under `agentory/threads/<work-item-id>/`, or nothing",
+        "Where the paragraph above dispatches and the pull request is not yet open",
+        "the orchestrator then pushes, dispatches and spawns the inspector in the "
+        "same turn, the dispatch first",
+        "A merge of the base that leaves a `cleared` verdict standing",
+        "owes no dispatch, since the opening reads the run at the audited commit "
+        "and the pull request's checks read the merged tree",
+    )
+
+
+def test_the_pull_request_opens_on_a_cleared_verdict_and_a_passed_run():
+    """S4 of #2156: the owner, the section's first paragraph, the order of a
+    ticket and the opening's file."""
+    _has(
+        _opened(),
+        "once the work item is cleared and the newest dispatched run has passed, "
+        "in whichever order the two came",
+        "covers the audited commit",
+        "may write and commit `pr.md` and write the body",
+        "`gh run watch <run> --exit-status` directly before `gh pr create`",
+    )
+    assert "its pass is the opening's second condition" in _owner()
+    _has(
+        _order_of_a_ticket(),
+        "owns when, the dispatched run's pass among its conditions",
+    )
+    _has(
+        flat("skills", "code-review", "open-pull-request.md"),
+        "holds the opening on a dispatched run, the wait on it stands directly "
+        "before `gh pr create`, and `pr.md` and the body may be written before "
+        "that wait",
+    )
+
+
+def test_a_resumed_session_and_a_superseded_run():
+    """S15 of #2156."""
+    _has(
+        _spawned(),
+        "A session that resumes after a stop finds it the same way, by the "
+        "branch, the event and the commit, reads the verdict from the newest "
+        "block of `inspection.md`",
         "a newer dispatch on the same branch has superseded is left to finish "
         "and decides nothing",
         "each work item reads only its own branch's run",
-        "how a session that resumes after a stop finds it",
+        "waits on the run only after the hand-back",
     )
 
 
@@ -107,7 +228,7 @@ def test_what_a_passing_run_is_and_how_a_failure_is_read():
     """S5: `gh run view <run> --exit-status` is no wait, and a failure is read
     as a failed check of the pull request is."""
     _has(
-        _passes(),
+        _passes() + _defect(),
         "completed with the conclusion `success` and lists a job of the key's "
         "name that concluded `success`",
         "the row of exit 1 of the table",
@@ -118,8 +239,9 @@ def test_what_a_passing_run_is_and_how_a_failure_is_read():
 def test_the_jobs_are_listed_before_a_log_and_a_job_no_runner_took_is_rerun_once():
     """S2 of #2135. The orchestrator lists the run's jobs before it opens a
     log, reads the three values of a job no runner took, and where every
-    listed job is such a job or needs one it opens no log, reruns once, waits on the same
-    run and holds the inspector. Seen red with the paragraph taken out."""
+    listed job is such a job or needs one it opens no log and reruns once, and
+    the opening, not the spawn, waits on the rerun. Seen red with the
+    paragraph taken out."""
     _has(
         _passes(),
         "first lists the jobs of the newest attempt that neither succeeded nor "
@@ -132,19 +254,20 @@ def test_the_jobs_are_listed_before_a_log_and_a_job_no_runner_took_is_rerun_once
         "of null is another state",
         "Where every listed job is such a job or needs one, directly or through "
         "another job, by the `needs:` of the workflow file, the orchestrator "
-        "opens no log, reruns once with `gh run rerun <run> --failed`, waits on "
-        "the same run again with `gh run watch <run> --exit-status`, and holds "
-        "the inspector until that wait ends",
+        "opens no log and reruns once with `gh run rerun <run> --failed`, and "
+        "the opening waits on that attempt of the same run",
+        "A rerun holds the opening and no spawn, and the orchestrator makes it "
+        "beside a working inspector too",
     )
 
 
-def test_a_second_leg_no_runner_took_is_named_and_holds_no_inspector():
-    """S3 of #2135."""
+def test_a_second_leg_no_runner_took_is_named_and_holds_no_opening():
+    """S3 of #2135, and S9 of #2156."""
     _has(
         _passes(),
         "Where the rerun's list again holds a job no runner took, the "
         "orchestrator reruns no more for it, names the job in its report, and "
-        "does not hold the inspector on it",
+        "does not hold the opening on it",
     )
 
 
@@ -153,7 +276,7 @@ def test_another_failed_job_is_read_and_one_rerun_can_serve_both():
     _has(
         _passes(),
         "A failed job that does not need it has its log read and judged as the "
-        "next paragraph gives",
+        "paragraph below on every other failure gives",
         "where it goes to a fix pass, the run is not rerun, since the dispatch "
         "after the pass runs every leg again",
         "the one `gh run rerun <run> --failed` serves both jobs",
@@ -182,22 +305,28 @@ def test_what_the_list_cannot_tell_and_a_refused_list_or_rerun():
         "same three values and is treated the same, at the cost of one rerun",
         "Where `gh` refuses the list, the failed jobs' logs are read",
         "Where `gh` refuses the rerun and the run is already running again, as "
-        "where the repository's own workflow reran it, the orchestrator waits "
-        "on that attempt",
-        "where `gh` refuses it otherwise, it names the job in its report and "
-        "does not hold the inspector on it",
+        "where the repository's own workflow reran it, the opening waits on "
+        "that attempt",
+        "where `gh` refuses it otherwise, the orchestrator names the job in its "
+        "report and does not hold the opening on it",
     )
 
 
 def test_a_failure_goes_to_a_fix_pass_and_counts_as_a_return():
-    """S6, in the owner and in *Three returns and stop*."""
+    """S7 of #2156, in the owner and in *Three returns and stop*."""
     _has(
-        _passes(),
-        "goes to a fix pass before any inspection",
-        "otherwise a repair of its own. That repair takes no close block",
+        _defect(),
+        "A failure for a defect of the work opens no pull request, whatever the "
+        "verdict, whether it is read before the spawn, beside the inspector or "
+        "after `cleared`",
+        "to the fix pass of the round in progress",
+        "otherwise to a repair of its own. That repair takes no close block",
         "*No fix that no round reads*",
-        "the orchestrator dispatches again after it",
+        "the orchestrator dispatches again at the repair",
         "*Three returns and stop*",
+        "The repair's commit lapses a `cleared` verdict, so the inspector is "
+        "started again at the repaired commit, and a `pr.md` already written is "
+        "written again after the new verdict",
     )
     returns = flat("skills", "verify", "orchestration.md")
     start = returns.index("**Three returns and stop.**")
@@ -208,41 +337,96 @@ def test_a_failure_goes_to_a_fix_pass_and_counts_as_a_return():
     )
 
 
+def test_a_failure_beside_the_inspector_stops_no_inspector():
+    """S6 of #2156."""
+    _has(
+        _working(),
+        "stops no inspector",
+        "may list the jobs, read the logs and make the one rerun",
+        "edits and commits nothing in the branch until the inspector has handed back",
+    )
+
+
+def test_a_withheld_verdict_reads_the_run_before_its_repair():
+    """S8 of #2156: the owner and the verdict's file."""
+    _has(
+        _refused(),
+        "opens no pull request, whatever the run gives",
+        "a run that has failed for a defect is answered in the same repair, with "
+        "one dispatch and one inspection after it",
+        "a run in progress holds no repair",
+        "After a repair of the records alone the run still covers",
+        "after a repair outside them the dispatch at the repair supersedes the run",
+    )
+    _has(
+        flat("skills", "code-review", "after-the-inspection.md"),
+        f"Before any repair the orchestrator reads the dispatched run as {CITED} "
+        "gives, so that one repair answers the verdict's reason and a run that "
+        "failed for a defect",
+    )
+
+
+def test_the_rows_close_before_the_preflight_only_where_the_run_has_passed():
+    """S11 and S12 of #2156: the owner, the preflight's file and the file of
+    the runs on the real path."""
+    _has(
+        _rows(),
+        "where the run has passed at the read before that commit, each "
+        "`gaps.md` row the run answered closes through `agentic close-row`",
+        "the rows stay open through the inspection, the opening and the merge, "
+        "and `agentic pr-wait` reads their answer",
+        "No commit closes a row of either kind on the dispatched run between the "
+        "audited commit and the merge",
+        "whose commit takes these rows again",
+        "owes the inspector again",
+        "waits on that run and closes the row before the preflight",
+    )
+    _has(
+        flat("skills", "code-review", "preflight.md"),
+        "unless the dispatched run of `skills/code-review/dispatch-and-opening.md` "
+        "had passed at the read before the preflight's commit, which then closes "
+        "the row the run answered",
+    )
+    _has(
+        flat("skills", "implement", "before-the-preflight.md"),
+        "unless the orchestrator's read before the preflight's commit found a "
+        "dispatched run",
+        "so that this commit closed the row",
+        "the orchestrator waits on that run and closes the row before the preflight",
+    )
+
+
 def test_a_run_that_cannot_be_read_holds_nothing_and_an_open_pull_request_dispatches_none():
-    """S10 and S11."""
+    """S10 and S13 of #2156."""
     _has(
         _unread(),
-        "Where `gh` refuses the dispatch, no run of the branch at HEAD can be found",
+        "neither the spawn nor the opening is held",
+        "Where `gh` refuses the dispatch, no dispatched run of the branch can be found",
         "lists no job of the key's name or lists it skipped",
-        "spawns the inspector without holding it on that run",
+        "`agentic pr-wait` stays the gate at the pull request",
         "Where `Test runner` names a check and the pull request has opened, the "
         "orchestrator dispatches nothing, since a repair's push starts",
-        "waits for the run of the workflow that defines the job at the pushed "
-        "HEAD to pass",
-        "`gh run list --workflow <that file> --commit <HEAD> --event "
-        "pull_request --json databaseId`",
-        "Where no single file defines the job, or no such run is found, the "
-        "inspector is not held on it",
-        "The spawn does not wait for `agentic pr-wait <N>` to exit 0",
-        "`agentic pr-wait <N>` runs once the inspection and the body's write "
-        "are pushed",
+        "The inspector is started again with no wait on the pushed commit's checks",
+        "`agentic pr-wait <N>` reads every check at HEAD, and its exit 1 names a "
+        "failure the repair left",
     )
 
 
 def test_a_local_key_keeps_the_judgment_of_a_platform_risk():
-    """S7."""
-    text = _owner()
-    start = text.index("**Where `Test runner` reads `local` or is absent")
+    """S14 of #2156, and the platform risk the key `local` keeps."""
     _has(
-        text[start:],
+        _local(),
         "dispatch only where the work's risk is platform-specific, before the "
         "broad run",
         "Line endings, the shell and the Python version are such risks",
+        "Neither the broad run nor the spawn waits on that run, and the opening does",
+        "whether or not the run covers the audited commit",
+        "the dispatch after its repair is the run the opening waits on",
     )
 
 
 def test_the_branch_that_comes_back_is_not_pushed_and_the_rows_close_on_a_finished_run():
-    """S9 and S12."""
+    """S9 and S12 of #2116."""
     text = _owner()
     _has(
         text,
@@ -250,6 +434,7 @@ def test_the_branch_that_comes_back_is_not_pushed_and_the_rows_close_on_a_finish
         "and dispatches nothing, whatever `Test runner` reads",
         "which is `gh run watch <run> --exit-status`, a command that waits for "
         "the run to complete",
+        "returns at once on a completed run",
     )
     assert "gh run view <run> --exit-status" not in text
 
@@ -268,27 +453,24 @@ def test_the_order_of_a_ticket_cites_the_rule_at_both_moments():
     _has(close, "after each fix pass", CITED)
     start = order.index("Once the last round leaves no finding open")
     runs = order[start : order.index("The orchestrator then drains", start)]
-    assert runs.index("waits on a dispatched run") < runs.index(
+    assert runs.index("reads the dispatched run's state") < runs.index(
         "takes its runs on the real path"
     )
 
 
 def test_the_pull_requests_half_cites_the_rule():
-    """*Scope* item 3: the stated limit holds only where no dispatched run is
-    read, and the repair and the inspector's spawn cite the owner."""
+    """*Scope* item 6 of #2156: the stated limit holds only where no
+    dispatched run is read before the opening, and the repair's spawn cites
+    the owner."""
     text = flat("skills", "code-review", "open-pull-request.md")
     start = text.index("**The stated limit:")
     limit = text[start : text.index("**A repository that still opens a draft", start)]
     _has(
         limit,
-        "where no dispatched run is read before the inspector",
+        "where no dispatched run is read before the pull request opens",
         CITED,
-        "the inspector's next spawn waits as that section",
+        "the inspector is started again with no wait on the pushed commit's checks",
     )
-    text = flat("skills", "code-review", "preflight.md")
-    start = text.index("**Run `agentic pr-body <item> --records` on the working tree")
-    spawn = text[start : text.index("**Where `agentory/config.json` names a", start)]
-    _has(spawn, f"waits on the dispatched run that {CITED}")
 
 
 def test_a_cancelled_check_at_the_pull_request_is_read_by_its_run_first():

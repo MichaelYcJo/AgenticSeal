@@ -52,8 +52,9 @@ gate's record that answers it where a gate ran. The pull request's checks
 row, which gives a platform's cases to the checks of this work item's own
 pull request, stays open through the inspection and the pull request, and
 `agentic pr-wait` reads its answer once the pull request opens, unless the
-dispatched run of `skills/code-review/dispatch-and-opening.md`, read before
-the inspector's spawn, answered it and closed its row. Every other row stays
+dispatched run of `skills/code-review/dispatch-and-opening.md` had passed at
+the read before the preflight's commit, which then closes the row the run
+answered. Every other row stays
 as it stands. The command decides nothing.
 `docs/layout/the-record-layout.md` *A change writes fragments, never a
 shared file* names the party that writes that fragment. The preflight and
@@ -65,17 +66,19 @@ its exit 0 start `agentic gate --base <base> --record <item>` in the
 background and spawn `inspector` at the same commit**, the audited commit,
 with the base, the work item's directory, the issue and the path of
 `trail/gate.md` in the branch's working tree, where the gate writes, and
-with no pull request body. Each spawn of the inspector waits on the
-dispatched run that `skills/code-review/dispatch-and-opening.md`
-*Orchestrator: the pull request opens once the work item is cleared* gives
-it to wait on. Where `Test runner` reads `local` or is absent, the
+with no pull request body. No spawn of the inspector waits on the
+dispatched run: `skills/code-review/dispatch-and-opening.md`
+*Orchestrator: the pull request opens once the work item is cleared* states
+when the run is read and what it holds. Where `Test runner` reads `local` or
+is absent, the
 orchestrator opens `skills/code-review/broad-run.md` before it starts the
 gate, for the gate's log and PID, for what the spawn's prompt then names,
 and for what follows the run's end. Where nobody attends the session, the
 inspector's spawn is a foreground call and a resumed inspector is waited for
 with the call the `Stop` hook gives, both as `docs/running/the-run.md` *The
-handoff* states, and no call of the orchestrator waits on the gate
-meanwhile. Where `gh` cannot read the issue, in the cases
+handoff* states, and no call of the orchestrator waits on the gate or on
+the dispatched run while the inspector works. Where `gh` cannot read the
+issue, in the cases
 `agents/inspector.md` *Job* names, name
 `<scratchpad>/<work-item-id>/issue.md` in every spawn of the inspector the
 run makes: this one, each one again that this file,
