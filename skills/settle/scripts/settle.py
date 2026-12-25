@@ -6,11 +6,11 @@ a settle leaves.
                                 whose commits changed one section, the work
                                 items that changed none, every
                                 open row, the files named like a record and not
-                                read, the judgments of each run, those of
-                                the plans the two newest removing commits
-                                deleted, the commits after the newest of them
-                                that add no work item, and what `--apply`
-                                removes
+                                read, the judgments of each run, a count by
+                                document of those of the plans the two newest
+                                removing commits deleted, the commits after
+                                the newest of them that add no work item, and
+                                what `--apply` removes
   settle --apply                remove each released work item directory whose
                                 record holds no open row and whose version's
                                 published note, where one is read, carries
@@ -18,9 +18,14 @@ a settle leaves.
   settle --from DIR            the dry run, and every document of DIR, a
                                 directory a person names, with the commits
                                 that added and last changed each; repeatable
-  settle --all-earlier          the dry run, with the judgments of the plans
-                                every earlier settle removed, not only those
-                                of the two newest removing commits
+  settle --all-earlier          the dry run, counting the judgments of the
+                                plans every earlier settle removed, not only
+                                those of the two newest removing commits; it
+                                prints no row of them by itself
+  settle --earlier-rows [DOCUMENT]
+                                the rows of the plans earlier settles removed
+                                and no other section: those naming DOCUMENT,
+                                or every row with no value; repeatable
   settle --released-at REF      what counts as released (default origin/main)
   settle --root DIR             a repository other than this one
 
@@ -77,13 +82,16 @@ the settling session's to judge. Every row of every released
 `frame/plan.md` *Judgments of the run* is listed, grouped by its `Judged
 against` cell, with its work item's round count; a heading near the
 section's, and a section whose table it cannot read, are named as not read.
-After them come the rows of the `frame/plan.md` files commits on
+After them come the counts of the rows of the `frame/plan.md` files commits on
 `--released-at` deleted from work items with no directory in the tree,
 under a records root of any name (`<name>/threads/<id>/frame/plan.md`,
 `<name>` one directory at the repository's top, read from the history),
 the plans earlier settles removed: each read at its removing commit's parent
-by the same reader, grouped the same way, with the release whose tag holds
-the commit that added it and the removing commit's `(#N)`. The plans of the two
+by the same reader. One line is printed for each document their `Judged
+against` cells name, with its count of rows in each release, the release being
+the lowest `vX.Y.Z` tag that holds the commit adding the plan
+(`earlier_counts.py`, which states what a cell names and the lines' order), and
+no row's text. The plans of the two
 newest removing commits are read (`EARLIER_WINDOW`), and a last line counts
 the older removing commits left out; `--all-earlier` reads them all and
 prints no such line. The texts and the adding commits are each read in one
@@ -91,8 +99,16 @@ batched call, and the tags in three (`versions`), so the git calls do not
 grow with the plans read. A plan whose path holds a newline, which the
 batch would read as two names, is named as not read and never asked for.
 A `git` that fails there is named, and no row is matched to another:
-whether two rows are one kind is the settling session's to judge. Nothing
-is refused or held in the dry run.
+whether two rows are one kind is the settling session's to judge, so a count
+on one document is no recurrence. Nothing is refused or held in the dry run.
+
+**`--earlier-rows` prints that section's rows and no other section.** Each row
+is printed under its `Judged against` cell as written, with the release its
+plan shipped in, the removing commit's `(#N)` and its coordinate in the
+history. With one or more values, a row is printed where its cell names one of
+them, spelt as the count line prints it and compared exactly; with no value,
+alone or beside others, every row. A value no row names has one line that says
+so. `--all-earlier` beside it widens which plans are read.
 
 After them come the commits that add no work item
 (`no_item_commits.py#listing`, `no_item_listing`): each non-merge commit
@@ -193,8 +209,10 @@ list `gh` cannot give or a `git` that cannot read what a note is checked
 by, each before anything is removed, a sibling script that is
 not beside it, a `--from` that names no directory of the working tree, one
 outside the repository, the `agentory/` root or a path under it, `--from`
-beside `--apply`, which removes only under `agentory/threads/`, and
-`--all-earlier` beside `--apply`, which prints none of what it widens. An interpreter below
+beside `--apply`, which removes only under `agentory/threads/`,
+`--all-earlier` beside `--apply`, which prints none of what it widens, and
+`--earlier-rows` beside `--apply` or `--from`, whose sections it does not
+print. An interpreter below
 the floor never reaches this file through `agentic settle`: `lib/launch.py`
 refuses `agentic` with 2 first.
 """
@@ -220,6 +238,7 @@ SECTIONS = "skills/settle/scripts/changed_sections.py"
 FOLD_CHECK = "skills/settle/scripts/fold_check.py"
 NO_ITEM = "skills/settle/scripts/no_item_commits.py"
 TABLES = "lib/tables.py"
+EARLIER = "skills/settle/scripts/earlier_counts.py"
 GITCMD = "lib/gitcmd.py"
 
 # `lib/sibling.py` loads every other module this command reads, and an
@@ -928,18 +947,33 @@ JUDGMENTS_HEADING = (
 )
 # Its neighbour, the rows of the plans earlier settles removed, read from the
 # history of `--released-at` and bounded to the two newest removing commits
-# unless `--all-earlier` is given, and what a work item's line says where no
-# release can be named for it. The heading says who decides the kind.
+# unless `--all-earlier` is given: counted by document in the dry run, and
+# printed under `--earlier-rows`. Each heading says who decides the kind.
 EARLIER_HEADING = (
     "the judgments earlier settles removed: the rows of each `frame/plan.md` "
     "deleted by\none of the two newest commits on `--released-at` that deleted "
     "a plan, or by any such\ncommit under `--all-earlier`, read at that "
-    "commit's parent and grouped by the\ndocument each stands on, with the "
-    "release each shipped in. The script matches no\nrow to another: whether a "
-    "row here is one kind with a row above is the settling\nsession's to judge, "
-    "and it rewrites a section where a kind recurs across releases\n"
+    "commit's parent and counted by release for\neach document its `Judged "
+    "against` cell names; a row naming two documents is counted\non both "
+    "lines. A count is no recurrence: the script matches no row to another, "
+    "and\nthe settling session judges the kind. "
+    "`agentic settle --earlier-rows <document>` prints\nthe rows "
     "(`skills/settle/SKILL.md`):"
 )
+EARLIER_ROWS_HEADING = (
+    "the judgments earlier settles removed: the rows of each `frame/plan.md` "
+    "deleted by\none of the two newest commits on `--released-at` that deleted "
+    "a plan, or by any such\ncommit under `--all-earlier`, read at that "
+    "commit's parent and grouped by the\ndocument each stands on, with the "
+    "release each shipped in. The script matches no\nrow to another: whether "
+    "two rows are one kind is the settling session's to judge,\nand it "
+    "rewrites a section where a kind recurs across releases\n"
+    "(`skills/settle/SKILL.md`):"
+)
+# What `--earlier-rows` says of a value no row names, and of a history that
+# gave it no row.
+NO_ROW_NAMES = "no row read names `{value}`"
+NO_ROW_READ = "no row was read"
 # How many removing commits the default dry run reads, newest first. Two,
 # because over five settle pull requests every kind named as recurring across
 # releases rests on rows of the current release and of the two newest
@@ -949,7 +983,7 @@ EARLIER_WINDOW = 2
 # of commits, never of rows.
 EARLIER_OLDER = (
     "{commits} removed plans this section did not read; "
-    "`agentic settle --all-earlier` reads them"
+    "the same command with `--all-earlier` reads them"
 )
 # The section after it, the commits no work item holds: where a squash merge
 # kept no trailer, a commit that adds no file inside a work item's directory
@@ -1046,6 +1080,17 @@ EARLIER_WITH_APPLY = (
     "settle: --all-earlier and --apply cannot be given together: --apply "
     "prints none of the judgments earlier settles removed, so nothing was read "
     "and nothing was removed.\n"
+)
+# What `--earlier-rows` refuses, likewise before anything is read.
+EARLIER_ROWS_WITH_APPLY = (
+    "settle: --earlier-rows and --apply cannot be given together: --apply "
+    "prints none of the judgments earlier settles removed, so nothing was read "
+    "and nothing was removed.\n"
+)
+EARLIER_ROWS_WITH_FROM = (
+    "settle: --earlier-rows and --from cannot be given together: "
+    "--earlier-rows prints the rows of the plans earlier settles removed and "
+    "lists no named directory, so nothing was read.\n"
 )
 
 
@@ -1354,14 +1399,15 @@ def earlier_judgments(root, ref, present, every=False):
     directory that stands, is none. The plans of the `EARLIER_WINDOW` newest
     removing commits are read, and under EVERY those of all of them.
 
-      groups  `[(judged against, [(id, released, removed, [(coordinate,
-              date, judgment, grounds)])])]`, grouped by the `Judged
+      groups  `[(judged against, [(id, released, tag, removed,
+              [(coordinate, date, judgment, grounds)])])]`, grouped by the `Judged
               against` cell exactly as written, in the order first met:
               the removing commits newest first, and within one commit the
               plans in the order git lists them. `released` is the lowest
               `vX.Y.Z` tag that holds the commit adding the plan under any
               name (`adding_plans`, `versions`), or the sentence saying none
-              does. `removed` is `(short hash, pull request number or
+              does, and `tag` that tag alone, or None. `removed` is `(short
+              hash, pull request number or
               None)`, the number read by `pull_request_number`. A coordinate
               is `<short>^:<name>/threads/<id>/frame/plan.md:<line>`, the
               path at the commit's parent
@@ -1422,6 +1468,7 @@ def earlier_judgments(root, ref, present, every=False):
             )
             continue
         adding, added_short, _number = added.get(work_item_id, (None, None, None))
+        tag = None
         if adding is None:
             released = NO_ADDING_COMMIT.format(ref=ref)
         elif (tag := labels.get(adding)) is None:
@@ -1433,12 +1480,12 @@ def earlier_judgments(root, ref, present, every=False):
         removed = (short, pull_request_number(subject))
         for line, date, judgment, grounds, against in rows:
             members = groups.setdefault(against, {})
-            members.setdefault(work_item_id, (released, removed, []))[2].append(
+            members.setdefault(work_item_id, (released, tag, removed, []))[3].append(
                 (f"{where}:{line}", date, judgment, grounds)
             )
     return (
         [
-            (against, [(i, r, d, held) for i, (r, d, held) in members.items()])
+            (against, [(i, *member) for i, member in members.items()])
             for against, members in groups.items()
         ],
         unread,
@@ -1804,10 +1851,51 @@ def citations(root, work_item_ids, specs):
     return cited, sorted(readers)
 
 
+def write_not_read(unread, write):
+    """The lines of what `earlier_judgments` could not read, UNREAD."""
+    for where, why in unread:
+        write(f"    {where + '  ' if where else ''}not read: {why}\n")
+
+
+def write_older(older, write):
+    """The line counting the OLDER removing commits left unread, if any."""
+    if older:
+        commits = console.plural(older, "older commit")
+        write(f"\n{EARLIER_OLDER.format(commits=commits)}\n")
+
+
+def report_earlier_rows(found, wanted, out):
+    """`--earlier-rows`: the section of the judgments earlier settles removed,
+    alone, with the rows of the documents WANTED names, None among them being
+    the flag with no value (`earlier_counts.py#named`). It refuses nothing, so
+    it exits 0."""
+    write = out.write
+    groups, unread, older = found["earlier"]
+    kept, missed = sibling.load(EARLIER).named(groups, wanted)
+    write(f"{EARLIER_ROWS_HEADING}\n")
+    write_not_read(unread, write)
+    for against, members in kept:
+        write(f"\njudged against: {against or 'an empty cell'}\n")
+        for work_item_id, released, _tag, (short, number), held in members:
+            by = f"{short} (#{number})" if number is not None else short
+            write(f"    {work_item_id}  {released}; removed by {by}\n")
+            for where, date, judgment, grounds in held:
+                write(f"        {where}  {date}  {judgment}\n")
+                write(f"            grounds: {grounds}\n")
+    if missed:
+        write("\n")
+        for value in missed:
+            write(f"    {NO_ROW_NAMES.format(value=value)}\n")
+    elif None in wanted and not groups:
+        write(f"    {NO_ROW_READ}\n")
+    write_older(older, write)
+    return 0
+
+
 def report(found, ref, out):
     """The dry run: the groups, the designs to read whole, the open rows, the
-    files named like a record and not read, the judgments, the judgments
-    earlier settles removed, the commits that add no work item, the documents of
+    files named like a record and not read, the judgments, the counts by
+    document of the judgments earlier settles removed, the commits that add no work item, the documents of
     the named directories where `main` put them in FOUND, and what `--apply`
     removes. It refuses nothing, so it exits 0. In local mode
     it names the root first, lists each released work item with the pull
@@ -1902,19 +1990,15 @@ def report(found, ref, out):
     groups, unread, older = found["earlier"]
     if groups or unread or older:
         write(f"\n{EARLIER_HEADING}\n")
-        for where, why in unread:
-            write(f"    {where + '  ' if where else ''}not read: {why}\n")
-        for against, members in groups:
-            write(f"\njudged against: {against or 'an empty cell'}\n")
-            for work_item_id, released, (short, number), held in members:
-                by = f"{short} (#{number})" if number is not None else short
-                write(f"    {work_item_id}  {released}; removed by {by}\n")
-                for where, date, judgment, grounds in held:
-                    write(f"        {where}  {date}  {judgment}\n")
-                    write(f"            grounds: {grounds}\n")
-        if older:
-            commits = console.plural(older, "older commit")
-            write(f"\n{EARLIER_OLDER.format(commits=commits)}\n")
+        write_not_read(unread, write)
+        counted = [
+            (against, tag, len(held))
+            for against, members in groups
+            for _id, _released, tag, _removed, held in members
+        ]
+        for line in sibling.load(EARLIER).count_lines(counted):
+            write(f"    {line}\n")
+        write_older(older, write)
     note, listed = found["no_item"]
     if note or listed:
         write(f"\n{NO_ITEM_HEADING}\n")
@@ -2117,11 +2201,30 @@ def main(argv=None):
     ap.add_argument(
         "--all-earlier",
         action="store_true",
-        help="the dry run, with the judgments of the plans every commit on "
-        "--released-at removed, where the dry run alone reads those of the two "
-        "newest such commits. Refused beside --apply",
+        help="count the judgments of the plans every commit on --released-at "
+        "removed, where those of the two newest such commits are read without "
+        "it. It prints no row of them by itself; --earlier-rows does. Refused "
+        "beside --apply",
+    )
+    ap.add_argument(
+        "--earlier-rows",
+        action="append",
+        nargs="?",
+        metavar="DOCUMENT",
+        help="print only the rows of the plans earlier settles removed: those "
+        "whose cell names DOCUMENT, spelt as the dry run's count line prints "
+        "it, or every row with no value. Repeatable, and refused beside "
+        "--apply and --from",
     )
     args = ap.parse_args(argv)
+    # `args.earlier_rows` is None without the flag, and holds None for each
+    # time it was given with no value.
+    if args.earlier_rows and args.apply:
+        sys.stderr.write(EARLIER_ROWS_WITH_APPLY)
+        return 2
+    if args.earlier_rows and args.named:
+        sys.stderr.write(EARLIER_ROWS_WITH_FROM)
+        return 2
     if args.named and args.apply:
         sys.stderr.write(FROM_WITH_APPLY)
         return 2
@@ -2144,7 +2247,7 @@ def main(argv=None):
 
 def _settled(args):
     """The run `main` parsed ARGS for, past the refusals of its flags: the
-    dry run, `--apply` or `--from`, and its exit code."""
+    dry run, `--apply`, `--from` or `--earlier-rows`, and its exit code."""
     root = os.path.abspath(args.root or os.getcwd())
     # The root is resolved through the one resolver, `lib/optin.py#home_at`,
     # handed the common git directory this also needs for the opt-out sentence.
@@ -2214,6 +2317,8 @@ def _settled(args):
         except Unread as refused:
             sys.stderr.write(NOTE_UNREAD.format(why=refused))
             return 2
+    if args.earlier_rows:
+        return report_earlier_rows(found, args.earlier_rows, out=sys.stdout)
     if listed is not None:
         found["documents"] = listed
     return report(found, args.released_at, out=sys.stdout)
