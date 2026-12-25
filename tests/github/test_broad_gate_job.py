@@ -125,6 +125,19 @@ class Test_main:
         )
         assert code == 0, out
 
+    def test_accepts_a_skipped_pytest_wide_into_a_release_branch_whatever_else(self):
+        """#2154 S4: the base alone excuses the skip, with `pytest` passed and
+        with the other variables saying a dispatch that asked. Seen red with
+        the test of `BASE_REF` taken out."""
+        code, out = run(
+            **{**OK, "PYTEST_WIDE": "skipped"},
+            BASE_REF="release/next",
+            EVENT_NAME="workflow_dispatch",
+            WIDE="true",
+            REF_NAME="release/next",
+        )
+        assert code == 0, out
+
     def test_refuses_a_skipped_pytest_where_no_version_move_skipped_it(self):
         """S4: a skip with no reason is no pass. Seen red with `skipped`
         read as a pass."""
