@@ -265,8 +265,8 @@ the release branch wrote, and anything naming one of them by SHA stops
 resolving.
 
 **The `target:` line in every `round-N.md` names a commit.** After a squash it
-resolves for nobody, which is why the check reads it only while the branch
-that holds the commit is open (`docs/forms/the-round-record.md` *The round record*).
+stands on no branch of the base, so the check reads the record the base holds
+in its place (`docs/forms/the-round-record.md` *The round record*).
 
 **A third reader of those commits is outside this repository.** A marketplace
 file lists an external plugin by pinning a commit of its source repository,
@@ -360,9 +360,11 @@ them.
   it. One squashed commit per branch, so the release branch reads as the
   changelog it is about to become.
 - **A squashed feature branch can be deleted once its pull request merged.**
-  `chain_check.py` reads a round's `target:` commit only as HEAD or an ancestor
-  of it, so the commits a round reviewed are read while the pull request that
-  carries them is open, and no step fetches a ref the checkout lacks. The
+  `chain_check.py` reads a round's `target:` and `fixed` commits as HEAD or an
+  ancestor of it, and otherwise by the record a commit shared with the base
+  holds, also where the work item goes on in a later pull request
+  (`docs/checks/the-pull-request-check.md` *What the check reads at the pull
+  request*), so no step fetches a ref the checkout lacks. The
   checks ship to user repositories as `templates/setup/hygiene.yml`, run
   from a clone of this repository at the release the gate record of the
   branch's work item names, and where no record names one, at the release

@@ -6012,6 +6012,477 @@ class Test_records:
         assert "reached its third finding" not in without[1], without[1]
         assert without[0] == with_flag[0], (with_flag, without)
 
+    def test_refuses_a_later_part_with_no_round_of_its_own_and_not_small(
+        self, branch, ready
+    ):
+        """S8: the count is over the later part's own commits alone, not the
+        base's and not the earlier part's after its last round."""
+        root, code_sha = branch
+        write(root, "e.txt", "the earlier fix\n")
+        fix = commit(root, "the earlier part's fix pass")
+        said = finding(1, f"fixed {fix[:8]}", location="`e.txt:1`")
+        earlier_record(root, code_sha, said)
+        confirming(root, "round-1#1")
+        merged_in(root)
+        later_branch(root)
+        write(root, "f.txt", "three\n")
+        write(root, "g.txt", "new\n")
+        commit(root, "the later part's code")
+        git(root, "switch", "-q", "main")
+        write(root, "h.txt", "the base's own\n")
+        commit(root, "the base moves on")
+        git(root, "switch", "-q", "feature/y")
+        inspect(root)
+        code, out = entry(root)
+        assert code == 1, out
+        behind = said_at(out, ROUND_1, "is behind HEAD", chain.VERIFYING_ROUND)
+        assert len(behind) == 1 and "2 files" in behind[0], out
+
+    @pytest.mark.parametrize("where", ["the repository", "a clone"])
+    @pytest.mark.parametrize("tail", ["small", "records alone"])
+    def test_refuses_an_unconfirmed_close_where_no_round_is_owed(
+        self, branch, ready, tmp_path, tail, where
+    ):
+        """S9: a small later part, or one that touched the records alone, owes
+        no round, and each `fixed` finding of the last record owes a
+        `confirms:` line, which then passes, in a clone that lacks the last
+        record's `target:` too."""
+        root, code_sha = branch
+        earlier_record(root, code_sha, finding(1, f"fixed {code_sha[:8]}"))
+        confirming(root, "round-1#1")
+        merged_in(root)
+        later_branch(root)
+        if tail == "small":
+            write(root, "f.txt", "three\n")
+            commit(root, "a small change")
+        if where == "a clone":
+            root = cloned(root, tmp_path / "clone", code_sha)
+            git(root, "config", "user.email", "t@t")
+            git(root, "config", "user.name", "t")
+        inspect(root)
+        code, out = entry(root)
+        assert code == 1, out
+        assert said_at(out, ROUND_1, "### 1.", chain.CONFIRMATION_OWED), out
+        assert chain.VERIFYING_ROUND not in out, out
+        confirming(root, "round-1#1")
+        code, out = entry(root)
+        assert code == 0, out
+
+    @pytest.mark.parametrize(
+        ("close_location", "owed"),
+        [(None, False), ("`f.txt:1`", True)],
+        ids=["records only", "a path outside the records too"],
+    )
+    def test_refuses_to_pass_a_held_close_of_a_path_outside_the_records(
+        self, branch, ready, close_location, owed
+    ):
+        """S9, D5: a held close of the last record is a fix of the records
+        alone only where every path of both `location:` lines lies in the
+        work item's directory, which owes no `confirms:` line."""
+        root, code_sha = branch
+        located = f"`{ITEM}/frame/design.md:1`"
+        said = finding(1, "open", location=located) + "\n"
+        said += close(f"fixed {code_sha[:8]}", location=close_location)
+        earlier_record(root, code_sha, said)
+        confirming(root, "round-1#1")
+        merged_in(root)
+        later_branch(root)
+        inspect(root)
+        code, out = entry(root)
+        assert (code == 1) == owed, out
+        assert bool(said_at(out, ROUND_1, chain.CONFIRMATION_OWED)) == owed, out
+
+
+# --- a later part of a work item (#2145) ----------------------------------------
+#
+# An earlier part has merged into `main` and a later branch, `feature/y`, is cut
+# from it. The records of the earlier part name commits `feature/y` does not
+# descend from. Every case below runs the check as CI runs it (`entry`), with
+# no reader replaced, but for those that plant a git that fails.
+
+ROUND_3 = f"{ROUNDS}/round-3.md"
+ROUND_4 = f"{ROUNDS}/round-4.md"
+
+
+def merged_in(root, how="squash"):
+    """The branch checked out merged into `main` by HOW, `squash` or
+    `rebase`, and deleted, so no ref holds its commits."""
+    part = git(root, "branch", "--show-current")
+    if how == "squash":
+        git(root, "switch", "-q", "main")
+        git(root, "merge", "--squash", "-q", part)
+        commit(root, f"{part}, squashed (#1)")
+    else:
+        git(root, "switch", "-q", "main")
+        write(root, "base.txt", "the base moved\n")
+        commit(root, "the base moves")
+        git(root, "switch", "-q", part)
+        git(root, "rebase", "-q", "main")
+        git(root, "switch", "-q", "main")
+        git(root, "merge", "-q", "--ff-only", part)
+    git(root, "branch", "-q", "-D", part)
+
+
+def later_branch(root, name="feature/y", start="main"):
+    """NAME cut from START, its `routing.md` naming it."""
+    git(root, "switch", "-q", "-c", name, start)
+    text = (root / ITEM / "routing.md").read_text(encoding="utf-8")
+    was = re.search(r"\| Branch \| (\S+) \|", text)[1]
+    write(root, f"{ITEM}/routing.md", text.replace(f"| {was} |", f"| {name} |"))
+    commit(root, "the later part's branch")
+
+
+def later_round(root, path=ROUND_3, n=3, findings=(), confirmations=""):
+    """A round record of the later part, at the commit it reviewed, HEAD."""
+    target = git(root, "rev-parse", "HEAD")
+    write(root, path, record(target, findings, confirmations, n=n))
+    commit(root, f"round {n}")
+
+
+def later_part(root, how="squash", name="feature/y", confirmations=""):
+    """The branch of ROOT merged in by HOW and NAME cut after it, with a
+    commit of its own, a round whose `## Confirmations` hold CONFIRMATIONS,
+    a gate run and a cleared inspection."""
+    merged_in(root, how)
+    later_branch(root, name)
+    write(root, "f.txt", "three\n")
+    commit(root, "the later part's code")
+    later_round(root, confirmations=confirmations)
+    inspect(root)
+
+
+def cloned(root, to, sha):
+    """ROOT cloned to TO as CI's runner holds it once the earlier branch is
+    deleted: `main` and the branch checked out, and not the commit SHA."""
+    subprocess.run(["git", "clone", "-q", "--no-local", str(root), str(to)], check=True)
+    git(to, "branch", "main", "origin/main")
+    with pytest.raises(subprocess.CalledProcessError):
+        git(to, "cat-file", "-e", f"{sha}^{{commit}}")
+    return to
+
+
+def rewritten(root, rel, old, new):
+    """OLD replaced by NEW in the record at REL, committed."""
+    text = (root / rel).read_text(encoding="utf-8")
+    assert old in text, (old, text)
+    write(root, rel, text.replace(old, new, 1))
+    commit(root, "a record rewritten")
+
+
+def earlier_record(root, code_sha, *findings, confirmations=""):
+    """The earlier part's records made round 1 alone, holding FINDINGS."""
+    git(root, "rm", "-q", ROUND_2)
+    write(root, ROUND_1, record(code_sha, findings, confirmations))
+    commit(root, "the earlier part's one round")
+
+
+def off_branch(root, message="a commit no branch holds"):
+    """A commit HEAD does not descend from, which the repository holds."""
+    return git(root, "commit-tree", "HEAD^{tree}", "-m", message)
+
+
+def refused_off(out, rel=ROUND_1):
+    return said_at(out, rel, "does not descend from", "a `fixed` names a commit")
+
+
+class Test_held_close:
+    """H2 of #2145: a `fixed` close, and the last record's `target:`, stand by
+    the copy of the record that a commit HEAD shares with the base holds."""
+
+    @pytest.mark.parametrize("how", ["squash", "rebase"])
+    def test_accepts_a_later_part_after_the_earlier_one_merged(
+        self, branch, ready, how
+    ):
+        """S1, S3: the earlier part's close names a commit `feature/y` does
+        not descend from, and the check refuses nothing."""
+        root, code_sha = branch
+        later_part(root, how)
+        assert not chain.GITCMD.is_ancestor(str(root), code_sha, "HEAD")
+        code, out = entry(root)
+        assert code == 0, out
+
+    def test_accepts_a_later_part_in_a_clone_that_lacks_the_commits(
+        self, branch, ready, tmp_path
+    ):
+        """S2: CI's clone once the earlier branch is deleted holds none of
+        its commits, and the answer is the same."""
+        root, code_sha = branch
+        later_part(root)
+        code, out = entry(cloned(root, tmp_path / "clone", code_sha))
+        assert code == 0, out
+
+    def test_accepts_a_third_part_after_two_that_merged(self, branch, ready):
+        """S10: the records of both earlier parts stand in the third."""
+        root, _code = branch
+        later_part(root)
+        merged_in(root)
+        later_branch(root, "feature/z")
+        write(root, "f.txt", "four\n")
+        commit(root, "the third part's code")
+        later_round(root, ROUND_4, 4)
+        inspect(root)
+        code, out = entry(root)
+        assert code == 0, out
+
+    def test_accepts_two_rounds_of_the_later_part(self, branch, ready):
+        """S10: the later part's first round names the earlier part's last
+        `fixed` finding, and its own two rounds go on from there."""
+        root, code_sha = branch
+        earlier_record(root, code_sha, finding(1, f"fixed {code_sha[:8]}"))
+        confirming(root, "round-1#1")
+        merged_in(root)
+        later_branch(root)
+        write(root, "f.txt", "three\n")
+        commit(root, "the later part's code")
+        later_round(
+            root,
+            ROUND_2,
+            2,
+            [finding(1, "open")],
+            confirm("round-1#1"),
+        )
+        write(root, "f.txt", "four\n")
+        fix = commit(root, "the fix pass")
+        rewritten(
+            root,
+            ROUND_2,
+            "```python\nx = 1\n```\n",
+            "```python\nx = 1\n```\n\n" + close(f"fixed {fix[:8]}"),
+        )
+        later_round(root, ROUND_3, 3, confirmations=confirm("round-2#1"))
+        inspect(root)
+        code, out = entry(root)
+        assert code == 0, out
+
+    @pytest.mark.parametrize(
+        ("change", "earlier"),
+        [
+            ("commit", "fixed"),
+            ("finding location", "fixed"),
+            ("close location", "fixed"),
+            ("a path moved to the finding", "fixed"),
+            ("number", "fixed"),
+            ("open", "open"),
+            ("rejected", "rejected"),
+            ("deferred", "deferred #9"),
+        ],
+    )
+    def test_refuses_a_close_the_base_does_not_hold(
+        self, branch, ready, change, earlier
+    ):
+        """S5: a close whose commit or paths the later part changed, and one
+        it wrote on a finding the base holds open, rejected or deferred, by a
+        commit off the branch, is refused."""
+        root, code_sha = branch
+        said = f"fixed {code_sha[:8]}" if earlier == "fixed" else earlier
+        findings = [finding(1, said, location="`f.txt:1`")]
+        if change == "close location":
+            findings = [
+                finding(1, "open", location="`f.txt:1`")
+                + "\n"
+                + close(said, location="`g.txt:1`")
+            ]
+        if change == "a path moved to the finding":
+            findings = [
+                finding(1, "open", location="`f.txt:1`")
+                + "\n"
+                + close(said, location="`g.txt:1`")
+            ]
+        if change == "number":
+            findings.append(finding(2, f"fixed {off_branch(root)[:8]}"))
+        earlier_record(root, code_sha, *findings)
+        other = off_branch(root, "another")[:8]
+        later_part(root, confirmations=confirm("round-1#1"))
+        if change == "commit":
+            rewritten(root, ROUND_1, f"fixed {code_sha[:8]}", f"fixed {other}")
+        elif change == "finding location":
+            rewritten(root, ROUND_1, "location: `f.txt:1`", "location: `h.txt:1`")
+        elif change == "close location":
+            rewritten(root, ROUND_1, "location: `g.txt:1`", "location: `h.txt:1`")
+        elif change == "a path moved to the finding":
+            rewritten(
+                root, ROUND_1, "location: `f.txt:1`", "location: `f.txt:1`, `g.txt:1`"
+            )
+            rewritten(root, ROUND_1, "\nlocation: `g.txt:1`\n", "\n")
+        elif change == "number":
+            text = (root / ROUND_1).read_text(encoding="utf-8")
+            second = re.findall(r"verdict: fixed (\w+)", text)[1]
+            rewritten(root, ROUND_1, f"fixed {code_sha[:8]}", f"fixed {second}")
+        elif change == "open":
+            rewritten(
+                root,
+                ROUND_1,
+                "```python\nx = 1\n```\n",
+                "```python\nx = 1\n```\n\n" + close(f"fixed {other}"),
+            )
+        else:
+            rewritten(root, ROUND_1, f"verdict: {earlier}", f"verdict: fixed {other}")
+        inspect(root)
+        code, out = entry(root)
+        assert code == 1, out
+        assert len(refused_off(out)) == 1, out
+
+    def test_refuses_a_record_only_the_base_tip_holds(self, branch, ready):
+        """S6: `feature/y` was cut before the merge and holds the records by a
+        commit of its own, so no commit it shares with `main` holds them."""
+        root, _code_sha = branch
+        records = {
+            path: (root / path).read_text(encoding="utf-8")
+            for path in (f"{ITEM}/routing.md", ROUND_1, ROUND_2)
+        }
+        git(root, "branch", "before", "main")
+        merged_in(root)
+        git(root, "switch", "-q", "-c", "feature/y", "before")
+        for path, text in records.items():
+            write(root, path, text.replace("feature/x", "feature/y"))
+        commit(root, "the records copied over")
+        inspect(root)
+        code, out = entry(root)
+        assert code == 1, out
+        assert len(refused_off(out)) == 1, out
+        assert said_at(out, ROUND_2, "`target:`", "does not descend from"), out
+
+    def test_refuses_a_record_the_base_has_taken_out(self, branch, ready):
+        """S6: `main` reverted the earlier part before `feature/y` was cut, so
+        the shared commit holds no record."""
+        root, _code = branch
+        records = {
+            path: (root / path).read_text(encoding="utf-8")
+            for path in (f"{ITEM}/routing.md", ROUND_1, ROUND_2)
+        }
+        merged_in(root)
+        git(root, "revert", "--no-edit", "HEAD")
+        git(root, "switch", "-q", "-c", "feature/y")
+        for path, text in records.items():
+            write(root, path, text.replace("feature/x", "feature/y"))
+        commit(root, "the records written again")
+        inspect(root)
+        code, out = entry(root)
+        assert code == 1, out
+        assert len(refused_off(out)) == 1, out
+        assert said_at(out, ROUND_2, "`target:`", "does not descend from"), out
+
+    def test_refuses_a_record_that_does_not_read_at_the_shared_commit(
+        self, branch, ready
+    ):
+        """S7: a line of the base's copy the reader refuses leaves it holding
+        no close and no `target:`, though the branch's copy reads."""
+        root, _code = branch
+        refused = "<!-- a comment -->\n"
+        rewritten(root, ROUND_1, "## Probes\n", "## Probes\n" + refused)
+        rewritten(root, ROUND_2, "## Probes\n", "## Probes\n" + refused)
+        later_part(root)
+        rewritten(root, ROUND_1, refused, "")
+        rewritten(root, ROUND_2, refused, "")
+        git(root, "rm", "-q", ROUND_3)
+        commit(root, "the later round taken back")
+        inspect(root)
+        code, out = entry(root)
+        assert code == 1, out
+        assert len(refused_off(out)) == 1, out
+        assert said_at(out, ROUND_2, "`target:`", "does not descend from"), out
+
+    def test_refuses_a_held_close_on_a_branch_that_holds_the_commit(
+        self, branch, ready
+    ):
+        """S4: a join of the earlier branch's commits is judged as before, so a
+        `fixed` commit that touched no path its `location:` names is refused,
+        where the squash alone would leave it unread."""
+        root, code_sha = branch
+        rewritten(root, ROUND_1, "location: `f.txt:1`", "location: `g.txt:1`")
+        git(root, "branch", "kept")
+        merged_in(root)
+        later_branch(root)
+        later_round(root)
+        inspect(root)
+        code, out = entry(root)
+        assert code == 0, out
+        git(root, "merge", "-q", "--no-edit", "-X", "ours", "kept")
+        inspect(root)
+        code, out = entry(root)
+        assert code == 1, out
+        assert said_at(out, ROUND_1, "touches no path", code_sha[:8]), out
+
+    def test_accepts_a_join_that_keeps_the_last_target_on_the_branch(
+        self, branch, ready
+    ):
+        """S4: HEAD descends from the `target:` after a join, so what follows
+        it is read from it and not from the shared commit, which would count
+        the earlier part's code again."""
+        root, _code = branch
+        git(root, "branch", "kept")
+        merged_in(root)
+        later_branch(root)
+        git(root, "merge", "-q", "--no-edit", "-X", "ours", "kept")
+        inspect(root)
+        keyed(root, {"lines": 1})
+        code, out = entry(root)
+        assert code == 0, out
+
+    @pytest.mark.parametrize("holder_is_newer", [True, False])
+    def test_accepts_one_of_several_shared_commits(
+        self, branch, ready, holder_is_newer, monkeypatch
+    ):
+        """S14: a criss-cross history gives two newest shared commits, of which
+        one holds the record; either order of git's answer holds."""
+        root, _code = branch
+        old = git(root, "rev-parse", "main")
+        stamp = "2030-01-01T00:00:00" if holder_is_newer else "2000-01-01T00:00:00"
+        monkeypatch.setenv("GIT_COMMITTER_DATE", stamp)
+        merged_in(root)
+        monkeypatch.delenv("GIT_COMMITTER_DATE")
+        squashed = git(root, "rev-parse", "main")
+        git(root, "switch", "-q", "-c", "other", old)
+        write(root, "other.txt", "other\n")
+        other = commit(root, "a commit beside the merge")
+        git(root, "switch", "-q", "main")
+        git(root, "merge", "-q", "--no-edit", "other")
+        later_branch(root, start=squashed)
+        git(root, "merge", "-q", "--no-edit", other)
+        write(root, "f.txt", "three\n")
+        commit(root, "the later part's code")
+        later_round(root)
+        inspect(root)
+        shared = git(root, "merge-base", "--all", "HEAD", "main").split()
+        assert len(shared) == 2 and squashed in shared, shared
+        code, out = entry(root)
+        assert code == 0, out
+
+    @pytest.mark.parametrize(
+        "words", [("merge-base", "--all"), ("cat-file", "blob")], ids=["list", "read"]
+    )
+    def test_refuses_where_a_git_command_of_the_reading_exits_non_zero(
+        self, branch, ready, capsys, monkeypatch, words
+    ):
+        """S15: nothing is held, and the close is refused as before."""
+        root, _code = branch
+        later_part(root)
+        exiting(monkeypatch, *words)
+        code, out = check(root, capsys)
+        assert code == 1, out
+        assert len(refused_off(out)) == 1, out
+
+    @pytest.mark.parametrize(
+        "words", [("merge-base", "--all"), ("cat-file", "blob")], ids=["list", "read"]
+    )
+    def test_refuses_a_run_git_does_not_answer(
+        self, branch, ready, capsys, monkeypatch, words
+    ):
+        """S15: a git that does not start or finish ends the run at exit 2."""
+        root, _code = branch
+        later_part(root)
+        real = chain.GITCMD.git
+
+        def answer(where, *args, **kwargs):
+            if all(word in args for word in words):
+                raise chain.GITCMD.Unrun(["git", *args], "planted: no answer")
+            return real(where, *args, **kwargs)
+
+        monkeypatch.setattr(chain.GITCMD, "git", answer)
+        code = chain.main(["--baseline", "main", "--root", str(root)])
+        assert code == 2
+        assert "planted: no answer" in capsys.readouterr().err
+
 
 # --- retired ------------------------------------------------------------------------
 

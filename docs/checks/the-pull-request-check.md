@@ -37,7 +37,7 @@ lost its number, reads as the branch's own and is refused loudly, and a
 commit someone makes under GitHub's identity with a number reads as carried.
 check: judged-where-carried
 
-**Of a round record the check reads its `aicd` blocks and its finding headings, and refuses what it cannot read.** It reads every block `docs/forms/the-round-record.md` *The round record* describes, and a ready pull request fails for any line that grammar refuses. It names each file under `trail/rounds/` whose name is no `round-N.md` as one it did not read, so a record under another name is a line of the check's output and never a silent pass, and it names each fence whose info string's first word, case folded, is `iadd` or `aicd` and whose line is neither of the block's openers, which changes no exit code. It fails, too, while a finding has no close block; for a `fixed` naming a commit HEAD does not descend from, or one that changed no path the finding's or its close's `location:` names; for a reference naming no earlier record, or a finding that record does not hold, and any reference in round 1; and for a `fixed` or `rejected` finding the next record names on no `confirms:`, `reopens:` or `regression:` line. An `aicd` block inside another fence is part of that fence, so a finding whose block stands inside its fix block lacks its finding block and is refused for it, and a whole finding written inside a closed fence is no finding: the orchestrator's read of the record before its commit, against the template, is what catches it. A record written before the fields stood in blocks holds no round block, and is refused with one message naming the template. A fence that never closes, which would hide every block after it, is refused at the line that opened it. A line
+**Of a round record the check reads its `aicd` blocks and its finding headings, and refuses what it cannot read.** It reads every block `docs/forms/the-round-record.md` *The round record* describes, and a ready pull request fails for any line that grammar refuses. It names each file under `trail/rounds/` whose name is no `round-N.md` as one it did not read, so a record under another name is a line of the check's output and never a silent pass, and it names each fence whose info string's first word, case folded, is `iadd` or `aicd` and whose line is neither of the block's openers, which changes no exit code. It fails, too, while a finding has no close block; for a `fixed` naming a commit HEAD does not descend from and that is no close the base holds, as the paragraph opening **What an earlier part of the work item merged** below states, or one that changed no path the finding's or its close's `location:` names; for a reference naming no earlier record, or a finding that record does not hold, and any reference in round 1; and for a `fixed` or `rejected` finding the next record names on no `confirms:`, `reopens:` or `regression:` line. An `aicd` block inside another fence is part of that fence, so a finding whose block stands inside its fix block lacks its finding block and is refused for it, and a whole finding written inside a closed fence is no finding: the orchestrator's read of the record before its commit, against the template, is what catches it. A record written before the fields stood in blocks holds no round block, and is refused with one message naming the template. A fence that never closes, which would hide every block after it, is refused at the line that opened it. A line
 outside every fence that begins with `<!--` is refused at its line, because
 the check reads a comment as text. Each refusal names the record, the line and the
 finding's heading. No emoji is read, and neither severity nor answer
@@ -52,7 +52,9 @@ check: round-record-read-by-label
 **The last record is at HEAD, or only the work item's own records follow
 it, or the commits that follow it are small by count and the inspection
 confirms each of its `fixed` findings that no round read; and none of its
-findings is `rejected`.** The commits after the last record's `target:`
+findings is `rejected`.** Where HEAD does not descend from the `target:`,
+what follows is read from the shared commit the paragraph opening **What an
+earlier part of the work item merged** below gives. The commits after the last record's `target:`
 are small by count where `lib/small_change.py` reads them so, by the
 counted clause of `skills/implement/orchestration.md` *A small change* and
 `agentory/config.json`'s `Small change` key. A `rejected` finding of the
@@ -85,6 +87,31 @@ finding the round placed wholly outside them. Those are the rule the row
 licence to skip a party* cites. A last record whose findings all read
 `deferred <home>` or a `fixed` that passes, or that holds none, passes.
 check: last-record-at-head
+
+**What an earlier part of the work item merged stands where the base holds
+the same record of it.** After a squash or a rebase, a later branch of the
+work item holds round records naming commits it does not descend from. The
+pull request that brought each record into the base was judged on it, so the
+check reads the record a *shared commit* holds: a commit
+`git merge-base --all` prints for HEAD and the base, which HEAD descends from
+and the base holds. The base's tip is not read, so the branch's own commits
+cannot make the evidence. A record holds nothing where the check's reader
+refuses a line of it. A `fixed` close whose commit HEAD does not descend from
+is held where a shared commit's record at the same path holds a finding of
+the same number `fixed` by the same commit, written the same, with the same
+paths in the same order on the finding's `location:` line and on its close's.
+A held close is not refused and what its commit changed is not read, so
+every clone gives one answer, the one that lacks the commit too; in the last
+record it is a fix of the records alone where every one of those paths lies
+under `agentory/threads/<id>/`. A last record whose `target:` HEAD does not
+descend from is held where a shared commit's record at the same path names
+the same commit, written the same, and the commits after the last round, the
+merges after it and the count of a small change are then read from that
+shared commit. Every other close and `target:` is judged as above, and a
+branch that holds the earlier commits, by a join or a merge commit, is judged
+as though no record were shared. It errs where an earlier pull request
+merged over a red check: the close it carried in is taken as judged.
+check: tests/skills/test_chain_check.py tests/lib/test_earlier_part.py
 
 **Where `agentory/config.json` names no check in `Test runner`, the broad run has one home, `trail/gate.md`, on either routing answer.**
 `agentic gate --record <item>` appends there, on a run that passed and on

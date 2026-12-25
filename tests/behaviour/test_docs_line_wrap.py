@@ -153,6 +153,8 @@ COVERED = [
     "skills/implement/orchestration.md",
     # Cut from it in #1148, wrapped as it was.
     "skills/implement/multi-repository.md",
+    # A work item merged in parts (#2145), written wrapped, so it goes in at birth.
+    "skills/implement/merged-in-parts.md",
     # The bootstrap, cut from that file in #1046, the same way: its prose
     # was covered there, so it goes in at birth and keeps that coverage.
     "skills/implement/bootstrap.md",

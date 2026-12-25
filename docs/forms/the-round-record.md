@@ -116,8 +116,10 @@ check: tests/skills/test_settle.py
 **`target:` names a commit, not a content anchor, because a round records a
 moment.** The record's one `target:` line names the reviewed commit, with
 the base a round that read the branch read it against, or the fix range a
-verifying round read. A squash orphans the commit after the merge, and the
-check reads it only while the branch that holds it is open.
+verifying round read. A squash or a rebase leaves the commit off the base's
+history, and the check then reads the record the base holds in its place
+(`docs/checks/the-pull-request-check.md` *What the check reads at the pull
+request*).
 check: tests/skills/test_chain_check.py
 
 **Each finding's close block has one writer, and the blocks written at one step reach the branch in a single commit.** A finding a fix pass answers is the pass's to close: it writes the close block last, after
