@@ -35,8 +35,9 @@ git -C <root> log --ignore-submodules=none --no-merges --name-only <named>..<aud
 - **At the audited commit, or followed only by paths under
   `agentory/threads/<item>/`**: go on to the writing of `inspection.md` at
   step 5. Where that last block holds an `on-base:` or an `on-base-by-hand:`
-  line, the run failed only in the files they name: open `skills/verify/failing-on-base.md` and read it as
-  that file states, and open it for no other record.
+  line, the run failed only in the files they name: open
+  `skills/verify/failing-on-base.md` and read it as that file states, and
+  open it for no other record.
 - **Absent, a commit that does not resolve or is not an ancestor of the
   audited commit, or followed by any other path, where your prompt
   named the gate's PID**: the run beside you ended with no run recorded
