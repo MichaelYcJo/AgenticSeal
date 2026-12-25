@@ -71,7 +71,7 @@ DEFINITION = ".md"
 ATTENDED = "CLAUDE_CODE_SESSION_ATTENDED"
 UNATTENDED = "0"
 
-# A basic regular expression, read alike by `re` and by `grep`, for the line
+# A basic regular expression, which `re` and `grep` both take, for the line
 # Claude Code writes into an agent's transcript when the agent's hand-back call
 # succeeds. The two characters between the colon and the phrase there are a
 # backslash and a quotation mark. The expression spells neither, since a model
