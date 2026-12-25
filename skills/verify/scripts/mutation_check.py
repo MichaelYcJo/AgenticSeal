@@ -318,12 +318,13 @@ def shell_operators(text, windows=None):
     find them: nothing inside single quotes, nothing inside double quotes,
     and, where `windows` is false, not the character after a backslash
     outside single quotes. On Windows a backslash is a path's separator, as
-    `command_words` reads it. `windows` defaults to this machine's.
+    `command_words` reads it. Blank space at either end of `text`, a final
+    newline among it, separates no two commands and is not read:
+    `command_words` drops it, so a line a YAML block leaves ending in a
+    newline runs as one. `windows` defaults to this machine's.
     """
     if windows is None:
         windows = os.name == "nt"
-    # Blank space at either end separates no two commands: `command_words`
-    # drops it, so a line a YAML block leaves ending in a newline runs as one.
     text = text.strip(" \t\r\n")
     found, run, quote, i = [], "", None, 0
     while i < len(text):

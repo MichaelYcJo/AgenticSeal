@@ -1494,7 +1494,7 @@ class TestDefinition:
             "A verdict of exit 2 measured nothing and answers no claim, so remove "
             "its cause and run again, or, where the command cannot write the break, "
             "make it through the `Edit` tool and run the claim's cases before the "
-            "break and under it.",
+            "break and under it, with the same flag.",
         ]:
             assert phrase in step_3, phrase
 

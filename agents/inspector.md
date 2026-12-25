@@ -106,8 +106,8 @@ return.
    none. Claims on one file that name the same cases go in one call. A verdict
    of exit 2 measured nothing and answers no claim, so remove its cause and
    run again, or, where the command cannot write the break, make it through
-   the `Edit` tool and run the claim's cases before the break and under it.
-   Where every case it names passes under
+   the `Edit` tool and run the claim's cases before the break and under it,
+   with the same flag. Where every case it names passes under
    the break, the claim does not hold, and it is a `withheld` reason naming
    the claim, the break and the cases. The tree under audit is not changed.
    Where a case the diff adds or changes, which you run for a claim of this

@@ -160,10 +160,24 @@ def test_the_texts_state_the_copy_the_next_start_and_the_two_signals():
 
 
 def test_the_scripts_docstring_says_whose_grammar_compiles_a_mutant():
-    """#2157, H5. The one fact that left the verify file and no docstring
-    stated."""
+    """#2157, H5. A fact that left the verify file and that no docstring
+    stated before."""
     assert (
         "The compile uses the grammar of the interpreter running `agentic` and "
         "not the cases', so a construct only one of the two accepts is read "
         "wrongly in one direction or the other."
     ) in docstring("mutation_check.py")
+
+
+def test_shell_operators_docstring_says_what_blank_space_at_the_ends_does():
+    """#2157, H5 and round 1's finding 1. The fact stood in a comment alone."""
+    source = read("skills", "verify", "scripts", "mutation_check.py")
+    (unit,) = [
+        node
+        for node in ast.parse(source).body
+        if isinstance(node, ast.FunctionDef) and node.name == "shell_operators"
+    ]
+    assert (
+        "Blank space at either end of `text`, a final newline among it, "
+        "separates no two commands and is not read"
+    ) in flattened(ast.get_docstring(unit))

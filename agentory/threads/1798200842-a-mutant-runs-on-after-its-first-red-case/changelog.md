@@ -6,4 +6,4 @@
 
 | Date | Change | Why | Source |
 |---|---|---|---|
-| 2026-12-25 | A round and the inspector break the units of one file in one `agentic mutate` call that stops at the first failing case | a run of every case after the first failing one costs time and changes no verdict | #2157 |
+| 2026-12-25 | A round breaks the seams of one file whose cases one command runs in one `agentic mutate` call, and the inspector re-runs in one call the claims on one file that name the same cases, each run stopping at the first failing case | a run of every case after the first failing one costs time and changes no verdict | #2157 |
