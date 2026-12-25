@@ -4,7 +4,7 @@
 
 **The frame held.** No `chosen` row and no handover was built another way.
 
-**A limit of H2, for the round.** A hand-back line is any line of an agent's transcript that holds `Report delivered to your caller`, so an agent that reads a file holding that phrase writes such a line. The phrase stands in `hooks/wait-for-spawned-agents.py` and `tests/hooks/test_wait_for_spawned_agents.py`. A read made after the hook counted ends the wait early, and the next refusal counts that line, so the cost is one extra wake. Built as `frame/design.md` H2 states.
+**A limit of H2 as this phase built it.** A hand-back line was any line holding the phrase, so an agent that had read the hook or its cases wrote one. While that line stood in the agent's last `user` record, each wait ended at its first look, for as long as the agent wrote no other `user` record. Round 1, finding 1, has the reproduction.
 
 **Unverified, answered by the orchestrator's headless run.** The wait's command reads transcripts outside the session's working directories. Whether an unattended session is permitted that read without a prompt was not run here.
 

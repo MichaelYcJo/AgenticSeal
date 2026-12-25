@@ -71,8 +71,11 @@ ATTENDED = "CLAUDE_CODE_SESSION_ATTENDED"
 UNATTENDED = "0"
 
 # The text Claude Code writes into an agent's transcript when the agent's
-# hand-back call succeeds.
-HANDED_BACK = "Report delivered to your caller"
+# hand-back call succeeds, with the colon and the escaped quotation mark that
+# stand before it there. A tool result that holds this file is escaped once
+# more, so an agent that has read it writes no such line by that (S12). Do not
+# spell the text with a bare quotation mark anywhere in this file.
+HANDED_BACK = r":\"Report delivered to your caller"
 
 # How long one wait runs before it ends on its own, and how often it looks,
 # both in seconds. The bound is under the 600 s one Bash call may run.
@@ -155,7 +158,7 @@ def _is_user_record(line):
 def earlier_hand_backs(path):
     """How many hand-back lines of the transcript at PATH have a `user` record
     after them, or None where the file cannot be read. Lines are split on the
-    newline alone, as `grep -c` in the wait counts them."""
+    newline alone, as `grep -cF` in the wait counts them."""
     if path is None:
         return None
     try:
@@ -181,7 +184,7 @@ def wait(path, kept):
         if count is None:
             return SHORT_WAIT
         tests.append(
-            f'[ "$(grep -c {shlex.quote(HANDED_BACK)} {shlex.quote(file)} 2>/dev/null)" -gt {count} ]'
+            f'[ "$(grep -cF {shlex.quote(HANDED_BACK)} {shlex.quote(file)} 2>/dev/null)" -gt {count} ]'
         )
     command = (
         'i=0; until {} || [ "$i" -ge {bound} ]; do sleep {look}; i=$((i+{look})); done'

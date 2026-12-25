@@ -29,6 +29,7 @@ TARGET = "hooks/wait-for-spawned-agents.py"
 EVENT = "Stop"
 SCRIPT = "wait-for-spawned-agents.py"
 ATTENDED = "CLAUDE_CODE_SESSION_ATTENDED"
+SELF = os.path.basename(__file__)
 
 
 def agent(kind="agentic:framer", status="running", ident="a1", what="Frame #1"):
@@ -276,9 +277,23 @@ def test_a_git_that_does_not_start_holds_nothing(tmp_path):
     assert (r.returncode, r.stdout, r.stderr) == (0, "", "")
 
 
-# The line Claude Code writes when an agent's hand-back succeeds, which is
-# itself a `user` record, and the record a resume writes.
-HAND_BACK = json.dumps({"type": "user", "message": "Report delivered to your caller."})
+def compact(value):
+    """VALUE as JSON with no space after a colon or a comma, as a transcript
+    holds it."""
+    return json.dumps(value, separators=(",", ":"))
+
+
+def tool_result(text):
+    """A `user` record holding TEXT as a tool call's result."""
+    part = {"type": "tool_result", "content": [{"type": "text", "text": text}]}
+    return compact({"type": "user", "message": {"content": [part]}})
+
+
+# The line Claude Code writes when an agent's hand-back succeeds, whose result
+# is JSON held in a string, and the record a resume writes.
+HAND_BACK = tool_result(
+    compact({"success": True, "message": "Report delivered to your caller."})
+)
 RESUME = json.dumps({"type": "user", "message": "one more thing"})
 ASSISTANT = json.dumps({"type": "assistant", "message": "working"})
 
@@ -369,6 +384,17 @@ def test_one_command_ends_at_the_first_of_several_hand_backs(tmp_path):
     second = transcript(tmp_path, "a2", ASSISTANT)
     command = command_of(held(tmp_path, "a1", "a2"))
     waited(command, meanwhile=(second, HAND_BACK))
+
+
+@pytest.mark.parametrize("read_file", [TARGET, "tests/hooks/" + SELF])
+def test_an_agent_that_read_the_hooks_file_has_not_handed_back(tmp_path, read_file):
+    """#2148 S12. The agent's last `user` record holds the text of the hook or
+    of this module, so the hook does not count it as an earlier hand-back,
+    and the command must not take it for a new one."""
+    with open(os.path.join(ROOT, *read_file.split("/")), encoding="utf-8") as f:
+        text = f.read()
+    path = transcript(tmp_path, "a1", ASSISTANT, tool_result(text), ASSISTANT)
+    waited(command_of(held(tmp_path)), meanwhile=(path, HAND_BACK))
 
 
 @pytest.mark.parametrize(
