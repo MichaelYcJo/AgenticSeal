@@ -6038,13 +6038,15 @@ class Test_records:
         behind = said_at(out, ROUND_1, "is behind HEAD", chain.VERIFYING_ROUND)
         assert len(behind) == 1 and "2 files" in behind[0], out
 
+    @pytest.mark.parametrize("where", ["the repository", "a clone"])
     @pytest.mark.parametrize("tail", ["small", "records alone"])
     def test_refuses_an_unconfirmed_close_where_no_round_is_owed(
-        self, branch, ready, tail
+        self, branch, ready, tmp_path, tail, where
     ):
         """S9: a small later part, or one that touched the records alone, owes
         no round, and each `fixed` finding of the last record owes a
-        `confirms:` line, which then passes."""
+        `confirms:` line, which then passes, in a clone that lacks the last
+        record's `target:` too."""
         root, code_sha = branch
         earlier_record(root, code_sha, finding(1, f"fixed {code_sha[:8]}"))
         confirming(root, "round-1#1")
@@ -6053,6 +6055,10 @@ class Test_records:
         if tail == "small":
             write(root, "f.txt", "three\n")
             commit(root, "a small change")
+        if where == "a clone":
+            root = cloned(root, tmp_path / "clone", code_sha)
+            git(root, "config", "user.email", "t@t")
+            git(root, "config", "user.name", "t")
         inspect(root)
         code, out = entry(root)
         assert code == 1, out
@@ -6145,6 +6151,16 @@ def later_part(root, how="squash", name="feature/y", confirmations=""):
     inspect(root)
 
 
+def cloned(root, to, sha):
+    """ROOT cloned to TO as CI's runner holds it once the earlier branch is
+    deleted: `main` and the branch checked out, and not the commit SHA."""
+    subprocess.run(["git", "clone", "-q", "--no-local", str(root), str(to)], check=True)
+    git(to, "branch", "main", "origin/main")
+    with pytest.raises(subprocess.CalledProcessError):
+        git(to, "cat-file", "-e", f"{sha}^{{commit}}")
+    return to
+
+
 def rewritten(root, rel, old, new):
     """OLD replaced by NEW in the record at REL, committed."""
     text = (root / rel).read_text(encoding="utf-8")
@@ -6192,14 +6208,7 @@ class Test_held_close:
         its commits, and the answer is the same."""
         root, code_sha = branch
         later_part(root)
-        clone = tmp_path / "clone"
-        subprocess.run(
-            ["git", "clone", "-q", "--no-local", str(root), str(clone)], check=True
-        )
-        git(clone, "branch", "main", "origin/main")
-        with pytest.raises(subprocess.CalledProcessError):
-            git(clone, "cat-file", "-e", f"{code_sha}^{{commit}}")
-        code, out = entry(clone)
+        code, out = entry(cloned(root, tmp_path / "clone", code_sha))
         assert code == 0, out
 
     def test_accepts_a_third_part_after_two_that_merged(self, branch, ready):
@@ -6406,6 +6415,7 @@ class Test_held_close:
         later_branch(root)
         git(root, "merge", "-q", "--no-edit", "-X", "ours", "kept")
         inspect(root)
+        keyed(root, {"lines": 1})
         code, out = entry(root)
         assert code == 0, out
 

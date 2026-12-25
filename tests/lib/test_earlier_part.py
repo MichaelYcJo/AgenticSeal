@@ -126,8 +126,12 @@ class Test_texts:
         it printed one."""
         shared = git_out(world, "merge-base", "HEAD", "main")
 
-        def failing(*_args, **_kw):
-            return subprocess.CompletedProcess(["git"], 128, shared + "\n", "")
+        real = held.gitcmd.git
+
+        def failing(where, *args, **kwargs):
+            if args[0] == "merge-base":
+                return subprocess.CompletedProcess(["git"], 128, shared + "\n", "")
+            return real(where, *args, **kwargs)
 
         monkeypatch.setattr(held.gitcmd, "git", failing)
         assert held.texts(str(world), "main", REL) == []
