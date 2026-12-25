@@ -44,7 +44,8 @@ request's merge commit, whatever the merge method was.
 - **The judgments earlier settles removed.** `--apply` removes a local
   directory from the git directory, and no commit holds it, so the history
   holds an earlier plan only where the repository once committed its
-  `agentory/` root. Where none did, the section is not printed.
+  `agentory/` root. Where none did, the dry run does not print the section,
+  and `--earlier-rows` prints its heading and no row.
 - **The commits that add no work item.** The section is not printed. No ref
   holds a local root, so every commit adds no file under it, and a
   local-mode commit carries no trailer, so nothing in git tells a `direct`

@@ -39,9 +39,8 @@ the finding.
 Where the pass makes the repair an inspector's `withheld` verdict asks for,
 the repair changes the words the reason names, and it adds no clause the
 reason did not name. Every other statement of that fact is corrected as
-contract rule 19 states. `skills/code-review/gate-to-pull-request.md`
-*Orchestrator: from the preflight to the open pull request* states that of
-the repair.
+contract rule 19 states. `skills/code-review/after-the-inspection.md`
+*Orchestrator: once the inspector hands back* states that of the repair.
 
 ## A paste-ready fix is read before it is applied
 
@@ -181,7 +180,7 @@ needs a unit the frame does not name waits, as *A fix that needs a unit the
 frame does not name waits for the fold* states. Where one path takes an
 open set of inputs, one case holds the path, and the `answer:` states the
 rule the path decides by and lists no shapes, as
-`skills/code-review/orchestration.md` *Orchestrator: the rounds end with a
+`skills/code-review/the-rounds.md` *Orchestrator: the rounds end with a
 verifying round* has a fix state a rule, since a list of an open set gains
 a shape at each pass. A finding the pass closes `rejected`, or leaves
 to another home, owes no list. The close's `answer:` names each path into

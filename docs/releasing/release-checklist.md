@@ -96,10 +96,11 @@ comment names the work items whose records-alone findings kept the count up, and
 says of each such finding whether it found a stale copy. The count is `worse` only
 where stale copies are what kept it up. Where it is, the session files one issue that
 names each such stale copy, the record it stood in, and the file the lesson belongs in.
-An issue naming that file is where `skills/implement/orchestration.md` *Orchestrator:
-where a decision or a lesson is written* writes a lesson whose home no work item in
-progress changes. The step is this repository's and ships to no user: the plugin's
-settle procedure (`skills/settle/SKILL.md` *The settling session's procedure*) does not
+An issue naming that file is where `skills/implement/reports-and-lessons.md`
+*Orchestrator: where a decision or a lesson is written* writes a lesson whose home no
+work item in progress changes. The step is this repository's and ships to no user:
+the plugin's settle procedure (`skills/settle/SKILL.md` *The settling
+session's procedure*) does not
 take it, because the reader of the four numbers is this repository's owner and most
 installed repositories keep no `flow-baseline` log.
 check: tests/github/test_finding_counts.py
@@ -112,19 +113,21 @@ about it. A
 comparison with another ref runs in a `git worktree` of that ref.
 
 **Before `agentic settle --apply`, the settling session reads the dry
-run's *The judgments* and *The judgments earlier settles removed*, and
+run's *The judgments* and the counts of *The judgments earlier settles
+removed*, prints the earlier rows where step 5 of
+`skills/settle/SKILL.md` *The settling session's procedure* says so, and
 rewrites a section where the same kind of judgment came back, within
 this release or over several, or cost rounds each time it was made.**
-Step 5 of `skills/settle/SKILL.md` *The settling session's procedure*
-says where a kept correction of the person's goes.
+Step 5 also says where a kept correction of the person's goes.
 *The judgments* holds the orchestrators' rows from every released
-`frame/plan.md`. *The judgments earlier settles removed* holds the rows
-of the plans the two newest removing commits deleted, read from the
-history with the release each shipped in, and
-`agentic settle --all-earlier` reads the older ones
-(`skills/settle/SKILL.md` *What the dry run shows*). Both are grouped by
-the document each row stands on. The pull request body names each kind
-that recurred across releases with the releases it recurred in. The rows
+`frame/plan.md`, grouped by the document each row stands on. *The
+judgments earlier settles removed* counts, for each document and
+release, the rows of the plans the two newest removing commits deleted,
+read from the history. `agentic settle --all-earlier` counts the older
+ones too, and `agentic settle --earlier-rows` prints the rows
+(`skills/settle/SKILL.md` *What the dry run shows*). The pull request body
+names each kind that recurred across releases with the releases it
+recurred in. The rows
 leave the tree with their directories at `--apply`, and the history
 keeps them for the next settle, so nothing is kept beside the tree to
 carry them; `skills/core/SKILL.md` *A judgment stands on a source
@@ -155,16 +158,22 @@ answers once: the `tests` workflow's ubuntu 3.14 and macOS legs,
 and every `pytest` leg on the moved version. A pull request into a release
 branch that changes `.claude-plugin/plugin.json` and no other path runs no
 `pytest` leg (`.github/scripts/version_only.py`), so the pull request that
-moves the version runs none. A defect that only the ubuntu 3.14 or the
-macOS leg meets, or only the moved version meets, such as a loaded
-document that `tests/behaviour/test_release_hygiene.py` refuses for naming
-a version at or above the running one, is fixed by a pull request into
+moves the version runs none. A defect that only the ubuntu 3.14 leg
+meets, or only the macOS leg meets where it reports before the merge, or
+only the moved version meets, such as a loaded document that
+`tests/behaviour/test_release_hygiene.py` refuses for naming a version
+at or above the running one, is fixed by a pull request into
 `release/next`, which the release pull request's next run reads, and at
-whose push the number is read again. The orchestrator
-reads that moment from two commands after `git fetch origin`.
-`gh pr list --base release/next --state open` lists no pull request; a
-settle's pull request closes no issue, so only this command sees it. And the
-release check exits 0 and prints the number its subjects read beside the
+whose push the number is read again. A defect the macOS leg reports
+after the merge is an issue for the next release (*After the merge*). A
+dispatch of `tests` runs neither the ubuntu 3.14 nor the macOS leg
+unless it is given `-f wide=true` or its branch is under `release/`, so
+the release pull request is where those legs first read a release's
+code. The orchestrator reads that moment from two commands after `git
+fetch origin`. `gh pr list --base release/next --state open` lists no
+pull request; a settle's pull request closes no issue, so only this
+command sees it. And the release check exits 0 and prints the number its
+subjects read beside the
 version `plugin.json` holds, run as
 `python3 .github/scripts/release_completeness_check.py` with
 `HEAD_SHA=origin/release/next` and `REPO` set to what
@@ -189,6 +198,69 @@ Press ***Create a merge commit***, never squash: the review records name the
 release branch's commits on their `target:` lines, and a squash discards
 them.
 
+**The release pull request is waited on by its required checks, and never
+on the macOS leg.** The macOS leg runs in `pytest-macos`, a job no other job
+needs, so `broad gate` passes without it. `agentic pr-wait <N>`, and
+`gh pr checks <N> --watch` without `--required`, read every check and so
+wait for macOS; neither is used at this pull request. The wait is these
+four commands, `<N>` being the pull request:
+
+```bash
+gh pr view <N> --json headRefOid,mergeable
+until gh pr checks <N> --required --json name --jq '.[].name' | grep -qx 'broad gate'; do sleep 20; done
+gh pr checks <N> --required --watch
+gh pr checks <N> --required --json name,bucket --jq '.[] | select(.bucket != "pass") | [.name, .bucket] | @tsv'
+```
+
+Read what the first prints before the others run: `headRefOid` is the commit
+`origin/release/next` holds, and `mergeable` reads `MERGEABLE`. Where it
+reads `UNKNOWN`, GitHub has not computed it yet, and the first command is run
+again. GitHub starts no run for a pull request that conflicts with `main`, so
+`broad gate` is never listed there, and the conflict is resolved first. The
+loop stands before the watch because GitHub lists `broad gate` only once the
+jobs it needs have ended, so a watch started earlier can end with `lint` and
+`release` alone. The required checks have passed where the last command exits
+0 and prints nothing. It names each required check that did not pass. The
+watch's own exit code is not that answer, because it is 0 on a check that was
+cancelled, as GitHub cancels a job no runner took. A cancelled check is
+answered by a rerun of the failed jobs of its run, and the commands are run
+again. A push to the open release pull request cancels the run of the older
+head, macOS among it, so the commands are run again once the pull request's
+head is the pushed commit.
+check: tests/text/test_ci_gives_the_checks_what_they_need.py
+
+**Once the required checks have passed, the orchestrator reads the macOS leg
+and tells the owner its state when it hands the pull request over.** This
+prints the leg's status, conclusion and address at a commit, `<commit>`
+being the pull request's head:
+
+```bash
+gh api 'repos/{owner}/{repo}/commits/<commit>/check-runs?per_page=100' --jq '.check_runs[]
+  | select(.name | startswith("pytest (macos"))
+  | [.status, .conclusion, .html_url] | @tsv'
+```
+
+`completed` with `success` is a pass. `completed` with `failure` is a leg
+that ran and failed. `completed` with any other conclusion, `cancelled` and
+`timed_out` among them, gives no result of the suite. Any other status is a
+leg that has not reported. A rerun is `gh run rerun <run> --failed`, `<run>`
+being the number after `runs/` in the address, and GitHub takes it only once
+the run has ended. What follows from each state:
+
+- **The leg passed.** The orchestrator tells the owner that macOS passed.
+- **The leg waits or runs.** The orchestrator hands the pull request over,
+  says that macOS has not reported, and waits for nothing.
+- **The leg failed.** The orchestrator reads the log. A failing case the
+  release's code caused is named to the owner at once and is fixed by a pull
+  request into `release/next`, as a defect of ubuntu 3.14 is. No check holds
+  the merge, which stays the owner's. A failure the code did not cause is
+  rerun once.
+- **The leg ended with no result**, not taken by a runner or past its time.
+  The orchestrator reruns it once, does not wait for the rerun, and says at
+  the hand-over that macOS has not reported.
+
+check: tests/text/test_ci_gives_the_checks_what_they_need.py
+
 **Read the release table before the merge.** The pull request's
 `tests` run carries it in the `release-report` job's summary, under
 *Against vA.B.C*: each agent's preload bytes, the suite's seconds,
@@ -205,7 +277,10 @@ either tag is a row for the judgment `docs/running/measuring-a-run.md`
 is worse* asks. The orchestrator writes that weighing in the pull request's
 body, and opens an issue only for a row the weighing judges `worse`. A
 leg's minutes compare one run with one run and swing on the same code,
-so they are read and never acted on alone.
+so they are read and never acted on alone. The table waits for no macOS
+leg: where the leg had not ended when the table was drawn, the macOS row's
+*Now* cell reads `no run found`, and the leg's minutes stand on its own
+check.
 check: tests/github/test_release_report.py tests/text/test_the_release_table_reads_two_trees_and_fails_nothing.py
 
 **Each release clears what grew.** The test file rows are a report and never
@@ -353,6 +428,22 @@ python3 .github/scripts/plugin_directory_check.py   # what the marketplace files
       set; attach the PNG it names, where it names one, with
       `gh release upload`, then apply the note it prints with
       `gh release edit --notes-file`.
+- [ ] **A macOS leg that had not passed by the merge has been read.** The
+      orchestrator runs the macOS command of *The release pull request* at
+      the release pull request's head. Where that leg neither passed nor
+      failed on a case the release's code caused, it runs the command at the
+      merge commit, which
+      `gh pr view <N> --json mergeCommit --jq .mergeCommit.oid` prints: the
+      push to `main` runs the same tree. Where the leg of the push waits or
+      runs, this box stays open and the leg is read again once its run has
+      ended, and nothing is held by it. A leg that passed, at either commit,
+      ends the read. A failing case the release's code caused, at either
+      commit, is an issue for the next release, and the owner is told. Where
+      the leg of the push ended with no reading of the release, not taken,
+      past its time or failed for a reason the code did not cause, it is
+      rerun once and read once that run has ended. Where the rerun gives no
+      reading either, the owner is told that no macOS run read the release.
+      check: tests/text/test_ci_gives_the_checks_what_they_need.py
 - [ ] **The marketplace files and the directory's page have been read**, by
       `python3 .github/scripts/plugin_directory_check.py`. It reads the two marketplace
       files on GitHub and says, per file, whether this plugin has an entry, which commit

@@ -62,7 +62,7 @@ its severity and `kind:` as `skills/code-review/SKILL.md` *The record*
 states, and its `location:` is the line of the case's act or read that stands
 on the unreached state. For the inspector, a case that passes only where the
 program is fast holds no changed behaviour by the first judged clause of
-`skills/implement/orchestration.md` *A small change*: its pass shows the
+`skills/implement/start-of-a-run.md` *A small change*: its pass shows the
 machine's speed and not the change. At step 3 the claim the case was run for
 does not hold for it, and at step 4 the reason gives the case with its line
 and asks no verifying round unless the second judged clause fails.

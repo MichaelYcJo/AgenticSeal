@@ -4,8 +4,8 @@ The orchestrator opens this file once `inspection.md` reading `cleared` is
 committed and before it writes `pr.md`, and again before it rewrites a quote
 of `pr.md`. Step 2 of `skills/implement/orchestration.md` *Orchestrator: the
 order inside a ticket* names it at the place of `pr.md`, and
-`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request* names it where it has `pr.md` written.
+`skills/code-review/open-pull-request.md` *Orchestrator: the open pull
+request* names it where it has `pr.md` written.
 
 ## Orchestrator: the pull request body's first part
 

@@ -28,7 +28,7 @@ The one pull request into `release/next` that runs no suite is the
 maintainer's that moves the version alone (*Running the checks*).
 macOS and Python 3.14 run on the release pull request into `main`. So the
 branch is pushed as often as the contributor likes, and the pull request
-opens once nothing is left to push. `skills/code-review/orchestration.md`
+opens once nothing is left to push. `skills/code-review/dispatch-and-opening.md`
 *Orchestrator: the pull request opens once the work item is cleared* owns the order
 a maintainer's run follows.
 
@@ -155,25 +155,38 @@ restores the durations union the cache holds and hands it to the Windows
 shards, on every run whose `pytest` job runs; `pytest`,
 the suite on ubuntu and Windows at the floor stated above, Windows in four
 shards that `pytest-split` divides by the durations union `division` hands
-them,
+them, each shard running under `--dist worksteal` so that a worker out of
+cases takes some of another's,
 and ubuntu as one job, on every run but one on which `version-only` reported
-a skip; `pytest-wide`, the suite on macOS at
-the floor and on ubuntu at Python 3.14, each as one job, on every run but a
-pull request into a release branch, so a contribution's pull request skips
-it and the release pull request into `main` runs it; `durations`, which
-unions what the Windows shards measured, on every run whose `pytest` job ran,
-and, on a run that is no pull request's, saves the union to the cache;
-`broad gate`, one check of one name with no matrix value that passes where
-lint and every leg that ran passed, a version move's skipped legs among
-them, and fails on a leg that failed, timed out, was cancelled or was taken
-by no runner, on every
-run, a cancelled one among them; it is the check this repository's
+a skip; `pytest-wide`, the suite on ubuntu at Python 3.14, and
+`pytest-macos`, the suite on macOS at the floor, each as one job, on every
+run but a pull request into a release branch and a dispatch that did not ask
+for them at a branch not under `release/`, so a contribution's pull request
+skips them and the release pull request into `main` runs them; `durations`,
+which unions what the Windows shards measured, on every run whose `pytest`
+job ran, and, on a run that is no pull request's, saves the union to the
+cache; `broad gate`, one check of one name with no matrix value that passes
+where lint and every leg it waits for that ran passed and each of those legs
+that was skipped was one the run may skip, a version move's skipped legs and
+a skipped `pytest-wide` as above among them, and fails on such a leg that
+failed, timed out, was cancelled or was taken by no runner, on every run, a
+cancelled one among them; it does not wait for `pytest-macos` or read its
+result; it is the check this repository's
 `Test runner` key names and the rulesets require;
 `release-report`, which on a pull request into `main` only prints the
 release table against the last release tag, with each preload's and each
 document's change since an older release tag beside it, and fails nothing;
 and the hygiene workflow that guards releases. A change to any gate needs a
 test that fails without it, as the counterfeit rule below says.
+
+**A dispatch runs macOS and Python 3.14 when asked.** The `tests` workflow takes
+the input `wide`, a boolean that is off by default, and
+`gh workflow run test.yml --ref <branch> -f wide=true` runs macOS and ubuntu
+at Python 3.14 beside the other legs. The orchestrator passes it where an open
+row of the work item's `gaps.md` waits on macOS or Python 3.14, or where one of
+those two legs failed on the branch's last run that ran them, and dispatches
+without it in every other case. A dispatch at a branch under `release/` runs
+both legs without it.
 
 **A slow case is named, and each leg has a budget.** A case whose call runs
 longer than `SLOW_CASE_S` in `tests/conftest.py` is named with its seconds in
@@ -462,7 +475,7 @@ The prompt budget and what a change removes are the two a passing suite
 cannot report on: nothing counts interruptions, and nothing weighs a
 mechanism's catches against its cost. Both are answered in the pull request
 body, by that copy or in the contribution's own words, or they are not
-answered. `skills/implement/orchestration.md`
+answered. `skills/implement/start-of-a-run.md`
 *Orchestrator: what needs a person is asked in one batch, before the first
 edit* holds the reasoning the budget is drawn against: the cost of a
 question is not its difficulty, it is when it arrives.

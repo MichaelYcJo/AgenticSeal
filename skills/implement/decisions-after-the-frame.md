@@ -91,7 +91,7 @@ when the fix pass's hand-back names it otherwise. Every other decision is the
 orchestrator's rewrite alone, a decision the owner made among them. The version
 move and a prevention home are the orchestrator's
 decisions, because another rule gives each to the orchestrator to decide:
-the move by `skills/implement/orchestration.md` *Orchestrator: how the work
+the move by `skills/implement/start-of-a-run.md` *Orchestrator: how the work
 is routed*, and the home by the paragraph opening *A problem that recurs
 within a run gets a prevention home at once* of
 `skills/implement/orchestration.md` *Orchestrator: the order inside a

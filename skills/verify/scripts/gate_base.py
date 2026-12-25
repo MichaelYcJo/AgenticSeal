@@ -94,7 +94,7 @@ def moved_line(root, base):
     an upstream — answers with something that is not `origin/<base>`, and the
     workflow spells `origin/<base>` literally. Where the two part, the line
     says what THIS checkout declares and names the ref a runner would read
-    beside it. `skills/code-review/gate-to-pull-request.md` has the
+    beside it. `skills/code-review/preflight.md` has the
     orchestrator quote this line, so a sentence that can be wrong here is
     wrong in what a person reads.
 

@@ -31,7 +31,7 @@ round unless the row *No fix that no round reads* of
 the pass to the inspector. A `should` is fixed in the run only where
 its fix is small, read by the inspector or, beside an open `must`, by the
 verifying round that `must`'s fix pass owes, and otherwise goes to an
-issue, as `skills/code-review/orchestration.md` *Orchestrator: the rounds end
+issue, as `skills/code-review/the-rounds.md` *Orchestrator: the rounds end
 with a verifying round* states in the paragraph that opens **A `should`
 is deferred unless its fix is small**. While a `should` bought a round,
 21 of this repository's 32 rounds after a work item's first, and 93 of
@@ -62,7 +62,7 @@ rows below; the cheapest home that fits is the one to take, and a new
 issue is taken only where no open issue owns the ground. A `must` takes rung
 1. A `should` takes rung 1 only where its fix is small, and rung 2 or rung
 3 otherwise, as
-`skills/code-review/orchestration.md` *Orchestrator: the rounds end with
+`skills/code-review/the-rounds.md` *Orchestrator: the rounds end with
 a verifying round* states once, in the paragraph that opens **A
 `should` is deferred unless its fix is small**, and past a chain's
 third finding in the paragraph that opens **A chain of findings that
@@ -100,7 +100,7 @@ it into the frame in place, as
 decision made after the frame is committed* states, or it goes into the
 code, and it is never deferred to the pull request body. A remark that
 corrects an act a later run takes again is also kept for the runs after
-this one, in the record `skills/implement/orchestration.md` *Orchestrator:
+this one, in the record `skills/implement/reports-and-lessons.md` *Orchestrator:
 where a decision or a lesson is written* names, which the orchestrator of
 each later run reads before its batch until the settle writes it into the
 section it corrects, and the person is asked no question to keep it. The
@@ -134,16 +134,15 @@ those documents order of a run.** The writes named here are examples of
 that rule, and a write a document orders later is the run's own by the
 same rule. Among them are the update of the work item's own pull request
 body with what `agentic pr-body` composes
-(`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request*); a decision folded into an issue's
-body and a comment on an issue that owns a prevention home
-(`skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket*); a comment on an issue that owns a deferred finding and an issue
-a leftover finding opens, as the table above gives them; the run's
-measurement comment on the work item's own pull request
+(`skills/code-review/open-pull-request.md` *Orchestrator: the open pull
+request*); a decision folded into an issue's body and a comment on an issue
+that owns a prevention home (`skills/implement/orchestration.md`
+*Orchestrator: the order inside a ticket*); a comment on an issue that owns a
+deferred finding and an issue a leftover finding opens, as the table above
+gives them; the run's measurement comment on the work item's own pull request
 (`skills/verify/orchestration.md` *Measure the run, and feed the flow
 log*); and a workflow run on the work
-item's branch (`skills/code-review/orchestration.md` *Orchestrator: the
+item's branch (`skills/code-review/dispatch-and-opening.md` *Orchestrator: the
 pull request opens once the work item is cleared*). What the run writes to
 its own repository's pull requests and issues can be edited or closed, and
 a workflow run on the branch writes nothing the branch does not own. A
@@ -200,7 +199,7 @@ it. Nothing refuses a merge typed outside the command, such as a bare
 refuses, the orchestrator merges nothing by other means, writes no record
 for the refusal, since a record after the inspector's verdict would owe the
 inspector again, and names the refusal in its report, worded as
-`skills/implement/orchestration.md` *Orchestrator: what the person is told
+`skills/implement/reports-and-lessons.md` *Orchestrator: what the person is told
 during a run* states; the merge is then the person's, as it is without the
 delegation.
 check: tests/skills/test_pr_merge.py
@@ -208,7 +207,7 @@ check: tests/skills/test_pr_merge.py
 **The orchestrator's judgments of a run are rows of `frame/plan.md` *Judgments of the run*, each with its grounds and the document it stands on.** The decision this section leaves to the orchestrator, a regression's
 route, is a judgment and not a sequence, and `skills/core/SKILL.md` *A
 judgment stands on a source document, and is written down with both*
-asks that it be written where the next session reads it. A decision that changes the frame after its commit is written into the frame itself, and a leftover's home into its finding's close block, so neither takes a row here: a fact written into two records is a pair a later reader finds disagreeing, as 47 of the 88 grounds the inspector withheld on between `v0.60.0` and 2026-12-19 did (#2064). The settle's dry run prints the judgment rows of the released work items and, beside them, rows earlier settles removed, which the history still holds, as far back as `skills/settle/SKILL.md` *What the dry run shows* states. The settling session rewrites the section where one kind of judgment keeps costing rounds, in one release or across several, and deciding that two rows are one kind is its own judgment. A row that keeps a correction the person gave is written as `skills/settle/SKILL.md` *The settling session's procedure* step 5 states. The framer's judgments stand in its *Alternatives considered* and the proofer's in its findings, and neither is copied here.
+asks that it be written where the next session reads it. A decision that changes the frame after its commit is written into the frame itself, and a leftover's home into its finding's close block, so neither takes a row here: a fact written into two records is a pair a later reader finds disagreeing, as 47 of the 88 grounds the inspector withheld on between `v0.60.0` and 2026-12-19 did (#2064). The settle's dry run prints the judgment rows of the released work items and, beside them, for each document judged against, the count in each release of the rows earlier settles removed, which the history still holds, as far back as `skills/settle/SKILL.md` *What the dry run shows* states; `agentic settle --earlier-rows` prints those rows on request. The settling session rewrites the section where one kind of judgment keeps costing rounds, in one release or across several, and deciding that two rows are one kind is its own judgment. A row that keeps a correction the person gave is written as `skills/settle/SKILL.md` *The settling session's procedure* step 5 states. The framer's judgments stand in its *Alternatives considered* and the proofer's in its findings, and neither is copied here.
 
 **The orchestrator's rows of *Judgments of the run* are text, and no script reads them.** What a row states of a change is `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*'s, in the paragraph opening **A row the orchestrator writes names a judgment**. A check of the records arm, a subcommand that reads the rows, a hook and an agent field were weighed for these rows and set aside (#1639): the false rows that release 0.39.2's rounds and its inspector named restated what a fold commit changed or judged what a sentence meant, a script reads neither exactly, and a row that holds no inventory of a change has none to get wrong.
 
@@ -226,7 +225,7 @@ check: tests/text/test_the_handoff_before_round_one.py
 **While an agent runs in the background, the orchestrator reads the age of its transcript at least every 30 minutes, and `frame/plan.md`'s Status column says which phase it has reached.** A foreground call leaves the orchestrator no turn to read it in, and Claude Code's own stall timeout for subagents ends an agent that stalls. The implementer fills the Status column with the commit that closed each phase, so the orchestrator opens it rather than asking. A phase can run for an hour, so the stall signal is the time since the agent's transcript last changed, read through the link that the harness's task output is, with `stat -L`, because the link's own time is the moment it was made. Where the transcript has not moved for 30 minutes, the orchestrator reads the agent's slowest calls with `agentic cost` on that transcript and the processes the agent started, and then decides whether to stop it. A completion notice is never waited on alone: an agent can end without one. An unattended run keeps its machine awake for its whole length, and a spawn prompt asks for a probe that may run past a minute as a background command, never as a foreground `&` followed by `wait`. After the run, `skills/verify/scripts/session_cost.py` reads the transcript.
 check: tests/text/test_the_handoff_before_round_one.py
 
-**Where nobody attends the session, the orchestrator spawns each of the plugin's agents, the framer, the crafter, the proofer and the inspector, in a foreground call, an `Agent` call with `run_in_background` set to `false`.** That call returns at the agent's hand-back, so the orchestrator makes no model call while the agent works, where each poll of a background agent pays for the orchestrator's whole context again (#2148). `echo "$CLAUDE_CODE_SESSION_ATTENDED"` prints `0` where nobody attends the session. The exception is a spawn during which the run has a step of its own to take, such as another work item's: that agent runs in the background. The gate's run is no such step. An agent that `SendMessage` resumed runs in the background too, since a resume has no foreground form.
+**Where nobody attends the session, the orchestrator spawns each of the plugin's agents, the framer, the crafter, the proofer and the inspector, in a foreground call, an `Agent` call with `run_in_background` set to `false`.** That call returns at the agent's hand-back, so the orchestrator makes no model call while the agent works, where each poll of a background agent pays for the orchestrator's whole context again (#2148). `echo "$CLAUDE_CODE_SESSION_ATTENDED"` prints `0` where nobody attends the session. The exception is a spawn during which the run has a step of its own to take, such as another work item's: that agent runs in the background. The gate's run is no such step, and nor is a wait on a dispatched run of the repository's CI. An agent that `SendMessage` resumed runs in the background too, since a resume has no foreground form.
 check: tests/text/test_an_unattended_spawn_returns_at_the_hand_back.py
 
 **Where nobody attends the session, the orchestrator ends no turn while one of the plugin's agents it spawned runs, and waits for the agent's hand-back inside its turn.** Claude Code's print mode, `claude -p`, waits ten minutes after a turn ends for the background agents still running, then stops them and exits, as measured on Claude Code 2.1.340 on 2026-12-10, so an orchestrator that ends its turn after a spawn loses the agent and the run with it (#1927). Where the agent runs in the background, the orchestrator tries to end its turn and waits with the one foreground call the `Stop` hook's refusal gives, which ends at the hand-back or after 540 seconds; where the hook cannot read the agent's transcript, the refusal asks for a wait of a minute at most. It reads the age of the agent's transcript as the paragraph above says, and stops an agent whose transcript has not moved for 30 minutes; once no agent of the plugin runs, the turn may end. The plugin's `Stop` hook, `hooks/wait-for-spawned-agents.py`, refuses the end of a turn where Claude Code reports through `CLAUDE_CODE_SESSION_ATTENDED` that nobody attends the session and the harness lists one of the plugin's agents as running, in a repository that holds a records root. An attended session is refused nothing, since the person there reads the hand-back when it arrives. `docs/running/what-a-script-gates.md` *The checks* states what the hook reads.
