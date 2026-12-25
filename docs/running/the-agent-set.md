@@ -240,9 +240,9 @@ rule narrows what a repair adds and not what it corrects.
 check: tests/text/test_a_change_reads_its_sentences_against_the_code.py
 
 **The builder, the crafter or the session, reads the description of a racing
-case before it writes or changes one that drives a window, or a process the
-case does not own.** The inspector was the first party to see such a case in two
-runs of #1922, and each cost a repair and a second inspection (#2147). The
+case before it writes or changes one that drives a window or a process that is
+not the case's own.** The inspector was the first party to see such a case in
+two runs of #1922, and each cost a repair and a second inspection (#2147). The
 rule stands in `skills/implement/SKILL.md` *2. Implement test-first, and let
 each rule name its test*, and the description in
 `skills/code-review/when-a-case-acts.md`.

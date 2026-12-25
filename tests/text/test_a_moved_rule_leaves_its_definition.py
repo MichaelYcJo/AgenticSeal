@@ -1357,8 +1357,8 @@ def test_the_builder_is_told_of_a_window_case_before_it_writes_one():
         )
     )
     for fact in (
-        "Before the builder writes a case that drives a window, or a process it "
-        "does not own, or changes such a case, it opens "
+        "Before the builder writes a case that drives a window or a process that "
+        "is not the case's own, or changes such a case, it opens "
         f"`{WHEN_A_CASE_ACTS_CITED}`.",
         "through the harness's own wait for a condition",
         "the builder adds one to the case or to a helper only the tests read",
@@ -1378,8 +1378,8 @@ def test_the_builder_is_told_of_a_window_case_before_it_writes_one():
         ),
         (
             fix_pass,
-            "about to write a case, or to change one, which drives a window, or a "
-            "process the case does not own",
+            "about to write a case, or to change one, which drives a window or a "
+            "process that is not the case's own",
             "`skills/implement/fix-pass.md`",
         ),
     ):
