@@ -1766,7 +1766,14 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
                 ORCHESTRATION,
                 TICKET,
                 "2. The framer writes",
-                "Once no round is to follow, it opens",
+                "Once no round is to follow, it opens "
+                "`skills/code-review/preflight.md`",
+            ),
+            (
+                REVIEW_ORCHESTRATION,
+                "# code-review, the orchestrator's half",
+                "This file is the orchestrator's",
+                "`skills/code-review/preflight.md` up to the inspector's spawn",
             ),
             (
                 os.path.join("skills", "code-review", "SKILL.md"),
@@ -1834,7 +1841,14 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
                 ORCHESTRATION,
                 TICKET,
                 "2. The framer writes",
-                "Once the inspector has handed back, the orchestrator opens",
+                "Once the inspector has handed back, the orchestrator opens "
+                "`skills/code-review/after-the-inspection.md`",
+            ),
+            (
+                REVIEW_ORCHESTRATION,
+                "# code-review, the orchestrator's half",
+                "This file is the orchestrator's",
+                "`skills/code-review/after-the-inspection.md` for the verdict",
             ),
         ),
     },
@@ -1860,6 +1874,12 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
                 "2. The framer writes",
                 "is committed, the orchestrator opens "
                 "`skills/code-review/open-pull-request.md`",
+            ),
+            (
+                REVIEW_ORCHESTRATION,
+                "# code-review, the orchestrator's half",
+                "This file is the orchestrator's",
+                "`skills/code-review/open-pull-request.md` for the pull request itself",
             ),
         ),
     },
@@ -2140,9 +2160,7 @@ def test_each_part_cut_from_an_orchestration_file_stands_once_in_its_file():
                 assert not any(
                     line.startswith("#") and line.lstrip("#").strip() == title
                     for line in left.splitlines()
-                ), (
-                    f"`{where}` holds the heading *{title}* again, which `{path}` holds"
-                )
+                ), f"`{where}` holds the heading *{title}* again, which `{path}` holds"
                 moved = flat(section(read(path), heading))
                 for sentence in sentences:
                     assert sentence in moved, (
@@ -2256,8 +2274,14 @@ def test_a_repository_whose_test_runner_names_a_check_is_sent_to_the_broad_run_n
         )
     broad = flat(read(BROAD_RUN))
     for lead, path in (
-        ("**It fires once the build and any review rounds have ended,", VERIFY_ORCHESTRATION),
-        ("**A record shows that the build and any review rounds have ended.**", VERIFY_ORCHESTRATION),
+        (
+            "**It fires once the build and any review rounds have ended,",
+            VERIFY_ORCHESTRATION,
+        ),
+        (
+            "**A record shows that the build and any review rounds have ended.**",
+            VERIFY_ORCHESTRATION,
+        ),
         (NAMES_A_CHECK + " no broad run is taken.**", VERIFY_ORCHESTRATION),
         ("**Three returns and stop.**", VERIFY_ORCHESTRATION),
         (NAMES_A_CHECK + " a merge owes no broad run", MERGE_OF_BASE),

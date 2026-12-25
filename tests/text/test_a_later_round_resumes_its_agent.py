@@ -169,7 +169,10 @@ def test_each_sentence_that_starts_a_later_round_starts_it_by_the_rule():
             AFTER,
             "start a verifying round on its diff, as the paragraph opening **A verifying round and an inspection** of `skills/code-review/orchestration.md` gives",
         ),
-        (GATE, "start the verifying round it owes, as `skills/code-review/the-rounds.md`"),
+        (
+            GATE,
+            "start the verifying round it owes, as `skills/code-review/the-rounds.md`",
+        ),
     ):
         assert fact in flat(path), f"{path} lost {fact!r}"
     merge = flat(MERGE)

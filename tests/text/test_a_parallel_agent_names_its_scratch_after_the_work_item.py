@@ -180,12 +180,14 @@ def test_the_gates_capture_file_carries_the_work_item_id():
     its own scratch: the clone a `seen red` is re-run in."""
     command = flattened(
         section(
-            read(BROAD_RUN), "## Orchestrator: the broad run beside the inspector's spawn"
+            read(BROAD_RUN),
+            "## Orchestrator: the broad run beside the inspector's spawn",
         )
     )
     quoted = flattened(
         section(
-            read(PREFLIGHT), "## Orchestrator: from the preflight to the inspector's spawn"
+            read(PREFLIGHT),
+            "## Orchestrator: from the preflight to the inspector's spawn",
         )
     )
     # The path the orchestrator redirects the gate's output to.

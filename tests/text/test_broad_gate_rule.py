@@ -192,11 +192,7 @@ def test_the_example_row_goes_lint_first_and_the_prose_cites_the_arms_list():
 def test_the_broad_gate_section_names_the_preflight():
     """S10. `verify` names the preflight in the section that assigns the
     run."""
-    text = joined(
-        section(
-            read(*BROAD_FILE), COVERS_SECTION
-        ).split("\n")
-    )
+    text = joined(section(read(*BROAD_FILE), COVERS_SECTION).split("\n"))
     # The command the orchestrator runs before the inspector is spawned.
     assert PREFLIGHT in text, "the broad gate section does not name the preflight"
 

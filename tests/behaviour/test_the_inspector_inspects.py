@@ -416,11 +416,7 @@ class TestDefinition:
         step 5; the orchestrator's two texts leave it open rather than close
         it before the preflight. Whether the words admit one reading is the
         proofer's to read."""
-        tail = " ".join(
-            PREFLIGHT_FILE
-            .read_text(encoding="utf-8")
-            .split()
-        )
+        tail = " ".join(PREFLIGHT_FILE.read_text(encoding="utf-8").split())
         start = tail.index("Each row the command prints as open")
         sentence = tail[start : tail.index("The command decides nothing", start)]
         # The rows the orchestrator closes before the preflight are those
@@ -450,11 +446,7 @@ class TestDefinition:
         the inspection, `agentic pr-wait` reading it once the pull request
         opens. Whether the words admit one reading is the proofer's to
         read."""
-        tail = " ".join(
-            PREFLIGHT_FILE
-            .read_text(encoding="utf-8")
-            .split()
-        )
+        tail = " ".join(PREFLIGHT_FILE.read_text(encoding="utf-8").split())
         start = tail.index("Each row the command prints as open")
         sentence = tail[start : tail.index("The command decides nothing", start)]
         assert "the pull request's checks row" in sentence, sentence
@@ -1154,11 +1146,7 @@ class TestDefinition:
         words of `VERIFYING_ROUND`. Seen red against the text before #1925,
         which named no repair small by count. Whether a
         repair holds the judged clauses is the inspector's to judge."""
-        text = " ".join(
-            AFTER_FILE
-            .read_text(encoding="utf-8")
-            .split()
-        )
+        text = " ".join(AFTER_FILE.read_text(encoding="utf-8").split())
         start = text.index(
             "**Commit `inspection.md`; a verdict other than `cleared` opens no pull"
         )
@@ -1188,11 +1176,7 @@ class TestDefinition:
         is withheld on whether an open row may stand (#2066). Seen red
         against the text before #1925. Which row's run is the
         orchestrator's is its judgment, and the proofer's to read."""
-        text = " ".join(
-            PREFLIGHT_FILE
-            .read_text(encoding="utf-8")
-            .split()
-        )
+        text = " ".join(PREFLIGHT_FILE.read_text(encoding="utf-8").split())
         start = text.index(
             "`trail/gate.md` and `inspection.md` are read at the pull request**"
         )
@@ -1318,11 +1302,7 @@ class TestDefinition:
             "whose lead is **Read the gate's record.**"
         ) in earned, earned
         assert "was read at HEAD" not in earned, earned
-        gate = " ".join(
-            BROAD_RUN_FILE
-            .read_text(encoding="utf-8")
-            .split()
-        )
+        gate = " ".join(BROAD_RUN_FILE.read_text(encoding="utf-8").split())
         for fact in (
             # A11: the gate ended after the inspector.
             "Where the verdict is `withheld reason: no broad run at HEAD` and the "
@@ -1349,11 +1329,7 @@ class TestDefinition:
 
         Protects: a `withheld` verdict that restates the gate's exit code,
         and its second inspection."""
-        gate = " ".join(
-            BROAD_RUN_FILE
-            .read_text(encoding="utf-8")
-            .split()
-        )
+        gate = " ".join(BROAD_RUN_FILE.read_text(encoding="utf-8").split())
         failed = gate[gate.index("**On the broad run's exit 1 spawn nothing more") :]
         failed = failed[: failed.index("Where a failing file reads `new?`")]
         for fact in (
@@ -1454,11 +1430,7 @@ class TestDefinition:
         runs the gate is the one who quotes it. The other lines it quotes, and
         that the inspector carries none, are the proofer's to read. Since #1579
         the run's steps stand in `skills/code-review/preflight.md`."""
-        text = " ".join(
-            PREFLIGHT_FILE
-            .read_text(encoding="utf-8")
-            .split()
-        )
+        text = " ".join(PREFLIGHT_FILE.read_text(encoding="utf-8").split())
         # The line `broad_gate.py` prints to stderr when it keeps its
         # outputs, which the orchestrator matches in the gate's output and
         # quotes.
@@ -1594,8 +1566,7 @@ class TestPreflightBeforeEachSpawn:
             if path == BROAD_RUN_FILE:
                 listed = listed[
                     : listed.index(
-                        "## Orchestrator: what the broad run covers and how it is "
-                        "read"
+                        "## Orchestrator: what the broad run covers and how it is read"
                     )
                 ]
             for paragraph in listed:

@@ -930,13 +930,9 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
     stand-in's conditions to the broad run's file, so the case reads that
     section too."""
     owner = flattened(section(read(*MERGE_OF_THE_BASE), MERGE_HEADING))
-    steps = flattened(
-        section(read(*OPEN_PR), "## Orchestrator: the open pull request")
-    )
+    steps = flattened(section(read(*OPEN_PR), "## Orchestrator: the open pull request"))
     stand_in = flattened(
-        section(
-            read(*BROAD_RUN), "## Orchestrator: a merge after the newest broad run"
-        )
+        section(read(*BROAD_RUN), "## Orchestrator: a merge after the newest broad run")
     )
     both = owner + steps + stand_in
     # The `state` each of `pr_wait.py#STATES` names, by the exit code it
