@@ -106,10 +106,13 @@ A write not named here is a write you do not make.
    lists* and do what it states for each fact the cell cites. Build the
    phase as a vertical slice. Where a unit adds behaviour, build it as
    `skills/implement/SKILL.md` *2. Implement test-first, and let each rule
-   name its test* states. Where a unit is only renamed or moved, write no
-   case new for it: the existing cases that prove it at the new name or
-   path, and the census that table's row asks for, go into
-   `trail/phases/phase-N.md`'s `## What this phase found`.
+   name its test* states. Before you write or change a case that drives a
+   window or a process it does not own, open
+   `skills/code-review/when-a-case-acts.md`, as `skills/implement/SKILL.md`
+   *2. Implement test-first, and let each rule name its test* states. Where a
+   unit is only renamed or moved, write no case new for it: the existing cases
+   that prove it at the new name or path, and the census that table's row asks
+   for, go into `trail/phases/phase-N.md`'s `## What this phase found`.
 6. Commit, then run `agentic mutate` over each unit that adds behaviour and
    each seam your change touches, as `skills/implement/SKILL.md` *Commit before
    a mutation run, and restore from `agentic mutate`'s copy*, *Mutation-test
