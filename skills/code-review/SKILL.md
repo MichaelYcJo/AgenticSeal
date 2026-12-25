@@ -66,9 +66,10 @@ proofer reads that diff with the frame in context.
    frame sentence stands in for the issue's ask.
 2. **The change against the frame and the records**, only after stage 1:
    the frame's promises, the cases it leaves out, its handovers and its
-   fixed decisions, and the records `agents/proofer.md` *A round reads the records a later step
-   acts on, for what their reader will do with them* names. A difference
-   between the build and the frame is a finding only where it changes
+   fixed decisions, and the records `agents/proofer.md` *A round reads the
+   records a later step acts on, for what their reader will do with them*
+   names. A difference between the build and the frame is a finding only
+   where it changes
    behaviour: what a person or another program gets from the merged tree,
    such as an output, a message, a failure or an effect on files or on
    git, or what the reader a handover names reads there. A difference that

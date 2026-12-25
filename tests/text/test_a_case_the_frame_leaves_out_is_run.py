@@ -3,8 +3,8 @@
 #2146: a review round passed a case that the frame had narrowed or dropped, on
 the frame's word. The frame now lists such a case, the orchestrator reads that
 list before the build, and the finding round runs each row and answers the
-issue in each case its words cover. Each case here holds what one acceptance
-row of the work item's design asks of a text. Whether a party does what the
+issue in each case its words cover. Each case here holds what the work item's
+design asks of a text, in an acceptance row or in *Scope*. Whether a party does what the
 text says is the party's act, which no case holds.
 """
 
@@ -91,7 +91,7 @@ def test_one_command_prints_the_table_of_cases_left_out_alone():
     )
 
 
-def test_the_framer_handles_or_lists_each_case_and_dates_a_later_act():
+def test_the_framer_handles_or_lists_each_case_and_reads_past_a_later_act():
     """Row A2."""
     order = [
         position(FRAMING, lead)
