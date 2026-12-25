@@ -158,19 +158,20 @@ shards that `pytest-split` divides by the durations union `division` hands
 them, each shard running under `--dist worksteal` so that a worker out of
 cases takes some of another's,
 and ubuntu as one job, on every run but one on which `version-only` reported
-a skip; `pytest-wide`, the suite on macOS at
-the floor and on ubuntu at Python 3.14, each as one job, on every run but a
-pull request into a release branch and a dispatch that did not ask for it at
-a branch not under `release/`, so a contribution's pull request skips it and
-the release pull request into `main` runs it; `durations`, which
-unions what the Windows shards measured, on every run whose `pytest` job ran,
-and, on a run that is no pull request's, saves the union to the cache;
-`broad gate`, one check of one name with no matrix value that passes where
-lint and every leg that ran passed and each skipped leg was one the run may
-skip, a version move's skipped legs and a skipped `pytest-wide` as above
-among them, and fails on a leg that failed, timed out, was cancelled or was
-taken by no runner, on every
-run, a cancelled one among them; it is the check this repository's
+a skip; `pytest-wide`, the suite on ubuntu at Python 3.14, and
+`pytest-macos`, the suite on macOS at the floor, each as one job, on every
+run but a pull request into a release branch and a dispatch that did not ask
+for them at a branch not under `release/`, so a contribution's pull request
+skips them and the release pull request into `main` runs them; `durations`,
+which unions what the Windows shards measured, on every run whose `pytest`
+job ran, and, on a run that is no pull request's, saves the union to the
+cache; `broad gate`, one check of one name with no matrix value that passes
+where lint and every leg it waits for that ran passed and each of those legs
+that was skipped was one the run may skip, a version move's skipped legs and
+a skipped `pytest-wide` as above among them, and fails on such a leg that
+failed, timed out, was cancelled or was taken by no runner, on every run, a
+cancelled one among them; it does not wait for `pytest-macos` or read its
+result; it is the check this repository's
 `Test runner` key names and the rulesets require;
 `release-report`, which on a pull request into `main` only prints the
 release table against the last release tag, with each preload's and each
