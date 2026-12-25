@@ -2046,6 +2046,10 @@ class Test_report:
         code, text = at(shared_repo, "main", "--earlier-rows")
         assert code == 0, text
         assert f"\n    {old}  {released}; removed by {short}\n" in text, text
+        code, text = at(shared_repo, "main")
+        assert earlier_block(text) == (
+            "    no document named  1 row: no release tag 1"
+        ), text
 
     def test_names_a_near_heading_in_a_removed_plan_and_reads_none_of_its_rows(
         self, shared_repo, monkeypatch
