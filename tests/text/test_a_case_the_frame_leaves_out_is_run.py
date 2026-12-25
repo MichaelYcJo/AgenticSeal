@@ -168,10 +168,12 @@ def test_a_case_left_out_is_a_finding_by_what_the_target_gives():
             "takes each row of `### Cases left out`",
             "runs the case at the target",
             "each item that *Scope* puts out",
+            "each acceptance row whose *Given* says less than the issue's words",
             "a *Done when* item or a decision of the issue not met",
             "the harm the issue describes, or something that worked at the base",
-            "None of these is a ground for passing it",
-            "or that the base gives the same",
+            "None of these is a ground for passing it: a *Scope* item, an acceptance "
+            "row, a `chosen` row, a row of `gaps.md`, a test that pins the result, "
+            "that the issue does not name the case, or that the base gives the same",
             "Two grounds pass it",
         ),
         LEFT_OUT,

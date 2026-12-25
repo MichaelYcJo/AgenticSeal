@@ -129,10 +129,10 @@ check: tests/text/test_review_axes.py
 
 **A case the frame leaves out is run, and the frame's word does not settle
 it.** At stage 2 a finding round takes each row of `### Cases left out` of
-`frame/design.md` and runs the case at the target. Where the frame has no
-such section, the cases are each item that *Scope* puts out and that names
-an input or a state, and each acceptance row whose *Given* says less than
-the issue's words. The case is a finding where the target gives one of three
+`frame/design.md`, each item that *Scope* puts out and that names an input
+or a state, and each acceptance row whose *Given* says less than the issue's
+words, and runs the case at the target.
+The case is a finding where the target gives one of three
 results in it: a *Done when* item or a decision of the issue not met by its
 words, the harm the issue describes, or something that worked at the base
 and no longer does. None of these is a ground for passing it: a *Scope*
