@@ -34,8 +34,11 @@ through the reader named:
                 refusal at the row's line, and so is a coordinate that does
                 not resolve: `ran `<command>` at `<commit>`` where git, asked
                 in the repository, reads `<commit>` as no commit, as more
-                than one, or as a commit HEAD does not descend from, and
-                where git gives no answer the commit is named as not read;
+                than one, or as a commit HEAD does not descend from, unless a
+                commit HEAD shares with `--base` holds the memo with a closed
+                row of the same `item:` value and the same `closure:` value
+                (`lib/earlier_part.py#holds_closed_row`), and where git gives
+                no answer the commit is named as not read;
                 `recorded in `<path>`` where the path leaves the work item's
                 directory, is the memo's own, or holds a directory or
                 nothing. Nothing after the opening's colon is read
@@ -81,6 +84,7 @@ it did not read.
 """
 
 import argparse
+import functools
 import os
 import sys
 
@@ -112,6 +116,7 @@ READERS = {
     "fields": "lib/fields.py",
     "answerer": "lib/answerer.py",
     "closed": "lib/closed_row.py",
+    "earlier": "lib/earlier_part.py",
     "chain": "skills/code-review/scripts/chain_check.py",
     "path": "skills/code-review/scripts/run_path.py",
 }
@@ -362,25 +367,43 @@ class Coordinates:
         return None
 
 
-def closings(r, root, item, rel):
+def _unheld():
+    """No earlier part's memo holds the row."""
+    return False
+
+
+def closings(r, root, item, rel, base=None):
     """`[(path, line, sentence)]` for the `closure:` value of each closed row of
     the closing memo of the work item at ITEM, `/`-joined REL, under ROOT,
     at the line of the value: a value `lib/closed_row.py#read` reads no opening in,
-    and a coordinate that does not resolve (`Closings`). Each closed row the
-    memo's reader gives is read, whatever else that reader refuses in the
-    memo. [] where the item holds no memo or the memo no closed row; a memo
+    and a coordinate that does not resolve (`Closings`). A run's commit that
+    HEAD does not hold is no refusal where a commit HEAD shares with BASE holds
+    the memo with the same closed row, as after an earlier part of the work
+    item merged by a squash or a rebase; with no BASE no such commit is read.
+    Each closed row the memo's reader gives is read, whatever else that reader
+    refuses in the memo. [] where the item holds no memo or the memo no closed row; a memo
     that is no UTF-8 text is `memo`'s refusal, and gives nothing here."""
     text, _why = _text(os.path.join(item, r.optin.GAPS))
     if text is None:
         return []
     path = f"{rel}/{r.optin.GAPS}"
     resolve = Closings(r, root, item)
+
+    def read(memo_text):
+        memo = r.gaps.check_text(memo_text)
+        return memo, memo.errors
+
     out = []
     for row in r.gaps.check_text(text).rows:
         if r.gaps.is_open(row):
             continue
         found = r.closed.read(row.closure)
-        said = r.closed.UNSPELT if found is None else resolve(found)
+        held = _unheld
+        if base:
+            held = functools.partial(
+                r.earlier.holds_closed_row, root, base, path, read, row
+            )
+        said = r.closed.UNSPELT if found is None else resolve(found, held)
         if said:
             out.append((path, row.lines[r.fields.CLOSURE], said))
     return out
@@ -391,32 +414,36 @@ class Closings:
     memo, at ITEM under ROOT: a run's commit against git, and a record's
     path against the work item's directory. Called with a `Closing`, it
     gives the sentence naming why its coordinate does not resolve, or None
-    where it resolves."""
+    where it resolves. HELD, called with no argument, says whether an earlier
+    part's memo holds the row, which answers for a run's commit that does not
+    resolve on the branch."""
 
     def __init__(self, r, root, item):
         self.r, self.root, self.item = r, root, item
 
-    def __call__(self, found):
+    def __call__(self, found, held=_unheld):
         c = self.r.closed
         if found.opening == c.RAN:
-            why, names = self.commit(found.commit), RAN_NAMES
+            why, names = self.commit(found.commit, held), RAN_NAMES
         else:
             why, names = self.record(found.path), RECORDED_NAMES
         if not why:
             return None
         return UNRESOLVED.format(opening=_code(c.spelt(found)), why=why, names=names)
 
-    def commit(self, name):
+    def commit(self, name, held=_unheld):
         """Why the commit NAME does not resolve, or None: git reads it as one
-        commit that HEAD is or descends from. A git command that gives no
-        answer, or exits with a code that is no answer, names NAME as not
-        read."""
+        commit that HEAD is or descends from, or it does not and HELD answers
+        true. A git command that gives no answer, one of HELD's among them, or
+        exits with a code that is no answer, names NAME as not read."""
         gitcmd = self.r.gitcmd
         try:
             done = gitcmd.git(
                 self.root, "rev-parse", "--verify", "--quiet", f"{name}^{{commit}}"
             )
             if done.returncode == 1:
+                if held():
+                    return None
                 commits = self.commits(name)
                 if len(commits) > 1:
                     listed = ", ".join(f"`{full}`" for full in commits)
@@ -427,7 +454,7 @@ class Closings:
             full = done.stdout.strip()
             done = gitcmd.git(self.root, "merge-base", "--is-ancestor", full, "HEAD")
             if done.returncode == 1:
-                return OFF_BRANCH.format(commit=name)
+                return None if held() else OFF_BRANCH.format(commit=name)
             if done.returncode:
                 raise gitcmd.Exited(["git", "merge-base"], done.returncode, done.stderr)
         except gitcmd.Failed as unanswered:
@@ -580,7 +607,7 @@ def main(argv=None):
                 item = r.gitcmd.under_root(root, rel)
                 found = memo(r, item, rel)
                 found += answerers(r, root, item, rel)
-                found += closings(r, root, item, rel)
+                found += closings(r, root, item, rel, args.base)
                 found += phases(r, item, rel)
                 found += frames(r, item, rel)
                 unread += notices(r, item, rel)
