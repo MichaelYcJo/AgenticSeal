@@ -29,6 +29,12 @@ the gate at the pull request.
 
 `tests/text/test_ci_is_dispatched_before_the_inspector.py#test_a_run_that_cannot_be_read_holds_nothing_and_an_open_pull_request_dispatches_none` then asserts the condition with its key.
 
+```aicd
+verdict: fixed 3204eb663
+answer: The condition on the key's job name now reads only where `Test runner` names a check, and `no dispatched run of the branch can be found` reads `a dispatch leaves no run of the branch that can be found`. The same read found the definition of a pass, the section's first paragraph, the lead on the dispatch, the lead on the opening, the `local` paragraph and the open-pull-request release each limiting or releasing the opening in words another sentence contradicted, and each now names its exception. `git grep -n -F "of the key's name" -- skills docs` at 3204eb663 prints three lines of the section: line 93 and line 248 stand under a named check, and line 155 now says `under a named check`. `changelog.md` names the releases.
+location: `skills/code-review/dispatch-and-opening.md`, `tests/text/test_ci_is_dispatched_before_the_inspector.py`, `agentory/threads/1798208121-the-inspector-waits-for-a-run-it-does-not-need/changelog.md`
+```
+
 ### 2. No case holds what a pass is under `local`, or when the opening waits on no run
 
 ```aicd
@@ -49,6 +55,11 @@ Why it matters: the four replacements survived, in one run with six others that 
         "since this key owes no dispatch after a fix pass",
         "A dispatched run passes here where it completed with the conclusion "
         "`success`",
+```
+
+```aicd
+verdict: fixed 3204eb663
+answer: Cases added on the four sentences, the first on the reworded lead. The four were broken again with the others the fix added, `agentic mutate` over `skills/code-review/dispatch-and-opening.md` with 12 `--replace` pairs: 12 red, 0 survived.
 ```
 
 ### 3. A row of `gaps.md` closes on a passed run that does not cover the code the row is closed at
@@ -92,6 +103,12 @@ before the preflight
 
 The cases that pin the replaced words, in `tests/text/test_ci_is_dispatched_before_the_inspector.py` and `tests/behaviour/test_the_inspector_inspects.py`, change with them.
 
+```aicd
+verdict: fixed 3204eb663
+answer: A row closes only on a run that covers HEAD, and a row only a dispatched run answers is waited on such a run, dispatched first where none does, in the owner, `preflight.md` and `before-the-preflight.md`, whose wording differs from the paste-ready fix because the duplicate-passage case refuses one text in two files. The definition of covering now speaks of any commit, with the audited commit named after it. `git grep -n -E 'dispatched run' -- skills/implement/before-the-preflight.md skills/code-review/preflight.md` prints preflight lines 55, 68 and 77 and before-the-preflight lines 26 and 50: 55, 26 and 50 carry the coverage condition, and 68 and 77 are on the spawn's wait and close no row.
+location: `skills/code-review/dispatch-and-opening.md`, `skills/code-review/preflight.md`, `skills/implement/before-the-preflight.md`, `tests/text/test_ci_is_dispatched_before_the_inspector.py`, `tests/behaviour/test_the_inspector_inspects.py`
+```
+
 ### 4. A resumed session that finds a `cleared` verdict and no run covering the audited commit has no next act
 
 ```aicd
@@ -112,6 +129,11 @@ on that run.
 ```
 
 In the paragraph opening **Where no run can be read**, "no dispatched run of the branch can be found" becomes "a dispatch leaves no run of the branch that can be found".
+
+```aicd
+verdict: fixed 3204eb663
+answer: A resumed session with no run covering the audited commit dispatches at HEAD where a dispatch is owed, and the opening's lead names the covering run, so an older passed run satisfies nothing. The paste-ready fix named the named-check paragraph alone, and S15 says `where a dispatch is owed`, so the text follows S15 and says that under `local` a run it finds owes no second one. `git grep -n -E 'dispatches again|stands at HEAD' -- skills/code-review/dispatch-and-opening.md` at HEAD prints line 202, the dispatch at a repair of a failed run, which stands.
+```
 
 ### 5. Nothing says whether the orchestrator still looks for a row's skipped cases when the run passes after the preflight
 
@@ -137,6 +159,12 @@ that run listed as skipped.
   a row read as answered is accepted.
 ```
 
+```aicd
+verdict: fixed 3204eb663
+answer: The frame settled it and the text states it: the look is taken where the rows close, and once directly after the wait where the run passed later, none where the opening waits on no run or the pull request is open. The opening's paragraph and `open-pull-request.md` no longer say the wait stands directly before `gh pr create` with nothing after it.
+location: `skills/code-review/dispatch-and-opening.md`, `skills/code-review/open-pull-request.md`, `tests/text/test_ci_is_dispatched_before_the_inspector.py`
+```
+
 ### 6. "That run writes the inspection mark" now follows a sentence about the dispatched CI run
 
 ```aicd
@@ -152,6 +180,12 @@ Why it matters: "That run" meant the run of `agentic pr-body` in the sentence be
 The run of `agentic pr-body` writes the inspection mark
 where the repository turns it on (`docs/forms/the-inspection.md` *The
 inspection*).
+```
+
+```aicd
+verdict: fixed 3204eb663
+answer: The sentence names the run of `agentic pr-body`, and a case pins it. `git grep -n -F 'That run writes the inspection mark' -- skills docs tests` prints none.
+location: `skills/code-review/open-pull-request.md`, `tests/text/test_ci_is_dispatched_before_the_inspector.py`
 ```
 
 ## Confirmations
