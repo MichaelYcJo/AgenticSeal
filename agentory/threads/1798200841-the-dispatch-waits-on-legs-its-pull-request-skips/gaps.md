@@ -44,6 +44,13 @@ answerer: the pull request checks, `.github/workflows/test.yml`: the Windows sha
 state: open
 ```
 
+```aicd
+unverified: 7
+item: the case repaired after run 51785955854, on Windows
+answerer: the pull request checks, `.github/workflows/test.yml`: the Windows shards of the job pytest
+state: open
+```
+
 ## Not done
 
 nothing

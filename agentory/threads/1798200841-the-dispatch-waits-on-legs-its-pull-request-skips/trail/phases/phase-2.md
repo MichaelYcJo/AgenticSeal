@@ -46,3 +46,14 @@ agentic mutate .github/workflows/test.yml --replace "\${{ matrix.split && '--dis
 " --tests "bin/test tests/behaviour/test_the_windows_leg_runs_in_shards_that_make_the_whole.py -q -x -p no:xdist -k hands_the_split" --out "<scratch>/mutants"
 agentic mutate: 4 mutants, 4 red, 0 SURVIVED, 0 with no verdict (1.1s)
 ```
+
+The measured dispatch 51785955854, at `6607ca5e1`, failed one case in Windows group 3: `tests/skills/test_pr_body.py::Test__leaks::test_names_a_home_directory_it_does_not_read_and_reads_the_worktrees`. Its `git init`, run with the home directory at `/`, ended with exit 128 and `fatal: unable to access '//.config/git/config': Invalid argument`. Whether `--dist worksteal` brought it out is not known. The orchestrator searched the failed Windows shards since 2026-12-13 and found the error in no other. Per `frame/plan.md` *Alternatives considered* D5 the case was repaired and the option kept: it sets `GIT_CONFIG_GLOBAL` to `os.devnull`, which the git calls of `item_of` and of `PR.main` inherit. In `tests/`, it is the one case found that runs git with the home directory at a root, by a search for the lines that set `HOME` or `USERPROFILE`.
+
+Mutation claim, the refusal of a filesystem's root taken out of `lib/machine_paths.py`, so the home directory `/` is read. `<scratch>` is the repair's scratch directory:
+
+```
+agentic mutate lib/machine_paths.py --replace '    if path.dirname(normal) == normal:
+        return []
+    separators' '    separators' --tests "bin/test tests/skills/test_pr_body.py -q -x -p no:xdist -k home_directory_it_does_not_read_and_reads_the_worktrees" --out "<scratch>/mutants"
+red: the cases failed against the mutation (exit 1) (1.6s)
+```
