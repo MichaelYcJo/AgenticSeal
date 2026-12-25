@@ -9,6 +9,7 @@ own: the records arm's reader is judged through the check, in
 """
 
 import collections
+import subprocess
 
 import pytest
 from conftest import (
@@ -117,6 +118,19 @@ class Test_texts:
         plain = tmp_path / "plain"
         plain.mkdir()
         assert held.texts(str(plain), "main", REL) == []
+
+    def test_refuses_what_a_command_that_exits_non_zero_printed(
+        self, world, monkeypatch
+    ):
+        """H1, S15: a `merge-base` that exits non-zero names no commit, though
+        it printed one."""
+        shared = git_out(world, "merge-base", "HEAD", "main")
+
+        def failing(*_args, **_kw):
+            return subprocess.CompletedProcess(["git"], 128, shared + "\n", "")
+
+        monkeypatch.setattr(held.gitcmd, "git", failing)
+        assert held.texts(str(world), "main", REL) == []
 
     def test_refuses_to_answer_where_git_does_not(self, world, monkeypatch):
         """S15: `lib/gitcmd.py#Failed` reaches the caller."""

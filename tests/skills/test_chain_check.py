@@ -6016,8 +6016,13 @@ class Test_records:
         self, branch, ready
     ):
         """S8: the count is over the later part's own commits alone, not the
-        base's."""
-        root, _code = branch
+        base's and not the earlier part's after its last round."""
+        root, code_sha = branch
+        write(root, "e.txt", "the earlier fix\n")
+        fix = commit(root, "the earlier part's fix pass")
+        said = finding(1, f"fixed {fix[:8]}", location="`e.txt:1`")
+        earlier_record(root, code_sha, said)
+        confirming(root, "round-1#1")
         merged_in(root)
         later_branch(root)
         write(root, "f.txt", "three\n")
@@ -6030,7 +6035,7 @@ class Test_records:
         inspect(root)
         code, out = entry(root)
         assert code == 1, out
-        behind = said_at(out, ROUND_2, "is behind HEAD", chain.VERIFYING_ROUND)
+        behind = said_at(out, ROUND_1, "is behind HEAD", chain.VERIFYING_ROUND)
         assert len(behind) == 1 and "2 files" in behind[0], out
 
     @pytest.mark.parametrize("tail", ["small", "records alone"])
@@ -6388,6 +6393,21 @@ class Test_held_close:
         code, out = entry(root)
         assert code == 1, out
         assert said_at(out, ROUND_1, "touches no path", code_sha[:8]), out
+
+    def test_accepts_a_join_that_keeps_the_last_target_on_the_branch(
+        self, branch, ready
+    ):
+        """S4: HEAD descends from the `target:` after a join, so what follows
+        it is read from it and not from the shared commit, which would count
+        the earlier part's code again."""
+        root, _code = branch
+        git(root, "branch", "kept")
+        merged_in(root)
+        later_branch(root)
+        git(root, "merge", "-q", "--no-edit", "-X", "ours", "kept")
+        inspect(root)
+        code, out = entry(root)
+        assert code == 0, out
 
     @pytest.mark.parametrize("holder_is_newer", [True, False])
     def test_accepts_one_of_several_shared_commits(
