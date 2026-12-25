@@ -52,22 +52,26 @@ commit that is no merge and that adds a file inside the work item's directory
 or carries a routing trailer naming it, and in local mode the pull request's
 merge commit, read against its first parent. Each `.md` file of the policy root
 or of one of its groups that such a commit changed is one place for each
-heading that holds a changed line, the heading of the commit's own text for a
-line it added and of its parent's text for a line it removed. A document a
-commit added or deleted, and a changed line above a document's first heading,
-are a place with no section. The places that can name one text, one holding
-the other, are one group (`changed_sections.py#overlapping`), and each group is
-listed with its places' lines in the working tree, or the words saying the
-heading is not there, and its work items in merge order: the commits that add
-each design, or a design-less work item's first file
-(`changed_sections.py#order`), or in local mode the pull requests'
-merge commits (`changed_sections.py#merge_order`). Each work item carries its
-design's path where its directory holds one. Two work items in one group whose
-commits no ancestry orders are marked unordered for the settling session to
-order by content. A work item whose commits changed no section is listed to
-read whole, and a commit `git` could not read is named with what git said and
-the others are read. A merge commit of the shared reading is not read, so a
-section only a merge's own resolution changed is not in a group.
+heading that is the innermost one above a changed line, the heading of the
+commit's own text for a line it added and of its parent's text for a line it
+removed. A document a commit added or deleted, and a changed line above a
+document's first heading, are a place with no section, and a `.ko.md` edition
+is a document of its own. The places that can name one text, one holding the
+other because a section's range holds its sub-sections, are one group
+(`changed_sections.py#overlapping`), so a work item that changed two sections
+is in both groups. Each group is listed with its places' lines in the working
+tree, or the words saying the heading is not there, and its work items in merge
+order: the order on `--released-at` of the first commit that adds each
+`frame/design.md`, or for a work item with no design of the first commit that
+adds any file of its directory (`changed_sections.py#order`), or in local mode
+of the pull requests' merge commits (`changed_sections.py#merge_order`). Each
+work item carries its design's path where its directory holds one. Two work
+items in one group whose commits no ancestry orders are marked unordered for
+the settling session to order by content. A work item whose commits changed no
+section is listed to read whole, and a commit `git` could not read is named
+with what git said and the others are read. A merge commit of the shared
+reading is not read, since it shows no diff of its own, so a section only a
+merge's own resolution changed is not in a group, which no guard covers.
 
 Every open row of every released record's closing memo is listed with its id,
 item and answerer, the backticked paths its item names and whether each is in
@@ -77,30 +81,52 @@ memo that opens like an `aicd` block and is not one is named as not read, at
 its line. A file in a released work item's
 directory named like a record this reads there, `gaps.md`, `frame/design.md`
 or `frame/plan.md`, at any path but that record's own, is named as not read,
-with the record it is named like: only the name is read, so what it holds is
-the settling session's to judge. Every row of every released
+with the record it is named like: only the exact name is read, and no file's
+content, so what it holds is the settling session's to judge. That section is
+printed only where it names a file. Every row of every released
 `frame/plan.md` *Judgments of the run* is listed, grouped by its `Judged
-against` cell, with its work item's round count; a heading near the
-section's, and a section whose table it cannot read, are named as not read.
+against` cell, with its work item's round count, and a plan with no such
+section prints nothing. A heading whose letters, case folded, are the
+section's and that is not it is named as not read at its line, and so is a
+section whose table it cannot read. A `trail/rounds` that is a link, or a
+directory the dry run cannot list, is named in place of the count.
 After them come the counts of the rows of the `frame/plan.md` files commits on
 `--released-at` deleted from work items with no directory in the tree,
 under a records root of any name (`<name>/threads/<id>/frame/plan.md`,
-`<name>` one directory at the repository's top, read from the history),
-the plans earlier settles removed: each read at its removing commit's parent
-by the same reader. One line is printed for each document their `Judged
-against` cells name, with its count of rows in each release, the release being
-the lowest `vX.Y.Z` tag that holds the commit adding the plan
-(`earlier_counts.py`, which states what a cell names and the lines' order), and
-no row's text. The plans of the two
+`<name>` one directory at the repository's top of any name, read from the
+history), the plans earlier settles removed. The names are the history's: no
+list of them is kept, so a plan a records root held under an earlier name is
+read. A plan of an older layout, `<name>/specs/<id>/plan.md` or
+`specs/<id>/plan.md`, is neither read nor named, because the section is
+younger than that layout. Each work item is read once, at the parent of the
+newest commit that deleted its plan under any name. A removing commit is a
+commit at which a plan is read that way, so a commit whose every deleted plan
+was deleted again later, or belongs to a directory that stands, is none, and a
+commit that only moves a plan from one root name to another is none. Each plan
+is read by the reader *The judgments* uses: a near heading and a table not
+under the exact header are named as not read, at the coordinate
+`<short>^:<path>`, and so is a plan whose text git does not hold there, with
+what git answered, and a plan whose path holds a newline, which
+`git cat-file --batch` would read as two names and so is never asked for. One
+line is printed for each document the plans' `Judged against` cells name, with
+its count of rows in each release (`earlier_counts.py`, which states what a
+cell names and the lines' order), and no row's text. The release is the lowest
+`vX.Y.Z` tag that holds the oldest commit adding the plan under any name, and
+a row says no tag holds that commit where none does. The plans of the two
 newest removing commits are read (`EARLIER_WINDOW`), and a last line counts
-the older removing commits left out; `--all-earlier` reads them all and
-prints no such line. The texts and the adding commits are each read in one
-batched call, and the tags in three (`versions`), so the git calls do not
-grow with the plans read. A plan whose path holds a newline, which the
-batch would read as two names, is named as not read and never asked for.
-A `git` that fails there is named, and no row is matched to another:
-whether two rows are one kind is the settling session's to judge, so a count
-on one document is no recurrence. Nothing is refused or held in the dry run.
+the older removing commits left out, never their rows; `--all-earlier` reads
+them all and prints no such line. The section is printed only where it holds a
+count, a line not read or that last line. The texts and the adding commits are
+each read in one batched call, and the tags in three (`versions`), so the git
+calls do not grow with the plans read. A `git` that fails there is named with
+what it said, and the dry run goes on. No row is matched to another: whether
+two rows are one kind is the settling session's to judge, so a count on one
+document is no recurrence, and two cells spelt apart are not two kinds. Two
+limits no guard covers: a shallow clone lists no plan deleted past its
+boundary, and a plan only a merge commit's own resolution deleted is not
+listed, because a deletion is read from the diff of the commit that made it,
+and a merge commit shows no diff of its own. Nothing is refused or held in the
+dry run.
 
 **`--earlier-rows` prints that section's rows and no other section.** Each row
 is printed under its `Judged against` cell as written, with the release its
@@ -116,28 +142,38 @@ on `--released-at` after the newest removing commit that adds no file inside
 a `<name>/threads/<id>/` directory and carries no `IADD-Routing`,
 `AICD-Routing` or `Seal-Routing` trailer naming a work item, which is where
 a `direct` change a squash merge took stands, since the merge keeps its diff
-and drops its trailer. Where no commit removed a plan the range opens after the oldest
-commit adding a file inside a work item's directory, and the section's first
-line names it. It is printed where it lists a commit or says why it lists
-none, with `--all-earlier` as without it, and not in local mode, where no ref
-holds the root, or under `--apply`. The script decides none of
-the listed commits to be a route: a settle's commit and a commit that moves
-the version stand there too.
+and drops its trailer. They are listed newest first, each with its short hash,
+its commit date and its subject, and with the trailer where it reads
+`no work item`. Where no commit removed a plan the range opens after the
+oldest commit adding a file inside a work item's directory, and the section's
+first line names it; a ref with neither says in one line that it found no
+commit to start from. Where the repository merges without squashing, each
+commit of a work item's branch that adds no file under its directory and
+carries no trailer is listed too. A `git` that fails is named with what it
+said, and none is listed. A merge commit shows no diff of its own, so a file
+only a merge's own resolution added is not read. The section is printed where
+it lists a commit or says why it lists none, with `--all-earlier` as without
+it, and not in local mode, where no ref holds the root, or under `--apply`.
+The script decides none of the listed commits to be a route: a settle's commit
+and a commit that moves the version stand there too.
 
 **`--from` reads a directory a person names, and writes nothing there.**
 Each `--from DIR` is read from the directory this runs in, and names a
 directory of the working tree outside the `agentory/` root. A document is every
 file `git ls-files --cached --others --exclude-standard` lists under it, at
-any depth and of any extension. Each is printed with the commit that added it
-and the commit that last changed it, read from one `git log` per directory.
+any depth and of any extension. Each directory is listed with its count of
+documents, and under it one line per document, with the commit that added the
+document and the commit that last changed it, each as a short hash and a date,
+read from one `git log` per directory.
 Renames are off, so a moved file counts as added where it lands, and `--cc`
 is on, so a merge's own change is read: a merge whose result at a file
 differs from every parent's changed it, and added it where no parent holds
 it. A deletion adds and changes nothing (`history` states each status it
 reads).
 A document `git diff HEAD` names is printed as changed in the working tree.
-Documents are listed in the order of the commits that add them, and those no
-commit adds come last, in path order; a file two named directories hold is
+A file no commit adds, untracked or staged and never committed, reads
+`no commit adds it`. Documents are listed in the order of the commits that add
+them, and those no commit adds come last, in path order; a file two named directories hold is
 listed under the first. Which section a document bears on, and whether it is promoted, is
 the settling session's to propose and the person's to mark: nothing here
 reads what a document says. A root holding no work item lists them before
