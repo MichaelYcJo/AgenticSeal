@@ -138,6 +138,8 @@ Its arguments are the worktree, `17474b956`, the old files and the new files, ea
 
 *Path* means that the sentence keeps its words and the citation in it gains or changes its path, and that `above` or `below` leaves where the text no longer stands in that file. A citation of a section that R1 to R5 list is re-pointed there and has no row here.
 
+Where a cited lead and the lead itself come to stand in two files, and the paste check counts the lead whole as a copy, the citation gives the lead's opening words alone, and a case that pins the citation follows it. J7's paragraph opening **Where a work item stands** is one.
+
 | # | Now in | The sentence | What changes |
 |---|---|---|---|
 | J1 | `implement/orchestration.md`, step 1 | the paragraph opening **The orchestrator decides which branch the pull request lands on**, and *Orchestrator: how the work is routed* | path: `start-of-a-run.md` |
