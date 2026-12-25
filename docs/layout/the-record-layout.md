@@ -66,6 +66,7 @@ one of the files cut from those for the step that opens them,
 `skills/implement/framing.md`, `skills/implement/kept-corrections.md`,
 `skills/implement/merge-order.md`,
 `skills/implement/multi-repository.md`,
+`skills/implement/merged-in-parts.md`,
 `skills/implement/routing-question.md`,
 `skills/implement/sentences-against-the-code.md` and
 `skills/verify/one-run-of-two.md`, ends its `changelog.md` with the line
