@@ -184,7 +184,11 @@ With `<dir>` for `<scratchpad>/<work-item-id>`, `rm -f <dir>/gate.exit;
 >"<dir>/gate.exit") & echo $! >"<dir>/gate.pid"` is such a command. Spawn
 the inspector once `gate.pid` stands, and name in its prompt the PID the
 file holds, as a number, and no path of `gate.pid`, `gate.exit` or
-`gate.log`. Once the run ends,
+`gate.log`. Where nobody
+attends the session, the inspector's spawn is a foreground call and a
+resumed inspector is waited for with the call the `Stop` hook gives, both as
+`docs/running/the-run.md` *The handoff* states, and no call of the
+orchestrator waits on the gate meanwhile. Once the run ends,
 as `gate.exit` or the PID's absence shows, read the whole log and the exit code
 from `gate.exit` directly. Where
 `gh` cannot read the issue, in the cases `agents/inspector.md` *Job* names,
@@ -310,6 +314,10 @@ a run block takes the order again from the preflight. An inspector of an
 earlier release that wrote `withheld reason: no broad run at HEAD` beside
 the failed run has its block committed and answered as the paragraph
 opening **Commit `trail/gate.md` once the gate has written it** states.
+Where nobody attends the session, the orchestrator stops no inspector, on
+exit 1 or on exit 2, in place of the stop above: it reads `gate.exit` once
+the inspector has handed back, and then goes on as this section gives for
+that exit.
 Where a failing file reads `new?`,
 or the command left no record,
 `skills/verify/orchestration.md` *The broad gate* says what the orchestrator
@@ -379,14 +387,21 @@ again for that commit is `skills/code-review/orchestration.md`
 *Orchestrator: the pull request opens once the work item is cleared*'s.
 A repair outside the records goes to the inspector as well where the commits
 after the last round record, the repair's among them, are small by count by
-`skills/implement/orchestration.md` *A small change*, and to a round where
-they are not. Commit it and run `agentic gate --preflight --base <base>`,
+`skills/implement/orchestration.md` *A small change* and the reason does not
+say that a verifying round reads the pass, and to a round otherwise. Commit
+it and run `agentic gate --preflight --base <base>`,
 which reads the count: where a line names the last round record in the
 words of `skills/code-review/scripts/chain_check.py#VERIFYING_ROUND`, the
 core's row gives the repair to a round, and otherwise to the inspector's
 next run, which reads it in place of a round as step 4 of
 `agents/inspector.md` reads a fix no round read.
-Where the core's row gives it to a round it is a fix nobody reviewed: start
+A path the `tests` globs of the `Small change` key match is not counted, so a
+repair that touches such paths alone adds nothing to the count, and the
+inspector's next run reads it, with no verifying round. A test file no glob
+matches is counted as any other file. Where the reason says that a verifying
+round reads the pass, a round reads the repair whatever the count gives.
+Where the core's row gives it to a round, or the reason does, it is a fix
+nobody reviewed: start
 a verifying round on its diff, as the paragraph opening **A verifying round
 and an inspection** of `skills/code-review/orchestration.md` gives, and once
 that round leaves no finding open take
@@ -396,7 +411,7 @@ the pass that made the fix can hand one back `unverified`, then run
 `agentic pr-body <item> --records`, commit every record written since the last
 point, the round's record among them, in one commit, run the preflight at that
 commit, and on its exit 0 start the broad gate again and start the inspector
-beside it at the same commit, as above. Where it gives it to the
+beside it at the same commit, as above. Where it goes to the
 inspector, take the same runs, `agentic pr-body <item> --records`, the broad
 gate again and the spawn beside it, with no round. The orchestrator's broad
 run asks the records arm after its suite, and where the commits are not

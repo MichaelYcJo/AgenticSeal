@@ -4,7 +4,13 @@ The tree as read at `<commit>`.
 
 ## Scope
 
-<what is in, and what is out with why, citing by its row of *User scenarios & acceptance* each result a person or another program sees rather than stating it again. What a frame states, what it leaves to the build and where each fact stands once are `agents/framer.md` *A frame states the plan and leaves the code to the build*'s>
+<what is in, and what is out with why, citing by its row of *User scenarios & acceptance* each result a person or another program sees rather than stating it again. What a frame states, what it leaves to the build and where each fact stands once are `agents/framer.md` *A frame states the plan and leaves the code to the build*'s. A case the frame leaves out stands in the table of *Cases left out* below and in no other item of *Scope*>
+
+### Cases left out
+
+| The issue's words | Case left out | What the tree gives in it once the work is built | Why it is left out |
+|---|---|---|---|
+| <one row for each case the frame leaves out. A case is an input, a state, an order of two events, or one of several members the change handles together. The frame leaves it out where the issue's words cover it, or the harm the issue describes can come in it, and the built work does not give there what the issue asks, whether the frame does so on purpose or a row of *User scenarios & acceptance* says less than the issue. The first cell quotes the issue. The third says what a person or another program gets, so that a reader sees whether the harm comes, from a read of the tree or a probe. The fourth gives a reason that holds for this work: a reason taken from an earlier work item is checked against this one first. A case listed here stands in no other item of *Scope*. The finding round runs each row, as `skills/code-review/SKILL.md` *A case the frame leaves out is run, and the frame's word does not settle it* states. Where the frame leaves out no such case, one sentence saying so stands in place of the table> | <the case> | <what a person or another program gets> | <the reason> |
 
 ## User scenarios & acceptance *(mandatory)*
 

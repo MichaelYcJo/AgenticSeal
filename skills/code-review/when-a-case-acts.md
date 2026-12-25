@@ -5,12 +5,17 @@ work*, and the inspector at step 3 and step 4 of `agents/inspector.md`
 *Order of work*, where the diff they read holds a case, new or changed, that
 drives a window or a process it does not own, and not otherwise: the
 inspector at step 3 for such a case it runs for a claim of its sample, and
-at step 4 for such a case a fix after the last round adds or changes. A case drives a
-window or a process when it sends the program an act, such as a press, a
-keystroke, a command or a signal, and then reads what the program did. The
-case does not own the program when another program runs it and answers in
-its own time: a built application, a daemon, a browser, a subprocess that
-works after the act returns.
+at step 4 for such a case a fix after the last round adds or changes. The
+builder, the crafter or the session that builds, opens it before it writes
+or changes such a case, as `skills/implement/SKILL.md` *2. Implement
+test-first, and let each rule name its test* states, and step 5 of
+`agents/crafter.md` *Order of work* and `skills/implement/fix-pass.md` *A fix
+covers the class, not the coordinate* send it here. A case drives a window or
+a process when it sends the program an act, such as a press, a keystroke, a
+command or a signal, and then reads what the program did. The case does not
+own the program when another program runs it and answers in its own time: a
+built application, a daemon, a browser, a subprocess that works after the act
+returns.
 
 **A case of this class is read for when it acts, besides what it asserts.**
 Its cause is one: the case's next act or its next read stands on a state
@@ -52,11 +57,14 @@ a condition the program sets, reaches its next act or read on the state and
 not on the clock, and holds on any machine. Where the case does that, it is
 no finding of this class.
 
-**What the reading finds is a finding of the round.** The proofer takes its
-severity and `kind:` as `skills/code-review/SKILL.md` *The record* states,
-and its `location:` is the line of the case's act or read that stands on the
-unreached state. For the inspector, a case that passes only where the
+**What a round's reading finds is a finding of the round.** The proofer takes
+its severity and `kind:` as `skills/code-review/SKILL.md` *The record*
+states, and its `location:` is the line of the case's act or read that stands
+on the unreached state. For the inspector, a case that passes only where the
 program is fast holds no changed behaviour by the first judged clause of
 `skills/implement/orchestration.md` *A small change*: its pass shows the
 machine's speed and not the change. At step 3 the claim the case was run for
-does not hold for it, and at step 4 a verifying round reads the pass.
+does not hold for it, and at step 4 the reason gives the case with its line
+and asks no verifying round unless the second judged clause fails.
+For the builder the reading is no finding: the builder writes the wait into
+the case.
