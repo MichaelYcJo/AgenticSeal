@@ -8,7 +8,7 @@
 ### Changed
 
 - **What only a repository that takes its own broad run needs stands in `skills/code-review/broad-run.md`.** The orchestrator opens it where `Test runner` reads `local` or is absent. A repository whose key names a check reaches the open pull request without it.
-- **`skills/implement/SKILL.md` and `skills/code-review/SKILL.md` say at their top which part the orchestrator opens at which step.** Both stay whole, since other agents open their parts by heading. `skills/settle/SKILL.md` is also longer than the bound and is not changed, because a person starts it by its own skill call.
+- **`skills/implement/SKILL.md` and `skills/code-review/SKILL.md` say at their top which part the orchestrator opens at which step.** Both stay whole, since other agents work from them too. `skills/settle/SKILL.md` is also longer than the bound and is not changed, because a person starts it by its own skill call.
 - **The reasons for the shape of the routing question stand in `docs/running/the-routing-declaration.md`.** `skills/implement/routing-question.md`, which the orchestrator opens to ask the question, holds what it does.
 - **The order inside a ticket now has the orchestrator measure the run.** Once the pull request is open and the work item's last segment has handed back, it opens `skills/verify/orchestration.md` *Measure the run, and feed the flow log* and posts the reading.
 - **A token table the orchestrator writes by hand, such as one on an issue, holds a row for the orchestrator itself.** The row carries the figures `agentic cost --work-item` prints for it.
