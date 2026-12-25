@@ -310,10 +310,15 @@ a state can exist.
 **A round breaks the seams the diff touches.** It lists them from the
 diff, and not from the frame or from the build's record, by the row of
 `skills/verify/SKILL.md` *The narrow command still has to be able to fail*
-that names them. It breaks each seam whose break no claim of the build holds,
-one at a time in its clone, with `agentic mutate` or with an edit through the
-`Edit` tool that it restores after the run, and runs the narrow tests of the
-modules on both sides of the seam against the break. A build's claim stands in
+that names them. It breaks each seam whose break no claim of the build holds.
+Each break is written and run one at a time in the round's clone, against the
+narrow tests of the modules on both sides of the seam. The breaks of one file
+whose cases one command runs go in one `agentic mutate` call, as
+`skills/verify/agentic-mutate.md` gives it, with `--out`, and the round reads
+the case that failed, for its row of `## Probes`, in the mutant's file of that
+directory. A break the command cannot write is an edit through the `Edit` tool, restored
+after the run, with the runner's flag that stops at the first failing case in
+the cases' command. A build's claim stands in
 the phase record, or in a fix pass's close block. The round reads a seam's
 break that a claim holds in stage 2 as a claim, as it reads the build's
 mutation claim for a unit the diff adds, and runs the break again where

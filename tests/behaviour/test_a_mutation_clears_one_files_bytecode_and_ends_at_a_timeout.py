@@ -19,6 +19,7 @@ registered in `sys.modules` before it executes, so nothing has to be put on
 the path first.
 """
 
+import ast
 import importlib.util
 import os
 import re
@@ -83,7 +84,7 @@ def test_the_verify_skill_says_what_each_verdict_means():
         )
     )
     for said in (
-        # The command line a reader copies for each break.
+        # The command line a reader copies for the breaks of one file.
         "agentic mutate <file> --replace",
         # The verdicts `skills/verify/scripts/mutation_check.py#RED` and
         # `skills/verify/scripts/mutation_check.py#SURVIVED` print, with the
@@ -126,12 +127,20 @@ def test_the_default_bound_is_the_one_both_documents_state(tmp_path, monkeypatch
     assert f" {bound} seconds " in flat("skills", "verify", "agentic-mutate.md")
 
 
+def docstring(name):
+    """The module docstring of the script NAME, folded onto one line."""
+    source = read("skills", "verify", "scripts", name)
+    return flattened(ast.get_docstring(ast.parse(source)))
+
+
 def test_the_texts_state_the_copy_the_next_start_and_the_two_signals():
     """#1863, S17. The command keeps the original in a copy and a start
     restores a file an ended run left, so a session that reads the verify file
     or the builder's rule learns that a run killed past every handler is
     repaired by the next one, and that neither text still says the original
-    lives in memory alone or that nothing is read from git."""
+    lives in memory alone or that nothing is read from git. Where the copy
+    stands and the two signals are mechanics no step needs, and #2157 moved
+    them to the docstrings."""
     for parts in (
         ("skills", "verify", "agentic-mutate.md"),
         ("skills", "implement", "SKILL.md"),
@@ -140,12 +149,35 @@ def test_the_texts_state_the_copy_the_next_start_and_the_two_signals():
         assert "copy" in text and "next `agentic mutate`" in text, parts
         assert "SIGKILL" in text, parts
     verify = flat("skills", "verify", "agentic-mutate.md")
-    for said in (
-        "<git dir>/agentic-mutate/<name>.copy",
-        "`restored:`",
-        "SIGTERM",
-        "SIGHUP",
-    ):
-        assert said in verify, f"the verify file does not say {said!r}"
+    assert "`restored:`" in verify
     assert "Nothing is read from git" not in verify
     assert "restore it from the commit made before the run" not in verify
+    place = docstring("mutation_copy.py")
+    assert "<git dir>/agentic-mutate/<name>.copy" in place
+    command = docstring("mutation_check.py")
+    for said in ("SIGTERM", "SIGHUP"):
+        assert said in command, f"the script's docstring does not say {said!r}"
+
+
+def test_the_scripts_docstring_says_whose_grammar_compiles_a_mutant():
+    """#2157, H5. A fact that left the verify file and that no docstring
+    stated before."""
+    assert (
+        "The compile uses the grammar of the interpreter running `agentic` and "
+        "not the cases', so a construct only one of the two accepts is read "
+        "wrongly in one direction or the other."
+    ) in docstring("mutation_check.py")
+
+
+def test_shell_operators_docstring_says_what_blank_space_at_the_ends_does():
+    """#2157, H5 and round 1's finding 1. The fact stood in a comment alone."""
+    source = read("skills", "verify", "scripts", "mutation_check.py")
+    (unit,) = [
+        node
+        for node in ast.parse(source).body
+        if isinstance(node, ast.FunctionDef) and node.name == "shell_operators"
+    ]
+    assert (
+        "Blank space at either end of `text`, a final newline among it, "
+        "separates no two commands and is not read"
+    ) in flattened(ast.get_docstring(unit))
