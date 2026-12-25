@@ -33,6 +33,11 @@ run opens `skills/code-review/orchestration.md` and then
 
 The case asserts that the opening of `skills/code-review/SKILL.md` holds both paths in the sentence that opens "A session orchestrating a review run opens", and is seen red with each path removed.
 
+```aicd
+verdict: fixed dbe41194f
+answer: the sentence on a review session in the opening of the code-review skill names the round spawn file and then the rounds file, and a new case holds both, red with each path removed; both of the finding's searches print only that sentence's new lines and earlier citations of other sections, which stand
+```
+
 ### 2. No step of the run opens the file that holds the measurement and the new rule on the token table
 
 ```aicd
@@ -59,6 +64,11 @@ The sentence below goes into step 2 of `skills/implement/orchestration.md`, befo
 
 The opening of `skills/implement/orchestration.md`, which lists the parts and their steps, gains the same file.
 
+```aicd
+verdict: fixed dbe41194f
+answer: step 2 of the order inside a ticket opens the measurement section before the scratch directory is removed and the opening of that file lists it, a new case holds both, red with each path removed; the search now prints both places, and `agentic cost` still prints no line in the orchestrator's files, which stands since the section they open names the command
+```
+
 ### 3. The orchestrator creates the work item's directory before the table has it open the part that says how the directory is named
 
 ```aicd
@@ -79,6 +89,11 @@ Before the change the orchestrator was told to read the whole file before the fi
 ```
 
 The row that holds *3. The SDD file set* today goes. The check of the bound reads part names and not steps, so it stays green with either order.
+
+```aicd
+verdict: fixed dbe41194f
+answer: the first records' row of the table now opens the SDD file set before the work item's directory is created and the later row is gone; `date +%s` still prints in the SDD file set and in multi-repository.md, which stand as the two places that state the form
+```
 
 ### 4. Citations about what a merge of the base owes the broad run stop at a file that no longer says it
 
@@ -130,6 +145,11 @@ broad gate* says when it is taken, and `skills/code-review/broad-run.md` how
 it is read against the base commit.
 ```
 
+```aicd
+verdict: fixed dbe41194f
+answer: the four sentences now cite broad-run.md for what moved, and so does the sentence of dispatch-and-opening.md that the broad gate arm reads no merge; the search prints one line, the rewritten sentence of dispatch-and-opening.md, and the other citations of merge-of-the-base.md read were about the merge, its resolution or a repository whose key names a check, which stand
+```
+
 ### 5. The new policy sentence says every file a party opens whole is under the bound, and two such files are not
 
 ```aicd
@@ -152,6 +172,11 @@ opens each part. A `SKILL.md` past that size which stands beside an
 `orchestration.md` says at its top which part the orchestrator opens at which
 step, and any other `SKILL.md` is held to no size.
 check: tests/text/test_a_file_opened_whole_fits_one_shell_call.py
+```
+
+```aicd
+verdict: fixed dbe41194f
+answer: the policy sentence covers supporting files, and a SKILL.md only where it stands beside an orchestration.md, and the check's docstring says the same; `a party opens whole` prints no line
 ```
 
 ## Confirmations
