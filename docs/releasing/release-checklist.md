@@ -113,19 +113,21 @@ about it. A
 comparison with another ref runs in a `git worktree` of that ref.
 
 **Before `agentic settle --apply`, the settling session reads the dry
-run's *The judgments* and *The judgments earlier settles removed*, and
+run's *The judgments* and the counts of *The judgments earlier settles
+removed*, prints the earlier rows where step 5 of
+`skills/settle/SKILL.md` *The settling session's procedure* says so, and
 rewrites a section where the same kind of judgment came back, within
 this release or over several, or cost rounds each time it was made.**
-Step 5 of `skills/settle/SKILL.md` *The settling session's procedure*
-says where a kept correction of the person's goes.
+Step 5 also says where a kept correction of the person's goes.
 *The judgments* holds the orchestrators' rows from every released
-`frame/plan.md`. *The judgments earlier settles removed* holds the rows
-of the plans the two newest removing commits deleted, read from the
-history with the release each shipped in, and
-`agentic settle --all-earlier` reads the older ones
-(`skills/settle/SKILL.md` *What the dry run shows*). Both are grouped by
-the document each row stands on. The pull request body names each kind
-that recurred across releases with the releases it recurred in. The rows
+`frame/plan.md`, grouped by the document each row stands on. *The
+judgments earlier settles removed* counts, for each document and
+release, the rows of the plans the two newest removing commits deleted,
+read from the history. `agentic settle --all-earlier` counts the older
+ones too, and `agentic settle --earlier-rows` prints the rows
+(`skills/settle/SKILL.md` *What the dry run shows*). The pull request body
+names each kind that recurred across releases with the releases it
+recurred in. The rows
 leave the tree with their directories at `--apply`, and the history
 keeps them for the next settle, so nothing is kept beside the tree to
 carry them; `skills/core/SKILL.md` *A judgment stands on a source
@@ -161,7 +163,10 @@ macOS leg meets, or only the moved version meets, such as a loaded
 document that `tests/behaviour/test_release_hygiene.py` refuses for naming
 a version at or above the running one, is fixed by a pull request into
 `release/next`, which the release pull request's next run reads, and at
-whose push the number is read again. The orchestrator
+whose push the number is read again. A dispatch of `tests` runs neither the
+ubuntu 3.14 nor the macOS leg unless it is given `-f wide=true` or its branch
+is under `release/`, so the release pull request is where those legs first
+read a release's code. The orchestrator
 reads that moment from two commands after `git fetch origin`.
 `gh pr list --base release/next --state open` lists no pull request; a
 settle's pull request closes no issue, so only this command sees it. And the

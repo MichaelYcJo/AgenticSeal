@@ -315,8 +315,10 @@ whose checks are red, unless the ruleset requires those checks. Neither `pytest`
 so a required name would be a copy of `test.yml` that stops matching when the matrix
 changes, and a version move, which skips the legs, would wait on it forever. The
 `broad gate` job stands for both under one name that carries no matrix value, passes
-where a version move skips the legs, and is the check this repository's `Test runner`
-key names, so no pull request whose suite is red merges, whoever merges it. The
+where a version move skips the legs, and passes on a skipped `pytest-wide` on a
+pull request into a release branch and on a dispatch at a branch not under
+`release/` that did not ask for it, and on no other run. It is the check this
+repository's `Test runner` key names, so no pull request whose suite is red merges, whoever merges it. The
 `release` ruleset does not hold the checks where a branch is created,
 because a release branch is cut at a commit of `main` that no pull
 request's `hygiene` run reported on. Neither ruleset requires a branch to

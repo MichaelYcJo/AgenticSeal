@@ -1,0 +1,3 @@
+### Changed
+
+- **The settle's dry run counts the judgments earlier settles removed, and prints their rows only on request (#2159).** For each document a judgment was made against, the dry run prints one line with the number of rows in each release. `agentic settle --earlier-rows <document>` prints the rows of that document and no other section, and with no value it prints every row of the plans it read. `agentic settle --all-earlier` now prints counts over every commit that removed a plan, and no row by itself; add `--earlier-rows` for the rows. Before, the dry run printed those rows in full, and they were most of its output. Step 5 of the settling session's procedure says when to print the rows.

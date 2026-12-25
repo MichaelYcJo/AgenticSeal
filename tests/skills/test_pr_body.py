@@ -4230,8 +4230,13 @@ class Test__leaks:
         directory is the filesystem's root, a line naming `/Users/x/home` is
         not refused, the line opening `agentic pr-body:` names the home
         directory as not read, the exit code is the one the other readings
-        give, and a line naming a worktree is still refused."""
+        give, and a line naming a worktree is still refused.
+
+        git reads no global config here: under a home of `/`, git on Windows
+        builds that file's path with two leading slashes and cannot read it
+        (#2154)."""
         at_home(monkeypatch, "/")
+        monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
         item = item_of(tmp_path, RECORDS)
         write(item, "inspection.md", f"# I\n\n{LEAK}")
         capsys.readouterr()

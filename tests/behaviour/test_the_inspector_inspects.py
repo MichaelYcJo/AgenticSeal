@@ -1454,6 +1454,23 @@ class TestDefinition:
         ]:
             assert phrase in step_3, phrase
 
+    def test_step_3_reruns_the_claims_of_one_file_and_cases_in_one_call(self):
+        """#2157, A5 and A6. The re-run stops at the first failing case, claims
+        on one file that name the same cases go in one call, and a verdict of
+        exit 2 answers no claim."""
+        step_3 = between(INSPECTOR, "3. **", "4. **")
+        for phrase in [
+            "The re-run takes `agentic mutate`, as `skills/verify/agentic-mutate.md` "
+            "gives it, with the runner's flag that stops at the first failing case, "
+            "also where the claim's own command has none.",
+            "Claims on one file that name the same cases go in one call.",
+            "A verdict of exit 2 measured nothing and answers no claim, so remove "
+            "its cause and run again, or, where the command cannot write the break, "
+            "make it through the `Edit` tool and run the claim's cases before the "
+            "break and under it, with the same flag.",
+        ]:
+            assert phrase in step_3, phrase
+
     def test_step_3_reads_a_case_it_runs_that_acts_before_its_state(self):
         """#2043, A4. A case the diff adds or changes that the inspector runs
         for a claim of its sample, and that drives a window or a process it

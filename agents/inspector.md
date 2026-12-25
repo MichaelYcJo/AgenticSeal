@@ -100,7 +100,14 @@ return.
    `skills/verify/one-run-of-two.md`. Re-run a mutation claim
    in a clone of your own under your scratch directory, at the audited
    commit: break the unit as the claim names the break, run the cases the
-   claim names, and restore the unit. Where every case it names passes under
+   claim names, and restore the unit. The re-run takes `agentic mutate`, as
+   `skills/verify/agentic-mutate.md` gives it, with the runner's flag that
+   stops at the first failing case, also where the claim's own command has
+   none. Claims on one file that name the same cases go in one call. A verdict
+   of exit 2 measured nothing and answers no claim, so remove its cause and
+   run again, or, where the command cannot write the break, make it through
+   the `Edit` tool and run the claim's cases before the break and under it,
+   with the same flag. Where every case it names passes under
    the break, the claim does not hold, and it is a `withheld` reason naming
    the claim, the break and the cases. The tree under audit is not changed.
    Where a case the diff adds or changes, which you run for a claim of this

@@ -9,8 +9,18 @@ on:
   # routing stops before the pull request runs nothing on push, and the
   # `durations` job's `test-durations` artifact is the only per-case figure
   # for it, beside the single phases the Windows leg's own `--durations`
-  # table prints.
+  # table prints. The dispatch skips `pytest-wide` below, as a pull request
+  # into a release branch does, unless the input `wide` asks for it or the
+  # branch is under `release/` (#2154).
   workflow_dispatch:
+    inputs:
+      wide:
+        description: >-
+          Also run macOS and ubuntu at Python 3.14, which a pull request into
+          a release branch skips.
+        type: boolean
+        required: false
+        default: false
 
 # A newer push to an open pull request cancels this workflow's run of the
 # commit before it. Any other run takes a group of its own: a `push` to
@@ -122,10 +132,11 @@ jobs:
         # the whole suite on ubuntu and on Windows at the stated floor, on
         # every run but a version move's own pull request into a release
         # branch (`version-only` above). `pytest-wide` below runs it on macOS
-        # at the floor and on ubuntu at Python 3.14, on every run but a pull
-        # request into
-        # `release/*`: a pull request into `main`, a push to `main` and a
-        # dispatch run every leg. Over the feature pull requests before the
+        # at the floor and on ubuntu at Python 3.14, on every run but two: a
+        # pull request into `release/*`, and a dispatch whose input `wide`
+        # does not ask for it at a branch not under `release/` (#2154). So a
+        # pull request into `main` and a push to `main` run it. Over the
+        # feature pull requests before the
         # split, macOS met no defect and every long wait was a macOS job
         # queued for a runner, and ubuntu at 3.14 never failed where ubuntu
         # at 3.12 passed. So the release pull request is where those two legs
@@ -243,6 +254,11 @@ jobs:
       # `split` is empty on ubuntu, so each ubuntu leg runs the whole suite
       # as one job. `store` is empty everywhere but Windows, and it follows the
       # split because it is about the session the split leaves.
+      # A shard also gets `--dist worksteal` (#2154): a worker that runs out
+      # of cases takes some of those queued on another, so a module's cases do
+      # not wait on one busy worker while the shard's other workers are idle.
+      # The option stands before `split` here and in no matrix entry, since a
+      # longer entry lengthens the leg's job name, as below.
       # `AGENTIC_TEST_POSIX_SHELL`: the shell the cases that need a POSIX shell
       # run each row through (#1880). On Windows `shell=True` is `cmd.exe`, and
       # `COMSPEC` set to bash would not reach one, since Python starts
@@ -258,7 +274,7 @@ jobs:
       # leg.
       - env:
           AGENTIC_TEST_POSIX_SHELL: ${{ runner.os == 'Windows' && 'C:\Program Files\Git\bin\bash.exe' || '' }}
-        run: python lib/stop_commands.py pytest tests/ -q -n auto --durations=50 -rfEs --no-fold-skipped ${{ matrix.split }} ${{ matrix.store }}
+        run: python lib/stop_commands.py pytest tests/ -q -n auto --durations=50 -rfEs --no-fold-skipped ${{ matrix.split && '--dist worksteal' }} ${{ matrix.split }} ${{ matrix.store }}
       # A shard's part, uploaded whether its cases passed or failed: a red
       # case still has a price. Only where `store` is set, because anywhere
       # else `.test_durations` is the file `division` handed over, and a part
@@ -278,11 +294,16 @@ jobs:
           retention-days: 7
 
   # The legs a pull request into `release/*` does not run, `pytest` above
-  # says why (#1516). The steps are `pytest`'s, through the YAML alias, and
-  # the name is the one `pytest`'s legs take by default, which the release
-  # table reads a leg's minutes by.
+  # says why (#1516), and nor does a dispatch that did not ask for them at a
+  # branch not under `release/` (#2154). A dispatch at a branch under
+  # `release/` runs them without asking: that branch is the release pull
+  # request's head, GitHub keeps checks by commit, and a skip there would
+  # put a passed `broad gate` on the commit whose own run has to hold them.
+  # The steps are `pytest`'s, through the YAML alias, and the name is the
+  # one `pytest`'s legs take by default, which the release table reads a
+  # leg's minutes by.
   pytest-wide:
-    if: ${{ !startsWith(github.base_ref, 'release/') }}
+    if: ${{ !startsWith(github.base_ref, 'release/') && (github.event_name != 'workflow_dispatch' || inputs.wide || startsWith(github.ref_name, 'release/')) }}
     name: pytest (${{ matrix.os }}, ${{ matrix.python }}, ${{ matrix.timeout }})
     strategy:
       fail-fast: false
@@ -356,8 +377,9 @@ jobs:
   # passed. `.github/scripts/broad_gate_job.py` judges the results: it passes
   # where `lint` succeeded, `pytest` succeeded or was skipped on a version
   # move, and `pytest-wide` succeeded or was skipped on a pull request into a
-  # release branch. A leg that failed, timed out, was cancelled or was taken by
-  # no runner fails it.
+  # release branch or on a dispatch that did not ask for it at a branch not
+  # under `release/`. A leg that failed, timed out, was cancelled or was
+  # taken by no runner fails it.
   # The values go in through `env`, since a branch name is the author's.
   broad-gate:
     name: broad gate
@@ -375,6 +397,9 @@ jobs:
           PYTEST_WIDE: ${{ needs.pytest-wide.result }}
           VERSION_SKIP: ${{ needs.version-only.outputs.skip }}
           BASE_REF: ${{ github.base_ref }}
+          EVENT_NAME: ${{ github.event_name }}
+          WIDE: ${{ inputs.wide }}
+          REF_NAME: ${{ github.ref_name }}
         run: python3 lib/stop_commands.py python3 .github/scripts/broad_gate_job.py
 
   # On a pull request into `main`, the release table: each agent's preload

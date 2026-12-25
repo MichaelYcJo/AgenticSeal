@@ -411,8 +411,9 @@ has nothing behind it. A unit only renamed or moved adds nothing to break,
 and owes no run where the move touches no seam (`skills/verify/SKILL.md` *The
 narrow command still has to be able to fail*). The mutants of one file whose
 cases one `--tests` command runs go in one `agentic mutate` call, one
-`--replace` pair each, with `-x` in `--tests`; a second call is for another
-file or for cases another command runs. A batch prints one line for each
+`--replace` pair each, with the runner's flag that stops at the first failing
+case, `-x` under pytest, in `--tests`; a second call is for another file or
+for cases another command runs. A batch prints one line for each
 mutant, so a builder that needs the case that noticed a mutant, or its failing
 line, passes `--out <directory>` in that call, a directory of its own for the
 call under its scratch directory, and opens the mutant's file there,
@@ -425,7 +426,8 @@ agentic mutate <file> --replace "<old 1>" "<new 1>" --replace "<old 2>" "<new 2>
 Each run is bounded at 300 s unless `--timeout` says otherwise, and a
 timed-out run is a result to report. Where the runner starts pytest-xdist
 workers by default, the builder adds `-p no:xdist` for a handful of cases.
-`skills/verify/agentic-mutate.md` carries the verdicts and their exit codes.
+Before its first run the builder opens `skills/verify/agentic-mutate.md`,
+which gives the form of the call, its verdicts and their exit codes.
 check: tests/behaviour/test_a_builder_batches_the_mutants_of_one_file.py tests/text/test_a_builder_reads_a_mutants_output_from_its_file.py
 
 **Break each seam the change touches, and keep a case that fails on the

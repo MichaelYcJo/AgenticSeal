@@ -952,6 +952,24 @@ def test_a_round_breaks_the_seams_the_diff_touches():
     assert "wires in" not in rule, f"{REVIEW} *{SEAMS_LEAD}* restates the seams' list"
 
 
+def test_a_round_batches_the_breaks_of_one_file():
+    """#2157, A4: several seams of one file go in one `agentic mutate` call,
+    each still written and run one at a time, and a break the command cannot
+    write is an edit whose cases stop at the first failing one too."""
+    rule = led(REVIEW, SEAMS_LEAD)
+    for fact in (
+        "Each break is written and run one at a time in the round's clone",
+        "The breaks of one file whose cases one command runs go in one "
+        "`agentic mutate` call, as `skills/verify/agentic-mutate.md` gives it, "
+        "with `--out`",
+        "the round reads the case that failed, for its row of `## Probes`",
+        "A break the command cannot write is an edit through the `Edit` tool, "
+        "restored after the run, with the runner's flag that stops at the first "
+        "failing case in the cases' command",
+    ):
+        assert fact in rule, f"{REVIEW} *{SEAMS_LEAD}* lost {fact!r}"
+
+
 def test_a_departure_from_the_frame_is_a_finding_only_where_it_changes_behaviour():
     """#1924, S7 and *Scope* item 4: stage 2 makes a difference between the
     build and the frame a finding only where it changes what a person or

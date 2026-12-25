@@ -8,8 +8,11 @@ reports:
   S2  a leg failed, timed out, was cancelled or was taken by no runner, or
       `lint` was: fail, naming it
   S3  a version move skips `pytest` with `VERSION_SKIP` `true`, and a pull
-      request into a release branch skips `pytest-wide`: pass
-  S4  a skipped leg with no such reason fails it, as does a result the
+      request into a release branch skips `pytest-wide`; so does a dispatch
+      that did not ask for it at a branch not under `release/` (#2154): pass
+  S4  a skipped leg with no such reason fails it, a skipped `pytest-wide` on a
+      pull request into `main`, on a push, on a dispatch that asked for it or
+      is at a branch under `release/` among them, as does a result the
       environment does not hold
   S5  `version-only`'s own result decides nothing: it is not read
   S6  a result of `abandoned` is named as not taken beside the value, and no
@@ -23,6 +26,9 @@ that reads `skipped` as a pass for every leg, the cases of S4 failed on their
 exit code; against one that reads `VERSION_SKIP` for `pytest-wide` too, the
 case of a skipped `pytest-wide` on a pull request into `main` failed. The
 cases of S6 were shown red against the script before `abandoned` was named.
+The case of the dispatch's skip was red against the script that excused
+`pytest-wide` by the base alone, and each case refusing a skip on a dispatch
+was red with the one condition it names taken out (#2154).
 """
 
 import os
@@ -37,7 +43,16 @@ TARGET = ".github/scripts/broad_gate_job.py"
 SCRIPT = os.path.join(ROOT, ".github", "scripts", "broad_gate_job.py")
 
 # The variables the script reads, taken out of the runner's own environment.
-READ = ("LINT", "PYTEST", "PYTEST_WIDE", "VERSION_SKIP", "BASE_REF")
+READ = (
+    "LINT",
+    "PYTEST",
+    "PYTEST_WIDE",
+    "VERSION_SKIP",
+    "BASE_REF",
+    "EVENT_NAME",
+    "WIDE",
+    "REF_NAME",
+)
 
 OK = {"LINT": "success", "PYTEST": "success", "PYTEST_WIDE": "success"}
 
@@ -57,9 +72,12 @@ def run(**env):
 
 class Test_main:
     def test_accepts_where_lint_and_both_suites_succeeded(self):
-        """S1, scenario 1."""
+        """S1, scenario 1, and the passing line says nothing of a version
+        move (#2154)."""
         code, out = run(**OK, BASE_REF="main")
         assert code == 0, out
+        line = "broad gate: each check passed or was skipped as the event allows"
+        assert out.splitlines() == [line], out
 
     @pytest.mark.parametrize("key", ["LINT", "PYTEST", "PYTEST_WIDE"])
     @pytest.mark.parametrize("result", ["failure", "cancelled"])
@@ -107,6 +125,19 @@ class Test_main:
         )
         assert code == 0, out
 
+    def test_accepts_a_skipped_pytest_wide_into_a_release_branch_whatever_else(self):
+        """#2154 S4: the base alone excuses the skip, with `pytest` passed and
+        with the other variables saying a dispatch that asked. Seen red with
+        the test of `BASE_REF` taken out."""
+        code, out = run(
+            **{**OK, "PYTEST_WIDE": "skipped"},
+            BASE_REF="release/next",
+            EVENT_NAME="workflow_dispatch",
+            WIDE="true",
+            REF_NAME="release/next",
+        )
+        assert code == 0, out
+
     def test_refuses_a_skipped_pytest_where_no_version_move_skipped_it(self):
         """S4: a skip with no reason is no pass. Seen red with `skipped`
         read as a pass."""
@@ -122,6 +153,65 @@ class Test_main:
             **{**OK, "PYTEST_WIDE": "skipped"}, VERSION_SKIP="true", BASE_REF="main"
         )
         assert code == 1 and "pytest-wide: skipped" in out, out
+
+    @pytest.mark.parametrize("wide", ["false", ""])
+    def test_accepts_a_skipped_pytest_wide_on_a_dispatch_that_did_not_ask(self, wide):
+        """#2154 S1: the input is `false` or empty, the branch is not under
+        `release/`, and `pytest` and `lint` passed. Seen red against the
+        script that excused the skip by the base alone."""
+        code, out = run(
+            **{**OK, "PYTEST_WIDE": "skipped"},
+            EVENT_NAME="workflow_dispatch",
+            WIDE=wide,
+            REF_NAME="perf/x",
+        )
+        assert code == 0, out
+
+    def test_refuses_a_skipped_pytest_wide_on_a_dispatch_that_asked(self):
+        """#2154 S2. Seen red with the test of `WIDE` taken out."""
+        code, out = run(
+            **{**OK, "PYTEST_WIDE": "skipped"},
+            EVENT_NAME="workflow_dispatch",
+            WIDE="true",
+            REF_NAME="perf/x",
+        )
+        assert code == 1 and "  pytest-wide: skipped" in out.splitlines(), out
+
+    def test_refuses_a_skipped_pytest_wide_on_a_dispatch_at_a_release_branch(self):
+        """#2154 S5: the release pull request's head takes no light run. Seen
+        red with the test of `REF_NAME` taken out."""
+        code, out = run(
+            **{**OK, "PYTEST_WIDE": "skipped"},
+            EVENT_NAME="workflow_dispatch",
+            WIDE="false",
+            REF_NAME="release/next",
+        )
+        assert code == 1 and "  pytest-wide: skipped" in out.splitlines(), out
+
+    @pytest.mark.parametrize(
+        "event, base", [("pull_request", "main"), ("push", "")], ids=["pr", "push"]
+    )
+    def test_refuses_a_skipped_pytest_wide_on_any_other_event(self, event, base):
+        """#2154 S3. Seen red with the test of `EVENT_NAME` taken out."""
+        code, out = run(
+            **{**OK, "PYTEST_WIDE": "skipped"},
+            EVENT_NAME=event,
+            BASE_REF=base,
+            REF_NAME="main",
+        )
+        assert code == 1 and "  pytest-wide: skipped" in out.splitlines(), out
+
+    @pytest.mark.parametrize("key", ["LINT", "PYTEST"])
+    def test_excuses_no_other_job_on_a_dispatch_that_did_not_ask(self, key):
+        """#2154 S6: `pytest-wide` alone is excused by the event. Seen red
+        with the dispatch read as excusing every job."""
+        result = "skipped" if key == "PYTEST" else "failure"
+        code, out = run(
+            **{**OK, "PYTEST_WIDE": "skipped", key: result},
+            EVENT_NAME="workflow_dispatch",
+            REF_NAME="perf/x",
+        )
+        assert code == 1 and f"  {key.lower()}: {result}" in out.splitlines(), out
 
     def test_refuses_a_skipped_lint_and_a_result_the_environment_does_not_hold(self):
         """S4: no job but `pytest` and `pytest-wide` is excused, and an absent
