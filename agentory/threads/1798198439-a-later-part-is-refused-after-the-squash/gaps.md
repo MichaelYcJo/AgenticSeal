@@ -23,6 +23,13 @@ answerer: the pull request checks, `.github/workflows/test.yml`: the pytest jobs
 state: open
 ```
 
+```aicd
+unverified: 4
+item: phase 3's cases of the method file on Linux and Windows
+answerer: the pull request checks, `.github/workflows/test.yml`: the pytest jobs
+state: open
+```
+
 ## Not done
 
 nothing
