@@ -60,6 +60,8 @@ The six runs are the plugin's side of #1922 on Owlery, one transcript folder eac
 
 **F14. `docs/running/what-a-script-gates.md` already stands past the `Document token ceiling` by half its bytes, 25275 against 25000.** `executed`, `wc -c`. `agentic fold` names such a document and refuses nothing.
 
+**F16. Every hand-back line holds `:\"Report delivered to your caller`, and not every one holds `:"Report delivered to your caller`.** `executed` on 2026-12-25, a script over the agent transcripts of the six kept runs, of this release's run and of its headless sessions, on Claude Code 2.1.356 and 2.1.357. It took a line as a hand-back where it holds the result of a `SubagentHandback` call. All 39 hold the first form, in the call's result, a JSON string inside a JSON string. 13 hold the second too, in a field that a headless session does not write. A pattern with the second form would let every other wait run to its bound. 12 of 52 other lines hold the first form: they are of agents that built or probed this hook with lines of their own.
+
 ## Alternatives dropped
 
 | Approach | Failure scenario | Why dropped |
@@ -77,3 +79,4 @@ The six runs are the plugin's side of #1922 on Owlery, one transcript folder eac
 | The orchestrator waits for the gate first, then spawns the inspector | The gate and the inspection run one after the other, about ten minutes more in 1767 | It costs time on every run to save an inspection on a rare one |
 | The wait for a resumed inspector also ends at `gate.exit` | One more turn at every such inspection, to stop an inspector that ends by itself after the gate | F12, and one rule for both kinds of wait |
 | Keeping #1927's reason against the foreground, that an agent that hangs holds the run | A stalled agent holds the session until Claude Code's own timeout | F11 names a timeout #1927 did not know of, and F1 the cost of the alternative; Q1 holds what is left |
+| The phrase with a plain quotation mark before it, `:"Report delivered to your caller`, which round 1 proposed | 26 of 39 hand-back lines do not hold it, so those waits run 540 seconds | F16 |
