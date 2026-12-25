@@ -1811,7 +1811,8 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
                 PREFLIGHT,
                 SPAWN_HEADING,
                 "**Where `agentory/config.json` holds",
-                "before it starts the gate",
+                "orchestrator opens `skills/code-review/broad-run.md` before it "
+                "starts the gate",
             ),
             (
                 VERIFY_ORCHESTRATION,
