@@ -38,7 +38,7 @@ Read on 2026-12-25 in the worktrees of the items and in their issues. None of th
 | #2157 | `skills/implement/SKILL.md` and `skills/code-review/SKILL.md`, the body, where this work writes the openings; `agents/inspector.md`, in other sentences; the check of the bound reads `skills/verify/agentic-mutate.md` | #2157 | It is in review. The check of the bound reads the whole tree, so it merges after the items that change what it reads |
 | #2159 | `skills/settle/SKILL.md`, `docs/running/the-run.md` and `docs/releasing/release-checklist.md`, in other sentences | #2159 | It is in review, and this work changes one citation in each |
 | #2156 | `dispatch-and-opening.md`, `the-rounds.md`, `preflight.md` and step 2 of `skills/implement/orchestration.md` | this work | The issue orders it so: it changes the text this work moves |
-| #2158 | The checks of the bound and of the citations read the files it adds. `skills/verify/SKILL.md` has 516 bytes under the bound | this work | Its files then meet the check from their first commit |
+| #2158 | The checks of the bound and of the citations read the files it adds. `skills/verify/SKILL.md` has 424 bytes under the bound once #2157 has merged | this work | Its files then meet the check from their first commit |
 
 The orchestrator merges the base into this branch once the three have landed, before the first round. The comparison keeps its old commit, `17474b956`, after that merge, since none of the three changes a file it reads.
 
