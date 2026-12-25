@@ -40,7 +40,8 @@ line names each operator. A line that needs a shell is passed to one on
 purpose, as `--tests "sh -c '<command>'"`.
 
 **A `.py` mutant that does not compile is refused** before anything is written
-or run. A `red` does not prove that a case watches the unit where the mutant
+or run, unless the first line printed says the mutants were not compiled. A
+`red` does not prove that a case watches the unit where the mutant
 fails at import, or where the file is of another kind and its loader cannot
 parse the mutant: each of those also reads `red`. The cases' output, which
 the call prints for one mutant and `--out` keeps, shows which failure it

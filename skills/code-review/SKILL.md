@@ -315,8 +315,8 @@ Each break is written and run one at a time in the round's clone, against the
 narrow tests of the modules on both sides of the seam. The breaks of one file
 whose cases one command runs go in one `agentic mutate` call, as
 `skills/verify/agentic-mutate.md` gives it, with `--out`, and the round reads
-the case that failed, for its row of `## Probes`, in the mutant's file there.
-A break the command cannot write is an edit through the `Edit` tool, restored
+the case that failed, for its row of `## Probes`, in the mutant's file of that
+directory. A break the command cannot write is an edit through the `Edit` tool, restored
 after the run, with the runner's flag that stops at the first failing case in
 the cases' command. A build's claim stands in
 the phase record, or in a fix pass's close block. The round reads a seam's

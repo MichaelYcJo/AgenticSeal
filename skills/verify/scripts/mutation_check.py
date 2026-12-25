@@ -30,8 +30,8 @@ first line printed says so with that interpreter's version: the cases may
 run under another interpreter that reads the file. No other kind of file is
 compiled. The compile uses the grammar of the interpreter running `agentic`
 and not the cases', so a construct only one of the two accepts is read wrongly
-in one direction or the other. It runs the command once against the file as it is, and goes on only if
-that passes: a red means a case failed BECAUSE of the break, never because
+in one direction or the other. It runs the command once against the file as it
+is, and goes on only if that passes: a red means a case failed BECAUSE of the break, never because
 the command selected nothing or a case was already failing. Then it writes
 the break, removes the mutated file's cached bytecode for every interpreter
 tag, runs the command with `PYTHONDONTWRITEBYTECODE=1` under a bound, puts
@@ -81,8 +81,8 @@ A run with no verdict does not stop the batch, but `no baseline`, `not
 restored` and `interrupted` do. Stopping each mutant's run at its first
 failing case is the tests command's job, not this one's: pass `-x`, pytest's
 flag for stopping at the first failure, in `--tests`, and a red mutant then
-costs only the cases up to the first one that notices it. One pair is the single run above, and prints as that run
-does.
+costs only the cases up to the first one that notices it. One pair is the
+single run above, and prints as that run does.
 
 **The bound ends what the run started, not only the process it spawned.**
 `subprocess.run`'s timeout kills the direct child, and `bin/test` execs a
