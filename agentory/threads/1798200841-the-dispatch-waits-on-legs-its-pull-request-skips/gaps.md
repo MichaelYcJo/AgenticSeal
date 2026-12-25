@@ -6,14 +6,16 @@
 unverified: 1
 item: the suite, the repository-wide lint and the typecheck on the branch's last tree
 answerer: the broad run
-state: open
+state: closed
+closure: ran `gh run watch 51788558409 --exit-status` at `84d08db6e9b9d15b57e63deae9743177230be8e6`
 ```
 
 ```aicd
 unverified: 2
 item: the cases phase 1 added or changed, on Windows
 answerer: the pull request checks, `.github/workflows/test.yml`: the Windows shards of the job pytest
-state: open
+state: closed
+closure: ran `gh run watch 51788558409 --exit-status` at `84d08db6e9b9d15b57e63deae9743177230be8e6`
 ```
 
 ```aicd
@@ -43,14 +45,16 @@ closure: recorded in `frame/plan.md`: *Judgments of the run* holds each shard's 
 unverified: 6
 item: the case phase 2 changed, on Windows
 answerer: the pull request checks, `.github/workflows/test.yml`: the Windows shards of the job pytest
-state: open
+state: closed
+closure: ran `gh run watch 51788558409 --exit-status` at `84d08db6e9b9d15b57e63deae9743177230be8e6`
 ```
 
 ```aicd
 unverified: 7
 item: the case repaired after run 51785955854, on Windows
 answerer: the pull request checks, `.github/workflows/test.yml`: the Windows shards of the job pytest
-state: open
+state: closed
+closure: ran `gh run watch 51788558409 --exit-status` at `84d08db6e9b9d15b57e63deae9743177230be8e6`
 ```
 
 ## Not done
