@@ -593,13 +593,19 @@ def test_the_inspector_cites_contract_rule_2():
     moved the broad run to the orchestrator. The definition cites the rule
     that keeps the run out of its hands. Whether the window's paragraph or
     an assignment of the run to the inspector is back, and how the definition
-    says whose the run is, are the proofer's to read."""
-    text = " ".join(inspector_text().split())
+    says whose the run is, are the proofer's to read.
+
+    #2158 moved the sentence that cites the rule, with the reading of a local
+    gate's record, to the file step 5 opens, and the case reads it there."""
+    path = os.path.join(ROOT, "skills", "code-review", "gate-record.md")
+    with open(path, encoding="utf-8") as handle:
+        text = " ".join(handle.read().split())
     # The contract rule number 2, which the inspector resolves for who runs the
     # broad gate.
     assert "rule 2" in text, (
-        "the definition stopped citing rule 2 altogether, so the inspector meets the "
-        "rule that keeps the run out of its hands nowhere in its own file"
+        "the reading of the gate's record stopped citing rule 2 altogether, so the "
+        "inspector meets the rule that keeps the run out of its hands nowhere in its "
+        "own files"
     )
 
 

@@ -2583,3 +2583,84 @@ def test_the_text_of_each_step_names_the_file_of_the_forms(
     assert _cited(FORMS_FILE) in found[0], (
         f"`{path}` does not send the {party} to `{FORMS_FILE}` where it says {step!r}"
     )
+
+
+# --- #2158, the two texts that left the inspector's definition ---------------
+
+LATER_INSPECTION = os.path.join("skills", "code-review", "later-inspection.md")
+GATE_RECORD = os.path.join("skills", "code-review", "gate-record.md")
+
+# (file, the step that opens it, the condition the step gives, the condition the
+# file's opening gives, what the file holds that the definition does not)
+CUT_FROM_THE_INSPECTOR = (
+    (
+        LATER_INSPECTION,
+        2,
+        "Where `inspection.md` holds a verdict block when you start, in a run you "
+        "are resumed for too, open `skills/code-review/later-inspection.md` before "
+        "you read anything else",
+        "where `inspection.md` holds a verdict block when the run starts, for a "
+        "run it is resumed for too, and not otherwise",
+        (
+            "**The inspection covers HEAD, and a re-run audits what came after.**",
+            "An inspector resumed for a re-run reads what this rule gives",
+            "git -C <root> log --ignore-submodules=none --no-merges --name-only "
+            "<target>..HEAD ^<base>",
+        ),
+    ),
+    (
+        GATE_RECORD,
+        5,
+        "Where the key reads `local` or is absent, open "
+        "`skills/code-review/gate-record.md` and read the gate's record as it "
+        "states, whether or not your prompt names a PID",
+        "where `Test runner` at the audited commit reads `local` or is absent, "
+        "and not otherwise",
+        (
+            "Where your prompt names the gate's PID, wait for the run to end",
+            "git -C <root> log --ignore-submodules=none --no-merges --name-only "
+            "<named>..<audited> ^<base>",
+            "**The same, where your prompt named no PID**",
+        ),
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    "path, number, named, opened, moved",
+    CUT_FROM_THE_INSPECTOR,
+    ids=["later-inspection", "gate-record"],
+)
+def test_the_inspectors_step_names_the_file_it_opens_at_its_condition(
+    path, number, named, opened, moved
+):
+    """A6 to A8 of #2158. An inspector on a first inspection of a repository
+    whose `Test runner` names a check reads the condition at steps 2 and 5 and
+    is sent to neither file."""
+    step = inspector_step(number)
+    assert named in step, f"step {number} does not open `{path}` at {named!r}"
+
+
+@pytest.mark.parametrize(
+    "path, number, named, opened, moved",
+    CUT_FROM_THE_INSPECTOR,
+    ids=["later-inspection", "gate-record"],
+)
+def test_the_moved_text_stands_in_its_file_and_not_in_the_definition(
+    path, number, named, opened, moved
+):
+    text = flat(read(path))
+    definition = flat(read(INSPECTOR))
+    for said in moved:
+        assert said in text, f"`{path}` does not hold {said!r}"
+        assert said not in definition, f"the definition holds {said!r} again"
+    opening = flat(read(path).split("\n\n", 2)[1])
+    for said in (
+        f"The inspector opens this file at step {number} of `agents/inspector.md`",
+        opened,
+        # The steps and the placeholders are the definition's, which the file
+        # says since a definition is one agent's.
+        "`<root>`, `<base>` and `<item>`",
+        "`agents/inspector.md`",
+    ):
+        assert said in opening, f"`{path}` does not open by saying {said!r}"

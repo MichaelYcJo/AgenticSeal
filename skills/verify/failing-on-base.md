@@ -1,18 +1,20 @@
 # verify, a run block that names files failing at the base
 
-The inspector opens this file at step 5 of `agents/inspector.md` *Order of
-work*, where the last `aicd` block of `trail/gate.md` holds an `on-base:` or
-an `on-base-by-hand:` line, and not otherwise. `docs/running/the-broad-gate.md`
-*What the gate runs* says when the gate records such a run, and
-`templates/setup/config.md` *What the gate reads when a test fails* says what
-it read. This file holds what the inspector does with each line. The broad run
-answers no claim that a file either line names passes, so a row of `## Claims
-re-run` over such a file cites no gate record as what answered it.
+The inspector opens this file from `skills/code-review/gate-record.md`, which
+step 5 of `agents/inspector.md` *Order of work* opens, where the last `aicd`
+block of `trail/gate.md` holds an `on-base:` or an `on-base-by-hand:` line,
+and not otherwise. `docs/running/the-broad-gate.md` *What the gate runs* says
+when the gate records such a run, and `templates/setup/config.md` *What the
+gate reads when a test fails* says what it read. This file holds what the
+inspector does with each line. The broad run answers no claim that a file
+either line names passes, so a row of `## Claims re-run` over such a file
+cites no gate record as what answered it.
 
 A block that holds either line records a run that failed only in the files its
-lines name. The commit of its `run:` line is the one step 5 compares with the
-audited commit, as for any block, and the lines are read once that comparison
-goes on. Each file of a line is a row of `## Claims re-run`.
+lines name. The commit of its `run:` line is the one
+`skills/code-review/gate-record.md` compares with the audited commit, as for
+any block, and the lines are read once that comparison goes on. Each file of a
+line is a row of `## Claims re-run`.
 
 ## An `on-base:` line names files the gate's own run at the base failed
 

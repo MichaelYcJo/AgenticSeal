@@ -69,9 +69,10 @@ another inspector. A commit
 that changes any other path owes the broad run again, after the round that
 the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment
 is not licence to skip a party* gives it.
-The step of `agents/inspector.md` whose lead is **Read the gate's record.**
-and the pull request check's broad gate arm read the same rule over the
-branch's own commits
+The reading in `skills/code-review/gate-record.md`, which the step of
+`agents/inspector.md` whose lead is **Read the gate's record.** opens, and
+the pull request check's broad gate arm read the same rule over the branch's
+own commits
 (`skills/code-review/scripts/chain_check.py#follows`), so neither reads a
 merge, which `skills/code-review/broad-run.md` *Orchestrator: a merge after
 the newest broad run* holds to its own rule. What a `Broad gate`

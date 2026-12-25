@@ -20,6 +20,9 @@ from conftest import ROOT, flattened, read
 
 READING = flattened(read(os.path.join(ROOT, "skills", "verify", "failing-on-base.md")))
 INSPECTOR = flattened(read(os.path.join(ROOT, "agents", "inspector.md")))
+GATE_RECORD = flattened(
+    read(os.path.join(ROOT, "skills", "code-review", "gate-record.md"))
+)
 # The orchestrator's half of the broad gate keeps what binds a declared check
 # too; what reads the orchestrator's own run is `broad-run.md`'s.
 RETURNS_TEXT = flattened(
@@ -97,6 +100,8 @@ def test_step_5_opens_the_supporting_file_for_either_line_and_for_no_other_recor
     audited commit keeps the verdict `no broad run at HEAD`."""
     step = INSPECTOR[INSPECTOR.index("5. **Read the gate's record.**") :]
     step = step[: step.index("6. **Queue the stamp once")]
+    assert "open `skills/code-review/gate-record.md`" in step
+    step = GATE_RECORD
     assert "`on-base:` or an `on-base-by-hand:` line" in step
     assert "open `skills/verify/failing-on-base.md`" in step
     assert "open it for no other record" in step
@@ -244,6 +249,7 @@ def test_the_core_row_asks_for_a_recorded_run_and_not_a_passed_command():
         if line.startswith("| No merge without the broad gate |")
     )
     assert (
-        "else `agents/inspector.md` step 5, the same check's broad gate arm and, "
+        "else `agents/inspector.md` step 5, which reads by "
+        "`skills/code-review/gate-record.md`, the same check's broad gate arm and, "
         "after a merge of the base, the broad run or `agentic pr-wait`"
     ) in holder

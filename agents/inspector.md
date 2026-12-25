@@ -67,12 +67,15 @@ return.
    names it at step 5, and step 5 reads the gate's record against it where it
    reads one. Read no record at this step: the broad run the orchestrator
    started beside your spawn may still be writing `trail/gate.md`.
-2. **Read, yourself.** Where `inspection.md` holds a verdict block when you start, read
-   what the rule *The inspection covers HEAD, and a re-run audits what came after* gives
-   in place of this step and steps 3 and 4, and go on at step 5. Otherwise read the
+2. **Read, yourself.** Where `inspection.md` holds a verdict block when you start,
+   in a run you are resumed for too, open `skills/code-review/later-inspection.md`
+   before you read anything else, and read what its rule, *The inspection covers
+   HEAD, and a re-run audits what came after*, gives in place of this step and
+   steps 3 and 4, and go on at step 5. Otherwise read the
    issue body (`gh issue view <N>`, or the file the prompt names under *Job*), the diff
    (`git diff --ignore-submodules=none <base>...HEAD`, whose flag keeps a moved
-   submodule pointer in it as step 5's listing does), `changelog.md`, the rows of
+   submodule pointer in it as the listing of `skills/code-review/gate-record.md`
+   does), `changelog.md`, the rows of
    `routing.md`, and `user-flow.md` where it stands. Open another record, `## Removes`
    of `frame/design.md`, a `trail/phases/phase-N.md` or a `trail/rounds/round-N.md`,
    only for the claims step 3 samples and the removals it confirms and the closes step 4
@@ -199,9 +202,9 @@ return.
    block already in `inspection.md` names. The check reads that block, an
    earlier run's, and names no finding it confirms, while the block you
    append is the one it reads next, so a close it confirmed is yours to
-   read again, or to name again where the rule *The inspection covers
-   HEAD, and a re-run audits what came after* has you read the commits
-   since that block. Read
+   read again, or to name again where the rule
+   `skills/code-review/later-inspection.md` *The inspection covers HEAD, and a
+   re-run audits what came after* has you read the commits since that block. Read
    each such close as a verifying round reads one, by
    `skills/code-review/SKILL.md` *Earlier rounds*: its `answer:` is a
    claim against the fix's diff, owing each list
@@ -235,59 +238,15 @@ return.
    read no record here, and go on to the writing of `inspection.md` below. The
    check passing on the pull request's head is the broad gate's evidence there,
    which `agentic pr-wait` reads after your verdict, and no reason of yours
-   rests on it. The value `local` and an absent key read as the rest of this
-   step does, and a key that will not read is refused before the
-   preflight's commit, by the orchestrator's run over the records, and not by
-   the preflight. Where your prompt names the gate's PID,
-   wait for the run to end before you open the record. Take foreground
-   shell calls that each end once `kill -0 <PID>` fails or at a bound below
-   600,000 ms, and take another while the PID stands, as the paragraph of
-   `skills/verify/SKILL.md` *Scope: cheap and often, broad and once*
-   opening **A suite's command runs to its exit code in one call.** gives
-   the bound and the next call. Wait on the PID alone: the call names it as
-   a number and no path, and of the gate's run you open `trail/gate.md`
-   alone, by any tool. Where your prompt names no PID, no gate runs beside
-   your spawn, and you read at once. Open `trail/gate.md` at the path your
-   prompt names for it, in the branch's working tree where the gate
-   writes, or in the work item's directory where the prompt names none.
-   Read it once, after that wait and before anything is written to
-   `inspection.md`. Read in it, as step 3 reads them, the lines naming a
-   file `failing in one run of two` that the run added after step 3 read
-   the file. Take its newest run's commit, the first word of the
-   `run:` line in its last `aicd` block, and run the command below with
-   that commit as `<named>` and the audited commit step 1 names as
-   `<audited>`. Its flag keeps a submodule's path in the listing whatever
-   the repository's settings say, as `lib/gitcmd.py#FLAGS` does for the
-   scripts; the rule it applies is the one
-   `skills/code-review/scripts/chain_check.py#follows` reads.
+   rests on it. Where the key reads `local` or is absent, open
+   `skills/code-review/gate-record.md` and read the gate's record as it states,
+   whether or not your prompt names a PID; and a key that will not read is
+   refused before the preflight's commit, by the orchestrator's run over the
+   records, and not by the preflight.
 
-   ```
-   git -C <root> log --ignore-submodules=none --no-merges --name-only <named>..<audited> ^<base>
-   ```
-
-   - **At the audited commit, or followed only by paths under
-     `agentory/threads/<item>/`**: go on. Where that last block holds an
-     `on-base:` or an `on-base-by-hand:` line, the run failed only in the
-     files they name: open `skills/verify/failing-on-base.md` and read it as
-     that file states, and open it for no other record.
-   - **Absent, a commit that does not resolve or is not an ancestor of the
-     audited commit, or followed by any other path, where your prompt
-     named the gate's PID**: the run beside you ended with no run recorded
-     at the audited commit, and its exit code has told the orchestrator,
-     which answers the failure and starts an inspector again beside the
-     next run. Write nothing to `inspection.md`, queue no stamp, and hand
-     back a report that says the gate's run ended with no run recorded at
-     the audited commit, naming that commit, and the record's newest
-     commit and the path that follows it where they stand.
-   - **The same, where your prompt named no PID**: the verdict is
-     `Verdict: withheld reason: no broad run at HEAD`, naming the commit
-     and the path where one follows, and after it each reason the audit
-     found. The rows of the audit stand in `inspection.md` all the same,
-     and nothing broad is run in its place (rule 2). A file that holds no
-     run block at the audited commit is such a record under either bullet.
-
-   **Write `inspection.md`**, except where the first of the two bullets
-   above has you hand back, from `templates/records/sdd-inspection.md`. A first
+   **Write `inspection.md`**, except where
+   `skills/code-review/gate-record.md` has you hand back with nothing written,
+   from `templates/records/sdd-inspection.md`. A first
    run, and a run that audits as a first run does, fills every row of its
    tables for this run. A later run other than those replaces, in
    `## Claims re-run`, the row of each claim it took again with this run's
@@ -301,7 +260,8 @@ return.
    `Verdict:` line, exactly one
    of `Verdict: cleared`, `Verdict: withheld reason: <reason>` or
    `Verdict: undecided question: <question>`. Every `Verdict:` this file
-   names, *Job*'s and the gate reading's among them, stands in that block.
+   and `skills/code-review/gate-record.md` name, *Job*'s and the gate reading's
+   among them, stands in that block.
    Edit no earlier block, keep an `Answered <date> by <who>:` line
    standing below the block it answers, and read the answer as the
    owner's.
@@ -379,87 +339,6 @@ by the step whose lead is **Read the gate's record.**, and the sample was
 re-run and the change was read against the issue and the release note
 against HEAD, each with its row in `inspection.md`; where `Test runner` names
 a check, that step reads no record and the rest holds; on a run after an earlier
-verdict, after the reading the rule below gives, each read with its row.
-
-**The inspection covers HEAD, and a re-run audits what came after.** The
-closing records are `trail/gate.md`, `inspection.md`, `pr.md` and each
-`pr.<lang>.md` beside it, the last two being the body's first part, which the
-orchestrator writes after the verdict and which no party clears. A
-commit of the branch's own after the one `inspection.md` names owes a new
-audit (`docs/forms/the-inspection.md` *The inspection*), except a commit
-that touches only the closing records. So does a merge of the base whose
-resolution changed a path other than the closing records, as
-`skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the base
-into the branch* reads it. Where `inspection.md` holds a
-verdict block when you start, the new audit reads that block's reasons and
-what changed since it, and opens no other record, except a round record that
-holds a close the check below names, and where the closing paragraph below
-has the run take steps 2 and 4 whole or audit as a first run does:
-
-- each reason of the newest verdict block, or its question with the
-  `Answered <date> by <who>:` line below it, read against HEAD with each
-  other statement of the same fact in `changelog.md`, a claim it
-  names re-run as step 3 re-runs one;
-- the gate's record, by the step whose lead is **Read the gate's record.**,
-  which reads none where `Test runner` names a check, and each line of it
-  that names a file `failing in one run of two`, read as step 3 reads one;
-- the branch's own commits since that block, `<target>` being the commit
-  the newest block's `target:` line names. List them with the first
-  command below, and read each one that touches a path outside
-  `agentory/threads/<item>/` as step 4 reads a close or a fix no round
-  read. Read each sentence that the second command adds or rewrites in
-  `changelog.md` against HEAD as step 4 reads one.
-
-  ```
-  git -C <root> log --ignore-submodules=none --no-merges --name-only <target>..HEAD ^<base>
-  git -C <root> diff --ignore-submodules=none <target>..HEAD -- agentory/threads/<item>/
-  ```
-
-  Read the resolution of each merge of the base as this rule reads it
-  above, and none of the base's commits the merge brings, since each passed
-  its own inspection. Then re-run the touched claims. A claim is touched
-  where one of those commits, or the resolution of a merge of the base,
-  changes a file the claim names (the file of the unit it breaks, of a case
-  it runs, or that it searches or reads), a file such a case loads, such as a
-  helper or a fixture, or a file that decides how the claim's command runs,
-  such as a lockfile or a runner's configuration. A claim a record makes of
-  one of those commits is touched too, whether or not `## Claims re-run`
-  holds a row for it. A claim you cannot tell to be untouched is touched.
-  Step 3's exceptions still hold for a touched claim, so one the broad run
-  answers is not re-run;
-- the closes the earlier verdict left unconfirmed: take the check of step 4
-  with `--inspecting`, and read each finding it names in the words of
-  `skills/code-review/scripts/chain_check.py#CONFIRMATION_OWED` as step 4
-  reads a close, from the round record that holds it.
-
-Where only the closing records follow `<target>`, the branch holds nothing
-more to read, and a reason of the newest block stands unless the gate's
-record or an answer below the block settles it. A close that a `confirms:`
-line of the newest block names is named again on a line of the block you
-append, since the check reads the newest block alone, and is read again as
-step 4 reads a close where a listed commit touched its fix or its record. A
-`no broad run at HEAD` reason stands on the audit whose rows the file
-holds, and the gate's record settles it where the step whose lead is
-**Read the gate's record.** goes on. A block
-whose verdict was written before an audit, as *Job* writes one, or a
-`no broad run at HEAD` block that `inspection.md`'s tables show no audit
-for, as an inspector of an earlier release wrote one before its audit, or a
-block whose `target:` names a commit HEAD does not descend from, stands on
-no audit, and the run after it audits as a first run does, every step whole.
-The same holds where the first command exits non-zero. Any other run after a
-block where a commit the first command lists touches a path under
-`agentory/threads/<item>/trail/rounds/`, since a round record was written or
-changed after the block, and any other run where the records root stands under
-the common git directory, as in local mode, since no commit holds a round
-record there and the listing cannot show one, gives all that the list above
-gives and takes steps 2 and 4 whole, the check step 4 runs among them. In place of step
-3's sample it re-runs the touched claims alone. So it reads the round's record
-and its closes as a first run reads them, judges no commit that round read as
-a fix no round read, and carries a `confirms:` line only as step 4 carries
-one, and none for a finding of an earlier record, which the check refuses.
-
-An inspector resumed for a re-run reads what this rule gives, as one spawned
-fresh does. What your context holds of the earlier audit tells you where to
-look, and no row of it is a result at HEAD: each read and each run this rule
-gives is taken again at HEAD, and a claim of the earlier audit that this rule
-does not reach stands as it stands for an inspector spawned fresh.
+verdict, after the reading the rule
+`skills/code-review/later-inspection.md` *The inspection covers HEAD, and a
+re-run audits what came after* gives, each read with its row.
