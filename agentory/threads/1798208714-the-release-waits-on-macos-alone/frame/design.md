@@ -36,16 +36,16 @@ Out:
 |---|---|---|
 | S1 The gate does not wait | Given a pull request into `main`, when `lint`, `pytest` and `pytest-wide` have succeeded and the macOS leg waits, runs, failed or was not taken, then `broad gate` passes | the case that reads the `needs:` of the gate; the orchestrator's dispatched run (`frame/plan.md`, phase 1) |
 | S2 The other legs still hold | On the same pull request, `broad gate` fails where `lint`, a leg of `pytest` or ubuntu at Python 3.14 failed, was cancelled, was not taken or was skipped | the existing cases of `tests/github/test_broad_gate_job.py`; the case that reads which legs `pytest-wide` holds |
-| S3 The release's wait ends at the required checks | Given the open release pull request, when the orchestrator runs H3, then it ends once `lint`, `release` and `broad gate` have concluded, whatever the macOS leg does, with exit 0 where each passed and non-zero where one failed. The release table does not wait for the leg either | the case that reads the checklist; the case that reads the `needs:` of `release-report`; the runs of `frame/plan.md`, phase 1 |
+| S3 The release's wait ends at the required checks | Given the open release pull request, when the orchestrator runs H3, then it ends once `lint`, `release` and `broad gate` have concluded, whatever the macOS leg does. Each of them passed where the last command of H3 exits 0 and prints nothing, and it names each that did not, a cancelled one among them, which the watch's own exit code reads as no failure. A cancelled one is answered by a rerun of the failed jobs of its run, and H3 is run again. The release table does not wait for the leg either | the case that reads the checklist; the case that reads the `needs:` of `release-report`; the runs of `frame/plan.md`, phase 1 |
 | S4 The leg passed before the hand-over | The orchestrator tells the owner that macOS passed | the case that reads the checklist |
 | S5 The leg waits or runs at the hand-over | The orchestrator hands the pull request over, says that macOS has not reported, and waits for nothing | the same case |
 | S6 The leg failed before the merge | The orchestrator reads the log. A failing case the release's code caused is named to the owner at once and is fixed by a pull request into `release/next`, as a defect of ubuntu 3.14 is. No check holds the merge, which stays the owner's. A failure the code did not cause is rerun once | the same case |
 | S7 The leg ended before the merge with no result, not taken or past its time | The orchestrator reruns it once, does not wait for the rerun, and says at the hand-over that macOS has not reported | the same case |
-| S8 The leg had not passed at the merge | After the merge, the orchestrator reads the leg at the release pull request's head, and where that one did not pass or fail, the leg of the push to `main`, which runs the same tree. A failing case the code caused is an issue for the next release, and the owner is told | the case that reads *After the merge* |
-| S9 The leg of the push was not taken either | The orchestrator reruns it once. Where the rerun is not taken, it tells the owner that no macOS run read the release | the same case |
+| S8 The leg had not passed at the merge | After the merge, the orchestrator reads the leg at the release pull request's head, and where that one neither passed nor failed on a case the code caused, the leg of the push to `main`, which runs the same tree. Where that leg waits or runs, the box stays open and the leg is read again once its run has ended, and nothing is held by it. A failing case the code caused, at either commit, is an issue for the next release, and the owner is told | the case that reads *After the merge* |
+| S9 The leg of the push ended with no reading of the release: not taken, past its time, or failed for a reason the code did not cause | The orchestrator reruns it once and reads it once that run has ended. Where the rerun gives no reading either, it tells the owner that no macOS run read the release | the same case |
 | S10 The table is drawn before the leg ends | The macOS row's *Now* cell reads `no run found`, as it does today for a leg with no end time, and the leg's minutes stand on its own check | the existing cases of `tests/github/test_release_report.py`; the case that reads the checklist |
 | S11 A push to the open release pull request | The run of the older head is cancelled, macOS among it, as today. H3 is started again once the pull request's head is the pushed commit | the existing case of the concurrency group; the case that reads the checklist |
-| S12 The pull request conflicts with `main` | GitHub starts no run for it, so `broad gate` is never listed. The orchestrator reads `mergeable` before H3 and resolves the conflict first | the case that reads the checklist |
+| S12 The pull request conflicts with `main` | GitHub starts no run for it, so `broad gate` is never listed. The orchestrator reads `mergeable` before the loop of H3, reads it again while it is `UNKNOWN`, and resolves a conflict first | the case that reads the checklist |
 | S13 A dispatch, and a pull request into a release branch | Each runs macOS where it did before: with `-f wide=true`, or at a branch under `release/`. A dispatch without them, and a pull request into a release branch, skip it. The gate of a dispatch that asked passes without the macOS leg, and the run's own conclusion still holds it | the case that compares the `if` of `pytest-macos` with that of `pytest-wide`; the orchestrator's dispatched run |
 
 ## User flow
@@ -58,18 +58,20 @@ The work changes no flow a user follows.
 |---|---|---|
 | H1 | The job `pytest-macos` of `test.yml`: one matrix entry, `os: macos-latest`, `python: "3.12"`, `timeout: 10`, and the `if`, `name`, `runs-on`, `timeout-minutes`, `fail-fast` and steps of `pytest-wide`, the steps through the same YAML alias. Its check is therefore named `pytest (macos-latest, 3.12, 10)`, as today | GitHub; `.github/scripts/release_report.py`, by the name; the orchestrator, by H4 |
 | H2 | `broad-gate` keeps `needs: [version-only, lint, pytest, pytest-wide]`, and `release-report` keeps `needs: [pytest, pytest-wide, durations]`. Neither names `pytest-macos`, and no job does | GitHub, and the cases that compare the lists |
-| H3 | The wait at the release pull request `<N>`: the first block below. `gh pr view` is read first: `headRefOid` is the commit `origin/release/next` holds, and `mergeable` does not read `CONFLICTING` | the orchestrator |
+| H3 | The wait at the release pull request `<N>`: the first block below. `gh pr view` is read first: `headRefOid` is the commit `origin/release/next` holds, and `mergeable` reads `MERGEABLE`; where it reads `UNKNOWN`, GitHub has not computed it, and the read is made again | the orchestrator |
 | H4 | The reading of the macOS leg at a commit: the second block below. It prints the leg's status, conclusion and address. `completed` with `success` is a pass, `completed` with `failure` is a leg that ran and failed, `completed` with any other conclusion, `cancelled` and `timed_out` among them, gives no result of the suite, and any other status is a leg that has not reported. The rerun is `gh run rerun <run> --failed`, `<run>` standing in the address, and GitHub takes it only once the run has ended | the orchestrator, before the merge at the pull request's head and after it at that head and at the merge commit |
 
 ```bash
 gh pr view <N> --json headRefOid,mergeable
 until gh pr checks <N> --required --json name --jq '.[].name' | grep -qx 'broad gate'; do sleep 20; done
 gh pr checks <N> --required --watch
+gh pr checks <N> --required --json name,bucket --jq '.[] | select(.bucket != "pass") | [.name, .bucket] | @tsv'
 ```
 
 ```bash
-gh api 'repos/{owner}/{repo}/commits/<commit>/check-runs?per_page=100' \
-  --jq '.check_runs[] | select(.name | startswith("pytest (macos")) | [.status, .conclusion, .html_url] | @tsv'
+gh api 'repos/{owner}/{repo}/commits/<commit>/check-runs?per_page=100' --jq '.check_runs[]
+  | select(.name | startswith("pytest (macos"))
+  | [.status, .conclusion, .html_url] | @tsv'
 ```
 
 The loop stands before the watch because GitHub lists `broad gate` only once the jobs it needs have ended, so a watch started earlier can end with `lint` and `release` alone (`frame/grounding.md` F3).
@@ -115,6 +117,7 @@ git grep -n -i -E 'macos[- ]leg|macOS and|and macOS|macOS at|macOS as|macOS in|p
 | `tests/text/test_ci_gives_the_checks_what_they_need.py`, the comment "The legs each job runs", `WIDE_LEGS`, and the case that opens "#1516. A pull request into `release/*` runs ubuntu at Python 3.12", with its table of legs by job | rewritten: the table holds three jobs |
 | `tests/text/test_ci_gives_the_checks_what_they_need.py`, the docstring that opens "#2067 H1, H3" and `BROAD_GATE_NEEDS` | rewritten: the case also refuses `pytest-macos` in any job's `needs:` |
 | `tests/text/test_ci_gives_the_checks_what_they_need.py`, `test_every_pytest_leg_has_a_timeout_and_the_job_reads_it`, "`pytest-wide`'s macOS entry", the comments on `WIDE_IF` and `WIDE_INPUT`, and the docstring that opens "#2154 H1, H2" | rewritten where the words place macOS in `pytest-wide` |
+| `tests/text/test_a_declaring_repository_takes_no_broad_run.py`, the pin on "a `pytest` leg" of the sentence of `docs/releasing/branch-and-release.md` above | rewritten with that sentence, though the search did not print it |
 | `tests/text/test_ci_gives_the_checks_what_they_need.py`, the docstring that opens "#2154, the issue's fourth line" and its other lines the search prints | stands: each names an id, a constant or the two legs of a dispatch |
 | `tests/behaviour/test_the_suite_has_a_command_that_is_cheap_twice.py`, the docstring that opens "`CONTRIBUTING.md` *Running the checks* says CI runs the suite on" | rewritten |
 | `tests/behaviour/test_the_windows_leg_runs_in_shards_that_make_the_whole.py`, "`pytest-wide`'s macOS entry (#1516)" | rewritten |
