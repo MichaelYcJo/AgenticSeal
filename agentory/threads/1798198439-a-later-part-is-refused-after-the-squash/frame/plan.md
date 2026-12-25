@@ -42,3 +42,4 @@ The spawn names no other work item of the release, and the issue orders this wor
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
 | 2026-12-25 | What did the reading of the frame at the spawn propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject. | The reading was of the frame in the commit that carries this row. S1 to S3 with S5 hold the issue's first *Done when* item, and S13 with H4 the second. | `skills/implement/frame-reading.md` *The frame is read against the issue at the spawn* |
+| 2026-12-25 | Which prefix the pull request's title takes: `fix:`. | Two checks refused a branch whose earlier part the base already holds, and the change corrects what they read. It adds no command, key or option. | `skills/commit-pr-convention/SKILL.md` |
