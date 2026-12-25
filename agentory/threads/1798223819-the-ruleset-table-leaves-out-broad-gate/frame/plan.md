@@ -12,7 +12,7 @@ No choice is left to the build.
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | The table and the checklist name the three required checks, and a case holds both. *Scope* items 1 to 4; R1. | `bin/test tests/text/test_a_declaring_repository_takes_no_broad_run.py -q`; S1 against GitHub: `gh api repos/<owner>/<repo>/rulesets/<id>` for each ruleset | |
+| 1 | nothing | The table and the checklist name the three required checks, and a case holds both. *Scope* items 1 to 4; R1. | `bin/test tests/text/test_a_declaring_repository_takes_no_broad_run.py -q`; S1 against GitHub: `gh api repos/<owner>/<repo>/rulesets/<id>` for each ruleset | be049b9a1 |
 
 ## Overlap with the release
 
