@@ -2,7 +2,7 @@
 
 The orchestrator opens this file when it starts a work item of a release
 that holds another, before that item's first edit, and not otherwise.
-`skills/implement/orchestration.md` *Orchestrator: how the work is routed*
+`skills/implement/start-of-a-run.md` *Orchestrator: how the work is routed*
 holds the rest: the branch a pull request lands on, and the version move
 that the first pull request into the release branch carries where the
 repository names the version when it cuts that branch.

@@ -26,6 +26,7 @@ restating a universal rule in fresh words is a reviewer's finding.
 import os
 import re
 
+import pytest
 from conftest import ROOT, read, section
 from conftest import flattened as flat
 from conftest import opening as opening_of
@@ -778,7 +779,7 @@ def test_a_crafter_takes_its_act_from_the_sentence_that_cites_an_orchestrators_f
     file beside it, and says once what such a citation is to a crafter."""
     text = read(IMPLEMENT)
     under_the_title = opening_of(text, "# implement, spec-driven implementation")
-    lead = "**The orchestrator reads this file"
+    lead = "**The orchestrator reads `skills/implement/orchestration.md`"
     under_the_title = flat(under_the_title[under_the_title.index(lead) :])
     # The two orchestrator's files the crafter does not open.
     assert (
@@ -798,6 +799,12 @@ def test_a_crafter_takes_its_act_from_the_sentence_that_cites_an_orchestrators_f
         "`skills/implement/decisions-after-the-frame.md`",
         "`skills/implement/before-the-preflight.md`",
         "`skills/code-review/merge-of-the-base.md`",
+        "`skills/code-review/the-rounds.md`",
+        "`skills/code-review/dispatch-and-opening.md`",
+        "`skills/code-review/preflight.md`",
+        "`skills/code-review/broad-run.md`",
+        "`skills/code-review/after-the-inspection.md`",
+        "`skills/code-review/open-pull-request.md`",
         "`skills/code-review/pr-first-part.md`",
     ):
         assert path in bar, f"the sentence under the title no longer bars {path}"
@@ -1057,13 +1064,13 @@ def test_the_core_does_not_state_where_the_check_refuses():
     )
     # The heading the paragraph stands under.
     body = flattened_section(
-        CODE_REVIEW_ORCHESTRATION,
+        DISPATCH,
         "## Orchestrator: the pull request opens once the work item is cleared",
     )
     assert opening in body, (
         "the paragraph on where the check refuses stands under no heading of "
-        "`skills/code-review/orchestration.md` *Orchestrator: the pull request "
-        "opens once the work item is cleared*"
+        "`skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull "
+        "request opens once the work item is cleared*"
     )
     # The table's rows are cited by the core's section, which the moved
     # paragraph reads them from.
@@ -1076,10 +1083,53 @@ def test_the_core_does_not_state_where_the_check_refuses():
     assert "| No pull request without a cleared inspection |" in core
 
 
+def _invariant_table(text):
+    """The rows of TEXT's table of invariants as lists of cells, the header
+    first and the separator left out."""
+    lines = text.split("\n")
+    start = next(i for i, line in enumerate(lines) if line.startswith("| Invariant |"))
+    rows = []
+    for line in lines[start:]:
+        if not line.startswith("|"):
+            break
+        rows.append([cell.strip() for cell in line.strip().strip("|").split(" | ")])
+    return [rows[0], *rows[2:]]
+
+
+def test_the_core_keeps_each_invariant_and_says_where_its_mechanism_is_named():
+    """#2158, H1 and A2. The core's table holds each invariant and what it
+    protects, and no holder, and the sentence before it says that a mechanism
+    holds each and where it is named. Seen red with the sentence's citation
+    taken out."""
+    core = read(CORE)
+    assert _invariant_table(core)[0] == ["Invariant", "What it protects"]
+    assert (
+        "held by a mechanism, which `docs/running/what-a-script-gates.md` "
+        "*What holds each invariant* names;"
+    ) in flat(core)
+
+
+def test_the_section_holds_a_row_for_each_invariant_of_the_core():
+    """#2158, H1 and A3. `docs/running/what-a-script-gates.md` *What holds
+    each invariant* has one row for each invariant of the core, in the core's
+    order, each naming what holds it. Seen red with one row taken out of the
+    section."""
+    gates = read(os.path.join("docs", "running", "what-a-script-gates.md"))
+    held = _invariant_table(section(gates, "## What holds each invariant"))
+    assert held[0] == ["Invariant", "Held by"]
+    names = [row[0] for row in _invariant_table(read(CORE))[1:]]
+    assert [row[0] for row in held[1:]] == names
+    assert all(len(row) == 2 and row[1] for row in held[1:]), held
+    # Round 1 of #2158: the core's cell on what the first row protects stayed
+    # there, so the moved cell says which record it means.
+    assert "every round record carries one `target:` line" in held[1][1], held[1]
+
+
 def test_the_core_row_of_the_inspection_lets_the_first_part_follow():
     """S21 of #1888. The row *No pull request without a cleared inspection*
-    names the files that may follow a verdict as `chain_check.py#CLOSING_RECORDS`
-    and `#CLOSING_PATTERN` give them, and says the body's first part is a
+    names, in its `Held by` cell, the files that may follow a verdict as
+    `chain_check.py#CLOSING_RECORDS` and `#CLOSING_PATTERN` give them, and its
+    cell on what it protects says the body's first part is a
     report written after the verdict that no party clears, with every closing
     record committed after the verdict excepted as the row *No fix that no
     round reads* excepts it, so a `trail/gate.md` committed after the verdict
@@ -1091,10 +1141,16 @@ def test_the_core_row_of_the_inspection_lets_the_first_part_follow():
         for line in read(CORE).split("\n")
         if line.startswith("| No pull request without a cleared inspection |")
     )
+    gates = read(os.path.join("docs", "running", "what-a-script-gates.md"))
+    holder = next(
+        flat(line)
+        for line in section(gates, "## What holds each invariant").split("\n")
+        if line.startswith("| No pull request without a cleared inspection |")
+    )
     assert (
         "a commit that only `trail/gate.md`, `inspection.md`, `pr.md` and each "
         "`pr.<lang>.md` follow"
-    ) in row, row
+    ) in holder, holder
     assert (
         "the closing records committed after the verdict excepted: the broad "
         "run's record of a merge after it, and the body's first part, a report "
@@ -1558,11 +1614,25 @@ ORCHESTRATION = os.path.join("skills", "implement", "orchestration.md")
 ROUTING_QUESTION = os.path.join("skills", "implement", "routing-question.md")
 TICKET = "## Orchestrator: the order inside a ticket"
 DECISIONS = os.path.join("skills", "implement", "decisions-after-the-frame.md")
+START = os.path.join("skills", "implement", "start-of-a-run.md")
+REPORTS = os.path.join("skills", "implement", "reports-and-lessons.md")
+BATCH = (
+    "## Orchestrator: what needs a person is asked in one batch, before the first edit"
+)
 BEFORE_PREFLIGHT = os.path.join("skills", "implement", "before-the-preflight.md")
 KEPT = os.path.join("skills", "implement", "kept-corrections.md")
 CLEARED = "## Orchestrator: the pull request opens once the work item is cleared"
 REVIEW_ORCHESTRATION = os.path.join("skills", "code-review", "orchestration.md")
-GATE_TO_PR = os.path.join("skills", "code-review", "gate-to-pull-request.md")
+PREFLIGHT = os.path.join("skills", "code-review", "preflight.md")
+BROAD_RUN = os.path.join("skills", "code-review", "broad-run.md")
+AFTER_INSPECTION = os.path.join("skills", "code-review", "after-the-inspection.md")
+OPEN_PR = os.path.join("skills", "code-review", "open-pull-request.md")
+MERGE_OF_BASE = os.path.join("skills", "code-review", "merge-of-the-base.md")
+VERIFY_ORCHESTRATION = os.path.join("skills", "verify", "orchestration.md")
+SPAWN_HEADING = "## Orchestrator: from the preflight to the inspector's spawn"
+NAMES_A_CHECK = "**Where `agentory/config.json` names a check in `Test runner`,"
+THE_ROUNDS = os.path.join("skills", "code-review", "the-rounds.md")
+DISPATCH = os.path.join("skills", "code-review", "dispatch-and-opening.md")
 # The lead the rule on what every row of *Judgments of the run* states takes
 # where it stays in the order, out of the paragraph that moved (H3).
 ROW_LEAD = (
@@ -1579,6 +1649,296 @@ ROW_LEAD = (
 # sentences that moved under it from the middle of a step, each of which
 # stands in the new section and nowhere in the file it left.
 CUT_FROM_AN_ORCHESTRATION_FILE = {
+    START: {
+        "left": ORCHESTRATION,
+        "heading": BATCH,
+        "leads": (
+            "**Two parties read the row of a kept correction.**",
+            "**Collect what needs a person before the first edit, and ask it in "
+            "one batch.**",
+            "**A request that names several issues,",
+            "**In a repository whose policy keeps a release milestone,",
+            "**A rule that restricts what agents may do in a run comes only from",
+            "**Once the batch is answered, the session runs to the pull request,",
+        ),
+        "also": {
+            "## Orchestrator: how the work is routed": (
+                "**The orchestrator writes the answer down before the first edit**",
+                "**The orchestrator decides which branch the pull request lands on,",
+                "**A change is small where three clauses hold,",
+            ),
+            "## Orchestrator: when a work item is required": (
+                "**Behaviour, not file count, and the difference runs both ways.**",
+                "**A crafter's item is framed whatever its rung**",
+            ),
+        },
+        "opened": (
+            "before the orchestrator collects the questions of the batch",
+            "at a section of it, where a text cites one",
+        ),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "1. Before the orchestrator",
+                "Before the orchestrator collects the questions of the batch",
+            ),
+            (
+                ORCHESTRATION,
+                "# implement, the orchestrator's half",
+                "This file is the orchestrator's",
+                "before the orchestrator collects the questions of the batch",
+            ),
+        ),
+    },
+    REPORTS: {
+        "left": ORCHESTRATION,
+        "heading": "## Orchestrator: what the person is told during a run",
+        "leads": (
+            "**Every reply of a run ends with one status line",
+            "**A status line holds four things, in this order:**",
+            "**The words for the steps**",
+            "**The words a report leaves out**",
+            "**A step that failed is said once for the step,",
+            "**A quoted line follows one plain sentence.**",
+            "**The example**",
+        ),
+        "also": {
+            "## Orchestrator: where a decision or a lesson is written": (
+                "**The orchestrator writes each decision, each lesson and each "
+                "correction of a run into the repository,",
+                "**A lesson seen once is given a home or judged not worth one.**",
+            ),
+        },
+        "opened": (
+            "once the batch is answered, before the first reply of the run",
+            "where a decision or a lesson is to be written",
+        ),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "1. Before the orchestrator",
+                "once the batch is answered, before the first reply of the run",
+            ),
+            (
+                START,
+                BATCH,
+                "**Once the batch is answered",
+                "Before the first reply of the run",
+            ),
+        ),
+    },
+    THE_ROUNDS: {
+        "left": REVIEW_ORCHESTRATION,
+        "heading": "## Orchestrator: the rounds end with a verifying round",
+        "leads": (
+            "**Whether a round follows a fix pass is read off the chain check,",
+            "**Where `frame/design.md` `## User flow` says the work changes a flow",
+            "**A `should` is deferred unless its fix is small,",
+            "**A chain of findings that reaches its third finding stops the fixes,",
+            "**Where the signal is one mechanism whose edges each fix pass chased,",
+            "**The orchestrator routes a regression before it obtains a fix pass",
+        ),
+        "also": {
+            "## Orchestrator: verify the proofer's report before acting on it": (
+                "Test-pass claims: run them, and count the skips",
+                "**An orchestrator whose context has compacted works from the "
+                "round record,",
+            ),
+        },
+        "opened": ("before round 1 is spawned",),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "2. The framer writes",
+                "Before round 1 is spawned, the orchestrator opens "
+                "`skills/code-review/the-rounds.md`",
+            ),
+            (
+                REVIEW_ORCHESTRATION,
+                "# code-review, the orchestrator's half",
+                "This file is the orchestrator's",
+                "`skills/code-review/the-rounds.md`, opened before round 1 is spawned",
+            ),
+        ),
+    },
+    DISPATCH: {
+        "left": REVIEW_ORCHESTRATION,
+        "heading": CLEARED,
+        "leads": (
+            "**The pull request opens ready, once the work item is cleared,",
+            "**A merge of the base into the branch is weighed in a file of its own.**",
+            "**A commit after the newest broad run that changes only files",
+            "**A dispatch of the repository's CI on the work item's branch",
+            "**Where `Test runner` names a check, files decide whether to dispatch,",
+            "**A dispatched run covers the commit it ran at,",
+            "**No spawn of the inspector waits on the run.**",
+            "**The pull request opens once the work item is cleared and",
+            "**A dispatched run passes where it completed",
+            "**Every other failure of the run is read as a failed check",
+            "**A failure read while the inspector works stops no inspector.**",
+            "**A verdict of `withheld` or `undecided` opens no pull request,",
+            "**A row of `gaps.md` that the run answers closes",
+            "**Where no run can be read, neither the spawn nor the opening",
+            "**Where `Test runner` reads `local` or is absent, dispatch only",
+        ),
+        "opened": ("when the build's last phase closes",),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "2. The framer writes",
+                "When the build's last phase closes, it opens "
+                "`skills/code-review/dispatch-and-opening.md`",
+            ),
+            (
+                REVIEW_ORCHESTRATION,
+                "# code-review, the orchestrator's half",
+                "This file is the orchestrator's",
+                "`skills/code-review/dispatch-and-opening.md`, opened when the "
+                "build's last phase closes",
+            ),
+        ),
+    },
+    PREFLIGHT: {
+        "left": (AFTER_INSPECTION, OPEN_PR),
+        "heading": SPAWN_HEADING,
+        "leads": (
+            "**Where `agentory/config.json` holds `Test runner` at `local` or no "
+            "such key,",
+            NAMES_A_CHECK + " no broad run is a step",
+            "**`agentic pr-body <item> --records` runs before",
+            "**Pass the base as a plain branch name,",
+            "**The preflight is the orchestrator's,",
+            "**Every spawn of the inspector follows the preflight",
+            "**A refusal about the `Broad gate` key goes to a person,",
+        ),
+        "opened": ("once no round is to follow, before the runs on the real path",),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "2. The framer writes",
+                "Once no round is to follow, it opens "
+                "`skills/code-review/preflight.md`",
+            ),
+            (
+                REVIEW_ORCHESTRATION,
+                "# code-review, the orchestrator's half",
+                "This file is the orchestrator's",
+                "`skills/code-review/preflight.md` up to the inspector's spawn",
+            ),
+            (
+                os.path.join("skills", "code-review", "SKILL.md"),
+                "# code-review, the issue and the code first, then the frame",
+                "The proofer opens this file",
+                "gives for its runs on the real path",
+            ),
+        ),
+    },
+    BROAD_RUN: {
+        "left": (VERIFY_ORCHESTRATION, MERGE_OF_BASE, PREFLIGHT),
+        "heading": "## Orchestrator: the broad run beside the inspector's spawn",
+        "leads": ("**On the broad run's exit 1 spawn nothing more.**",),
+        "also": {
+            "## Orchestrator: what the broad run covers and how it is read": (
+                "**It belongs to the orchestrator.**",
+                "**An expensive suite argues for this placement, not against it.**",
+                "**Which base, and it is the one the merge is judged by.**",
+                "**That comparison is reactive.**",
+                "Without the comparison, every failure that was already there",
+                "**Nothing outside the work item's records is edited between",
+            ),
+            "## Orchestrator: a merge after the newest broad run": (
+                "**A merge after the newest broad run owes the broad run again,",
+            ),
+        },
+        "opened": (
+            "where `Test runner` reads `local` or is absent",
+            "before `agentic gate --record` is started",
+            "when a gate run ends",
+            "when a merge of the base follows a broad run",
+        ),
+        "named by": (
+            (
+                PREFLIGHT,
+                SPAWN_HEADING,
+                "**Where `agentory/config.json` holds",
+                "orchestrator opens `skills/code-review/broad-run.md` before it "
+                "starts the gate",
+            ),
+            (
+                VERIFY_ORCHESTRATION,
+                "## The broad gate",
+                NAMES_A_CHECK,
+                "where the key reads `local` or is absent",
+            ),
+            (
+                MERGE_OF_BASE,
+                "## Orchestrator: a merge of the base into the branch",
+                NAMES_A_CHECK,
+                "read where the key reads `local` or is absent",
+            ),
+        ),
+    },
+    AFTER_INSPECTION: {
+        "left": (PREFLIGHT, OPEN_PR),
+        "heading": "## Orchestrator: once the inspector hands back",
+        "leads": (
+            "**Commit `inspection.md`; a verdict other than `cleared`",
+            "**A note of `inspection.md` opens no repair before the pull request.**",
+            "**The stamp is drawn at the end of the turn",
+        ),
+        "opened": ("once the inspector has handed back",),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "2. The framer writes",
+                "Once the inspector has handed back, the orchestrator opens "
+                "`skills/code-review/after-the-inspection.md`",
+            ),
+            (
+                REVIEW_ORCHESTRATION,
+                "# code-review, the orchestrator's half",
+                "This file is the orchestrator's",
+                "`skills/code-review/after-the-inspection.md` for the verdict",
+            ),
+        ),
+    },
+    OPEN_PR: {
+        "left": (PREFLIGHT, AFTER_INSPECTION),
+        "heading": "## Orchestrator: the open pull request",
+        "leads": (
+            "**The orchestrator runs `agentic pr-wait <N> --once`",
+            "**Where the work item's `routing.md` reads `Merge`",
+            "**Where every work item the release brought reads `Merge`",
+            "**The stated limit:",
+            "**A repository that still opens a draft is not refused.**",
+            "**The orchestrator writes the pull request body once",
+        ),
+        "opened": (
+            "once `inspection.md` reading `cleared` is committed, before `pr.md` "
+            "is written",
+        ),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "2. The framer writes",
+                "is committed, the orchestrator opens "
+                "`skills/code-review/open-pull-request.md`",
+            ),
+            (
+                REVIEW_ORCHESTRATION,
+                "# code-review, the orchestrator's half",
+                "This file is the orchestrator's",
+                "`skills/code-review/open-pull-request.md` for the pull request itself",
+            ),
+        ),
+    },
     os.path.join("skills", "implement", "frame-reading.md"): {
         "left": ORCHESTRATION,
         "heading": "## The frame is read against the issue at the spawn",
@@ -1685,7 +2045,7 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
         ),
         "named by": (
             (
-                ORCHESTRATION,
+                REPORTS,
                 "## Orchestrator: where a decision or a lesson is written",
                 "| What the orchestrator has",
                 "a file the orchestrator opens as soon as the person gives a "
@@ -1715,7 +2075,7 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
         ),
         "named by": (
             (
-                ORCHESTRATION,
+                START,
                 "## Orchestrator: how the work is routed",
                 "The orchestrator opens `skills/implement/routing-question.md`",
                 "answer to question 1 is `agentic`, the orchestrator opens",
@@ -1735,7 +2095,6 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
             "**A conflict with the base is integrated by merging the base into the "
             "branch, never by a rebase.**",
             "**What a merge owes a round is read from the merge commit,",
-            "**A merge after the newest broad run owes the broad run again,",
             "**The stand-in counts only while the base's tip is in HEAD,",
             "**A merge after the inspector's verdict owes `agentic pr-body --base "
             "<base>`",
@@ -1751,13 +2110,13 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
         ),
         "named by": (
             (
-                REVIEW_ORCHESTRATION,
+                DISPATCH,
                 CLEARED,
                 "**A merge of the base into the branch is weighed",
                 "about to merge the base into the work item's branch",
             ),
             (
-                REVIEW_ORCHESTRATION,
+                DISPATCH,
                 CLEARED,
                 "**A merge of the base into the branch is weighed",
                 "*Overlap with the release* orders it after has landed",
@@ -1795,8 +2154,8 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
                 "`inspection.md` reading `cleared` is committed",
             ),
             (
-                GATE_TO_PR,
-                "## Orchestrator: from the preflight to the open pull request",
+                OPEN_PR,
+                "## Orchestrator: the open pull request",
                 "**The orchestrator writes the pull request body once",
                 "once `inspection.md` reading `cleared` is committed",
             ),
@@ -1817,8 +2176,9 @@ def _block(path, heading, start):
     # A numbered step's number is where the split falls, so a block opens
     # with the step's first words.
     blocks = re.split(r"\n(?:[ \t]*\n|\d+\. )", "\n" + text)
+    # The first step follows a blank line, so its block keeps its number.
     words = re.sub(r"^\d+\. ", "", start)
-    found = [b for b in blocks if flat(b).startswith(words)]
+    found = [b for b in blocks if re.sub(r"^\d+\. ", "", flat(b)).startswith(words)]
     assert len(found) == 1, f"`{path}` {heading} holds {len(found)} blocks {start!r}"
     return flat(found[0])
 
@@ -1837,34 +2197,34 @@ def test_each_part_cut_from_an_orchestration_file_stands_once_in_its_file():
     for path, part in CUT_FROM_AN_ORCHESTRATION_FILE.items():
         body = section(read(path), part["heading"])
         title = part["heading"].lstrip("#").strip()
-        left = read(part["left"])
-        assert not any(
-            line.startswith("#") and line.lstrip("#").strip() == title
-            for line in left.splitlines()
-        ), f"`{part['left']}` holds the heading *{title}* again, which `{path}` holds"
-        paragraphs = _opening_paragraphs(body)
-        for lead in part["leads"]:
-            opens = [p for p in paragraphs if p.startswith(lead)]
-            assert len(opens) == 1, f"`{path}` *{title}* does not hold {lead}"
-            assert not any(p.startswith(lead) for p in _opening_paragraphs(left)), (
-                f"`{part['left']}` holds {lead} again, which `{path}` holds"
-            )
-        for heading, sentences in part.get("also", {}).items():
-            title = heading.lstrip("#").strip()
+        lefts = part["left"]
+        for where in (lefts,) if isinstance(lefts, str) else lefts:
+            left = read(where)
             assert not any(
                 line.startswith("#") and line.lstrip("#").strip() == title
                 for line in left.splitlines()
-            ), (
-                f"`{part['left']}` holds the heading *{title}* again, which `{path}` holds"
-            )
-            moved = flat(section(read(path), heading))
-            for sentence in sentences:
-                assert sentence in moved, (
-                    f"`{path}` *{title}* does not hold {sentence!r}"
+            ), f"`{where}` holds the heading *{title}* again, which `{path}` holds"
+            paragraphs = _opening_paragraphs(body)
+            for lead in part["leads"]:
+                opens = [p for p in paragraphs if p.startswith(lead)]
+                assert len(opens) == 1, f"`{path}` *{title}* does not hold {lead}"
+                assert not any(p.startswith(lead) for p in _opening_paragraphs(left)), (
+                    f"`{where}` holds {lead} again, which `{path}` holds"
                 )
-                assert sentence not in flat(left), (
-                    f"`{part['left']}` holds {sentence!r} again, which `{path}` holds"
-                )
+            for heading, sentences in part.get("also", {}).items():
+                title = heading.lstrip("#").strip()
+                assert not any(
+                    line.startswith("#") and line.lstrip("#").strip() == title
+                    for line in left.splitlines()
+                ), f"`{where}` holds the heading *{title}* again, which `{path}` holds"
+                moved = flat(section(read(path), heading))
+                for sentence in sentences:
+                    assert sentence in moved, (
+                        f"`{path}` *{title}* does not hold {sentence!r}"
+                    )
+                    assert sentence not in flat(left), (
+                        f"`{where}` holds {sentence!r} again, which `{path}` holds"
+                    )
 
 
 def test_each_file_cut_from_an_orchestration_file_names_its_reader_and_when():
@@ -1929,3 +2289,390 @@ def test_the_rule_on_what_a_row_states_stays_in_the_order_under_its_own_lead():
         "names a judgment**"
     ) in run, "`docs/running/the-run.md` does not cite the lead"
     assert ROW_LEAD.startswith("**A row the orchestrator writes names a judgment")
+
+
+def test_a_repository_whose_test_runner_names_a_check_is_sent_to_the_broad_run_nowhere():
+    """A7 of #2155. An orchestrator whose `Test runner` names a check reaches
+    the open pull request with no step that sends it to the broad run's file,
+    so each text that sends one there says when: the preflight's two
+    paragraphs, the broad gate's section and the opening of the verify
+    orchestrator's file, and the merge of the base. And the paragraphs that
+    bind such a repository too stay in the files it opens."""
+    for path, sentence in (
+        (
+            PREFLIGHT,
+            "Where `Test runner` reads `local` or is absent, the orchestrator opens "
+            "`skills/code-review/broad-run.md` before it starts the gate",
+        ),
+        (
+            PREFLIGHT,
+            "of `skills/code-review/broad-run.md` reads where a gate runs",
+        ),
+        (
+            VERIFY_ORCHESTRATION,
+            "which the orchestrator opens where `Test runner` reads `local` or is "
+            "absent",
+        ),
+        (
+            VERIFY_ORCHESTRATION,
+            "`skills/code-review/broad-run.md` describes the recorded run, which "
+            "stands where the key reads `local` or is absent",
+        ),
+        (
+            MERGE_OF_BASE,
+            "of `skills/code-review/broad-run.md`, and the sentences below on the "
+            "stand-in and the broad run's record, read where the key reads `local` "
+            "or is absent",
+        ),
+    ):
+        assert sentence in flat(read(path)), (
+            f"`{path}` does not say when the broad run's file is read: {sentence!r}"
+        )
+    broad = flat(read(BROAD_RUN))
+    for lead, path in (
+        (
+            "**It fires once the build and any review rounds have ended,",
+            VERIFY_ORCHESTRATION,
+        ),
+        (
+            "**A record shows that the build and any review rounds have ended.**",
+            VERIFY_ORCHESTRATION,
+        ),
+        (NAMES_A_CHECK + " no broad run is taken.**", VERIFY_ORCHESTRATION),
+        ("**Three returns and stop.**", VERIFY_ORCHESTRATION),
+        (NAMES_A_CHECK + " a merge owes no broad run", MERGE_OF_BASE),
+        ("**The stand-in counts only while the base's tip is in HEAD,", MERGE_OF_BASE),
+    ):
+        assert lead in flat(read(path)), f"`{path}` lost {lead}"
+        assert lead not in broad, f"`{BROAD_RUN}` holds {lead}, which `{path}` holds"
+
+
+# --- #2155, the reasons that left the routing question, and the posted table ---
+
+DECLARATION = os.path.join("docs", "running", "the-routing-declaration.md")
+SHAPE = "## Why the routing question has its shape"
+
+# The words of each reason H6 of #2155 moved, which stand in the new section
+# and nowhere in the file the orchestrator opens at the batch.
+REASONS_FOR_THE_SHAPE = (
+    "It is one decision about where the work goes",
+    "Three of its four answers settle every row the boxes write",
+    "Because it means something under three of question 1's answers",
+    "Three presets beside the four boxes would pass the cap",
+    "is the other half of this, and its step 1",
+    "**A label names no destination,",
+    "**The exit is last.**",
+    "A mark read off the ladder",
+    "The first box is a property of the run",
+    "**What is checked is the answer,",
+    "**The ceiling.** `AskUserQuestion`",
+)
+
+
+def test_the_reasons_for_the_routing_questions_shape_stand_with_the_declaration():
+    """H6 of #2155. The orchestrator opens `routing-question.md` to put the
+    batch, so the file holds the acts and names the section that holds their
+    reasons, for whoever changes the question."""
+    reasons = flat(section(read(DECLARATION), SHAPE))
+    question = flat(read(ROUTING_QUESTION))
+    for words in REASONS_FOR_THE_SHAPE:
+        assert words in reasons, f"`{DECLARATION}` lost the reason {words!r}"
+        assert words.lower() not in question.lower(), (
+            f"`{ROUTING_QUESTION}` holds the reason {words!r} again"
+        )
+    named = "`docs/running/the-routing-declaration.md` *Why the routing question"
+    assert named in flat(read(ROUTING_QUESTION).split("\n## ")[0]), (
+        f"the opening of `{ROUTING_QUESTION}` does not name the section"
+    )
+
+
+def test_a_posted_token_table_holds_the_orchestrators_row():
+    """A8 of #2155, H7. A table the orchestrator writes by hand, such as one on
+    the work item's issue, holds a row for each `orchestrator <n>` block the
+    reading prints, and no post is asked for where none is written."""
+    measure = flat(
+        section(read(VERIFY_ORCHESTRATION), "## Measure the run, and feed the flow log")
+    )
+    for said in (
+        "outside the comment of `agentic cost`",
+        "holds one row for each `orchestrator <n>` block that "
+        "`agentic cost --work-item <dir>` prints",
+        "model calls, cache write, cache read, output and largest context, and "
+        "the context at the first spawn",
+        "the table says that the row covers them too",
+        "asks for no table where none is posted",
+    ):
+        assert said in measure, f"*Measure the run* lost {said!r}"
+
+
+def test_a_session_asked_only_for_a_review_is_sent_to_both_files_before_round_1():
+    """Round 1's finding 1 of #2155. A review request reaches
+    `skills/code-review/SKILL.md` and not the order inside a ticket, so the
+    sentence on such a session names the file that says how a round is
+    spawned and the file that says how the rounds end."""
+    opening = flat(
+        read(os.path.join("skills", "code-review", "SKILL.md")).split("\n## ")[0]
+    )
+    start = "A session orchestrating a review run opens"
+    assert start in opening, "the sentence on a review session is gone"
+    sentence = opening[opening.index(start) :].split(" The orchestrator of any")[0]
+    for said in (
+        "`skills/code-review/orchestration.md`",
+        "`skills/code-review/the-rounds.md`",
+        "before round 1",
+    ):
+        assert said in sentence, f"a review session is not sent to {said}"
+
+
+def test_the_run_is_measured_at_a_step_of_the_order_that_names_the_file():
+    """Round 1's finding 2 of #2155. `skills/verify/orchestration.md` holds
+    the measurement of a run and the rule on a posted token table, so step 2
+    names it before the scratch directory is removed, and the opening of the
+    orchestrator's file lists it."""
+    step = _block(ORCHESTRATION, TICKET, "2. The framer writes")
+    said = (
+        "the orchestrator opens `skills/verify/orchestration.md` *Measure the "
+        "run, and feed the flow log*"
+    )
+    assert said in step, "step 2 does not open the measurement"
+    assert step.index(said) < step.index("removes the work item's scratch"), (
+        "the run is measured after the scratch directory is removed"
+    )
+    opening = _block(
+        ORCHESTRATION, "# implement, the orchestrator's half", "This file is the"
+    )
+    assert "`skills/verify/orchestration.md`, opened once the pull" in opening
+
+
+# --- #2158, the forms for another commit's code ------------------------------
+
+AGENT_CONTRACT = os.path.join("skills", "agent-contract", "SKILL.md")
+FORMS_FILE = os.path.join("skills", "agent-contract", "another-commits-code.md")
+FAILING_ON_BASE = os.path.join("skills", "verify", "failing-on-base.md")
+RULE_22 = (
+    "## 22 Run another commit's code where no other worktree reads what the run writes"
+)
+
+# The paragraphs of rule 22 that moved, by their openings.
+MOVED_OUT_OF_RULE_22 = (
+    "**In the worktree you work in, while no other party works in it.**",
+    "**In a clone of your own.**",
+    "- Where the worktree holds the dependencies the run needs",
+)
+
+# What an agent that opens no further file still holds, since each binds what
+# such a run may do to another worktree.
+RULE_22_KEEPS = (
+    "no stash entry, no ref and no worktree entry",
+    "Never `git stash`",
+    "Never `git worktree add`",
+    "Never a branch or a tag made for the run",
+    "Never a link to a dependency directory of the worktree in place of a copy",
+    "Open `skills/agent-contract/another-commits-code.md` before the first run "
+    "of another commit's code, and before the first run of the repository's "
+    "code in a clone, whoever made the clone.",
+    # Round 1 of #2158: `agentic red` runs an earlier commit's code and uses
+    # none of the forms, so it opens nothing.
+    "A run of `agentic red` in your own worktree uses none of that file's forms "
+    "and does not call for opening it.",
+)
+
+# (party, file, heading, the block of the step, what the step is) for each
+# text that names the file of the forms.
+NAMES_THE_FORMS = (
+    (
+        "each agent",
+        AGENT_CONTRACT,
+        RULE_22,
+        "Where you run the code",
+        "before the first run of another commit's code",
+    ),
+    (
+        "crafter",
+        os.path.join("agents", "crafter.md"),
+        "## Rules",
+        "**The broad gate is not yours, and its label is.**",
+        "run a `new?` file at the base yourself",
+    ),
+    (
+        "proofer",
+        os.path.join("agents", "proofer.md"),
+        "## Order of work",
+        "2. Work in the clone",
+        "before you first run the repository's code in that clone",
+    ),
+    (
+        "proofer",
+        os.path.join("agents", "proofer.md"),
+        "## Rules",
+        "**Runs are narrow, through the repository's runner.**",
+        "copies no dependency directory into the clone",
+    ),
+    (
+        "framer",
+        os.path.join("agents", "framer.md"),
+        "## Rules",
+        "**A question a command answers is answered by running it.**",
+        "A probe that runs the repository's code",
+    ),
+    (
+        "inspector",
+        os.path.join("agents", "inspector.md"),
+        "## Order of work",
+        "3. **A claim against the fact.**",
+        "Before the first run in a clone of yours",
+    ),
+    (
+        "inspector",
+        FAILING_ON_BASE,
+        "## An `on-base:` line names files the gate's own run at the base failed",
+        "`on-base:` line names files",
+        "run the file at the base's code",
+    ),
+    (
+        "inspector",
+        FAILING_ON_BASE,
+        "## An `on-base-by-hand:` line names files an agent ran at the base",
+        "2. Run that command",
+        "Run that command at the base's code",
+    ),
+    (
+        "orchestrator",
+        BROAD_RUN,
+        "## Orchestrator: what the broad run covers and how it is read",
+        "**That comparison is reactive.**",
+        "A file run at the base by hand",
+    ),
+    (
+        "orchestrator",
+        BROAD_RUN,
+        "## Orchestrator: what the broad run covers and how it is read",
+        "- **`new?`**",
+        "runs each failing file at the base's code",
+    ),
+)
+
+
+def test_rule_22_keeps_each_prohibition_and_names_the_file_of_the_forms():
+    """A4 of #2158. An agent that opens no further file holds what such a run
+    never writes and never uses, and reads which file to open first."""
+    body = flat(section(read(AGENT_CONTRACT), RULE_22))
+    for said in RULE_22_KEEPS:
+        assert said in body, f"rule 22 lost {said!r}"
+
+
+def test_the_forms_stand_in_their_file_and_not_in_the_contract():
+    contract = flat(read(AGENT_CONTRACT))
+    forms_file = flat(read(FORMS_FILE))
+    for lead in MOVED_OUT_OF_RULE_22:
+        assert flat(lead) in forms_file, f"`{FORMS_FILE}` does not hold {lead}"
+        assert flat(lead) not in contract, f"the contract holds {lead} again"
+    opening = flat(read(FORMS_FILE).split("\n\n", 2)[1])
+    for said in (
+        "An agent, or the orchestrator, opens this file",
+        "before its first run of another commit's code",
+        "before its first run of the repository's code in a clone",
+        "Contract rule 22",
+    ):
+        assert said in opening, f"`{FORMS_FILE}` does not open by saying {said!r}"
+
+
+@pytest.mark.parametrize(
+    "party, path, heading, start, step",
+    NAMES_THE_FORMS,
+    ids=[f"{each[0]}-{i}" for i, each in enumerate(NAMES_THE_FORMS)],
+)
+def test_the_text_of_each_step_names_the_file_of_the_forms(
+    party, path, heading, start, step
+):
+    """A5 of #2158. The text a party works from at the step that runs another
+    commit's code names the file, so it opens the forms before the run."""
+    text = read(path)
+    under = section(text, heading)
+    blocks = re.split(r"\n(?:[ \t]*\n|(?=\d+\. )|(?=- )|(?=## ))", "\n" + under)
+    found = [flat(b) for b in blocks if step in flat(b)]
+    assert len(found) == 1, f"`{path}` {heading} holds {len(found)} blocks {step!r}"
+    assert _cited(FORMS_FILE) in found[0], (
+        f"`{path}` does not send the {party} to `{FORMS_FILE}` where it says {step!r}"
+    )
+
+
+# --- #2158, the two texts that left the inspector's definition ---------------
+
+LATER_INSPECTION = os.path.join("skills", "code-review", "later-inspection.md")
+GATE_RECORD = os.path.join("skills", "code-review", "gate-record.md")
+
+# (file, the step that opens it, the condition the step gives, the condition the
+# file's opening gives, what the file holds that the definition does not)
+CUT_FROM_THE_INSPECTOR = (
+    (
+        LATER_INSPECTION,
+        2,
+        "Where `inspection.md` holds a verdict block when you start, in a run you "
+        "are resumed for too, open `skills/code-review/later-inspection.md` before "
+        "you read anything else",
+        "where `inspection.md` holds a verdict block when the run starts, for a "
+        "run it is resumed for too, and not otherwise",
+        (
+            "**The inspection covers HEAD, and a re-run audits what came after.**",
+            "An inspector resumed for a re-run reads what this rule gives",
+            "git -C <root> log --ignore-submodules=none --no-merges --name-only "
+            "<target>..HEAD ^<base>",
+        ),
+    ),
+    (
+        GATE_RECORD,
+        5,
+        "Where the key reads `local` or is absent, open "
+        "`skills/code-review/gate-record.md` and read the gate's record as it "
+        "states, whether or not your prompt names a PID",
+        "where `Test runner` at the audited commit reads `local` or is absent, "
+        "and not otherwise",
+        (
+            "Where your prompt names the gate's PID, wait for the run to end",
+            "git -C <root> log --ignore-submodules=none --no-merges --name-only "
+            "<named>..<audited> ^<base>",
+            "**The same, where your prompt named no PID**",
+        ),
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    "path, number, named, opened, moved",
+    CUT_FROM_THE_INSPECTOR,
+    ids=["later-inspection", "gate-record"],
+)
+def test_the_inspectors_step_names_the_file_it_opens_at_its_condition(
+    path, number, named, opened, moved
+):
+    """A6 to A8 of #2158. An inspector on a first inspection of a repository
+    whose `Test runner` names a check reads the condition at steps 2 and 5 and
+    is sent to neither file."""
+    step = inspector_step(number)
+    assert named in step, f"step {number} does not open `{path}` at {named!r}"
+
+
+@pytest.mark.parametrize(
+    "path, number, named, opened, moved",
+    CUT_FROM_THE_INSPECTOR,
+    ids=["later-inspection", "gate-record"],
+)
+def test_the_moved_text_stands_in_its_file_and_not_in_the_definition(
+    path, number, named, opened, moved
+):
+    text = flat(read(path))
+    definition = flat(read(INSPECTOR))
+    for said in moved:
+        assert said in text, f"`{path}` does not hold {said!r}"
+        assert said not in definition, f"the definition holds {said!r} again"
+    opening = flat(read(path).split("\n\n", 2)[1])
+    for said in (
+        f"The inspector opens this file at step {number} of `agents/inspector.md`",
+        opened,
+        # The steps and the placeholders are the definition's, which the file
+        # says since a definition is one agent's.
+        "`<root>`, `<base>` and `<item>`",
+        "`agents/inspector.md`",
+    ):
+        assert said in opening, f"`{path}` does not open by saying {said!r}"

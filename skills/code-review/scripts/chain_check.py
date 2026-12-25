@@ -43,7 +43,10 @@ judged (`carried_by`). The arms:
                 section and finding headings (`round_read`), and every
                 finding has a close block; a `fixed` commit is on the branch
                 and touches a path its finding's or its close's `location:`
-                line names; every `fixed` or `rejected` finding
+                line names, or is a held close, one that a commit HEAD shares
+                with the base records as written here, as
+                `lib/earlier_part.py` reads it; every `fixed` or `rejected`
+                finding
                 is named by the next record's `confirms:`, `reopens:` or
                 `regression:` lines, and no `rejected` one stands in the
                 last record; a `fixed` one stands there where its own
@@ -59,7 +62,9 @@ judged (`carried_by`). The arms:
                 `fixed` finding of the last record is refused at its line;
                 the last record's `target:` commit is HEAD, or every commit
                 after it touches only the work item's own directory, or the
-                commits after it are small by count (`records`), and no merge
+                commits after it are small by count (`records`), the commits
+                after a shared commit that records the same `target:` being
+                read where HEAD does not descend from it, and no merge
                 commit after it that HEAD holds and the base does not
                 changed in its resolution a path outside the work item's
                 own directory, or cannot be read, as `lib/merge_resolution.py`
@@ -71,7 +76,7 @@ judged (`carried_by`). The arms:
                 notice at the record and heading of each finding that ends
                 such a chain (`lib/finding_chain.py#notices`), which
                 refuses nothing and which the orchestrator reads before a
-                round's fix pass (`skills/code-review/orchestration.md`
+                round's fix pass (`skills/code-review/the-rounds.md`
                 *Orchestrator: the rounds end with a verifying round*)
   broad gate    the last run block of `trail/gate.md`, the newest run, read
                 through `lib/fields.py`, is HEAD, or every commit after
@@ -220,6 +225,10 @@ FINDING_CHAIN_READER = "lib/finding_chain.py"
 # resolution changed, which the inspection's readers take for each merge
 # after the inspection's commit (`follows_inspection`).
 MERGE_RESOLUTION_READER = "lib/merge_resolution.py"
+# `lib/earlier_part.py`, the one reading of what the base already holds of an
+# earlier part's records, which the records arm takes for a commit HEAD does
+# not descend from (`held_close`, `records`).
+EARLIER_PART_READER = "lib/earlier_part.py"
 
 # A round record's fields stand in `aicd` blocks, and `lib/fields.py`
 # is the one spelling of their grammar. What this file holds is where
@@ -1316,15 +1325,34 @@ class Unreadable(Exception):
     """A reader this check loads could not run, and the sentence says why."""
 
 
-def verdict_problems(root, path, f):
+def _record_reader(path, number):
+    """`round_of` for the record at PATH, the NUMBER-th: the reader
+    `lib/earlier_part.py` judges a shared commit's copy of it by."""
+    return lambda text: round_of(text, path, number)
+
+
+def held_close(root, base, here, f):
+    """True where F, a finding of the record HERE, is `fixed` by a commit
+    HEAD does not descend from and a commit HEAD shares with BASE holds the
+    same record of the close: a held close, which is not refused and whose
+    commit is not read, so every clone gives one answer."""
+    if f.verdict[0] != FIXED or GITCMD.is_ancestor(root, f.verdict[1], "HEAD"):
+        return False
+    reader = sibling.load(EARLIER_PART_READER)
+    read = _record_reader(here.path, here.number)
+    return reader.holds_close(root, base, here.path, read, f)
+
+
+def verdict_problems(root, path, f, held):
     """[(path, line, problem)] for one finding's verdict: no close block, at
     its heading; a `fixed` whose commit HEAD does not descend from; a
     `fixed` whose commit changed no path the finding's or its close's
-    `location:` names or lies under, named with what it did change."""
+    `location:` names or lies under, named with what it did change. A close
+    that HELD says is a held one (`held_close`) has none."""
     kind, commit = f.verdict
     if kind == OPEN:
         return [(path, f.line, f"{f.heading} {DASH} {OPEN_SAYS}")]
-    if kind != FIXED:
+    if kind != FIXED or held:
         return []
     said = f"{f.heading} {DASH} reads `{FIELDS.VERDICT} {FIXED} {commit}`, and "
     if not GITCMD.is_ancestor(root, commit, "HEAD"):
@@ -1333,7 +1361,8 @@ def verdict_problems(root, path, f):
                 path,
                 f.line,
                 f"{said}HEAD does not descend from `{commit}`: a `{FIXED}` names "
-                "a commit on this branch",
+                "a commit on this branch, or one that this record, as written "
+                "here, names in a commit HEAD shares with the base",
             )
         ]
     changed_paths = touched(root, commit) or []
@@ -1376,9 +1405,9 @@ def confirmations(root, item):
 def records(routing, root, item, rel, base, notices=None, owed=None):
     """[(path, line, problem)] for a work item declared through the review
     chain: no record; a record `round_of` cannot read; a finding with no
-    close block; a `fixed` naming a commit HEAD does not descend from, or
-    one that changed no path the finding's or its close's `location:` names
-    or lies under; what `channel` names between the rounds, each `fixed` or
+    close block; a `fixed` naming a commit HEAD does not descend from that is
+    no held close, or one that changed no path the finding's or its close's
+    `location:` names or lies under; what `channel` names between the rounds, each `fixed` or
     `rejected` finding the next record does not name among it, a `fixed` of
     the last record whose own `location:` names a place in the work item's
     own records, and whose commit touched them alone, passing as read at
@@ -1386,7 +1415,17 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
     behind HEAD; and a merge commit after the last record's `target:` that
     `merge_owing` reads as owing a round. A finding is named by its line and
     its heading. This is the rule the row *No fix that no round reads* of
-    `skills/core/SKILL.md` cites.
+    `docs/running/what-a-script-gates.md` *What holds each invariant* cites.
+
+    **What an earlier part of the work item merged stands by the base's copy
+    of it.** A `fixed` close whose commit HEAD does not descend from, and
+    that a commit HEAD shares with BASE records as written here, is held
+    (`held_close`): it is not refused, and in the last record it is a fix of
+    the records alone where every path of both `location:` lines lies under
+    ITEM. A last record whose `target:` HEAD does not descend from, and that
+    a shared commit holds with the same `target:`, is read from that shared
+    commit: by what follows it, the merges after it and the count of a small
+    change (`lib/earlier_part.py#held_target`).
 
     **A last pass that is small by count is the inspection's.** Each other
     `fixed` finding of the last record, and each commit after its `target:`
@@ -1432,7 +1471,7 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
                 "holds no `round-N.md`",
             )
         ]
-    problems, rounds = [], []
+    problems, rounds, held_closes = [], [], set()
     for path in found:
         text = read_record(root, path)
         number = routing.round_number(path)
@@ -1440,29 +1479,43 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
         rounds.append(read)
         problems.extend(errors)
         for f in read.findings:
-            problems.extend(verdict_problems(root, path, f))
+            held = held_close(root, base, read, f)
+            if held:
+                held_closes.add((path, f.number))
+            problems.extend(verdict_problems(root, path, f, held))
     last = rounds[-1]
     if WORKTREE and notices is not None:
         notices.extend(sibling.load(FINDING_CHAIN_READER).notices(rounds))
 
     def in_records(f):
+        # A held close's commit is not read, so its `location:` paths say it.
+        if (last.path, f.number) in held_closes:
+            return all(under(q, item) for q in f.paths)
         return located_in_records(item, f) and records_only(root, item, f.verdict[1])
 
     judged = [f for f in last.findings if f.verdict[0] == FIXED and not in_records(f)]
+    # The commit what follows the last round is read from: its `target:`, or,
+    # where HEAD does not descend from that, a shared commit whose copy of the
+    # record names the same one.
+    since = last.target
+    if since is not None and not GITCMD.is_ancestor(root, since, "HEAD"):
+        reader = sibling.load(EARLIER_PART_READER)
+        read = _record_reader(last.path, last.number)
+        since = reader.held_target(root, base, last.path, read, since) or since
     # A record naming no commit it reviewed was refused by `round_read`.
-    behind = None if last.target is None else follows(root, last.target, base, item)
-    # A merge is read apart from `follows`'s first answer, and only where the
-    # target is one HEAD descends from and git answered the reading.
+    behind = None if since is None else follows(root, since, base, item)
+    # A merge is read apart from `follows`'s first answer, and only where
+    # HEAD descends from `since` and git answered the reading.
     owing = (
         []
-        if last.target is None or (behind and behind[0] in ("unseen", "off", FAILED))
-        else merge_owing(root, last.target, base, item)
+        if since is None or (behind and behind[0] in ("unseen", "off", FAILED))
+        else merge_owing(root, since, base, item)
     )
     tail = None
-    if last.target is not None and (judged or (behind and behind[0] == "after")):
+    if since is not None and (judged or (behind and behind[0] == "after")):
         reader = sibling.load(SMALL_CHANGE_READER)
         home = OPTIN.home_at(root, OPTIN.git_common_dir(root))
-        tail = reader.read(root, home, item, last.target, base)
+        tail = reader.read(root, home, item, since, base)
         if notices is not None and tail.notices:
             at = config_at(root, home)
             notices.extend((at, 0, said) for said in tail.notices)

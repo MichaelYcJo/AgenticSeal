@@ -4,8 +4,8 @@ reads the command's two runs at `HEAD`, `compare_at_base` runs the command
 once at the base, and `base_word` reads what the base's record says of a file.
 
 **On a failing test the second run and the comparison against the base are
-reactive and mechanical** (`skills/verify/orchestration.md` *The broad
-gate*). Only when the repository's command fails AND the record of its run
+reactive and mechanical** (`skills/code-review/broad-run.md`
+*Orchestrator: what the broad run covers and how it is read*). Only when the repository's command fails AND the record of its run
 holds failing test files does the gate run the command a second time at
 `HEAD`, unchanged, in the repository root, with the recorder loaded under a
 key of its own, kept as `suite-again.txt`. A file either run failed that the

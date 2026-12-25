@@ -41,6 +41,7 @@ import inspect
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -683,12 +684,52 @@ def two_designs(tmp_path_factory, _shared_world):
     return repo
 
 
+def judged_history(repo):
+    """Two removed plans, released in `v0.1.0` and `v0.2.0`, whose rows name
+    `docs/a.md`, both it and `docs/b.md`, and no document; and a released work
+    item."""
+    removed_plan(
+        repo,
+        "1700000001-old",
+        judgments_plan(
+            [
+                ("2026-10-01", "one", "y", "the S section of `docs/a.md`"),
+                ("2026-10-02", "plain", "y", "contract rule 22"),
+            ]
+        ),
+        "the old work item (#3)",
+        "settle 0.1.0 (#7)",
+        "v0.1.0",
+    )
+    removed_plan(
+        repo,
+        "1700000002-older",
+        judgments_plan(
+            [
+                ("2026-10-03", "both", "y", "`docs/a.md#s` and `docs/b.md:3`"),
+                ("2026-10-04", "two", "y", "`docs/b.md::x` `docs/a.md`"),
+            ]
+        ),
+        "the newer work item (#4)",
+        "settle 0.2.0 (#8)",
+        "v0.2.0",
+    )
+    released_item(repo, "1700000009-new", {"routing.md": "# new\n"})
+
+
 def earlier_block(text):
     """The dry run's section of the judgments earlier settles removed,
     without its heading."""
     return text.split(f"\n{settle.EARLIER_HEADING}\n")[1].split(
         f"\n\n{settle.REMOVES_HEADING}"
     )[0]
+
+
+def rows_block(text):
+    """What `--earlier-rows` printed, without its heading, as `earlier_block`
+    gives the dry run's section."""
+    assert text.startswith(f"{settle.EARLIER_ROWS_HEADING}\n"), text
+    return text[len(settle.EARLIER_ROWS_HEADING) + 1 :].rstrip("\n")
 
 
 def no_item_block(text):
@@ -752,7 +793,8 @@ def at(repo, ref, *args):
     """`(exit code, what a person reads)` for `survey` at `ref`, the way
     `main` reaches it with `--released-at ref` at the top of REPO, the
     `agentory/` root resolved as `main` resolves it and `--all-earlier` among
-    ARGS."""
+    ARGS. `--earlier-rows` among ARGS prints the rows section alone, and each
+    argument after it that opens with no `--` is one of its values."""
     out = io.StringIO()
     optin = settle.sibling.load(settle.OPTIN)
     home = optin.home_at(str(repo), optin.git_common_dir(str(repo)))
@@ -760,6 +802,10 @@ def at(repo, ref, *args):
     assert found is not None, f"{ref} does not resolve in the fixture"
     if "--apply" in args:
         code = settle.apply(found, str(repo), out=out)
+    elif "--earlier-rows" in args:
+        after = args[args.index("--earlier-rows") + 1 :]
+        wanted = [a for a in after if not a.startswith("--")] or [None]
+        code = settle.report_earlier_rows(found, wanted, out=out)
     else:
         code = settle.report(found, ref, out=out)
     return code, out.getvalue()
@@ -1620,12 +1666,9 @@ class Test_report:
         short = ids["settle 0.1.0 (#7)"][1]
         standing(shared_repo, "1700000002-new")
         answered(monkeypatch, shared_repo, real={"earlier_judgments"})
-        code, text = at(shared_repo, "main")
+        code, text = at(shared_repo, "main", "--earlier-rows")
         assert code == 0, text
-        assert settle.EARLIER_HEADING in text, text
-        block = text.split(f"\n{settle.EARLIER_HEADING}\n")[1].split(
-            f"\n\n{settle.REMOVES_HEADING}"
-        )[0]
+        block = rows_block(text)
         assert "  2026-10-01  first\n" not in block, block
         assert block.index(f"    {old}  ") < block.index("    1700000000-older  "), (
             block
@@ -1633,7 +1676,7 @@ class Test_report:
         assert (
             f"; removed by {short} (#7)\n        {short}^:agentory/threads/{old}/"
             f"frame/plan.md:7  2026-10-02  second\n"
-        ) in block, block
+        ) in f"{block}\n", block
 
     def test_a_removed_plan_of_a_non_ascii_id_is_read(self, shared_repo, monkeypatch):
         """#1281, round 1, finding 1. A work item id may hold any character
@@ -1653,7 +1696,7 @@ class Test_report:
         )
         standing(shared_repo, "1700000002-new")
         answered(monkeypatch, shared_repo, real={"earlier_judgments"})
-        code, text = at(shared_repo, "main")
+        code, text = at(shared_repo, "main", "--earlier-rows")
         assert code == 0, text
         assert f"\n    {old}  " in text, text
 
@@ -1684,7 +1727,7 @@ class Test_report:
             ),
         )
         answered(monkeypatch, shared_repo, real={"earlier_judgments"})
-        code, text = at(shared_repo, "main")
+        code, text = at(shared_repo, "main", "--earlier-rows")
         assert code == 0, text
         assert f"\n    {old}  " in text, text
 
@@ -1718,7 +1761,7 @@ class Test_report:
         )
         standing(shared_repo, "1700000003-next")
         answered(monkeypatch, shared_repo, real={"earlier_judgments"})
-        code, text = at(shared_repo, "main")
+        code, text = at(shared_repo, "main", "--earlier-rows")
         assert code == 0, text
         assert f"\n    {new}  released in v0.2.0; removed by " in text, text
 
@@ -1742,9 +1785,9 @@ class Test_report:
         standing(shared_repo, "1700000002-new")
         answered(monkeypatch, shared_repo, real={"earlier_judgments"})
         for extra in ((), ("--all-earlier",)):
-            code, text = at(shared_repo, "main", *extra)
+            code, text = at(shared_repo, "main", "--earlier-rows", *extra)
             assert code == 0, text
-            assert earlier_block(text) == (
+            assert rows_block(text) == (
                 "\njudged against: z\n"
                 f"    {old}  released in v0.1.0; removed by {short} (#7)\n"
                 f"        {short}^:{held}/frame/plan.md:7  2026-10-01  "
@@ -1790,9 +1833,9 @@ class Test_report:
         )
         standing(shared_repo, "1700000009-new")
         answered(monkeypatch, shared_repo, real={"earlier_judgments"})
-        code, text = at(shared_repo, "main")
+        code, text = at(shared_repo, "main", "--earlier-rows")
         assert code == 0, text
-        block = earlier_block(text)
+        block = rows_block(text)
         later, older = ids["settle 0.2.0 (#5)"][1], ids["settle 0.1.0 (#3)"][1]
         assert f"{later}^:agentory/threads/{second}/frame/plan.md:7" in block, block
         assert f"{older}^:iadd/threads/{first}/frame/plan.md:7" in block, block
@@ -1855,7 +1898,7 @@ class Test_report:
         )
         standing(shared_repo, "1700000009-new")
         answered(monkeypatch, shared_repo, real={"earlier_judgments"})
-        code, text = at(shared_repo, "main")
+        code, text = at(shared_repo, "main", "--earlier-rows")
         assert code == 0, text
         short = ids["settle 2.0.0 (#3)"][1]
         assert f"\n    {name}  released in v1.0.0; removed by {short} (#3)\n" in text
@@ -1917,9 +1960,9 @@ class Test_report:
         short = ids["settle 0.1.0 (#7)"][1]
         standing(shared_repo, "1700000002-new")
         answered(monkeypatch, shared_repo, real={"earlier_judgments"})
-        code, text = at(shared_repo, "main")
+        code, text = at(shared_repo, "main", "--earlier-rows")
         assert code == 0, text
-        assert f"    {short}^:{held}/frame/plan.md:7  " in earlier_block(text), text
+        assert f"    {short}^:{held}/frame/plan.md:7  " in rows_block(text), text
 
     def test_removing_commits_lists_each_newest_first_and_none_where_none_removed(
         self, shared_repo
@@ -2000,9 +2043,13 @@ class Test_report:
             released = "no commit on main adds its plan"
         standing(shared_repo, "1700000002-new")
         answered(monkeypatch, shared_repo, real={"earlier_judgments"})
-        code, text = at(shared_repo, "main")
+        code, text = at(shared_repo, "main", "--earlier-rows")
         assert code == 0, text
         assert f"\n    {old}  {released}; removed by {short}\n" in text, text
+        code, text = at(shared_repo, "main")
+        assert earlier_block(text) == (
+            "    no document named  1 row: no release tag 1"
+        ), text
 
     def test_names_a_near_heading_in_a_removed_plan_and_reads_none_of_its_rows(
         self, shared_repo, monkeypatch
@@ -2077,6 +2124,11 @@ class Test_report:
             f"\n\n{settle.REMOVES_HEADING}"
         )[0]
         assert block == "    not read: git said no", block
+        code, text = at(one_removal, "main", "--earlier-rows")
+        assert code == 0, text
+        assert rows_block(text) == ("    not read: git said no\n    no row was read"), (
+            text
+        )
 
     def test_the_git_calls_do_not_grow_with_the_plans_read(self, removals, monkeypatch):
         """#1481, design S4. The dry run over a history that removed one
@@ -2125,11 +2177,9 @@ class Test_report:
         loose.unlink()
         standing(shared_repo, "1700000003-new")
         answered(monkeypatch, shared_repo, real={"earlier_judgments"})
-        code, text = at(shared_repo, "main")
+        code, text = at(shared_repo, "main", "--earlier-rows")
         assert code == 0, text
-        block = text.split(f"\n{settle.EARLIER_HEADING}\n")[1].split(
-            f"\n\n{settle.REMOVES_HEADING}"
-        )[0]
+        block = f"{rows_block(text)}\n"
         assert (
             f"    {old}  {short}^:agentory/threads/{old}/frame/plan.md  not read: "
             "`git cat-file --batch` answered `missing`, so none of its rows "
@@ -2190,9 +2240,9 @@ class Test_report:
         short = git_out(shared_repo, "rev-parse", "--short", "HEAD")
         standing(shared_repo, "1700000009-new")
         answered(monkeypatch, shared_repo, real={"earlier_judgments"})
-        code, text = at(shared_repo, "main")
+        code, text = at(shared_repo, "main", "--earlier-rows")
         assert code == 0, text
-        block = earlier_block(text)
+        block = f"{rows_block(text)}\n"
         assert (
             f"    {odd}  {short}^:agentory/threads/{odd}/frame/plan.md  not read: "
             "its path holds a newline, which `git cat-file --batch` reads as "
@@ -2205,21 +2255,21 @@ class Test_report:
         self, removals
     ):
         """#1481, design S1. Of three commits that each removed one plan,
-        the dry run prints the rows of the two newest commits' plans, none
+        `--earlier-rows` prints the rows of the two newest commits' plans, none
         of the oldest's, and ends the section with the line counting the
         one older removing commit it did not read and naming
-        `agentic settle --all-earlier`. Seen red with the bound alone
+        `--all-earlier`. Seen red with the bound alone
         removed."""
         shared_repo, (newest, middle, _oldest) = removals
-        code, text = at(shared_repo, "main")
+        code, text = at(shared_repo, "main", "--earlier-rows")
         assert code == 0, text
-        assert earlier_block(text) == (
+        assert rows_block(text) == (
             "\njudged against: z\n"
             + newest
             + middle
             + "\n1 older commit removed plans this section did not read; "
-            "`agentic settle --all-earlier` reads them"
-        ), earlier_block(text)
+            "the same command with `--all-earlier` reads them"
+        ), rows_block(text)
 
     def test_a_removing_commit_that_deleted_two_plans_is_one_commit_of_the_window(
         self, shared_repo, monkeypatch
@@ -2257,15 +2307,15 @@ class Test_report:
         )
         standing(shared_repo, "1700000009-new")
         answered(monkeypatch, shared_repo, real={"earlier_judgments"})
-        code, text = at(shared_repo, "main")
+        code, text = at(shared_repo, "main", "--earlier-rows")
         assert code == 0, text
-        block = earlier_block(text)
+        block = rows_block(text)
         for judged in ("newest", "1700000002-a", "1700000003-b"):
-            assert f"  {judged}\n" in block, block
+            assert f"  {judged}\n" in f"{block}\n", block
         assert "  oldest\n" not in block, block
         assert block.endswith(
             "\n\n1 older commit removed plans this section did not read; "
-            "`agentic settle --all-earlier` reads them"
+            "the same command with `--all-earlier` reads them"
         ), block
 
     def test_prints_the_section_where_it_holds_only_the_line_of_older_commits(
@@ -2313,7 +2363,7 @@ class Test_report:
         assert code == 0, text
         assert earlier_block(text) == (
             "\n1 older commit removed plans this section did not read; "
-            "`agentic settle --all-earlier` reads them"
+            "the same command with `--all-earlier` reads them"
         ), text
 
     def test_a_batched_read_that_fails_keeps_the_line_of_older_commits(
@@ -2337,7 +2387,7 @@ class Test_report:
         assert code == 0, text
         assert earlier_block(text) == (
             "    not read: git said no\n\n1 older commit removed plans this "
-            "section did not read; `agentic settle --all-earlier` reads them"
+            "section did not read; the same command with `--all-earlier` reads them"
         ), earlier_block(text)
 
     def test_a_work_item_no_commit_adds_is_marked_unordered(self, drawn, monkeypatch):
@@ -3340,9 +3390,9 @@ class Test_main:
         assert text.index(settle.JUDGMENTS_HEADING) < text.index(
             settle.EARLIER_HEADING
         ), text
-        block = text.split(f"\n{settle.EARLIER_HEADING}\n")[1].split(
-            f"\n\n{settle.REMOVES_HEADING}"
-        )[0]
+        code, text = dry_run(shared_repo, capfd, "--earlier-rows")
+        assert code == 0, text
+        block = rows_block(text)
         where = f"{short}^:agentory/threads/{old}/frame/plan.md"
         a, b = (line_of(plan, f"| {' | '.join(row)} |") for row in rows)
         assert block == (
@@ -3359,15 +3409,15 @@ class Test_main:
     def test_all_earlier_reads_the_plans_of_every_removing_commit(
         self, removals, capfd
     ):
-        """#1481, design S2. Under `--all-earlier` the section prints the
+        """#1481, design S2. Under `--all-earlier` `--earlier-rows` prints the
         rows of every removing commit's plans, newest first, and no line of
         older commits not read."""
         shared_repo, printed = removals
-        code, text = dry_run(shared_repo, capfd, "--all-earlier")
+        code, text = dry_run(shared_repo, capfd, "--all-earlier", "--earlier-rows")
         assert code == 0, text
-        assert earlier_block(text) == (
+        assert rows_block(text) == (
             "\njudged against: z\n" + "".join(printed).rstrip("\n")
-        ), earlier_block(text)
+        ), rows_block(text)
 
     @pytest.mark.parametrize(
         "other, sentence",
@@ -3399,6 +3449,210 @@ class Test_main:
         assert code == 2, text
         assert text == sentence, text
         assert files(shared_repo) == before
+
+    def test_the_dry_run_counts_the_earlier_rows_and_prints_none(
+        self, shared_repo, capfd
+    ):
+        """#2159, S1 and H1. The default dry run prints one line for each
+        document the removed plans' cells name, with its count by release,
+        and a line for the rows that name none, and no judgment, grounds or
+        coordinate. Seen red against the section that printed the rows."""
+        judged_history(shared_repo)
+        code, text = dry_run(shared_repo, capfd)
+        assert code == 0, text
+        assert earlier_block(text) == (
+            "    docs/a.md  3 rows: v0.2.0 2, v0.1.0 1\n"
+            "    docs/b.md  2 rows: v0.2.0 2\n"
+            "    no document named  1 row: v0.1.0 1"
+        ), text
+
+    def test_the_counts_keep_their_lines_when_the_plans_gain_rows(
+        self, shared_repo, monkeypatch
+    ):
+        """#2159, S2. Removed plans that gain rows on the documents and the
+        releases already counted change the figures and add no line. The ref
+        before the second settle is the history with the fewer rows."""
+        first, second = "1700000001-first", "1700000002-second"
+        committed(
+            shared_repo,
+            (
+                "the first (#1)",
+                {
+                    f"agentory/threads/{first}/frame/plan.md": judgments_plan(
+                        [("2026-10-01", "a", "y", "`docs/a.md`")]
+                    )
+                },
+                None,
+            ),
+            (
+                "the second (#2)",
+                {
+                    f"agentory/threads/{second}/frame/plan.md": judgments_plan(
+                        [("2026-10-0" + str(n), "a", "y", "`docs/a.md`") for n in "234"]
+                    )
+                },
+                "v0.1.0",
+            ),
+            ("settle one (#3)", {f"agentory/threads/{first}": None}, None),
+            ("settle two (#4)", {f"agentory/threads/{second}": None}, None),
+        )
+        standing(shared_repo, "1700000009-new")
+        answered(monkeypatch, shared_repo, real={"earlier_judgments"})
+        code, few = at(shared_repo, "main~1")
+        assert code == 0, few
+        code, many = at(shared_repo, "main")
+        assert code == 0, many
+        assert earlier_block(few) == "    docs/a.md  1 row: v0.1.0 1", few
+        assert earlier_block(many) == "    docs/a.md  4 rows: v0.1.0 4", many
+
+    def test_all_earlier_counts_every_removing_commit_and_prints_no_row(
+        self, removals, capfd
+    ):
+        """#2159, S5. Under `--all-earlier` the lines count the plans of
+        every removing commit, and neither a row nor the line of older commits
+        is printed; without it that line names the flag."""
+        shared_repo, _ = removals
+        code, text = dry_run(shared_repo, capfd, "--all-earlier")
+        assert code == 0, text
+        assert earlier_block(text) == (
+            "    no document named  3 rows: v0.3.0 1, v0.2.0 1, v0.1.0 1"
+        ), text
+        code, text = dry_run(shared_repo, capfd)
+        assert code == 0, text
+        assert earlier_block(text) == (
+            "    no document named  2 rows: v0.3.0 1, v0.2.0 1\n"
+            "\n1 older commit removed plans this section did not read; the same "
+            "command with `--all-earlier` reads them"
+        ), text
+
+    @pytest.mark.parametrize(
+        "values, judged, lines",
+        [
+            pytest.param(["docs/a.md"], ["both", "two", "one"], [], id="one-document"),
+            pytest.param(
+                ["docs/b.md", "docs/a.md"],
+                ["both", "two", "one"],
+                [],
+                id="two-documents-print-a-row-once",
+            ),
+            pytest.param(["docs/b.md"], ["both", "two"], [], id="a-row-naming-two"),
+            pytest.param([None], ["both", "two", "one", "plain"], [], id="no-value"),
+            pytest.param(
+                [None, "docs/b.md"],
+                ["both", "two", "one", "plain"],
+                [],
+                id="no-value-beside-one",
+            ),
+            pytest.param(["docs/c.md"], [], ["docs/c.md"], id="no-row-names-it"),
+            pytest.param(["a.md"], [], ["a.md"], id="compared-exactly"),
+        ],
+    )
+    def test_earlier_rows_prints_the_rows_of_the_documents_alone(
+        self, shared_repo, capfd, values, judged, lines
+    ):
+        """#2159, S6 to S8 and H2. `--earlier-rows` prints this section alone,
+        with each row whose cell names a document given, once, or every row
+        with no value, and a line for each value no row names."""
+        judged_history(shared_repo)
+        flags = []
+        for value in values:
+            flags += ["--earlier-rows"] if value is None else ["--earlier-rows", value]
+        code, text = dry_run(shared_repo, capfd, *flags)
+        assert code == 0, text
+        block = rows_block(text)
+        assert re.findall(r"\d{4}-\d\d-\d\d  (\w+)\n", f"{block}\n") == judged, block
+        for value in lines:
+            assert f"    no row read names `{value}`" in block.split("\n"), block
+        assert ("no row read names" in block) is bool(lines), block
+        for heading in (
+            settle.EARLIER_HEADING,
+            settle.JUDGMENTS_HEADING,
+            settle.REMOVES_HEADING,
+        ):
+            assert heading not in text, text
+        assert "Nothing was written" not in text, text
+
+    def test_earlier_rows_over_a_history_that_removed_no_plan_says_so(
+        self, shared_repo, capfd
+    ):
+        """#2159, H2. With no value and no row read, one line says it."""
+        released_item(shared_repo, "1700000001-a", {"routing.md": "# a\n"})
+        code, text = dry_run(shared_repo, capfd, "--earlier-rows")
+        assert code == 0, text
+        assert text == f"{settle.EARLIER_ROWS_HEADING}\n    no row was read\n", text
+
+    @pytest.mark.parametrize(
+        "other, sentence",
+        [
+            pytest.param(
+                ["--apply"],
+                "settle: --earlier-rows and --apply cannot be given together: "
+                "--apply prints none of the judgments earlier settles removed, "
+                "so nothing was read and nothing was removed.\n",
+                id="apply",
+            ),
+            pytest.param(
+                ["--from", "docs"],
+                "settle: --earlier-rows and --from cannot be given together: "
+                "--earlier-rows prints the rows of the plans earlier settles "
+                "removed and lists no named directory, so nothing was read.\n",
+                id="from",
+            ),
+            pytest.param(
+                ["--all-earlier", "--apply"],
+                "settle: --earlier-rows and --apply cannot be given together: "
+                "--apply prints none of the judgments earlier settles removed, "
+                "so nothing was read and nothing was removed.\n",
+                id="all-earlier-and-apply",
+            ),
+        ],
+    )
+    def test_refuses_earlier_rows_beside_apply_or_from_and_reads_nothing(
+        self, removals, capfd, monkeypatch, other, sentence
+    ):
+        """#2159, S10. The flag beside one that prints none of it is refused
+        with exit 2 and one sentence before anything is read."""
+        shared_repo, _ = removals
+        before = files(shared_repo)
+
+        def nothing(*_args, **_kwargs):
+            raise AssertionError("the refused run read the records")
+
+        monkeypatch.setattr(settle, "survey", nothing)
+        monkeypatch.setattr(settle, "documents", nothing)
+        code, text = dry_run(shared_repo, capfd, "--earlier-rows", *other)
+        assert code == 2, text
+        assert text == sentence, text
+        assert files(shared_repo) == before
+
+    @pytest.mark.parametrize("flags", [(), ("--earlier-rows",)], ids=["counts", "rows"])
+    def test_local_mode_reads_the_earlier_plans_from_the_history(
+        self, local_repo, gh, capfd, monkeypatch, flags
+    ):
+        """#2159, S12. A local root's run reads the repository's history, and
+        a `gh` that cannot be asked refuses `--earlier-rows` with the dry
+        run's exit code."""
+        removed_plan(
+            local_repo,
+            "1700000001-old",
+            judgments_plan([("2026-10-01", "gone", "y", "`docs/a.md`")]),
+            "the old work item (#3)",
+            "settle 0.1.0 (#7)",
+            "v0.1.0",
+        )
+        oid = local_touch(local_repo, "1700000002-a", "feat/2-a", "S")
+        gh.merged("feat/2-a", (11, oid))
+        args = ["--root", str(local_repo), "--released-at", "main", *flags]
+        code = settle.main(args)
+        out = capfd.readouterr()
+        assert code == 0, out.err
+        wanted = "  2026-10-01  gone\n" if flags else "docs/a.md  1 row: v0.1.0 1\n"
+        assert wanted in out.out, out.out
+        unanswered(monkeypatch, "pr", "list")
+        code = settle.main(args)
+        out = capfd.readouterr()
+        assert code == 2, out.err
+        assert out.out == "", out.out
 
     def test_local_mode_lists_a_released_and_an_unreleased_item(
         self, local_repo, gh_on_path, capfd
@@ -4823,18 +5077,23 @@ class Test_module:
         )
         # The earlier settles' rows: the script matches none of them to a
         # row above, and the kind is the settling session's (#1281).
-        assert "The script matches no row to another" in flat(settle.EARLIER_HEADING)
-        assert (
-            "whether a row here is one kind with a row above is the settling "
-            "session's to judge" in flat(settle.EARLIER_HEADING)
-        )
-        # Which plans it reads by default, and the flag that reads the rest
+        # The counts say what a count is not, who judges the kind, that a row
+        # can be counted twice and how the rows are printed (#2159).
+        counts = flat(settle.EARLIER_HEADING)
+        assert "A count is no recurrence: the script matches no row to" in counts
+        assert "the settling session judges the kind" in counts
+        assert "a row naming two documents is counted on both lines" in counts
+        assert "`agentic settle --earlier-rows <document>` prints the rows" in counts
+        rows = flat(settle.EARLIER_ROWS_HEADING)
+        assert "The script matches no row to another" in rows
+        assert "whether two rows are one kind is the settling session's" in rows
+        # Which plans each reads by default, and the flag that reads the rest
         # (#1481).
-        assert (
-            "deleted by one of the two newest commits on `--released-at` that "
-            "deleted a plan, or by any such commit under `--all-earlier`"
-            in flat(settle.EARLIER_HEADING)
-        )
+        for heading in (counts, rows):
+            assert (
+                "deleted by one of the two newest commits on `--released-at` that "
+                "deleted a plan, or by any such commit under `--all-earlier`" in heading
+            )
         # The named directories' heading: the session proposes, the person
         # marks (#1054).
         assert "The settling session proposes each one as promote or skip" in flat(

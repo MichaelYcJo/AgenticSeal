@@ -10,7 +10,8 @@ from conftest import flat, read, section
 
 RUN = ("docs", "running", "the-run.md")
 ORDER = ("skills", "implement", "orchestration.md")
-GATE = ("skills", "code-review", "gate-to-pull-request.md")
+GATE = ("skills", "code-review", "preflight.md")
+BROAD_RUN = ("skills", "code-review", "broad-run.md")
 
 
 def paragraph(parts, opening):
@@ -36,7 +37,8 @@ def test_the_handoff_spawns_in_a_foreground_call():
         "`run_in_background` set to `false`",
         '`echo "$CLAUDE_CODE_SESSION_ATTENDED"` prints `0`',
         "a step of its own to take",
-        "The gate's run is no such step.",
+        "The gate's run is no such step, and nor is a wait on a dispatched run "
+        "of the repository's CI.",
     ):
         assert fact in text, fact
 
@@ -67,17 +69,26 @@ def test_the_gate_section_and_the_hook_agree():
     """S1, S7 and the issue's first *Done when* line."""
     gate = section(
         read(*GATE),
-        "## Orchestrator: from the preflight to the open pull request",
+        "## Orchestrator: from the preflight to the inspector's spawn",
     )
     gate = " ".join(gate.split())
+    broad = section(
+        read(*BROAD_RUN),
+        "## Orchestrator: the broad run beside the inspector's spawn",
+    )
+    broad = " ".join(broad.split())
     for fact in (
         "the inspector's spawn is a foreground call",
         "a resumed inspector is waited for with the call the `Stop` hook gives",
-        "no call of the orchestrator waits on the gate meanwhile",
+        "no call of the orchestrator waits on the gate or on the dispatched run "
+        "while the inspector works",
+    ):
+        assert fact in gate, fact
+    for fact in (
         "the orchestrator stops no inspector, on exit 1 or on exit 2",
         "reads `gate.exit` once the inspector has handed back",
     ):
-        assert fact in gate, fact
+        assert fact in broad, fact
     hook = read("hooks", "wait-for-spawned-agents.py")
     for fact in ("run_in_background set to false", "this one foreground Bash call"):
         assert fact in " ".join(hook.replace('"', "").split()), fact

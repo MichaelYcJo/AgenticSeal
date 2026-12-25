@@ -26,8 +26,13 @@ FRAME_READING = os.path.join(ROOT, "skills", "implement", "frame-reading.md")
 # where a decision or a lesson is written in #2032.
 KEPT = os.path.join(ROOT, "skills", "implement", "kept-corrections.md")
 KEPT_HEADING = "## Orchestrator: a correction the person gives is kept"
+START = os.path.join(ROOT, "skills", "implement", "start-of-a-run.md")
 REVIEW = os.path.join(ROOT, "skills", "code-review", "orchestration.md")
-GATE = os.path.join(ROOT, "skills", "code-review", "gate-to-pull-request.md")
+# The rounds, cut from `REVIEW` in #2155.
+ROUNDS = os.path.join(ROOT, "skills", "code-review", "the-rounds.md")
+PREFLIGHT = os.path.join(ROOT, "skills", "code-review", "preflight.md")
+BROAD_RUN = os.path.join(ROOT, "skills", "code-review", "broad-run.md")
+AFTER = os.path.join(ROOT, "skills", "code-review", "after-the-inspection.md")
 SKILL = os.path.join(ROOT, "skills", "implement", "SKILL.md")
 FIX_PASS = os.path.join(ROOT, "skills", "implement", "fix-pass.md")
 FRAMING = os.path.join(ROOT, "skills", "implement", "framing.md")
@@ -165,7 +170,7 @@ def test_each_step_that_ordered_a_commit_cites_the_paragraph():
     assert "commits it before the first crafter spawn" not in orchestration
 
     answer = _paragraph(
-        section(read(ORCHESTRATION), "### What the answer writes"),
+        section(read(START), "### What the answer writes"),
         "**The orchestrator writes the file with the `Write` tool",
     )
     assert answer.startswith(
@@ -180,7 +185,7 @@ def test_a_round_record_waits_for_its_fix_pass_and_reaches_the_branch_once():
     """Row A4. The read of whether a round follows a pass takes the working
     tree, so the record of a round whose pass follows is not committed before
     the pass, and the sentence that kept it alone in a commit is gone."""
-    review = flattened(read(REVIEW))
+    review = flattened(read(REVIEW) + "\n\n" + read(ROUNDS))
     _holds(
         review,
         (
@@ -211,7 +216,7 @@ def test_the_records_check_runs_on_the_working_tree_before_the_one_commit():
     """Row A5 and row A6. `agentic pr-body --records` repairs a record before
     the commit that precedes the preflight, and the gate's record and the
     inspection are one commit."""
-    gate = flattened(read(GATE))
+    gate = " ".join(flattened(read(p)) for p in (PREFLIGHT, BROAD_RUN, AFTER))
     _holds(
         gate,
         (
@@ -235,8 +240,8 @@ def test_the_records_check_runs_on_the_working_tree_before_the_one_commit():
     assert (
         "run `agentic pr-body <item> --records` on the working tree and repair "
         "what it refuses, commit what it changed in the records in one commit, "
-        "run `agentic gate --preflight --base <base>` at that commit, and on its "
-        "exit 0 start the inspector again"
+        "run `agentic gate --preflight --base <base>` at that commit, and when "
+        "that exits 0 start the inspector again"
     ) in gate
     assert "commit what it changed in the records, run" not in gate
     # Round 2 finding 2: the verifying round's record rides in the one commit
@@ -302,7 +307,7 @@ def test_the_orchestrators_own_closes_wait_for_the_next_point():
     """Round 2 finding 3. The close blocks of a stop and of the framer's route
     reach the branch at the next point, not at their own step, and a person's
     answer that removes a kept row reaches it the same way."""
-    review = flattened(read(REVIEW))
+    review = flattened(read(REVIEW) + "\n\n" + read(ROUNDS))
     assert "commits the close blocks of that step together" not in review
     assert "and commits every such block in one commit" not in review
     assert (

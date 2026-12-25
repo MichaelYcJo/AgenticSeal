@@ -54,7 +54,7 @@ def test_the_routing_section_cites_what_checks_the_direct_answer():
     """What checks `straight to the PR` is the inspector's record at the pull
     request, and the orchestration skill's sentence on that answer cites the
     policy section that says so."""
-    text = flat("skills", "implement", "orchestration.md")
+    text = flat("skills", "implement", "start-of-a-run.md")
     # The section an orchestrator resolves to learn what checks
     # `straight to the PR`.
     assert WAIVER_SECTION in text, (

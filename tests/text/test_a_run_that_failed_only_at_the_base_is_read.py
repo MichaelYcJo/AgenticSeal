@@ -20,9 +20,17 @@ from conftest import ROOT, flattened, read
 
 READING = flattened(read(os.path.join(ROOT, "skills", "verify", "failing-on-base.md")))
 INSPECTOR = flattened(read(os.path.join(ROOT, "agents", "inspector.md")))
-GATE_TEXT = flattened(read(os.path.join(ROOT, "skills", "verify", "orchestration.md")))
-STEPS = flattened(
-    read(os.path.join(ROOT, "skills", "code-review", "gate-to-pull-request.md"))
+GATE_RECORD = flattened(
+    read(os.path.join(ROOT, "skills", "code-review", "gate-record.md"))
+)
+# The orchestrator's half of the broad gate keeps what binds a declared check
+# too; what reads the orchestrator's own run is `broad-run.md`'s.
+RETURNS_TEXT = flattened(
+    read(os.path.join(ROOT, "skills", "verify", "orchestration.md"))
+)
+GATE_TEXT = flattened(read(os.path.join(ROOT, "skills", "code-review", "broad-run.md")))
+OPEN_STEPS = flattened(
+    read(os.path.join(ROOT, "skills", "code-review", "open-pull-request.md"))
 )
 CORE = flattened(read(os.path.join(ROOT, "skills", "core", "SKILL.md")))
 
@@ -92,6 +100,8 @@ def test_step_5_opens_the_supporting_file_for_either_line_and_for_no_other_recor
     audited commit keeps the verdict `no broad run at HEAD`."""
     step = INSPECTOR[INSPECTOR.index("5. **Read the gate's record.**") :]
     step = step[: step.index("6. **Queue the stamp once")]
+    assert "open `skills/code-review/gate-record.md`" in step
+    step = GATE_RECORD
     assert "`on-base:` or an `on-base-by-hand:` line" in step
     assert "open `skills/verify/failing-on-base.md`" in step
     assert "open it for no other record" in step
@@ -113,15 +123,18 @@ def test_the_orchestrators_half_of_the_gate_records_the_base_failure_and_runs_ne
         "`--on-base-by-hand <path>` for each such file",
         "the file `suite.txt`",
         "A later run of the gate in the same work item names the same files again",
+        "so a case the branch added or broke in a file the base fails keeps the file "
+        "from this word",
+    ):
+        assert fact in GATE_TEXT, f"broad-run.md no longer says: {fact}"
+    for fact in (
         "A run the gate recorded over files that read `failing on base too` exited 0 "
         "and is no failed run",
         "a failed run whose files read only `failing in one run of two` or "
         "`failing on base too` shows no breakage",
-        "so a case the branch added or broke in a file the base fails keeps the file "
-        "from this word",
+        "so it sends nothing back",
     ):
-        assert fact in GATE_TEXT, f"*The broad gate* no longer says: {fact}"
-    assert "so it sends nothing back" in GATE_TEXT
+        assert fact in RETURNS_TEXT, f"*The broad gate* no longer says: {fact}"
 
 
 def test_the_steps_to_the_pull_request_leave_a_ci_failure_in_a_named_file_to_the_person():
@@ -134,10 +147,13 @@ def test_the_steps_to_the_pull_request_leave_a_ci_failure_in_a_named_file_to_the
         "Where a failing file reads `new?`, or the command left no record",
         "`--on-base-by-hand <path>` for each file",
         "naming that directory in the inspector's spawn",
+    ):
+        assert fact in GATE_TEXT, f"the steps no longer say: {fact}"
+    for fact in (
         "failed only in a test file the newest run block of `trail/gate.md` names on its `on-base:` or `on-base-by-hand:` line",
         "does not treat the pull request as checked, asks the person nothing and leaves the pull request open for the person",
     ):
-        assert fact in STEPS, f"the steps no longer say: {fact}"
+        assert fact in OPEN_STEPS, f"the steps no longer say: {fact}"
 
 
 def test_a_run_block_after_the_verdict_owes_the_inspector_where_it_names_a_new_file():
@@ -213,9 +229,10 @@ def test_the_key_template_states_the_exception_to_the_red_session_rule():
 
 def test_the_core_row_asks_for_a_recorded_run_and_not_a_passed_command():
     """S19, and #2067 *Scope* item 8. The row *No merge without the broad
-    gate* keeps the recorded run for a tree whose key names no check: its
-    second cell reads `recorded at HEAD`, and its held-by cell names step 5
-    and the broad gate arm beside `agentic pr-wait`."""
+    gate* keeps the recorded run for a tree whose key names no check: the
+    core's cell on what it protects reads `recorded at HEAD`, and the
+    `Held by` cell of `docs/running/what-a-script-gates.md` *What holds each
+    invariant* names step 5 and the broad gate arm beside `agentic pr-wait`."""
     row = next(
         line
         for line in read(os.path.join(ROOT, "skills", "core", "SKILL.md")).split("\n")
@@ -225,8 +242,14 @@ def test_the_core_row_asks_for_a_recorded_run_and_not_a_passed_command():
         "or the inspector cleared a run recorded at HEAD, or at a commit only the "
         "work item's records follow"
     ) in row
+    gates = read(os.path.join(ROOT, "docs", "running", "what-a-script-gates.md"))
+    holder = next(
+        line
+        for line in gates.split("\n## What holds each invariant\n")[1].split("\n")
+        if line.startswith("| No merge without the broad gate |")
+    )
     assert (
-        "else `agents/inspector.md` step 5, the same check's broad gate arm and, "
+        "else `agents/inspector.md` step 5, which reads by "
+        "`skills/code-review/gate-record.md`, the same check's broad gate arm and, "
         "after a merge of the base, the broad run or `agentic pr-wait`"
-    ) in row
-    assert CORE
+    ) in holder

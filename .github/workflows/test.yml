@@ -9,8 +9,18 @@ on:
   # routing stops before the pull request runs nothing on push, and the
   # `durations` job's `test-durations` artifact is the only per-case figure
   # for it, beside the single phases the Windows leg's own `--durations`
-  # table prints.
+  # table prints. The dispatch skips `pytest-wide` and `pytest-macos` below,
+  # as a pull request into a release branch does, unless the input `wide`
+  # asks for them or the branch is under `release/` (#2154).
   workflow_dispatch:
+    inputs:
+      wide:
+        description: >-
+          Also run macOS and ubuntu at Python 3.14, which a pull request into
+          a release branch skips.
+        type: boolean
+        required: false
+        default: false
 
 # A newer push to an open pull request cancels this workflow's run of the
 # commit before it. Any other run takes a group of its own: a `push` to
@@ -121,18 +131,19 @@ jobs:
         # The legs are split by a pull request's base (#1516). This job runs
         # the whole suite on ubuntu and on Windows at the stated floor, on
         # every run but a version move's own pull request into a release
-        # branch (`version-only` above). `pytest-wide` below runs it on macOS
-        # at the floor and on ubuntu at Python 3.14, on every run but a pull
-        # request into
-        # `release/*`: a pull request into `main`, a push to `main` and a
-        # dispatch run every leg. Over the feature pull requests before the
+        # branch (`version-only` above). `pytest-wide` below runs it on ubuntu
+        # at Python 3.14, and `pytest-macos` on macOS at the floor, each on
+        # every run but two: a pull request into `release/*`, and a dispatch
+        # whose input `wide` does not ask for them at a branch not under
+        # `release/` (#2154). So a pull request into `main` and a push to
+        # `main` run them. Over the feature pull requests before the
         # split, macOS met no defect and every long wait was a macOS job
         # queued for a runner, and ubuntu at 3.14 never failed where ubuntu
         # at 3.12 passed. So the release pull request is where those two legs
-        # first read a release's code, and a defect only they meet is fixed
-        # by a pull request into the release branch. A job's `if` cannot read
-        # the matrix, and an `exclude:` cannot remove an `include:` entry, so
-        # the two sets stand in two jobs.
+        # first read a release's code, and a defect they report before the
+        # merge is fixed by a pull request into the release branch. A job's
+        # `if` cannot read the matrix, and an `exclude:` cannot remove an
+        # `include:` entry, so each set stands in a job of its own.
         #
         # `timeout`: each leg's budget in minutes, 1.5 times the leg's
         # slowest measured job, rounded up to 5. The base is the slowest job
@@ -243,6 +254,11 @@ jobs:
       # `split` is empty on ubuntu, so each ubuntu leg runs the whole suite
       # as one job. `store` is empty everywhere but Windows, and it follows the
       # split because it is about the session the split leaves.
+      # A shard also gets `--dist worksteal` (#2154): a worker that runs out
+      # of cases takes some of those queued on another, so a module's cases do
+      # not wait on one busy worker while the shard's other workers are idle.
+      # The option stands before `split` here and in no matrix entry, since a
+      # longer entry lengthens the leg's job name, as below.
       # `AGENTIC_TEST_POSIX_SHELL`: the shell the cases that need a POSIX shell
       # run each row through (#1880). On Windows `shell=True` is `cmd.exe`, and
       # `COMSPEC` set to bash would not reach one, since Python starts
@@ -258,7 +274,7 @@ jobs:
       # leg.
       - env:
           AGENTIC_TEST_POSIX_SHELL: ${{ runner.os == 'Windows' && 'C:\Program Files\Git\bin\bash.exe' || '' }}
-        run: python lib/stop_commands.py pytest tests/ -q -n auto --durations=50 -rfEs --no-fold-skipped ${{ matrix.split }} ${{ matrix.store }}
+        run: python lib/stop_commands.py pytest tests/ -q -n auto --durations=50 -rfEs --no-fold-skipped ${{ matrix.split && '--dist worksteal' }} ${{ matrix.split }} ${{ matrix.store }}
       # A shard's part, uploaded whether its cases passed or failed: a red
       # case still has a price. Only where `store` is set, because anywhere
       # else `.test_durations` is the file `division` handed over, and a part
@@ -277,12 +293,17 @@ jobs:
           overwrite: true
           retention-days: 7
 
-  # The legs a pull request into `release/*` does not run, `pytest` above
-  # says why (#1516). The steps are `pytest`'s, through the YAML alias, and
-  # the name is the one `pytest`'s legs take by default, which the release
-  # table reads a leg's minutes by.
+  # The ubuntu leg a pull request into `release/*` does not run, `pytest` above
+  # says why (#1516), and nor does a dispatch that did not ask for it at a
+  # branch not under `release/` (#2154). A dispatch at a branch under
+  # `release/` runs it without asking: that branch is the release pull
+  # request's head, GitHub keeps checks by commit, and a skip there would
+  # put a passed `broad gate` on the commit whose own run has to hold them.
+  # The steps are `pytest`'s, through the YAML alias, and the name is the
+  # one `pytest`'s legs take by default, which the release table reads a
+  # leg's minutes by.
   pytest-wide:
-    if: ${{ !startsWith(github.base_ref, 'release/') }}
+    if: ${{ !startsWith(github.base_ref, 'release/') && (github.event_name != 'workflow_dispatch' || inputs.wide || startsWith(github.ref_name, 'release/')) }}
     name: pytest (${{ matrix.os }}, ${{ matrix.python }}, ${{ matrix.timeout }})
     strategy:
       fail-fast: false
@@ -290,6 +311,25 @@ jobs:
         # `timeout` as `pytest` above states it.
         include:
           - { os: ubuntu-latest, python: "3.14", timeout: 5 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ matrix.timeout }}
+    steps: *pytest-steps
+
+  # The macOS leg, which runs where `pytest-wide` does, on the same
+  # condition. It is a job of its own because nothing waits for it: no job
+  # names it in `needs:`, so neither `broad gate` nor the release table is
+  # held until GitHub gives it a runner (#2160). A job's one result cannot
+  # tell its legs apart, so a leg that nothing waits for cannot share a job
+  # with one the gate judges. Who reads its result, and what follows, is
+  # `docs/releasing/release-checklist.md` *The release pull request*.
+  pytest-macos:
+    if: ${{ !startsWith(github.base_ref, 'release/') && (github.event_name != 'workflow_dispatch' || inputs.wide || startsWith(github.ref_name, 'release/')) }}
+    name: pytest (${{ matrix.os }}, ${{ matrix.python }}, ${{ matrix.timeout }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # `timeout` as `pytest` above states it.
+        include:
           # macOS runs as one job (#1486): its whole suite finishes inside
           # the slowest Windows shard, so a shard of it would shorten no run
           # and would pay a job's fixed cost again.
@@ -345,10 +385,12 @@ jobs:
           key: test-durations-${{ github.run_id }}-${{ github.run_attempt }}
 
   # The one check that holds the broad gate on a pull request's head
-  # (#2067): the lint and the whole suite under one name that carries no
-  # matrix value. A `pytest` leg's name carries its matrix values, and a
-  # version move reports no leg at all (`version-only` above), so no ruleset
-  # can require a leg by name. This job's name is the one the `Test runner`
+  # (#2067): the lint and the suite on every leg but macOS, under one name
+  # that carries no matrix value. It does not judge the macOS leg, which
+  # `pytest-macos` runs and this job does not need (#2160). A `pytest` leg's
+  # name carries its matrix values, and a version move reports no leg at all
+  # (`version-only` above), so no ruleset can require a leg by name. This
+  # job's name is the one the `Test runner`
   # key of `agentory/config.json` names, and the one the rulesets require
   # (`docs/releasing/branch-and-release.md` *Work accumulates on a release
   # branch*). It runs on every run, a cancelled one among them, so it is
@@ -356,8 +398,9 @@ jobs:
   # passed. `.github/scripts/broad_gate_job.py` judges the results: it passes
   # where `lint` succeeded, `pytest` succeeded or was skipped on a version
   # move, and `pytest-wide` succeeded or was skipped on a pull request into a
-  # release branch. A leg that failed, timed out, was cancelled or was taken by
-  # no runner fails it.
+  # release branch or on a dispatch that did not ask for it at a branch not
+  # under `release/`. A leg it needs that failed, timed out, was cancelled or
+  # was taken by no runner fails it.
   # The values go in through `env`, since a branch name is the author's.
   broad-gate:
     name: broad gate
@@ -375,6 +418,9 @@ jobs:
           PYTEST_WIDE: ${{ needs.pytest-wide.result }}
           VERSION_SKIP: ${{ needs.version-only.outputs.skip }}
           BASE_REF: ${{ github.base_ref }}
+          EVENT_NAME: ${{ github.event_name }}
+          WIDE: ${{ inputs.wide }}
+          REF_NAME: ${{ github.ref_name }}
         run: python3 lib/stop_commands.py python3 .github/scripts/broad_gate_job.py
 
   # On a pull request into `main`, the release table: each agent's preload
@@ -390,11 +436,14 @@ jobs:
   # `tests` run on `main`, and this side's union is the `durations` job's.
   #
   # After every leg of `pytest` and `pytest-wide` and the union, whatever
-  # their verdicts: a red leg still spent its minutes. The token reads job lists and artifacts and nothing
-  # else, declared here because this workflow states no `permissions:` of its
-  # own. A `gh` call that finds no run leaves its file empty, and the table
-  # reads that leg as no run found; a union not downloaded, because the job
-  # refused it or the tag's artifact has expired, reads as no union found.
+  # their verdicts: a red leg still spent its minutes. It does not wait for
+  # `pytest-macos`: a macOS leg that has not ended when the table is drawn
+  # has no end time, and the table reads it as no run found (#2160). The
+  # token reads job lists and artifacts and nothing else, declared here
+  # because this workflow states no `permissions:` of its own. A `gh` call
+  # that finds no run leaves its file empty, and the table reads that leg as
+  # no run found; a union not downloaded, because the job refused it or the
+  # tag's artifact has expired, reads as no union found.
   release-report:
     needs: [pytest, pytest-wide, durations]
     if: ${{ !cancelled() && github.base_ref == 'main' }}

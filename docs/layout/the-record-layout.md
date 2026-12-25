@@ -29,6 +29,15 @@ past it owes is `skills/settle/SKILL.md` *A document past its ceiling is
 split, never trimmed*.
 check: tests/skills/test_fold_check.py
 
+**A supporting file under `skills/`, a Markdown file beside a skill's
+`SKILL.md`, is under the 30,000 bytes the shell shows of one command's
+output.** A session that prints a longer file is shown its beginning and
+misses the rest, so a supporting file past the size is cut at the step that
+opens each part. A `SKILL.md` past that size which stands beside an
+`orchestration.md` says at its top which part the orchestrator opens at which
+step, and any other `SKILL.md` is held to no size.
+check: tests/text/test_a_file_opened_whole_fits_one_shell_call.py
+
 ## A change writes fragments, never a shared file
 
 A file every branch appends to costs a conflict at the worst moment — after
@@ -52,11 +61,18 @@ check: tests/github/test_publish_release_note.py
 fragment.** A work item whose diff changes `skills/core/SKILL.md`,
 `CLAUDE.md`, an `agents/*.md` file, a `skills/*/orchestration.md` file, or
 one of the files cut from those for the step that opens them,
+`skills/code-review/after-the-inspection.md`,
+`skills/code-review/broad-run.md`,
+`skills/code-review/dispatch-and-opening.md`,
 `skills/code-review/file-length.md`,
-`skills/code-review/gate-to-pull-request.md`,
+`skills/code-review/gate-record.md`,
+`skills/code-review/later-inspection.md`,
 `skills/code-review/merge-of-the-base.md`,
 `skills/code-review/merge-round.md`,
+`skills/code-review/open-pull-request.md`,
+`skills/code-review/preflight.md`,
 `skills/code-review/pr-first-part.md`,
+`skills/code-review/the-rounds.md`,
 `skills/code-review/when-a-case-acts.md`,
 `skills/implement/agentic-route.md`,
 `skills/implement/before-the-preflight.md`, `skills/implement/bootstrap.md`,
@@ -66,8 +82,11 @@ one of the files cut from those for the step that opens them,
 `skills/implement/framing.md`, `skills/implement/kept-corrections.md`,
 `skills/implement/merge-order.md`,
 `skills/implement/multi-repository.md`,
+`skills/implement/merged-in-parts.md`,
+`skills/implement/reports-and-lessons.md`,
 `skills/implement/routing-question.md`,
-`skills/implement/sentences-against-the-code.md` and
+`skills/implement/sentences-against-the-code.md`,
+`skills/implement/start-of-a-run.md` and
 `skills/verify/one-run-of-two.md`, ends its `changelog.md` with the line
 `### Process changes` and a table in the shape `templates/records/process.md`
 gives: one row per change, holding the date, the change, one line of why,

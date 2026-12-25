@@ -140,9 +140,17 @@ COVERED = [
     # was cut from — dropping it here would lose coverage 418 lines
     # of prose already had.
     "skills/code-review/orchestration.md",
-    # Its steps from the preflight to the open pull request, cut from it in
-    # #1579, wrapped as they were.
-    "skills/code-review/gate-to-pull-request.md",
+    # The rounds, and the dispatch with the opening, cut from it in #2155,
+    # wrapped as they were.
+    "skills/code-review/the-rounds.md",
+    "skills/code-review/dispatch-and-opening.md",
+    # The steps from the preflight until the pull request is open, and the
+    # broad run's, cut in #2155 out of the file #1579 cut, wrapped as they
+    # were.
+    "skills/code-review/preflight.md",
+    "skills/code-review/broad-run.md",
+    "skills/code-review/after-the-inspection.md",
+    "skills/code-review/open-pull-request.md",
     # A merge of the base into the branch and the pull request body's first
     # part, cut from it in #2032, the same way.
     "skills/code-review/merge-of-the-base.md",
@@ -151,8 +159,14 @@ COVERED = [
     # fits at birth (83 columns, measured when it was cut), where the file it
     # was cut from does not, so covering it here loses nothing and keeps it.
     "skills/implement/orchestration.md",
+    # The start of a run, and the reports and lessons, cut from it in #2155,
+    # wrapped as they were.
+    "skills/implement/start-of-a-run.md",
+    "skills/implement/reports-and-lessons.md",
     # Cut from it in #1148, wrapped as it was.
     "skills/implement/multi-repository.md",
+    # A work item merged in parts (#2145), written wrapped, so it goes in at birth.
+    "skills/implement/merged-in-parts.md",
     # The bootstrap, cut from that file in #1046, the same way: its prose
     # was covered there, so it goes in at birth and keeps that coverage.
     "skills/implement/bootstrap.md",

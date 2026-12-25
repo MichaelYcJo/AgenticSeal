@@ -7,8 +7,9 @@ work's entry (MichaelYcJo/owlery#523). Rule 22 gives the way that writes no
 stash entry, no ref and no worktree entry: a scratch index read from HEAD, the
 paths restored from the commit, the run, and the paths restored from HEAD.
 
-The forms are read from rule 22's body in the contract in the tree, so a
-spelling the rule changes is the spelling these cases run. Each case runs them
+The forms are read from `skills/agent-contract/another-commits-code.md` in the
+tree, the file rule 22 sends an agent to, so a spelling that file changes is the
+spelling these cases run. Each case runs them
 with real git in a repository of two linked worktrees, one holding a stash
 entry, and a case shows each failure it names by running the forms with the
 scratch index taken out (S2 to S4 of the work item). The last cases read the
@@ -23,7 +24,11 @@ import subprocess
 
 import pytest
 from conftest import posix_row_shell_or_skip, read
-from test_the_agent_contract_holds_the_universal_rules import CONTRACT, bodies
+from test_the_agent_contract_holds_the_universal_rules import (
+    CONTRACT,
+    FORMS_FILE,
+    bodies,
+)
 
 # No TARGET: its cases hold rule 22 across the contract, rule 15, verify's
 # condition 2, the builder's rule of implement's section 2, the crafter's
@@ -31,7 +36,7 @@ from test_the_agent_contract_holds_the_universal_rules import CONTRACT, bodies
 
 VERIFY = ("skills", "verify", "SKILL.md")
 IMPLEMENT = ("skills", "implement", "SKILL.md")
-VERIFY_ORCHESTRATION = ("skills", "verify", "orchestration.md")
+BROAD_RUN = ("skills", "code-review", "broad-run.md")
 CRAFTER = ("agents", "crafter.md")
 
 SCRATCH_INDEX = "GIT_INDEX_FILE=<scratch>/index "
@@ -52,8 +57,8 @@ def git(*args, cwd, env=None):
 
 def forms():
     """(status, [read-tree, restore from the commit, restore from HEAD]) as
-    rule 22's body spells them, placeholders unfilled."""
-    body = bodies(read(*CONTRACT.split(os.sep)))[22]
+    the file of rule 22's forms spells them, placeholders unfilled."""
+    body = read(*FORMS_FILE.split(os.sep))
     status = re.search(r"`(git -C <worktree> status --porcelain)`", body).group(1)
     block = re.search(r"```\n(.*?)```", body, re.S).group(1)
     lines = [line for line in block.splitlines() if line and line[0] != "#"]
@@ -269,10 +274,10 @@ def test_the_crafter_runs_a_new_file_at_the_base_as_rule_22_states():
 
 
 def test_the_orchestrator_runs_a_file_at_the_base_as_rule_22_states():
-    text = read(*VERIFY_ORCHESTRATION)
+    text = read(*BROAD_RUN)
     opening = "**That comparison is reactive.**"
     # The citation for a file run at the base by hand.
     assert "contract rule 22 states" in paragraph(text, opening)
-    gate = text[text.index("## The broad gate") : text.index("## Measure the run")]
+    gate = text[text.index("## Orchestrator: what the broad run covers") :]
     # The spelling rule 22 bars, which the broad gate no longer prescribes.
     assert "git worktree add" not in gate

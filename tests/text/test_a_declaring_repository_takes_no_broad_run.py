@@ -25,6 +25,16 @@ def _row(name):
     return [cell.strip() for cell in found[0].strip().strip("|").split(" | ")]
 
 
+def _held_by(name):
+    """The `Held by` cell of the invariant NAME, in the section of
+    `docs/running/what-a-script-gates.md` that holds it (#2158)."""
+    gates = read("docs", "running", "what-a-script-gates.md")
+    held = gates.split("\n## What holds each invariant\n")[1].split("\n## ")[0]
+    found = [line for line in held.splitlines() if line.startswith(f"| {name} |")]
+    assert len(found) == 1, f"the section holds {len(found)} rows named {name}"
+    return found[0].strip().strip("|").split(" | ")[1].strip()
+
+
 def _has(text, *facts):
     for fact in facts:
         assert fact in text, f"the text no longer says {fact!r}"
@@ -36,15 +46,16 @@ def test_the_core_row_names_the_declared_check_and_its_holders():
     where it does not, and names `agentic pr-wait`, `agentic pr-merge` and
     the ruleset as the holders of the first. Seen red with the declared half
     of each cell taken out."""
-    _name, protects, held_by = _row("No merge without the broad gate")
+    _name, protects = _row("No merge without the broad gate")
+    held_by = _held_by("No merge without the broad gate")
     _has(
         protects,
         "the check `Test runner` names passed on the pull request's head",
     )
     _has(
         held_by,
-        "`agentic pr-wait`, `agentic pr-merge` and the ruleset where the key "
-        "names a check",
+        "`agentic pr-wait`, `agentic pr-merge` and the ruleset where `Test "
+        "runner` names a check",
     )
 
 
@@ -109,9 +120,13 @@ def test_the_orchestrator_takes_no_broad_run_where_a_check_is_named():
         order,
         "where `agentory/config.json` names a check in `Test runner` it starts "
         "no gate and spawns the inspector with no PID",
+    )
+    routed = flat("skills", "implement", "start-of-a-run.md")
+    _has(
+        routed,
         "the broad run, or the check `Test runner` names, is owed just the same",
     )
-    review = flat("skills", "code-review", "orchestration.md")
+    review = flat("skills", "code-review", "dispatch-and-opening.md")
     _has(
         review,
         "Where `agentory/config.json` names a check in `Test runner`, no broad "
@@ -130,7 +145,7 @@ def test_the_pull_request_steps_read_a_declared_check_and_rerun_it_once():
     that failed in a file the diff does not reach once, and return the work to
     the loop at a second failure or a failure the diff reaches. Seen red with
     the rerun taken out."""
-    text = flat("skills", "code-review", "gate-to-pull-request.md")
+    text = flat("skills", "code-review", "preflight.md")
     _has(
         text,
         "**Where `agentory/config.json` names a check in `Test runner`, no broad "
@@ -140,6 +155,9 @@ def test_the_pull_request_steps_read_a_declared_check_and_rerun_it_once():
         "The broad run's row of the closing memo, spelt `the broad run`, stays "
         "open into the pull request, where `agentic pr-wait <N>` reads the "
         "check's result, as the pull request's checks row stays open",
+    )
+    _has(
+        flat("skills", "code-review", "open-pull-request.md"),
         "reruns the failed jobs once with `gh run rerun <run> --failed` and "
         "waits again, and at a second failure, or at a failure the diff reaches, "
         "returns the work to the implement and review loop",
@@ -235,7 +253,7 @@ def test_the_policy_says_what_answers_a_leg_no_runner_took():
         flat("docs", "releasing", "branch-and-release.md"),
         "A required check that is red is answered by the commit that turns it "
         "green, except where no hosted runner took the `lint` job or a `pytest` "
-        "leg: the `broad gate` check stays red, its log names that job as "
+        "leg other than macOS: the `broad gate` check stays red, its log names that job as "
         "`not taken: no runner took at least one of its jobs`, and a rerun of "
         "the failed jobs answers it",
     )

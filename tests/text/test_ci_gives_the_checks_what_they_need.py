@@ -327,8 +327,8 @@ def test_a_newer_pull_request_run_cancels_the_older_and_no_other_run_waits():
 def test_every_pytest_leg_has_a_timeout_and_the_job_reads_it():
     """Each leg of every job of `test.yml` that runs the suite carries a
     `timeout-minutes` past which GitHub fails the job (#841). The legs stand
-    in two jobs (#1516), so each job that runs pytest is read. Seen red with
-    the `timeout` taken off `pytest-wide`'s macOS entry."""
+    in more than one job (#1516), so each job that runs pytest is read. Seen
+    red with the `timeout` taken off the macOS entry."""
     jobs = pytest_jobs(load(TEST))
     assert jobs, "no job of test.yml runs pytest"
     for name, job in jobs.items():
@@ -464,19 +464,27 @@ def test_every_leg_has_a_job_name_the_release_report_reads():
 
 # The legs each job runs, as `(os, python)` in the file's order: the owner's
 # decision on #1516. `pytest` runs on every run but one on which `version-only`
-# reported a skip (#1822). `pytest-wide` runs on every run but a pull request
-# into `release/*`, so a pull request into `main`, a push to `main` and a
-# dispatch run all seven.
+# reported a skip (#1822). `pytest-wide` and `pytest-macos` run on every run
+# but a pull request into `release/*` and a dispatch whose input `wide` does
+# not ask for them at a branch not under `release/` (#2154). macOS stands in a
+# job of its own because no job waits for it (#2160).
 RELEASE_BRANCH_LEGS = [
     ("ubuntu-latest", "3.12"),
     *[("windows-latest", "3.12")] * 4,
 ]
-WIDE_LEGS = [("ubuntu-latest", "3.14"), ("macos-latest", "3.12")]
-# The condition GitHub evaluates before `pytest-wide`'s matrix expands, and
-# the name its legs report, which is the name the `pytest` job's legs take
+WIDE_LEGS = [("ubuntu-latest", "3.14")]
+MACOS_LEGS = [("macos-latest", "3.12")]
+# The condition GitHub evaluates before the matrix of `pytest-wide` and of
+# `pytest-macos` expands, and the name their legs report, which is the name the `pytest` job's legs take
 # by default and the one `.github/scripts/release_report.py#PYTEST_JOB`
 # reads a leg's minutes by.
-WIDE_IF = "${{ !startsWith(github.base_ref, 'release/') }}"
+WIDE_IF = (
+    "${{ !startsWith(github.base_ref, 'release/') "
+    "&& (github.event_name != 'workflow_dispatch' || inputs.wide "
+    "|| startsWith(github.ref_name, 'release/')) }}"
+)
+# The input a dispatch asks for those two legs by (#2154 H1).
+WIDE_INPUT = {"type": "boolean", "required": "false", "default": "false"}
 # The condition of `pytest`: it runs unless `version-only` reported a skip,
 # and the status function keeps it running where that job was skipped or
 # failed, since GitHub skips a job whose `needs:` job was either unless the
@@ -493,16 +501,19 @@ WIDE_NAME = "pytest (${{ matrix.os }}, ${{ matrix.python }}, ${{ matrix.timeout 
 
 def test_a_pull_request_into_a_release_branch_runs_ubuntu_3_12_and_windows():
     """#1516. A pull request into `release/*` runs ubuntu at Python 3.12 and
-    the four Windows shards. A pull request into `main`, a push to `main` and
-    a dispatch run those and ubuntu at Python 3.14 and macOS as well, so the
-    release pull request is where those two legs first read a release's
-    code.
+    the four Windows shards, and so does a dispatch that did not ask for more
+    at a branch not under `release/` (#2154). A pull request into `main`, a
+    push to `main`, a dispatch that asks and a dispatch at a branch under
+    `release/` run ubuntu at Python 3.14 and macOS as well, so the release
+    pull request is where those two legs first read a release's code.
 
-    The two leg sets stand in two jobs because a job's `if` cannot read the
-    matrix and an `exclude:` cannot remove an `include:` entry. The jobs that
-    run the suite are read by what their scripts run, so a third job or a
-    leg moved between the two fails here. `pytest-wide` runs the steps of
-    `pytest` through a YAML alias, so it runs them as `pytest` does."""
+    The leg sets stand in separate jobs because a job's `if` cannot read the
+    matrix and an `exclude:` cannot remove an `include:` entry, and macOS has
+    a job of its own because nothing waits for it (#2160). The jobs that run
+    the suite are read by what their scripts run, so a further job or a leg
+    moved between jobs fails here. `pytest-wide` and `pytest-macos` run the
+    steps of `pytest` through a YAML alias, so they run them as `pytest`
+    does. Seen red against the workflow that held macOS in `pytest-wide`."""
     jobs = pytest_jobs(load(TEST))
     legs = {
         name: [
@@ -510,31 +521,180 @@ def test_a_pull_request_into_a_release_branch_runs_ubuntu_3_12_and_windows():
         ]
         for name, job in jobs.items()
     }
-    assert legs == {"pytest": RELEASE_BRANCH_LEGS, "pytest-wide": WIDE_LEGS}, legs
-    release, wide = jobs["pytest"], jobs["pytest-wide"]
+    assert legs == {
+        "pytest": RELEASE_BRANCH_LEGS,
+        "pytest-wide": WIDE_LEGS,
+        "pytest-macos": MACOS_LEGS,
+    }, legs
+    release = jobs["pytest"]
     assert release.get("if") == PYTEST_IF, release.get("if")
     assert release.get("needs") == ["version-only", "division"], release.get("needs")
-    assert wide.get("if") == WIDE_IF, wide.get("if")
-    assert wide.get("name") == WIDE_NAME, wide.get("name")
-    for key in ("runs-on", "timeout-minutes"):
-        assert wide.get(key) == release.get(key), (key, wide.get(key))
-    assert wide["strategy"].get("fail-fast") == release["strategy"].get("fail-fast")
-    assert wide["steps"] == release["steps"], (
-        "`pytest-wide` runs steps that are not `pytest`'s, so a leg of one job "
-        "runs the suite another way than a leg of the other"
-    )
+    for job_id in ("pytest-wide", "pytest-macos"):
+        job = jobs[job_id]
+        assert job.get("if") == WIDE_IF, (job_id, job.get("if"))
+        assert job.get("name") == WIDE_NAME, (job_id, job.get("name"))
+        for key in ("runs-on", "timeout-minutes"):
+            assert job.get(key) == release.get(key), (job_id, key, job.get(key))
+        fail_fast = job["strategy"].get("fail-fast")
+        assert fail_fast == release["strategy"].get("fail-fast"), job_id
+        assert job["steps"] == release["steps"], (
+            f"`{job_id}` runs steps that are not `pytest`'s, so a leg of one job "
+            "runs the suite another way than a leg of the other"
+        )
+
+
+def test_a_dispatch_asks_for_the_two_wide_legs_by_one_input():
+    """#2154 H1, H2. The input is a boolean that defaults to `false`, and its
+    description says it runs the two legs, which the `if` of `pytest-wide`
+    and of `pytest-macos` reads (`WIDE_IF`, compared by the case of the leg
+    sets)."""
+    dispatch = load(TEST)["on"]["workflow_dispatch"]
+    assert dispatch and "wide" in dispatch["inputs"], dispatch
+    wide = dict(dispatch["inputs"]["wide"])
+    description = " ".join(wide.pop("description").split())
+    assert wide == WIDE_INPUT, wide
+    assert "macOS" in description and "3.14" in description, description
+
+
+def section_of(path, heading):
+    """The text of PATH under HEADING, to the next heading of its level or a
+    higher one, fenced blocks among it. A `#` line inside a fence is a shell
+    comment and no heading."""
+    lines, level, fenced = [], 0, False
+    for line in read(path).splitlines():
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        opened = None if fenced else re.match(r"(#+) (.*)$", line)
+        if opened:
+            if level and len(opened.group(1)) <= level:
+                break
+            if not level and opened.group(2) == heading:
+                level = len(opened.group(1))
+                continue
+        if level:
+            lines.append(line)
+    assert level, (path, heading)
+    return "\n".join(lines)
+
+
+CHECKLIST = "docs/releasing/release-checklist.md"
+# The commands the release pull request is waited on and its macOS leg read by
+# (#2160 H3, H4), each the body of one fenced block of the checklist.
+WAIT_COMMANDS = """\
+gh pr view <N> --json headRefOid,mergeable
+until gh pr checks <N> --required --json name --jq '.[].name' | grep -qx 'broad gate'; do sleep 20; done
+gh pr checks <N> --required --watch
+gh pr checks <N> --required --json name,bucket --jq '.[] | select(.bucket != "pass") | [.name, .bucket] | @tsv'"""
+MACOS_COMMAND = """\
+gh api 'repos/{owner}/{repo}/commits/<commit>/check-runs?per_page=100' --jq '.check_runs[]
+  | select(.name | startswith("pytest (macos"))
+  | [.status, .conclusion, .html_url] | @tsv'"""
+# The sentences of the checklist that say how the release waits and who does
+# what about the macOS leg, by the section that holds each, whitespace runs
+# read as one space.
+MACOS_SENTENCES = {
+    "The release pull request": [
+        "The release pull request is waited on by its required checks, and "
+        "never on the macOS leg.",
+        "`gh pr checks <N> --watch` without `--required`, read every check and "
+        "so wait for macOS; neither is used at this pull request.",
+        "`headRefOid` is the commit `origin/release/next` holds, and "
+        "`mergeable` reads `MERGEABLE`.",
+        "Where it reads `UNKNOWN`, GitHub has not computed it yet, and the "
+        "first command is run again.",
+        "`broad gate` is never listed there, and the conflict is resolved first.",
+        "The required checks have passed where the last command exits 0 and "
+        "prints nothing.",
+        "It names each required check that did not pass.",
+        "The watch's own exit code is not that answer, because it is 0 on a "
+        "check that was cancelled",
+        "A cancelled check is answered by a rerun of the failed jobs of its "
+        "run, and the commands are run again.",
+        "the commands are run again once the pull request's head is the pushed commit.",
+        "Once the required checks have passed, the orchestrator reads the macOS "
+        "leg and tells the owner its state when it hands the pull request over.",
+        "`completed` with `success` is a pass.",
+        "`completed` with `failure` is a leg that ran and failed.",
+        "gives no result of the suite.",
+        "Any other status is a leg that has not reported.",
+        "A rerun is `gh run rerun <run> --failed`",
+        "The orchestrator tells the owner that macOS passed.",
+        "says that macOS has not reported, and waits for nothing.",
+        "A failing case the release's code caused is named to the owner at once "
+        "and is fixed by a pull request into `release/next`",
+        "No check holds the merge, which stays the owner's.",
+        "A failure the code did not cause is rerun once.",
+        "The orchestrator reruns it once, does not wait for the rerun, and says "
+        "at the hand-over that macOS has not reported.",
+        "A defect the macOS leg reports after the merge is an issue for the next "
+        "release",
+        "the macOS row's *Now* cell reads `no run found`",
+    ],
+    "After the merge": [
+        "A macOS leg that had not passed by the merge has been read.",
+        "Where that leg neither passed nor failed on a case the release's code "
+        "caused, it runs the command at the merge commit",
+        "Where the leg of the push waits or runs, this box stays open and the "
+        "leg is read again once its run has ended",
+        "A leg that passed, at either commit, ends the read.",
+        "A failing case the release's code caused, at either commit, is an "
+        "issue for the next release, and the owner is told.",
+        "Where the leg of the push ended with no reading of the release, not "
+        "taken, past its time or failed for a reason the code did not cause, "
+        "it is rerun once and read once that run has ended.",
+        "Where the rerun gives no reading either, the owner is told that no "
+        "macOS run read the release.",
+    ],
+}
+
+
+@pytest.mark.parametrize("command", [WAIT_COMMANDS, MACOS_COMMAND], ids=["H3", "H4"])
+def test_the_checklist_holds_the_commands_of_the_release_wait(command):
+    """#2160 S3, S4. The section on the release pull request holds the wait on
+    the required checks and the read of the macOS leg, each as one fenced
+    block, so what a model copies is the block. Seen red with the block taken
+    out."""
+    text = section_of(CHECKLIST, "The release pull request")
+    assert f"```bash\n{command}\n```" in text, command
+
+
+@pytest.mark.parametrize("heading", sorted(MACOS_SENTENCES))
+def test_the_checklist_says_who_reads_the_macos_leg_and_what_follows(heading):
+    """#2160 S3 to S9, S11, S12. No program holds the release pull request's
+    wait or the reading of the macOS leg, so these sentences are what the
+    orchestrator acts on. Seen red with each sentence taken out."""
+    text = " ".join(section_of(CHECKLIST, heading).split())
+    missing = [s for s in MACOS_SENTENCES[heading] if s not in text]
+    assert not missing, (heading, missing)
+
+
+@pytest.mark.parametrize(
+    "path, heading",
+    [
+        ("CONTRIBUTING.md", "Running the checks"),
+        ("docs/releasing/release-checklist.md", "The release pull request"),
+    ],
+)
+def test_the_documents_name_the_input_beside_the_two_legs(path, heading):
+    """#2154, the issue's fourth line. The paragraph that names `wide=true`
+    names macOS and 3.14 too, in the contributing guide and in the release
+    checklist. Seen red with the sentence taken out."""
+    # Fenced blocks off: their lines are no paragraph of the section.
+    text = re.sub(r"^```.*?^```$", "", section_of(path, heading), flags=re.M | re.S)
+    named = [" ".join(p.split()) for p in text.split("\n\n") if "wide=true" in p]
+    assert named and all("macOS" in p and "3.14" in p for p in named), (path, named)
 
 
 def test_version_only_runs_only_where_a_skip_is_possible_and_passes_its_answer_on():
     """#1822 S1 to S7. The job runs on a pull request whose base starts with
     `release/` and whose payload counts one changed file, and on no other run,
     so a pull request into `main`, a push and a dispatch pay nothing for it
-    and run every leg. It reads the list through
+    and none of their `pytest` legs is skipped by it. It reads the list through
     `.github/scripts/version_only.py` and hands the script's `skip` output to
     `pytest` and `division`, whose conditions read it. Its name stays outside the pattern
     `.github/scripts/release_report.py#PYTEST_JOB` reads a leg's minutes by,
     and it runs no pytest, so it is no job `pytest_jobs` returns. `lint`,
-    `pytest-wide` and `release-report` read nothing of it."""
+    `pytest-wide`, `pytest-macos` and `release-report` read nothing of it."""
     workflow = load(TEST)
     jobs = workflow["jobs"]
     version = jobs["version-only"]
@@ -545,7 +705,7 @@ def test_version_only_runs_only_where_a_skip_is_possible_and_passes_its_answer_o
     judge = [s for s in version["steps"] if s.get("id") == "judge"]
     assert len(judge) == 1, version["steps"]
     assert bare(judge[0]["run"]) == "python3 .github/scripts/version_only.py"
-    for name in ("lint", "pytest-wide", "release-report"):
+    for name in ("lint", "pytest-wide", "pytest-macos", "release-report"):
         assert "version-only" not in str(jobs[name].get("needs", "")), name
     assert "version-only" not in jobs["durations"].get("if", "")
 
@@ -560,6 +720,9 @@ BROAD_GATE_ENV = {
     "PYTEST_WIDE": "${{ needs.pytest-wide.result }}",
     "VERSION_SKIP": "${{ needs.version-only.outputs.skip }}",
     "BASE_REF": "${{ github.base_ref }}",
+    "EVENT_NAME": "${{ github.event_name }}",
+    "WIDE": "${{ inputs.wide }}",
+    "REF_NAME": "${{ github.ref_name }}",
 }
 
 
@@ -572,11 +735,18 @@ def test_broad_gate_is_one_job_of_one_name_that_runs_on_every_run():
     no matrix and no suite, passes each result in through `env` and hands them
     to `.github/scripts/broad_gate_job.py`, so a branch name never stands in a
     command line. Seen red with the `if` removed, which a failed `needs:`
-    job then skips."""
+    job then skips.
+
+    No job names `pytest-macos` in its `needs:` (#2160 H2), so neither this
+    job nor the release table waits for a macOS runner. Seen red with the job
+    added to this one's list."""
     workflow = load(TEST)
     jobs = workflow["jobs"]
     gate = jobs["broad-gate"]
     assert gate.get("name") == "broad gate", gate.get("name")
+    assert "pytest-macos" in jobs, sorted(jobs)
+    waiting = [n for n, job in jobs.items() if "pytest-macos" in job.get("needs", [])]
+    assert not waiting, f"these jobs wait for the macOS leg: {waiting}"
     assert gate.get("needs") == BROAD_GATE_NEEDS, gate.get("needs")
     assert gate.get("if") == "${{ always() }}", gate.get("if")
     assert "strategy" not in gate and "broad-gate" not in pytest_jobs(workflow)

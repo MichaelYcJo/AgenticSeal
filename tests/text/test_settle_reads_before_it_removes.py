@@ -410,3 +410,26 @@ def test_the_pull_request_step_lists_what_step_8_found():
         "decision, one sentence says which",
     ):
         assert sentence in step, sentence
+
+
+def test_step_5_says_when_the_earlier_rows_are_printed():
+    """S11 of #2159. The dry run prints counts of the judgments earlier settles
+    removed and no row, so step 5 of the settling session's procedure says for
+    which kinds of judgment the session prints the rows, with which document or
+    none, and when it reads every removing commit. The next settle after the
+    release is the act that first applies it."""
+    step = _procedure_step(5)
+    for sentence in (
+        # The condition the command is run on.
+        "print the earlier rows of each kind of judgment in *The judgments* "
+        "whose section this step rewrites, or would rewrite if the kind also "
+        "stood in an earlier release, before deciding it",
+        # The command, and the documents it takes.
+        "Run `agentic settle --earlier-rows <document>` with the document the "
+        "kind stands on, where the counts list it, and with the file the rule "
+        "stood in before, where it moved",
+        "Where the kind's earlier rows may name no document, run "
+        "`agentic settle --earlier-rows` with no value",
+        "Where the kind may have come before them, add `--all-earlier`",
+    ):
+        assert sentence in step, sentence

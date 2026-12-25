@@ -27,21 +27,22 @@ to review.
 The facts below are pinned, because a reader depends on their characters: rule
 1's two command forms, which an agent copies into a shell, rule 21's
 command forms, two that Claude Code's parser reads and one it cannot, which
-an agent copies into a shell, and rule 22's command forms that run
+an agent copies into a shell, and rule 22's spellings an agent never types
+with the path of the file that holds its forms. That file is pinned too,
+since an agent copies its command forms into a shell: the ones that run
 another commit's code in the agent's own worktree, and the ones that give a
 clone the worktree's dependencies: the copy, the check that the files they
 are installed from do not differ at the commit, the list of the ignored
 directories, the check of what a directory names, and the two installs that
-name the copy's interpreter, with the spellings it never types (#1868,
-#1883), and rule 23's tool that opens a file outside the three
+name the copy's interpreter (#1868, #1883). Also pinned are rule 23's tool that opens a file outside the three
 directories and the redirect that keeps a long output in the scratch
 directory (#1982), and rule 24's forms that print a search's paths or counts
 before its lines and a file's section from its heading, with the listing of
 the headings that `Read` takes its offset and limit from (#2081), the last two
 spelled as `agentic section`, which reads no fenced line as a heading (#2095). Each of the
-forms of rules 22 and 24 stands whole on one line of its body, since an agent
-copies a line into a shell and a form wrapped across two lines runs as two
-commands. Each is scoped to its section's BODY, not the
+forms of rule 24, each spelling of rule 22 and each form of rule 22's file
+stands whole on one line, since an agent copies a line into a shell and a form
+wrapped across two lines runs as two commands. Each rule's fact is scoped to its section's BODY, not the
 file and not the heading: a fact that moves to another section breaks the
 number a round record cited, and a heading that outlives its rule is a
 section that says nothing. Rule 11 spelt the places the `agentory/` root
@@ -98,22 +99,10 @@ FACTS = {
         ("`xargs <runner> < list`", '`"${VAR:?}"`', '`${(f)"$(cat list)"}`'),
     ),
     22: (
-        "the command forms an agent copies into a shell to run another "
-        "commit's code in its own worktree or in a clone of it, and the two "
-        "spellings it never types",
+        "the file an agent opens before it runs another commit's code, and "
+        "the two spellings it never types",
         (
-            "`git -C <worktree> status --porcelain`",
-            "GIT_INDEX_FILE=<scratch>/index git -C <worktree> read-tree HEAD",
-            "GIT_INDEX_FILE=<scratch>/index git -C <worktree> restore"
-            " --source=<commit> --staged --worktree -- <paths>",
-            "GIT_INDEX_FILE=<scratch>/index git -C <worktree> restore"
-            " --source=HEAD --staged --worktree -- <paths>",
-            "`cp -R <worktree>/<directory> <clone>/<directory>`",
-            "`git -C <worktree> status --porcelain --ignored`",
-            "`git -C <worktree> diff --quiet <commit> HEAD -- <manifests>`",
-            "`find <worktree>/<directory> -type f -exec grep -l -I -F <worktree> {} +`",
-            "`uv pip install --python <interpreter>`",
-            "`<interpreter> -m pip install`",
+            "`skills/agent-contract/another-commits-code.md`",
             "`git stash`",
             "`git worktree add`",
         ),
@@ -138,6 +127,23 @@ FACTS = {
 }
 
 SPELLINGS = [(number, spelling) for number in FACTS for spelling in FACTS[number][1]]
+
+# The file of rule 22's forms, and the command forms an agent copies from it.
+FORMS_FILE = os.path.join("skills", "agent-contract", "another-commits-code.md")
+FORMS = (
+    "`git -C <worktree> status --porcelain`",
+    "GIT_INDEX_FILE=<scratch>/index git -C <worktree> read-tree HEAD",
+    "GIT_INDEX_FILE=<scratch>/index git -C <worktree> restore"
+    " --source=<commit> --staged --worktree -- <paths>",
+    "GIT_INDEX_FILE=<scratch>/index git -C <worktree> restore"
+    " --source=HEAD --staged --worktree -- <paths>",
+    "`cp -R <worktree>/<directory> <clone>/<directory>`",
+    "`git -C <worktree> status --porcelain --ignored`",
+    "`git -C <worktree> diff --quiet <commit> HEAD -- <manifests>`",
+    "`find <worktree>/<directory> -type f -exec grep -l -I -F <worktree> {} +`",
+    "`uv pip install --python <interpreter>`",
+    "`<interpreter> -m pip install`",
+)
 
 
 def frontmatter(text):
@@ -280,13 +286,17 @@ def test_each_section_holds_its_rule(number):
     assert missing == [], f"rule {number} no longer holds {FACTS[number][0]}: {missing}"
 
 
+def not_on_a_line(text, spellings):
+    """[spelling] of SPELLINGS that no single line of TEXT holds whole. A
+    reading that joins the line breaks passes a form wrapped across two
+    lines, and an agent that copies the line runs it as two commands."""
+    lines = text.splitlines()
+    return [s for s in spellings if not any(s in line for line in lines)]
+
+
 def off_one_line(text, number):
-    """[spelling] of rule NUMBER's FACTS that no single line of its body
-    holds whole. `missing_facts` joins the body's line breaks, so a form
-    wrapped across two lines passes it, and an agent that copies the line
-    runs the form as two commands."""
-    lines = bodies(text).get(number, "").splitlines()
-    return [s for s in FACTS[number][1] if not any(s in line for line in lines)]
+    """[spelling] of rule NUMBER's FACTS off one line of its body."""
+    return not_on_a_line(bodies(text).get(number, ""), FACTS[number][1])
 
 
 @pytest.mark.parametrize("number", [22, 24])
@@ -294,16 +304,36 @@ def test_each_form_of_a_command_rule_stands_whole_on_one_line(number):
     assert off_one_line(read(CONTRACT), number) == []
 
 
+def missing_forms(text):
+    """[spelling] of FORMS that TEXT, its line breaks joined, does not hold."""
+    joined = " ".join(text.split())
+    return [s for s in FORMS if s not in joined]
+
+
+def test_the_file_of_the_forms_holds_each_form_whole_on_one_line():
+    text = read(FORMS_FILE)
+    assert missing_forms(text) == []
+    assert not_on_a_line(text, FORMS) == []
+
+
+@pytest.mark.parametrize("spelling", FORMS)
+def test_deleting_a_form_from_the_file_is_caught(spelling):
+    text = read(FORMS_FILE)
+    pattern = r"\s+".join(re.escape(w) for w in spelling.split())
+    mutated, n = re.subn(pattern, "", text)
+    assert n >= 1, f"could not find {spelling} in the file of the forms"
+    assert spelling in missing_forms(mutated)
+
+
 def test_a_form_wrapped_across_two_lines_is_caught():
     """The joined-lines check passes a form with a line break in it; the
     one-line check names it."""
-    text = read(CONTRACT)
+    text = read(FORMS_FILE)
     spelling = "`git -C <worktree> diff --quiet <commit> HEAD -- <manifests>`"
-    _, start, end = spans(text)[22]
-    at = start + text[start:end].index(spelling) + spelling.index("<commit>") - 1
+    at = text.index(spelling) + spelling.index("<commit>") - 1
     mutated = text[:at] + "\n" + text[at + 1 :]
-    assert (22, spelling) not in missing_facts(mutated)
-    assert off_one_line(mutated, 22) == [spelling]
+    assert spelling not in missing_forms(mutated)
+    assert not_on_a_line(mutated, FORMS) == [spelling]
 
 
 # --- the check can fail ----------------------------------------------------

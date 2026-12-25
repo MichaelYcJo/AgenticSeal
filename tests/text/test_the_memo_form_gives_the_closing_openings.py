@@ -122,7 +122,7 @@ def test_the_orchestrator_closes_a_runs_row_through_the_command():
     assert "--row <text> --taken-at <commit> -- <command>" in bullet
     command = read("skills", "implement", "scripts", "close_row.py")
     assert f"  {USAGE}\n" in command
-    dispatched = words(read("skills", "code-review", "orchestration.md").split())
+    dispatched = words(read("skills", "code-review", "dispatch-and-opening.md").split())
     assert (
         "each `gaps.md` row the run answered closes through `agentic close-row` "
         "on the command that read the run's result"

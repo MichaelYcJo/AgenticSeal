@@ -219,13 +219,13 @@ def test_the_unmeasured_word_says_so_and_every_reader_is_told_it():
     # The word `new?`, which `broad_gate.py` prints beside a failing file and
     # each of these documents names to its reader: the orchestrator, the
     # crafter, and the person choosing the `Broad gate` key.
-    # `skills/verify/orchestration.md` names it as its bullet's bold lead.
+    # `skills/code-review/broad-run.md` names it as its bullet's bold lead.
     # Since #1578 the orchestrator's broad-run step cites that bullet's
-    # section for the words and names none of them; since #1579 that step
-    # stands in `skills/code-review/gate-to-pull-request.md`.
+    # section for the words and names none of them; since #2155 that step
+    # and those bullets stand in `skills/code-review/broad-run.md`.
     readers = {
         ("agents", "crafter.md"): "`new?`",
-        ("skills", "verify", "orchestration.md"): "**`new?`**",
+        ("skills", "code-review", "broad-run.md"): "**`new?`**",
         ("templates", "setup", "config.md"): "`new?`",
     }
     for parts, word in readers.items():
@@ -234,7 +234,7 @@ def test_the_unmeasured_word_says_so_and_every_reader_is_told_it():
     # #825: the reader sent to the base by hand is told to open the one kept
     # run and its records.
     with open(
-        os.path.join(ROOT, "skills", "verify", "orchestration.md"), encoding="utf-8"
+        os.path.join(ROOT, "skills", "code-review", "broad-run.md"), encoding="utf-8"
     ) as handle:
         bullet = " ".join(handle.read().split())
     for path in (
@@ -314,6 +314,9 @@ def test_a_failure_that_sends_nothing_back_counts_no_return():
     with the constant the gate prints it from, and *Three returns and stop*
     names the words that send nothing back beside the one that is a return.
     What the paragraph says of them is the proofer's to read."""
+    bullets = " ".join(
+        read_document(os.path.join("skills", "code-review", "broad-run.md")).split()
+    )
     text = " ".join(
         read_document(os.path.join("skills", "verify", "orchestration.md")).split()
     )
@@ -322,10 +325,9 @@ def test_a_failure_that_sends_nothing_back_counts_no_return():
     assert (
         "**`failing in one run of two`** "
         "(`skills/verify/scripts/gate_compare.py#ONE_OF_TWO`)"
-    ) in text
+    ) in bullets
     start = text.index("**Three returns and stop.**")
-    stop = text.index("**Nothing outside the work item's records is edited between")
-    paragraph = text[start:stop]
+    paragraph = text[start : text.index("## Measure the run", start)]
     # The words the paragraph counts and does not count, as the gate prints
     # them.
     for word in ("`new`", "`failing in one run of two`", "`failing on base too`"):
@@ -352,8 +354,7 @@ def test_an_inspectors_withheld_over_a_file_of_one_run_of_two_is_a_return():
         read_document(os.path.join("skills", "verify", "orchestration.md")).split()
     )
     start = text.index("**Three returns and stop.**")
-    stop = text.index("**Nothing outside the work item's records is edited between")
-    paragraph = text[start:stop]
+    paragraph = text[start : text.index("## Measure the run", start)]
     # The path of the file whose read writes the verdict, and the verdict
     # word the orchestrator reads in its `inspection.md`.
     assert "`skills/verify/one-run-of-two.md`" in paragraph, (
@@ -377,11 +378,14 @@ def test_a_failed_runs_files_of_one_run_of_two_are_recorded_and_committed():
     sends the orchestrator to the section that holds the commit; and that
     section names the failure form's line that says the file is not
     committed. How each says it is the proofer's to read."""
+    bullets = " ".join(
+        read_document(os.path.join("skills", "code-review", "broad-run.md")).split()
+    )
     text = " ".join(
         read_document(os.path.join("skills", "verify", "orchestration.md")).split()
     )
-    start = text.index("**`failing in one run of two`**")
-    bullet = text[start : text.index("- **`new?`**", start)]
+    start = bullets.index("**`failing in one run of two`**")
+    bullet = bullets[start : bullets.index("- **`new?`**", start)]
     # The function that writes a failed run's line, beside the one that
     # writes a passing run's.
     assert "`skills/verify/scripts/gate_file.py#failed_line`" in bullet, (
@@ -389,24 +393,21 @@ def test_a_failed_runs_files_of_one_run_of_two_are_recorded_and_committed():
         "run records the file in `trail/gate.md`"
     )
     start = text.index("**Three returns and stop.**")
-    paragraph = text[
-        start : text.index("**Nothing outside the work item's records", start)
-    ]
+    paragraph = text[start : text.index("## Measure the run", start)]
     # The section that holds the orchestrator's commit of `trail/gate.md`.
     assert (
-        "`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the "
-        "preflight to the open pull request*"
+        "`skills/code-review/broad-run.md` *Orchestrator: the broad run beside "
+        "the inspector's spawn*"
     ) in paragraph, (
         "*Three returns and stop* runs the gate again without sending the "
         "orchestrator to commit what the failed run wrote to `trail/gate.md`"
     )
-    to_pr = " ".join(
-        read_document(
-            os.path.join("skills", "code-review", "gate-to-pull-request.md")
-        ).split()
-    )
-    start = to_pr.index("**On the broad run's exit 1 spawn nothing more.**")
-    exit_1 = to_pr[start : to_pr.index("**Pass the base as a plain branch", start)]
+    start = bullets.index("**On the broad run's exit 1 spawn nothing more.**")
+    exit_1 = bullets[
+        start : bullets.index(
+            "## Orchestrator: what the broad run covers and how it is read", start
+        )
+    ]
     # The failure form's last line where the failed run wrote the file.
     assert "`skills/verify/scripts/broad_gate.py#LINES_UNCOMMITTED`" in exit_1, (
         "the orchestrator's step at the broad run's exit 1 does not commit "
@@ -464,7 +465,7 @@ def test_the_crafters_gate_rule_names_the_failure_words_and_rule_2():
     rule 2, which holds who runs the broad gate, and keeps what is the
     crafter's own: what it does at `failing on base too` and at `new?` beside
     a broad gate failure handed to it. Since #1578 what each word means is
-    `skills/verify/orchestration.md` *The broad gate*'s. Whom a hand-over
+    `skills/code-review/broad-run.md`'s. Whom a hand-over
     names as the suite's answerer is rule 2's, and the definition no longer
     bars naming a runner (#1772)."""
     with open(os.path.join(ROOT, "agents", "crafter.md"), encoding="utf-8") as handle:
@@ -592,13 +593,19 @@ def test_the_inspector_cites_contract_rule_2():
     moved the broad run to the orchestrator. The definition cites the rule
     that keeps the run out of its hands. Whether the window's paragraph or
     an assignment of the run to the inspector is back, and how the definition
-    says whose the run is, are the proofer's to read."""
-    text = " ".join(inspector_text().split())
+    says whose the run is, are the proofer's to read.
+
+    #2158 moved the sentence that cites the rule, with the reading of a local
+    gate's record, to the file step 5 opens, and the case reads it there."""
+    path = os.path.join(ROOT, "skills", "code-review", "gate-record.md")
+    with open(path, encoding="utf-8") as handle:
+        text = " ".join(handle.read().split())
     # The contract rule number 2, which the inspector resolves for who runs the
     # broad gate.
     assert "rule 2" in text, (
-        "the definition stopped citing rule 2 altogether, so the inspector meets the "
-        "rule that keeps the run out of its hands nowhere in its own file"
+        "the reading of the gate's record stopped citing rule 2 altogether, so the "
+        "inspector meets the rule that keeps the run out of its hands nowhere in its "
+        "own files"
     )
 
 

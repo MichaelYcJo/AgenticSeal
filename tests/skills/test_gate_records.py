@@ -13,9 +13,17 @@ import sys
 
 import conftest
 import pytest
-from conftest import census_case, git, git_out, load_module, write
+from conftest import (
+    census_case,
+    commit_everything,
+    git,
+    git_out,
+    git_repo,
+    load_module,
+    write,
+)
 from test_gate_base import history
-from test_unverified_check import TABLE, none_block, row_block
+from test_unverified_check import TABLE, none_block, row_block, section
 
 TARGET = "skills/verify/scripts/gate_records.py"
 
@@ -395,6 +403,70 @@ def commits(tmp_path):
     return str(root), str(root / ITEM), ITEM, names
 
 
+# --- a later part of a work item, whose earlier part merged (#2145) -----------
+
+MEMO = f"{ITEM}/gaps.md"
+RUN = "ran `bin/test` at `{}`"
+
+
+def closed_row(commit, item="a run", number=1):
+    """A closed row of ITEM whose run is at COMMIT."""
+    return row_block(number, item, "the orchestrator", RUN.format(commit[:12]))
+
+
+def memo_with(*rows):
+    return memo_of(section(*rows))
+
+
+def later_part(root, how, earlier=closed_row, later=None):
+    """A repository at ROOT whose `feature/x` ran at a commit of its own,
+    holds the memo EARLIER gives of it, and merged into `main` by HOW, `squash`
+    or `rebase`, and was deleted; `feature/y`, checked out, is cut from `main`,
+    names itself in `routing.md`, and where LATER is given holds the memo it
+    gives of the run's commit and a commit no branch holds. The run's
+    commit."""
+    d = git_repo(root)
+    git_out(d, "branch", "-m", "main")
+    write(d, "agentory/README.md", conftest.ROOT_MARKER + "\n")
+    commit_everything(d, "the records root")
+    git_out(d, "switch", "-q", "-c", "feature/x")
+    write(d, "code.txt", "code\n")
+    ran = commit_everything(d, "the earlier part's code")
+    write(d, f"{ITEM}/routing.md", routing("feature/x", "the session"))
+    write(d, MEMO, memo_with(earlier(ran)))
+    commit_everything(d, "the earlier part's records")
+    git_out(d, "switch", "-q", "main")
+    if how == "squash":
+        git_out(d, "merge", "--squash", "-q", "feature/x")
+        commit_everything(d, "the earlier part (#1)")
+    else:
+        write(d, "base.txt", "the base moved\n")
+        commit_everything(d, "the base moves")
+        git_out(d, "switch", "-q", "feature/x")
+        git_out(d, "rebase", "-q", "main")
+        git_out(d, "switch", "-q", "main")
+        git_out(d, "merge", "-q", "--ff-only", "feature/x")
+    git_out(d, "branch", "-q", "-D", "feature/x")
+    git_out(d, "switch", "-q", "-c", "feature/y")
+    write(d, f"{ITEM}/routing.md", routing("feature/y", "the session"))
+    if later:
+        off = git_out(d, "commit-tree", "HEAD^{tree}", "-m", "no branch holds it")
+        write(d, MEMO, memo_with(*later(ran, off)))
+    commit_everything(d, "the later part")
+    return ran
+
+
+def arm(root):
+    """The arm run as a command over ROOT against `main`: `(code, out)`."""
+    done = subprocess.run(
+        [sys.executable, str(ROOT / TARGET), "--base", "main", "--root", str(root)],
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    return done.returncode, done.stdout + done.stderr
+
+
 class Test_closings:
     """Each case hands `closings` a work item whose memo's closed rows, and
     the commits and the records their coordinates name, differ, and reads
@@ -609,6 +681,101 @@ class Test_closings:
         item, rel = item_at(tmp_path, {"gaps.md": memo_of(body)})
         found = records.closings(R, str(tmp_path), item, rel)
         assert found == [(f"{ITEM}/gaps.md", CLOSURE_LINE, R.closed.UNSPELT)], found
+
+    # A later part of a work item, whose earlier part merged (#2145, H3).
+
+    @pytest.mark.parametrize("how", ["squash", "rebase"])
+    def test_accepts_the_earlier_parts_row(self, tmp_path, how):
+        """S11: after a squash and after a rebase."""
+        root = tmp_path / "r"
+        ran = later_part(root, how)
+        assert git(
+            root, "merge-base", "--is-ancestor", ran, "HEAD", check=False
+        ).returncode
+        code, out = arm(root)
+        assert (code, out.splitlines()) == (0, [records.READ.format(item=ITEM)]), out
+
+    @pytest.mark.parametrize("how", ["squash", "rebase"])
+    def test_accepts_the_earlier_parts_row_in_a_clone_that_lacks_the_commit(
+        self, tmp_path, how
+    ):
+        """S11: CI's clone once the earlier branch is deleted."""
+        root, clone = tmp_path / "r", tmp_path / "clone"
+        ran = later_part(root, how)
+        subprocess.run(
+            ["git", "clone", "-q", "--no-local", str(root), str(clone)], check=True
+        )
+        git(clone, "branch", "main", "origin/main")
+        assert git(clone, "cat-file", "-e", ran, check=False).returncode
+        code, out = arm(clone)
+        assert code == 0, out
+
+    @pytest.mark.parametrize(
+        ("earlier", "later", "said"),
+        [
+            (
+                closed_row,
+                lambda ran, off: [closed_row(ran, item="another run")],
+                "does not descend",
+            ),
+            (closed_row, lambda ran, off: [closed_row(off)], "does not descend"),
+            (
+                closed_row,
+                lambda ran, off: [closed_row(ran), closed_row(off, "added", 2)],
+                "does not descend",
+            ),
+            (
+                lambda ran: row_block(1, "a run", "the orchestrator"),
+                lambda ran, off: [closed_row(off)],
+                "does not descend",
+            ),
+        ],
+        ids=["the item", "the closure", "a row added", "a row the base holds open"],
+    )
+    def test_refuses_a_row_the_base_does_not_hold(self, tmp_path, earlier, later, said):
+        """S12: today's words."""
+        root = tmp_path / "r"
+        later_part(root, "squash", earlier, later)
+        code, out = arm(root)
+        assert code == 1, out
+        (line,) = out.splitlines()
+        assert line.startswith(f"{MEMO}:") and records.RAN_NAMES in line, out
+        assert said in line, out
+
+    def test_refuses_a_row_of_a_shared_memo_the_reader_refuses(self, tmp_path):
+        """A shared copy with a line its reader refuses holds nothing, though
+        the later part repaired the line."""
+
+        def broken(ran):
+            return closed_row(ran) + "\n```aicd\nunverified: 2\n```\n"
+
+        root = tmp_path / "r"
+        later_part(root, "squash", broken, lambda ran, off: [closed_row(ran)])
+        code, out = arm(root)
+        assert code == 1 and records.RAN_NAMES in out, out
+
+    @pytest.mark.parametrize("answer", ["non-zero", "none"])
+    def test_refuses_the_row_where_git_gives_the_new_reading_no_answer(
+        self, tmp_path, monkeypatch, answer
+    ):
+        """S15: a `merge-base --all` that exits non-zero leaves today's refusal,
+        and one that does not answer names the commit as not read."""
+        root = tmp_path / "r"
+        later_part(root, "squash")
+        real = R.gitcmd.git
+
+        def planted(where, *args, **kwargs):
+            if args[:2] != ("merge-base", "--all"):
+                return real(where, *args, **kwargs)
+            if answer == "none":
+                raise R.gitcmd.Unrun(["git", *args], "planted: no answer")
+            return subprocess.CompletedProcess(["git"], 128, "", "")
+
+        monkeypatch.setattr(R.gitcmd, "git", planted)
+        item = str(root / ITEM)
+        found = records.closings(R, str(root), item, ITEM, "main")
+        said = "does not descend from" if answer == "non-zero" else "planted: no answer"
+        assert len(found) == 1 and said in found[0][2], found
 
 
 def plan_of(phases):

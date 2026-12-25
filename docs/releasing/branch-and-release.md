@@ -265,8 +265,8 @@ the release branch wrote, and anything naming one of them by SHA stops
 resolving.
 
 **The `target:` line in every `round-N.md` names a commit.** After a squash it
-resolves for nobody, which is why the check reads it only while the branch
-that holds the commit is open (`docs/forms/the-round-record.md` *The round record*).
+stands on no branch of the base, so the check reads the record the base holds
+in its place (`docs/forms/the-round-record.md` *The round record*).
 
 **A third reader of those commits is outside this repository.** A marketplace
 file lists an external plugin by pinning a commit of its source repository,
@@ -310,16 +310,24 @@ which is why the version moves in a pull request into it.
 **Both rulesets require the `lint` and `broad gate` jobs of `.github/workflows/test.yml`
 and the `release` job of `.github/workflows/hygiene.yml` to pass at the commit that
 merges.** A ruleset with no bypass actor still merges a pull request
-whose checks are red, unless the ruleset requires those checks. Neither `pytest` job,
-`pytest` nor `pytest-wide`, is required by its own names, which carry the matrix values,
-so a required name would be a copy of `test.yml` that stops matching when the matrix
-changes, and a version move, which skips the legs, would wait on it forever. The
-`broad gate` job stands for both under one name that carries no matrix value, passes
-where a version move skips the legs, and is the check this repository's `Test runner`
-key names, so no pull request whose suite is red merges, whoever merges it. The
-`release` ruleset does not hold the checks where a branch is created,
-because a release branch is cut at a commit of `main` that no pull
-request's `hygiene` run reported on. Neither ruleset requires a branch to
+whose checks are red, unless the ruleset requires those checks. No job that runs the
+suite, `pytest`, `pytest-wide` or `pytest-macos`, is required by its own names,
+which carry the matrix values, so a required name would be a copy of `test.yml` that
+stops matching when the matrix changes, and a version move, which skips the legs,
+would wait on it forever. The `broad gate` job stands for `pytest` and `pytest-wide`
+under one name that carries no matrix value, passes where a version move skips the
+legs, and passes on a skipped `pytest-wide` on a pull request into a release branch
+and on a dispatch at a branch not under `release/` that did not ask for it, and on
+no other run. It is the check this repository's `Test runner` key names, so no pull
+request whose suite is red on a leg the job judges merges, whoever merges it. The
+`broad gate` job does not judge the macOS leg, which runs in a job of its own,
+`pytest-macos`, that no ruleset and no job waits for, by the owner's decision of
+2026-12-25 on #2160: a macOS leg no runner took leaves the gate as it is, and every
+other leg no runner took still fails it. Who reads the macOS leg is
+`docs/releasing/release-checklist.md` *The release pull request*. The `release`
+ruleset does not hold the checks where a branch is created, because a release branch
+is cut at a commit of `main` that no pull request's `hygiene` run reported on.
+Neither ruleset requires a branch to
 be up to date with its base before it merges. Requiring it would make the
 second of two work items running side by side merge the release branch in
 once the first lands, which is often after the second's broad run and
@@ -336,7 +344,8 @@ resolution changed a path outside the work item's records, no broad run, since t
 again where the resolution changed a path other than the work item's closing records, which `docs/forms/the-inspection.md` *The inspection* lists. There are no bypass actors
 and no override, so the rule applies to the owner too. A required check
 that is red is answered by the commit that turns it green, except where no
-hosted runner took the `lint` job or a `pytest` leg: the `broad gate` check
+hosted runner took the `lint` job or a `pytest` leg other than macOS: the
+`broad gate` check
 stays red, its log names that job as `not taken: no runner took at least one
 of its jobs`, and a rerun of the failed jobs answers it. The `division` job,
 which hands the Windows shards their durations file, is one more exception:
@@ -358,9 +367,11 @@ them.
   it. One squashed commit per branch, so the release branch reads as the
   changelog it is about to become.
 - **A squashed feature branch can be deleted once its pull request merged.**
-  `chain_check.py` reads a round's `target:` commit only as HEAD or an ancestor
-  of it, so the commits a round reviewed are read while the pull request that
-  carries them is open, and no step fetches a ref the checkout lacks. The
+  `chain_check.py` reads a round's `target:` and `fixed` commits as HEAD or an
+  ancestor of it, and otherwise by the record a commit shared with the base
+  holds, also where the work item goes on in a later pull request
+  (`docs/checks/the-pull-request-check.md` *What the check reads at the pull
+  request*), so no step fetches a ref the checkout lacks. The
   checks ship to user repositories as `templates/setup/hygiene.yml`, run
   from a clone of this repository at the release the gate record of the
   branch's work item names, and where no record names one, at the release
