@@ -11,8 +11,8 @@ An *earlier part* is a pull request of the work item that has merged into the ba
 and the *later part* is the branch the work item goes on in. The items below are for
 an earlier part that merged by a squash or a rebase, after which the later branch does
 not descend from the commits that the earlier records name. Where the earlier part
-merged by a merge commit, the later branch descends from them: item 1 holds, and the
-checks judge each earlier close and row as on one branch.
+merged by a merge commit, the later branch descends from them, the checks judge each
+earlier close and row as on one branch, and only items 1, 4 and 6 apply.
 
 1. **Cut the later branch from the base after the earlier part merged.** It keeps the
    work item's directory, and the `Branch` row of `routing.md` names it. Where the
@@ -36,9 +36,10 @@ checks judge each earlier close and row as on one branch.
    own commits and not the base's, as `skills/code-review/orchestration.md`
    *Orchestrator: the rounds end with a verifying round* states.
    - With no round of its own, no round is owed where its commits touch the work
-     item's records alone or are small by count. The inspector then confirms, on a
-     `confirms:` line of the later part's own verdict block, each `fixed` finding of
-     the last record that is not a fix of the records alone. An earlier close is a fix
+     item's records alone or are small by count, and no merge of the base owes one as
+     the next item states. The inspector then confirms, on a `confirms:` line of the
+     later part's own verdict block, each `fixed` finding of the last record that is
+     not a fix of the records alone. A close that stands by the base's record is a fix
      of the records alone where every path of the finding's `location:` and of its
      close's lies in the work item's directory.
    - With no round of its own, a round is owed where its commits are more than that,

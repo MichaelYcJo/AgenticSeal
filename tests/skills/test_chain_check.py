@@ -6098,7 +6098,7 @@ class Test_records:
 # An earlier part has merged into `main` and a later branch, `feature/y`, is cut
 # from it. The records of the earlier part name commits `feature/y` does not
 # descend from. Every case below runs the check as CI runs it (`entry`), with
-# no reader replaced, but for the two that plant a git that fails.
+# no reader replaced, but for those that plant a git that fails.
 
 ROUND_3 = f"{ROUNDS}/round-3.md"
 ROUND_4 = f"{ROUNDS}/round-4.md"

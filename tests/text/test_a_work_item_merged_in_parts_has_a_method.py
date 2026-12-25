@@ -1,11 +1,9 @@
 """The method says how a work item merged in parts goes on (#2145).
 
-A later part is taken by the chain check and by the records arm of the gate
-only where the orchestrator cuts and drives its branch so that the base's
-copies of the earlier records answer. Each statement of
-`skills/implement/merged-in-parts.md` is held by one case, and the sentence
-of `skills/implement/orchestration.md` that sends the orchestrator there by
-another.
+`skills/implement/merged-in-parts.md` tells the orchestrator how to take a
+work item on after one of its pull requests merged. A case holds each
+statement of `STATEMENTS`, and another holds the sentence of
+`skills/implement/orchestration.md` that sends the orchestrator there.
 """
 
 import os
