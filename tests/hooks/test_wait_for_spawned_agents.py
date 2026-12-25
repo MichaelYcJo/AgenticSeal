@@ -15,6 +15,7 @@ The cases run the hook's command as `hooks/hooks.json` spells it, at the
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import threading
@@ -364,6 +365,29 @@ def test_the_refusal_gives_one_wait_that_ends_at_the_hand_back(tmp_path):
     assert "after 540 seconds" in reason
     assert "a minute" not in reason
     assert "run_in_background set to false" in reason
+
+
+def test_the_command_holds_no_backslash_a_model_could_drop(tmp_path):
+    """#2148 S13. A session that copied the command dropped a backslash from
+    it and waited past the hand-back. The transcript's path is left out of
+    the check, since on Windows it holds backslashes of its own."""
+    path = transcript(tmp_path, "a1", ASSISTANT)
+    command = command_of(held(tmp_path))
+    stem = str(session(tmp_path))[: -len(".jsonl")]
+    file = shlex.quote(f"{stem}/subagents/agent-a1.jsonl")
+    assert file in command
+    assert "\\" not in command.replace(file, "")
+    waited(command, meanwhile=(path, HAND_BACK))
+
+
+@pytest.mark.parametrize("mention", ["note: (Report", "at 10:5 Report"])
+def test_a_mention_with_a_space_before_the_phrase_is_no_hand_back(tmp_path, mention):
+    """#2148 S3. Of the two characters between the colon and the phrase
+    neither is a space, so prose that mentions the phrase does not end the
+    wait."""
+    text = mention + " delivered to your caller"
+    path = transcript(tmp_path, "a1", ASSISTANT, tool_result(text), ASSISTANT)
+    waited(command_of(held(tmp_path)), meanwhile=(path, HAND_BACK))
 
 
 def test_the_wait_ends_when_the_agent_hands_back(tmp_path):

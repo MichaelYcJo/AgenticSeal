@@ -24,7 +24,7 @@ JSON object, `{"decision": "block", "reason": ...}`, which Claude Code reads
 as a refusal of the stop. The refusal gives one foreground command that ends
 when one of the named agents hands back, or after `BOUND` seconds, so the
 orchestrator does not pay for its context again each minute (#2148). A
-hand-back line of a transcript is one that holds `HANDED_BACK`. The command
+hand-back line of a transcript is one `HANDED_BACK` matches. The command
 waits for a count above the one the hook takes here: the hand-back lines
 after which the file holds a later `user` record, which a resume writes and
 which none follows where the agent has ended. A hand-back that lands before
@@ -48,6 +48,7 @@ per stop where an agent of the plugin runs unattended, plus the one
 
 import json
 import os
+import re
 import shlex
 import sys
 
@@ -70,12 +71,14 @@ DEFINITION = ".md"
 ATTENDED = "CLAUDE_CODE_SESSION_ATTENDED"
 UNATTENDED = "0"
 
-# The text Claude Code writes into an agent's transcript when the agent's
-# hand-back call succeeds, with the colon and the escaped quotation mark that
-# stand before it there. A tool result that holds this file is escaped once
-# more, so an agent that has read it writes no such line by that (S12). Do not
-# spell the text with a bare quotation mark anywhere in this file.
-HANDED_BACK = r":\"Report delivered to your caller"
+# A basic regular expression, read alike by `re` and by `grep`, for the line
+# Claude Code writes into an agent's transcript when the agent's hand-back call
+# succeeds. The two characters between the colon and the phrase there are a
+# backslash and a quotation mark. The expression spells neither, since a model
+# that copies the command can drop a backslash (S13). A tool result that holds
+# this file or its cases is escaped once more, so an agent that has read one
+# writes no matching line by that (S12).
+HANDED_BACK = ":[^ ][^ ]Report delivered to your caller"
 
 # How long one wait runs before it ends on its own, and how often it looks,
 # both in seconds. The bound is under the 600 s one Bash call may run.
@@ -158,7 +161,7 @@ def _is_user_record(line):
 def earlier_hand_backs(path):
     """How many hand-back lines of the transcript at PATH have a `user` record
     after them, or None where the file cannot be read. Lines are split on the
-    newline alone, as `grep -cF` in the wait counts them."""
+    newline alone, as `grep -c` in the wait counts them."""
     if path is None:
         return None
     try:
@@ -171,7 +174,8 @@ def earlier_hand_backs(path):
     last = next(
         (i for i in range(len(lines) - 1, -1, -1) if _is_user_record(lines[i])), 0
     )
-    return sum(HANDED_BACK.encode() in line for line in lines[:last])
+    line_of_a_hand_back = re.compile(HANDED_BACK.encode())
+    return sum(bool(line_of_a_hand_back.search(line)) for line in lines[:last])
 
 
 def wait(path, kept):
@@ -184,7 +188,7 @@ def wait(path, kept):
         if count is None:
             return SHORT_WAIT
         tests.append(
-            f'[ "$(grep -cF {shlex.quote(HANDED_BACK)} {shlex.quote(file)} 2>/dev/null)" -gt {count} ]'
+            f'[ "$(grep -c {shlex.quote(HANDED_BACK)} {shlex.quote(file)} 2>/dev/null)" -gt {count} ]'
         )
     command = (
         'i=0; until {} || [ "$i" -ge {bound} ]; do sleep {look}; i=$((i+{look})); done'
