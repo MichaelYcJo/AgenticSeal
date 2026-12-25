@@ -229,7 +229,8 @@ def test_a_resumed_session_and_a_superseded_run():
         "a newer dispatch on the same branch has superseded is left to finish "
         "and decides nothing",
         "each work item reads only its own branch's run",
-        "waits on the run only after the hand-back",
+        "waits on the run for the opening only after the hand-back, while the wait "
+        "for a row only a dispatched run answers stands before the preflight",
     )
 
 

@@ -137,8 +137,9 @@ on that run; under `local` a run it finds owes no second dispatch, as the last
 paragraph of this section states. A run that a newer dispatch on the same
 branch has superseded is left to finish and decides nothing, and each work
 item reads only its own branch's run. An unattended session spawns the
-inspector in a foreground call and waits on the run only after the hand-back,
-and an attended one may watch the run in the background.
+inspector in a foreground call and waits on the run for the opening only after
+the hand-back, while the wait for a row only a dispatched run answers stands
+before the preflight. An attended one may watch the run in the background.
 
 **The pull request opens once the work item is cleared and the run the opening
 reads has passed, in whichever order the two came.** That run is the newest
