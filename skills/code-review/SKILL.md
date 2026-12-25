@@ -45,7 +45,8 @@ proofer reads that diff with the frame in context.
 1. **The change against the issue and the code.** The round reads the
    issue its prompt names, the diff and the code the diff calls, and
    answers what a person gets after the merge:
-   - whether the change does what the issue asks;
+   - whether the change does what the issue asks (*An item of the issue is
+     answered in each case its words cover*);
    - whether what worked before still works, and where the change is a
      refactor, whether the behaviour is unchanged;
    - whether the tests protect the change, the seams the diff touches
@@ -64,10 +65,11 @@ proofer reads that diff with the frame in context.
    question is a row of `## Not judged` naming the orchestrator, and no
    frame sentence stands in for the issue's ask.
 2. **The change against the frame and the records**, only after stage 1:
-   the frame's promises, its handovers and its fixed decisions, and the
-   records `agents/proofer.md` *A round reads the records a later step
-   acts on, for what their reader will do with them* names. A difference
-   between the build and the frame is a finding only where it changes
+   the frame's promises, the cases it leaves out, its handovers and its
+   fixed decisions, and the records `agents/proofer.md` *A round reads the
+   records a later step acts on, for what their reader will do with them*
+   names. A difference between the build and the frame is a finding only
+   where it changes
    behaviour: what a person or another program gets from the merged tree,
    such as an output, a message, a failure or an effect on files or on
    git, or what the reader a handover names reads there. A difference that
@@ -80,6 +82,22 @@ proofer reads that diff with the frame in context.
    stands whatever the frame says, and where the frame told the build to
    do what the finding names, its grounds name the frame's coordinate.
 check: tests/text/test_review_axes.py
+
+**An item of the issue is answered in each case its words cover.** At stage
+1, before it opens the frame, a finding round lists the cases that each
+*Done when* item, each decision of the issue and the harm the issue
+describes cover. Such a case is an input, a state, an order of two events,
+or one member of several that the change treats as one, such as one of two
+reads made at once. The round takes the cases from the issue's words and the
+code the diff touches, such as the values a state takes, and not from the
+issue's examples or the diff's own tests alone. It answers the first
+question of stage 1 in each, and runs a case that reading does not settle.
+It answers the third question in each case the diff changes: a test protects
+the case where it fails with the change undone for that case alone, and one
+break that undoes the whole change does not show that. The `What matched:`
+line of each of the two questions names the cases it was answered in. A case
+is no finding by itself: the finding is what the target gives in it, or that
+no test protects it.
 
 **A promise is read four ways.** A promise is a *Scope* item or a row of
 *User scenarios & acceptance* of the work item's `frame/design.md`. For
@@ -108,6 +126,43 @@ record*). A
 promise the code does not keep, that no test holds, that only a test which
 cannot fail holds, or whose run the build owed does not show is a finding.
 check: tests/text/test_review_axes.py
+
+**A case the frame leaves out is run, and the frame's word does not settle
+it.** At stage 2 a finding round takes each row of `### Cases left out` of
+`frame/design.md`, each item that *Scope* puts out and that names an input
+or a state, and each acceptance row whose *Given* says less than the issue's
+words, and runs the case at the target.
+The case is a finding where the target gives one of three
+results in it: a *Done when* item or a decision of the issue not met by its
+words, the harm the issue describes, or something that worked at the base
+and no longer does. None of these is a ground for passing it: a *Scope*
+item, an acceptance row, a `chosen` row, a row of `gaps.md`, a test that
+pins the result, that the issue does not name the case, or that the base
+gives the same, since the harm an issue reports stands at the base. A close
+that rejects the finding on these alone does not hold. Two grounds pass it:
+the issue's body leaves the case out, or an answer of the owner's that
+`routing.md` or `frame/questions.md` quotes does. Where the issue accepts a
+written reason in place of the result, the round reads that reason as a
+claim against what the case gave, and a text that says the case is not
+handled, with no reason why its harm is accepted, is no such reason. The
+severity is the one *The record* gives: `must` where a *Done when* item or a
+decision of the issue is not met, and `should` where only the harm comes, in
+a case that none of them covers. The kind is `unforeseen defect` unless an
+earlier one of *The record*'s list applies. The paste-ready fix changes the
+code though the frame says otherwise, and the frame then follows by
+`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
+made after the frame is committed*. Each case run is a row of `## Probes`.
+One that gives none of the three results takes no other line, and one the
+round can neither run nor read to its end is a row of `## Not judged`.
+
+**A promise that a later act keeps is read in the state where that act does
+not come.** Such a promise says that a retry, a later read or the next
+start, for example, puts a failure, an interruption or a race right. The
+round looks in the code for the state in which the act no longer comes, such
+as a release that is no longer read once it is closed, and for a change that
+moved the act behind that state, and runs or reads the promise there. A
+promise the code does not keep there is a finding, one that says "as today"
+and that the base kept there among them.
 
 **A handover and a fixed decision are compared word for word, and a
 difference is a finding where it changes behaviour.** A handover is an
