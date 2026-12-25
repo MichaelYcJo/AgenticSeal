@@ -423,8 +423,8 @@ your settings.**
   agents still running. Where that variable reads `0`, which says nobody attends the
   session, as under `claude -p`, one of the plugin's agents is listed as
   running, and the repository holds an `agentory/` root, it refuses the end
-  of the turn and gives a command that waits until one of them hands back,
-  so the session waits for the agent's hand-back instead of
+  of the turn and, where it can read their transcripts, gives one command
+  that waits for the first hand-back, so the session waits for the agent's hand-back instead of
   exiting and losing the agent (`docs/running/the-run.md` *The handoff*).
   It writes nothing, and a session a person attends is never refused.
   Anywhere else it prints nothing.

@@ -374,7 +374,7 @@ def test_one_command_ends_at_the_first_of_several_hand_backs(tmp_path):
 @pytest.mark.parametrize(
     "lines",
     [
-        (ASSISTANT, HAND_BACK, ASSISTANT, '{"type": "us'),
+        (ASSISTANT, HAND_BACK, ASSISTANT, '{"type": "us', "7", "[" * 100000),
         (ASSISTANT, HAND_BACK, RESUME, ASSISTANT, HAND_BACK),
     ],
     ids=["first-run", "after-a-resume"],
@@ -382,8 +382,9 @@ def test_one_command_ends_at_the_first_of_several_hand_backs(tmp_path):
 def test_a_hand_back_that_lands_before_the_hook_reads_ends_at_once(tmp_path, lines):
     """#2148 S11. No `user` record follows the last hand-back, so it is not
     counted as an earlier one, and the command ends at its first look. The
-    limit is below the one sleep of 5 seconds. The line that does not parse
-    is no `user` record."""
+    limit is below the one sleep of 5 seconds. A line that does not parse, one
+    that parses to no object and one nested too deep to parse are no `user`
+    record."""
     transcript(tmp_path, "a1", *lines)
     waited(command_of(held(tmp_path)), limit=4)
 
@@ -394,6 +395,7 @@ def test_a_hand_back_that_lands_before_the_hook_reads_ends_at_once(tmp_path, lin
         "no-transcript-path",
         "path-not-a-string",
         "path-not-jsonl",
+        "path-with-a-nul",
         "id-not-a-string",
         "id-with-a-slash",
         "id-with-a-backslash",
@@ -403,8 +405,8 @@ def test_a_hand_back_that_lands_before_the_hook_reads_ends_at_once(tmp_path, lin
     ],
 )
 def test_an_unreadable_transcript_keeps_the_short_wait(tmp_path, case):
-    """#2148 S6. Each case but the two on a missing file has a file where the
-    hook would look without the check the case is for."""
+    """#2148 S6. The cases on the suffix and on the id put a file where the
+    hook would look without its check."""
     path = transcript(tmp_path, "a1", ASSISTANT)
     idents, more = ["a1"], {}
     if case == "no-transcript-path":
@@ -413,6 +415,8 @@ def test_an_unreadable_transcript_keeps_the_short_wait(tmp_path, case):
         more["transcript_path"] = [str(session(tmp_path))]
     elif case == "path-not-jsonl":
         more["transcript_path"] = str(session(tmp_path).with_suffix(".trace"))
+    elif case == "path-with-a-nul":
+        more["transcript_path"] = "s\0.jsonl"
     elif case == "id-not-a-string":
         transcript(tmp_path, "7", ASSISTANT)
         idents = [7]
