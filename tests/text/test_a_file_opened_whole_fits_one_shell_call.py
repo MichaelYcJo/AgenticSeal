@@ -25,7 +25,7 @@ import re
 import subprocess
 
 import pytest
-from conftest import ROOT, load_lib_module, load_module
+from conftest import ROOT, load_lib_module, load_module, on_disk
 
 # No TARGET: its cases read every file under skills/ and the SKILL.md files beside an orchestration.md.
 
@@ -57,13 +57,9 @@ def files_under_skills():
         capture_output=True,
         check=True,
     ).stdout.decode("utf-8")
-    return sorted(
-        {
-            rel
-            for rel in listed.split("\0")
-            if rel and os.path.isfile(os.path.join(ROOT, rel))
-        }
-    )
+    # A positive sweep: a file the working tree deleted is opened by nobody.
+    present, _missing = on_disk(ROOT, [rel for rel in listed.split("\0") if rel])
+    return sorted(set(present))
 
 
 def size_of(root, rel):
