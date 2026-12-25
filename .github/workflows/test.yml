@@ -254,6 +254,11 @@ jobs:
       # `split` is empty on ubuntu, so each ubuntu leg runs the whole suite
       # as one job. `store` is empty everywhere but Windows, and it follows the
       # split because it is about the session the split leaves.
+      # A shard also gets `--dist worksteal` (#2154): a worker that runs out
+      # of cases takes some of those another still holds, so no worker is left
+      # with one module's cases while the rest of the shard's are idle. The
+      # option follows `split` here and sits in no matrix entry, since a longer
+      # entry lengthens the leg's job name, as below.
       # `AGENTIC_TEST_POSIX_SHELL`: the shell the cases that need a POSIX shell
       # run each row through (#1880). On Windows `shell=True` is `cmd.exe`, and
       # `COMSPEC` set to bash would not reach one, since Python starts
@@ -269,7 +274,7 @@ jobs:
       # leg.
       - env:
           AGENTIC_TEST_POSIX_SHELL: ${{ runner.os == 'Windows' && 'C:\Program Files\Git\bin\bash.exe' || '' }}
-        run: python lib/stop_commands.py pytest tests/ -q -n auto --durations=50 -rfEs --no-fold-skipped ${{ matrix.split }} ${{ matrix.store }}
+        run: python lib/stop_commands.py pytest tests/ -q -n auto --durations=50 -rfEs --no-fold-skipped ${{ matrix.split && '--dist worksteal' }} ${{ matrix.split }} ${{ matrix.store }}
       # A shard's part, uploaded whether its cases passed or failed: a red
       # case still has a price. Only where `store` is set, because anywhere
       # else `.test_durations` is the file `division` handed over, and a part

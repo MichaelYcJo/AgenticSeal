@@ -155,7 +155,8 @@ restores the durations union the cache holds and hands it to the Windows
 shards, on every run whose `pytest` job runs; `pytest`,
 the suite on ubuntu and Windows at the floor stated above, Windows in four
 shards that `pytest-split` divides by the durations union `division` hands
-them,
+them, each shard running under `--dist worksteal` so that a worker out of
+cases takes some of another's,
 and ubuntu as one job, on every run but one on which `version-only` reported
 a skip; `pytest-wide`, the suite on macOS at
 the floor and on ubuntu at Python 3.14, each as one job, on every run but a

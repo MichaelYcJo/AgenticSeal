@@ -23,7 +23,8 @@ would not be its jobs is refused: `include:` is the only key of the matrix
 of each job that runs the suite, every entry of a sharded system is a shard
 of that system's count `K` in `SHARDED`, its groups are exactly 1 to `K`
 once each, every other entry carries no split, and the pytest line hands
-the split to pytest.
+the split to pytest, with `--dist worksteal` for a shard and for no other
+leg (#2154).
 
 Every run that runs the Windows leg measures the file as well (#931). Each
 Windows entry carries `store`, the pytest line hands it to pytest after the
@@ -135,16 +136,38 @@ def test_every_group_of_each_sharded_leg_runs_exactly_once():
 
 def test_the_pytest_line_hands_the_split_to_pytest():
     """The split, then the store (#931): pytest-split reads both, and the
-    store is about the session the split leaves, so it follows it."""
+    store is about the session the split leaves, so it follows it. Before
+    them a shard, and no other leg, gets `--dist worksteal` (#2154): the
+    expression is empty where the entry has no split, no other job that runs
+    the suite names `--dist`, and no matrix entry holds it, where it would
+    lengthen the leg's job name."""
     runs = [
         bare(step["run"])
         for step in job("pytest")["steps"]
         if bare(step.get("run", "")).startswith("pytest ")
     ]
     assert len(runs) == 1, runs
-    # The two matrix expressions the runner expands at the end of the pytest
-    # line, the split first and the store after it.
-    assert runs[0].endswith("${{ matrix.split }} ${{ matrix.store }}"), runs[0]
+    # The three matrix expressions the runner expands at the end of the pytest
+    # line: the shard's `--dist`, the split, and the store after it.
+    assert runs[0].endswith(
+        " ${{ matrix.split && '--dist worksteal' }}"
+        " ${{ matrix.split }} ${{ matrix.store }}"
+    ), runs[0]
+    assert runs[0].count("--dist") == 1, runs[0]
+    # `pytest-wide` runs these steps too: its `--dist` is that expression's,
+    # which its entries, with no split, expand to nothing.
+    lines = [
+        bare(step["run"])
+        for found in pytest_jobs(load(TEST)).values()
+        for step in found["steps"]
+        if bare(step.get("run", "")).startswith("pytest ")
+    ]
+    rest = [
+        run.replace("${{ matrix.split && '--dist worksteal' }}", "") for run in lines
+    ]
+    assert rest and not any("--dist" in run for run in rest), rest
+    held = [e for _, e in suite_entries() if "--dist" in " ".join(map(str, e.values()))]
+    assert not held, held
 
 
 def test_the_windows_entries_store_and_the_other_entries_do_not():
