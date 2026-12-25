@@ -11,8 +11,8 @@ the environment: `LINT`, `PYTEST` and `PYTEST_WIDE`, each a job's `result`
 `skip` output of the `version-only` job (`true` where it judged a version
 move, otherwise empty or `false`), `BASE_REF`, the pull request's base
 branch, empty on any other event, `EVENT_NAME`, the event's name, `WIDE`, the
-`wide` input of a dispatch (`true` where it asked for the two legs, otherwise
-`false` or empty), and `REF_NAME`, the branch or tag the run is at. A branch
+`wide` input of a dispatch (`true` where it asked for ubuntu at Python 3.14
+and macOS, otherwise `false` or empty), and `REF_NAME`, the branch or tag the run is at. A branch
 name is read from the environment and never written into the step's command
 line, since a name is a value the pull request's author chose.
 
@@ -25,9 +25,10 @@ skipped on a run where `VERSION_SKIP` is `true`, and `pytest-wide` succeeded
 or was skipped where the workflow's condition gives that skip: on a pull
 request whose base starts with `release/`, or on a `workflow_dispatch` whose
 `WIDE` is not `true` and whose `REF_NAME` does not start with `release/`
-(#2154). Every other result fails it, a leg that failed, timed out, was
-cancelled or was taken by no runner among them, and so does a result the
-environment does not hold. The result of
+(#2154). Every other result fails it, a leg of those jobs that failed, timed
+out, was cancelled or was taken by no runner among them, and so does a result
+the environment does not hold. The macOS leg runs in `pytest-macos`, which the
+job does not need, so its result is none this script reads (#2160). The result of
 `version-only` itself decides nothing: where it failed, its output is empty,
 the `pytest` legs run, and they decide.
 
