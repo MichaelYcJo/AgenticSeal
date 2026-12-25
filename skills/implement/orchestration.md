@@ -514,6 +514,10 @@ guide names the command.
 question once and writes every answer into each gated repository it commits
 in, by the procedure `skills/implement/multi-repository.md` holds.
 
+**A work item that goes on after one of its pull requests merged** follows
+`skills/implement/merged-in-parts.md` before the first commit of the later
+branch.
+
 ### A small change
 
 **A change is small where three clauses hold, and this subsection is the
