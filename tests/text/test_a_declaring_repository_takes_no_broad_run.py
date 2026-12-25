@@ -25,6 +25,16 @@ def _row(name):
     return [cell.strip() for cell in found[0].strip().strip("|").split(" | ")]
 
 
+def _held_by(name):
+    """The `Held by` cell of the invariant NAME, in the section of
+    `docs/running/what-a-script-gates.md` that holds it (#2158)."""
+    gates = read("docs", "running", "what-a-script-gates.md")
+    held = gates.split("\n## What holds each invariant\n")[1].split("\n## ")[0]
+    found = [line for line in held.splitlines() if line.startswith(f"| {name} |")]
+    assert len(found) == 1, f"the section holds {len(found)} rows named {name}"
+    return found[0].strip().strip("|").split(" | ")[1].strip()
+
+
 def _has(text, *facts):
     for fact in facts:
         assert fact in text, f"the text no longer says {fact!r}"
@@ -36,15 +46,16 @@ def test_the_core_row_names_the_declared_check_and_its_holders():
     where it does not, and names `agentic pr-wait`, `agentic pr-merge` and
     the ruleset as the holders of the first. Seen red with the declared half
     of each cell taken out."""
-    _name, protects, held_by = _row("No merge without the broad gate")
+    _name, protects = _row("No merge without the broad gate")
+    held_by = _held_by("No merge without the broad gate")
     _has(
         protects,
         "the check `Test runner` names passed on the pull request's head",
     )
     _has(
         held_by,
-        "`agentic pr-wait`, `agentic pr-merge` and the ruleset where the key "
-        "names a check",
+        "`agentic pr-wait`, `agentic pr-merge` and the ruleset where `Test "
+        "runner` names a check",
     )
 
 

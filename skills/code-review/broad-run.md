@@ -34,23 +34,23 @@ prompt names, reads the gate's record once, before its verdict, and writes
 `inspection.md` (`docs/forms/the-inspection.md` *The inspection*); it runs
 nothing broad. Where the run beside it ends with no run block at the audited
 commit, it writes no verdict and hands back with nothing written
-(`agents/inspector.md` step 5); where its prompt named no PID, a record with
-no run block at the audited commit comes back `Verdict: withheld reason: no
-broad run at HEAD`. A spawn that no gate runs beside, as after a merge of
-the base, after an `Answered` line or after a run that ended, names no PID,
-and the inspector reads the record at once. **Commit `trail/gate.md` once
+(`skills/code-review/gate-record.md`); where its prompt named no PID, a
+record with no run block at the audited commit comes back `Verdict: withheld
+reason: no broad run at HEAD`. A spawn that no gate runs beside, as after a
+merge of the base, after an `Answered` line or after a run that ended, names
+no PID, and the inspector reads the record at once. **Commit `trail/gate.md` once
 the gate has written it, and `inspection.md` once the inspector has**, in
 one commit. Where the verdict is `withheld reason: no broad run at HEAD` and
 the gate has since recorded a run at the audited commit, passed or failed
 only in files that fail at the base, start the inspector again at HEAD,
 which reads the gate's record and the earlier verdict's reasons as
-`agents/inspector.md` *The inspection covers HEAD, and a re-run audits what
-came after* states. Where `gate.exit` holds `0` and the inspector beside the
-run handed back with no verdict, as where it opened another path than the
-one the gate wrote, start it again at the audited commit naming no PID, and
-its step 5 reads the record at once. Each spawn of this paragraph follows the
-preflight, as `skills/code-review/preflight.md` states in the paragraph
-opening **Every spawn of the inspector follows the preflight**.
+`skills/code-review/later-inspection.md` *The inspection covers HEAD, and a
+re-run audits what came after* states. Where `gate.exit` holds `0` and the
+inspector beside the run handed back with no verdict, as where it opened
+another path than the one the gate wrote, start it again at the audited
+commit naming no PID, and its step 5 reads the record at once. Each spawn of
+this paragraph follows the preflight, as `skills/code-review/preflight.md`
+states in the paragraph opening **Every spawn of the inspector follows the preflight**.
 
 **On the broad run's exit 1 spawn nothing more.** Stop the inspector beside
 it: the run recorded nothing at the audited commit, and its exit code has
@@ -58,8 +58,8 @@ told the orchestrator so, which no verdict needs to repeat. Where the
 inspector's spawn still runs, stop it before any repair, expect no verdict
 block for that run and commit none. An inspector that reached its step 5
 before the stop writes nothing to `inspection.md` and hands back
-(`agents/inspector.md` step 5), and its report decides nothing. The same
-holds where `gate.exit` holds any number other than `0`, or where the gate's
+(`skills/code-review/gate-record.md`), and its report decides nothing. The
+same holds where `gate.exit` holds any number other than `0`, or where the gate's
 process is gone and no `gate.exit` stands, as after a kill. A session that
 resumes and finds at HEAD neither a verdict block for the audited commit nor
 a run block takes the order again from the preflight. An inspector of an
@@ -97,11 +97,11 @@ opening **Every spawn of the inspector follows the preflight** of
 it audits as a first run does, and where it holds one, as an earlier
 inspection of the work item or an inspector of an earlier release beside the
 failed run left it, it reads that block and the commits since, the repair's
-among them, as `agents/inspector.md` *The inspection covers HEAD, and a
-re-run audits what came after* states. On the broad run's exit 2 nothing
-ran, and the inspector beside it is stopped as at exit 1; a refusal about
-the key goes to a person, as `skills/code-review/preflight.md` says under *A
-refusal about the `Broad gate` key*.
+among them, as `skills/code-review/later-inspection.md` *The inspection
+covers HEAD, and a re-run audits what came after* states. On the broad run's
+exit 2 nothing ran, and the inspector beside it is stopped as at exit 1; a
+refusal about the key goes to a person, as `skills/code-review/preflight.md`
+says under *A refusal about the `Broad gate` key*.
 
 ## Orchestrator: what the broad run covers and how it is read
 
@@ -145,7 +145,8 @@ failed. The gate then runs its whole command once more at the base for the
 other failing files alone, and reads each of them against that run.
 `templates/setup/config.md` *What the gate reads when a test fails* states
 each run and each word. A file run at the base by hand runs as
-contract rule 22 states.
+contract rule 22 states, in the forms of
+`skills/agent-contract/another-commits-code.md`.
 
 - **`failing on base too`** (`skills/verify/scripts/gate_compare.py#ON_BASE`):
   not this work's finding: the base's record holds failing every case a run at
@@ -218,7 +219,8 @@ contract rule 22 states.
   which commands the gate cannot measure and how a command earns the
   measured word. The gate exits 1 and appends no run block over such a file
   until it is named. The orchestrator then runs each failing file at the base's
-  code and at `HEAD` as contract rule 22 states. A file that passes at the
+  code and at `HEAD` as contract rule 22 states, with a way of
+  `skills/agent-contract/another-commits-code.md`. A file that passes at the
   base is `new`, and the work returns to the implement and review loop. Where
   each case that fails in the file at `HEAD` fails at the base's code too, the
   orchestrator writes one row of

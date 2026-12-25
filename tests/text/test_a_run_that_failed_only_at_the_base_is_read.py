@@ -20,6 +20,9 @@ from conftest import ROOT, flattened, read
 
 READING = flattened(read(os.path.join(ROOT, "skills", "verify", "failing-on-base.md")))
 INSPECTOR = flattened(read(os.path.join(ROOT, "agents", "inspector.md")))
+GATE_RECORD = flattened(
+    read(os.path.join(ROOT, "skills", "code-review", "gate-record.md"))
+)
 # The orchestrator's half of the broad gate keeps what binds a declared check
 # too; what reads the orchestrator's own run is `broad-run.md`'s.
 RETURNS_TEXT = flattened(
@@ -97,6 +100,8 @@ def test_step_5_opens_the_supporting_file_for_either_line_and_for_no_other_recor
     audited commit keeps the verdict `no broad run at HEAD`."""
     step = INSPECTOR[INSPECTOR.index("5. **Read the gate's record.**") :]
     step = step[: step.index("6. **Queue the stamp once")]
+    assert "open `skills/code-review/gate-record.md`" in step
+    step = GATE_RECORD
     assert "`on-base:` or an `on-base-by-hand:` line" in step
     assert "open `skills/verify/failing-on-base.md`" in step
     assert "open it for no other record" in step
@@ -224,9 +229,10 @@ def test_the_key_template_states_the_exception_to_the_red_session_rule():
 
 def test_the_core_row_asks_for_a_recorded_run_and_not_a_passed_command():
     """S19, and #2067 *Scope* item 8. The row *No merge without the broad
-    gate* keeps the recorded run for a tree whose key names no check: its
-    second cell reads `recorded at HEAD`, and its held-by cell names step 5
-    and the broad gate arm beside `agentic pr-wait`."""
+    gate* keeps the recorded run for a tree whose key names no check: the
+    core's cell on what it protects reads `recorded at HEAD`, and the
+    `Held by` cell of `docs/running/what-a-script-gates.md` *What holds each
+    invariant* names step 5 and the broad gate arm beside `agentic pr-wait`."""
     row = next(
         line
         for line in read(os.path.join(ROOT, "skills", "core", "SKILL.md")).split("\n")
@@ -236,8 +242,14 @@ def test_the_core_row_asks_for_a_recorded_run_and_not_a_passed_command():
         "or the inspector cleared a run recorded at HEAD, or at a commit only the "
         "work item's records follow"
     ) in row
+    gates = read(os.path.join(ROOT, "docs", "running", "what-a-script-gates.md"))
+    holder = next(
+        line
+        for line in gates.split("\n## What holds each invariant\n")[1].split("\n")
+        if line.startswith("| No merge without the broad gate |")
+    )
     assert (
-        "else `agents/inspector.md` step 5, the same check's broad gate arm and, "
+        "else `agents/inspector.md` step 5, which reads by "
+        "`skills/code-review/gate-record.md`, the same check's broad gate arm and, "
         "after a merge of the base, the broad run or `agentic pr-wait`"
-    ) in row
-    assert CORE
+    ) in holder

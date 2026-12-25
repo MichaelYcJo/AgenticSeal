@@ -97,15 +97,16 @@ asked in one batch, before the first edit* states.
 
 **Judgment is not licence to skip a party.** A few invariants hold the chain
 and are not open to judgment. Each names what it protects and is held by a
-mechanism; a rule that only orders acts, without one of those
+mechanism, which `docs/running/what-a-script-gates.md` *What holds each
+invariant* names; a rule that only orders acts, without one of those
 protections, is guidance.
 
-| Invariant | What it protects | Held by |
-|---|---|---|
-| No review without a build | a round reads a committed tree and its record names the commit | `skills/code-review/scripts/chain_check.py`'s records arm: every record carries one `target:` line, and HEAD descends from the last record's commit and from every `fixed` commit, or the base already holds the same record of it, as after an earlier part of the work item merged by a squash or a rebase |
-| No fix that no round reads | every change after the last round is read by a round, or by the inspector where it touched the work item's records alone, each finding it closed located there on its own `location:` line, or is small by count and each close is confirmed; a closing record committed after the verdict is excepted, which the row *No pull request without a cleared inspection* names and no party reads | the same check's records arm, as `skills/code-review/scripts/chain_check.py#records` states |
-| No merge without the broad gate | the tree that merges passed the `Broad gate` command: the check `Test runner` names passed on the pull request's head, or the inspector cleared a run recorded at HEAD, or at a commit only the work item's records follow | `agentic pr-wait`, `agentic pr-merge` and the ruleset where the key names a check; else `agents/inspector.md` step 5, the same check's broad gate arm and, after a merge of the base, the broad run or `agentic pr-wait` |
-| No pull request without a cleared inspection | nothing reaches the base that the last independent party did not clear, the closing records committed after the verdict excepted: the broad run's record of a merge after it, and the body's first part, a report the orchestrator writes after the verdict and no party clears | the same check's inspection arm: a ready pull request fails without `Verdict: cleared` at HEAD or at a commit that only `trail/gate.md`, `inspection.md`, `pr.md` and each `pr.<lang>.md` follow; and its body arm: a ready pull request fails where its body is not what `agentic pr-body` composes at HEAD, the inspection mark among it |
+| Invariant | What it protects |
+|---|---|
+| No review without a build | a round reads a committed tree and its record names the commit |
+| No fix that no round reads | every change after the last round is read by a round, or by the inspector where it touched the work item's records alone, each finding it closed located there on its own `location:` line, or is small by count and each close is confirmed; a closing record committed after the verdict is excepted, which the row *No pull request without a cleared inspection* names and no party reads |
+| No merge without the broad gate | the tree that merges passed the `Broad gate` command: the check `Test runner` names passed on the pull request's head, or the inspector cleared a run recorded at HEAD, or at a commit only the work item's records follow |
+| No pull request without a cleared inspection | nothing reaches the base that the last independent party did not clear, the closing records committed after the verdict excepted: the broad run's record of a merge after it, and the body's first part, a report the orchestrator writes after the verdict and no party clears |
 
 ## The rule a mechanism is kept against
 

@@ -373,8 +373,8 @@ the two language keys name different languages, the body opens with
 `pr.<lang>.md`, written in the pull request language. Where the pull-request checks are
 installed, they fail a ready pull request that lacks a cleared inspection at
 its head commit, whose last fixes no round read, or whose body is not what
-`agentic pr-body` composes at that commit (`skills/core/SKILL.md` *Judgment is
-not licence to skip a party*). **The chain ends at a pull request, and a
+`agentic pr-body` composes at that commit (`docs/running/what-a-script-gates.md`
+*What holds each invariant*). **The chain ends at a pull request, and a
 merge comes after it: yours, or the run's into a release branch where you
 delegated it.**
 

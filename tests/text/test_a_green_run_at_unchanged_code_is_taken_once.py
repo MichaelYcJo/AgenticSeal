@@ -48,7 +48,8 @@ def test_the_inspector_runs_nothing_in_the_broad_runs_place():
     """A4: with no broad run at the audited commit the verdict is withheld
     and nothing broad is run in the run's place."""
     assert "you re-run nothing of that suite" in inspector_step(3)
-    step = inspector_step(5)
+    assert "open `skills/code-review/gate-record.md`" in inspector_step(5)
+    step = flat("skills", "code-review", "gate-record.md")
     assert "no broad run at HEAD" in step
     assert "nothing broad is run in its place" in step
 

@@ -181,7 +181,9 @@ only reads, such as `git`, `grep` or `gh`, runs against the tree. Anything that 
 runs under your scratch directory (rule 17), `<scratchpad>/<work-item-id>/frame/`. A
 probe script (rules 7 and 9), a captured output and a generator's output are all such
 writes. A probe that runs the repository's code runs from a `git clone --no-local` made
-in that directory; where the clone cannot be made, the report says so and the question
+in that directory, and you open
+`skills/agent-contract/another-commits-code.md` before its first run; where the clone
+cannot be made, the report says so and the question
 stays a row. A probe commits nothing, and *Job* bars it from every check of the
 repository's. The answer goes into `## Facts` of `frame/grounding.md`, labelled
 `executed`, with the command that gave it. A row whose answer is a behaviour, a time or

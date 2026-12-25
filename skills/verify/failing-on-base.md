@@ -1,18 +1,20 @@
 # verify, a run block that names files failing at the base
 
-The inspector opens this file at step 5 of `agents/inspector.md` *Order of
-work*, where the last `aicd` block of `trail/gate.md` holds an `on-base:` or
-an `on-base-by-hand:` line, and not otherwise. `docs/running/the-broad-gate.md`
-*What the gate runs* says when the gate records such a run, and
-`templates/setup/config.md` *What the gate reads when a test fails* says what
-it read. This file holds what the inspector does with each line. The broad run
-answers no claim that a file either line names passes, so a row of `## Claims
-re-run` over such a file cites no gate record as what answered it.
+The inspector opens this file from `skills/code-review/gate-record.md`, which
+step 5 of `agents/inspector.md` *Order of work* opens, where the last `aicd`
+block of `trail/gate.md` holds an `on-base:` or an `on-base-by-hand:` line,
+and not otherwise. `docs/running/the-broad-gate.md` *What the gate runs* says
+when the gate records such a run, and `templates/setup/config.md` *What the
+gate reads when a test fails* says what it read. This file holds what the
+inspector does with each line. The broad run answers no claim that a file
+either line names passes, so a row of `## Claims re-run` over such a file
+cites no gate record as what answered it.
 
 A block that holds either line records a run that failed only in the files its
-lines name. The commit of its `run:` line is the one step 5 compares with the
-audited commit, as for any block, and the lines are read once that comparison
-goes on. Each file of a line is a row of `## Claims re-run`.
+lines name. The commit of its `run:` line is the one
+`skills/code-review/gate-record.md` compares with the audited commit, as for
+any block, and the lines are read once that comparison goes on. Each file of a
+line is a row of `## Claims re-run`.
 
 ## An `on-base:` line names files the gate's own run at the base failed
 
@@ -20,7 +22,9 @@ The gate read each such file failing in the record of its run of the whole
 command at the base, so the file is not shown passing at any commit of this
 work. For each file, read whether the diff changes the file or the code its
 tests exercise. Where it does, run the file at the base's code and at the
-audited commit, as contract rule 22 states. A case that fails at the audited
+audited commit, as contract rule 22 states, by the forms of
+`skills/agent-contract/another-commits-code.md`. A case that fails at the
+audited
 commit and does not fail at the base, a case the base does not hold among
 them, is a `withheld` reason that names the file and the case. Where the diff
 reaches neither, the line is no reason to withhold.
@@ -37,7 +41,8 @@ ran it and named it. Do not take its word. For each file:
    row with no command, is a `withheld` reason that names the file and what is
    missing.
 2. Run that command at the base's code and at the audited commit, as contract
-   rule 22 states. A file that passes at the base, or a case that fails at the
+   rule 22 states, in a way `skills/agent-contract/another-commits-code.md`
+   gives. A file that passes at the base, or a case that fails at the
    audited commit and does not fail at the base, a case the base does not hold
    among them, is a `withheld` reason that names the file and the case.
 3. Read the command's output at the audited commit, the file `suite.txt` in the

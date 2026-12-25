@@ -26,6 +26,7 @@ restating a universal rule in fresh words is a reviewer's finding.
 import os
 import re
 
+import pytest
 from conftest import ROOT, read, section
 from conftest import flattened as flat
 from conftest import opening as opening_of
@@ -1082,10 +1083,53 @@ def test_the_core_does_not_state_where_the_check_refuses():
     assert "| No pull request without a cleared inspection |" in core
 
 
+def _invariant_table(text):
+    """The rows of TEXT's table of invariants as lists of cells, the header
+    first and the separator left out."""
+    lines = text.split("\n")
+    start = next(i for i, line in enumerate(lines) if line.startswith("| Invariant |"))
+    rows = []
+    for line in lines[start:]:
+        if not line.startswith("|"):
+            break
+        rows.append([cell.strip() for cell in line.strip().strip("|").split(" | ")])
+    return [rows[0], *rows[2:]]
+
+
+def test_the_core_keeps_each_invariant_and_says_where_its_mechanism_is_named():
+    """#2158, H1 and A2. The core's table holds each invariant and what it
+    protects, and no holder, and the sentence before it says that a mechanism
+    holds each and where it is named. Seen red with the sentence's citation
+    taken out."""
+    core = read(CORE)
+    assert _invariant_table(core)[0] == ["Invariant", "What it protects"]
+    assert (
+        "held by a mechanism, which `docs/running/what-a-script-gates.md` "
+        "*What holds each invariant* names;"
+    ) in flat(core)
+
+
+def test_the_section_holds_a_row_for_each_invariant_of_the_core():
+    """#2158, H1 and A3. `docs/running/what-a-script-gates.md` *What holds
+    each invariant* has one row for each invariant of the core, in the core's
+    order, each naming what holds it. Seen red with one row taken out of the
+    section."""
+    gates = read(os.path.join("docs", "running", "what-a-script-gates.md"))
+    held = _invariant_table(section(gates, "## What holds each invariant"))
+    assert held[0] == ["Invariant", "Held by"]
+    names = [row[0] for row in _invariant_table(read(CORE))[1:]]
+    assert [row[0] for row in held[1:]] == names
+    assert all(len(row) == 2 and row[1] for row in held[1:]), held
+    # Round 1 of #2158: the core's cell on what the first row protects stayed
+    # there, so the moved cell says which record it means.
+    assert "every round record carries one `target:` line" in held[1][1], held[1]
+
+
 def test_the_core_row_of_the_inspection_lets_the_first_part_follow():
     """S21 of #1888. The row *No pull request without a cleared inspection*
-    names the files that may follow a verdict as `chain_check.py#CLOSING_RECORDS`
-    and `#CLOSING_PATTERN` give them, and says the body's first part is a
+    names, in its `Held by` cell, the files that may follow a verdict as
+    `chain_check.py#CLOSING_RECORDS` and `#CLOSING_PATTERN` give them, and its
+    cell on what it protects says the body's first part is a
     report written after the verdict that no party clears, with every closing
     record committed after the verdict excepted as the row *No fix that no
     round reads* excepts it, so a `trail/gate.md` committed after the verdict
@@ -1097,10 +1141,16 @@ def test_the_core_row_of_the_inspection_lets_the_first_part_follow():
         for line in read(CORE).split("\n")
         if line.startswith("| No pull request without a cleared inspection |")
     )
+    gates = read(os.path.join("docs", "running", "what-a-script-gates.md"))
+    holder = next(
+        flat(line)
+        for line in section(gates, "## What holds each invariant").split("\n")
+        if line.startswith("| No pull request without a cleared inspection |")
+    )
     assert (
         "a commit that only `trail/gate.md`, `inspection.md`, `pr.md` and each "
         "`pr.<lang>.md` follow"
-    ) in row, row
+    ) in holder, holder
     assert (
         "the closing records committed after the verdict excepted: the broad "
         "run's record of a merge after it, and the body's first part, a report "
@@ -2392,3 +2442,237 @@ def test_the_run_is_measured_at_a_step_of_the_order_that_names_the_file():
         ORCHESTRATION, "# implement, the orchestrator's half", "This file is the"
     )
     assert "`skills/verify/orchestration.md`, opened once the pull" in opening
+
+
+# --- #2158, the forms for another commit's code ------------------------------
+
+AGENT_CONTRACT = os.path.join("skills", "agent-contract", "SKILL.md")
+FORMS_FILE = os.path.join("skills", "agent-contract", "another-commits-code.md")
+FAILING_ON_BASE = os.path.join("skills", "verify", "failing-on-base.md")
+RULE_22 = (
+    "## 22 Run another commit's code where no other worktree reads what the run writes"
+)
+
+# The paragraphs of rule 22 that moved, by their openings.
+MOVED_OUT_OF_RULE_22 = (
+    "**In the worktree you work in, while no other party works in it.**",
+    "**In a clone of your own.**",
+    "- Where the worktree holds the dependencies the run needs",
+)
+
+# What an agent that opens no further file still holds, since each binds what
+# such a run may do to another worktree.
+RULE_22_KEEPS = (
+    "no stash entry, no ref and no worktree entry",
+    "Never `git stash`",
+    "Never `git worktree add`",
+    "Never a branch or a tag made for the run",
+    "Never a link to a dependency directory of the worktree in place of a copy",
+    "Open `skills/agent-contract/another-commits-code.md` before the first run "
+    "of another commit's code, and before the first run of the repository's "
+    "code in a clone, whoever made the clone.",
+    # Round 1 of #2158: `agentic red` runs an earlier commit's code and uses
+    # none of the forms, so it opens nothing.
+    "A run of `agentic red` in your own worktree uses none of that file's forms "
+    "and does not call for opening it.",
+)
+
+# (party, file, heading, the block of the step, what the step is) for each
+# text that names the file of the forms.
+NAMES_THE_FORMS = (
+    (
+        "each agent",
+        AGENT_CONTRACT,
+        RULE_22,
+        "Where you run the code",
+        "before the first run of another commit's code",
+    ),
+    (
+        "crafter",
+        os.path.join("agents", "crafter.md"),
+        "## Rules",
+        "**The broad gate is not yours, and its label is.**",
+        "run a `new?` file at the base yourself",
+    ),
+    (
+        "proofer",
+        os.path.join("agents", "proofer.md"),
+        "## Order of work",
+        "2. Work in the clone",
+        "before you first run the repository's code in that clone",
+    ),
+    (
+        "proofer",
+        os.path.join("agents", "proofer.md"),
+        "## Rules",
+        "**Runs are narrow, through the repository's runner.**",
+        "copies no dependency directory into the clone",
+    ),
+    (
+        "framer",
+        os.path.join("agents", "framer.md"),
+        "## Rules",
+        "**A question a command answers is answered by running it.**",
+        "A probe that runs the repository's code",
+    ),
+    (
+        "inspector",
+        os.path.join("agents", "inspector.md"),
+        "## Order of work",
+        "3. **A claim against the fact.**",
+        "Before the first run in a clone of yours",
+    ),
+    (
+        "inspector",
+        FAILING_ON_BASE,
+        "## An `on-base:` line names files the gate's own run at the base failed",
+        "`on-base:` line names files",
+        "run the file at the base's code",
+    ),
+    (
+        "inspector",
+        FAILING_ON_BASE,
+        "## An `on-base-by-hand:` line names files an agent ran at the base",
+        "2. Run that command",
+        "Run that command at the base's code",
+    ),
+    (
+        "orchestrator",
+        BROAD_RUN,
+        "## Orchestrator: what the broad run covers and how it is read",
+        "**That comparison is reactive.**",
+        "A file run at the base by hand",
+    ),
+    (
+        "orchestrator",
+        BROAD_RUN,
+        "## Orchestrator: what the broad run covers and how it is read",
+        "- **`new?`**",
+        "runs each failing file at the base's code",
+    ),
+)
+
+
+def test_rule_22_keeps_each_prohibition_and_names_the_file_of_the_forms():
+    """A4 of #2158. An agent that opens no further file holds what such a run
+    never writes and never uses, and reads which file to open first."""
+    body = flat(section(read(AGENT_CONTRACT), RULE_22))
+    for said in RULE_22_KEEPS:
+        assert said in body, f"rule 22 lost {said!r}"
+
+
+def test_the_forms_stand_in_their_file_and_not_in_the_contract():
+    contract = flat(read(AGENT_CONTRACT))
+    forms_file = flat(read(FORMS_FILE))
+    for lead in MOVED_OUT_OF_RULE_22:
+        assert flat(lead) in forms_file, f"`{FORMS_FILE}` does not hold {lead}"
+        assert flat(lead) not in contract, f"the contract holds {lead} again"
+    opening = flat(read(FORMS_FILE).split("\n\n", 2)[1])
+    for said in (
+        "An agent, or the orchestrator, opens this file",
+        "before its first run of another commit's code",
+        "before its first run of the repository's code in a clone",
+        "Contract rule 22",
+    ):
+        assert said in opening, f"`{FORMS_FILE}` does not open by saying {said!r}"
+
+
+@pytest.mark.parametrize(
+    "party, path, heading, start, step",
+    NAMES_THE_FORMS,
+    ids=[f"{each[0]}-{i}" for i, each in enumerate(NAMES_THE_FORMS)],
+)
+def test_the_text_of_each_step_names_the_file_of_the_forms(
+    party, path, heading, start, step
+):
+    """A5 of #2158. The text a party works from at the step that runs another
+    commit's code names the file, so it opens the forms before the run."""
+    text = read(path)
+    under = section(text, heading)
+    blocks = re.split(r"\n(?:[ \t]*\n|(?=\d+\. )|(?=- )|(?=## ))", "\n" + under)
+    found = [flat(b) for b in blocks if step in flat(b)]
+    assert len(found) == 1, f"`{path}` {heading} holds {len(found)} blocks {step!r}"
+    assert _cited(FORMS_FILE) in found[0], (
+        f"`{path}` does not send the {party} to `{FORMS_FILE}` where it says {step!r}"
+    )
+
+
+# --- #2158, the two texts that left the inspector's definition ---------------
+
+LATER_INSPECTION = os.path.join("skills", "code-review", "later-inspection.md")
+GATE_RECORD = os.path.join("skills", "code-review", "gate-record.md")
+
+# (file, the step that opens it, the condition the step gives, the condition the
+# file's opening gives, what the file holds that the definition does not)
+CUT_FROM_THE_INSPECTOR = (
+    (
+        LATER_INSPECTION,
+        2,
+        "Where `inspection.md` holds a verdict block when you start, in a run you "
+        "are resumed for too, open `skills/code-review/later-inspection.md` before "
+        "you read anything else",
+        "where `inspection.md` holds a verdict block when the run starts, for a "
+        "run it is resumed for too, and not otherwise",
+        (
+            "**The inspection covers HEAD, and a re-run audits what came after.**",
+            "An inspector resumed for a re-run reads what this rule gives",
+            "git -C <root> log --ignore-submodules=none --no-merges --name-only "
+            "<target>..HEAD ^<base>",
+        ),
+    ),
+    (
+        GATE_RECORD,
+        5,
+        "Where the key reads `local` or is absent, open "
+        "`skills/code-review/gate-record.md` and read the gate's record as it "
+        "states, whether or not your prompt names a PID",
+        "where `Test runner` at the audited commit reads `local` or is absent, "
+        "and not otherwise",
+        (
+            "Where your prompt names the gate's PID, wait for the run to end",
+            "git -C <root> log --ignore-submodules=none --no-merges --name-only "
+            "<named>..<audited> ^<base>",
+            "**The same, where your prompt named no PID**",
+        ),
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    "path, number, named, opened, moved",
+    CUT_FROM_THE_INSPECTOR,
+    ids=["later-inspection", "gate-record"],
+)
+def test_the_inspectors_step_names_the_file_it_opens_at_its_condition(
+    path, number, named, opened, moved
+):
+    """A6 to A8 of #2158. An inspector on a first inspection of a repository
+    whose `Test runner` names a check reads the condition at steps 2 and 5 and
+    is sent to neither file."""
+    step = inspector_step(number)
+    assert named in step, f"step {number} does not open `{path}` at {named!r}"
+
+
+@pytest.mark.parametrize(
+    "path, number, named, opened, moved",
+    CUT_FROM_THE_INSPECTOR,
+    ids=["later-inspection", "gate-record"],
+)
+def test_the_moved_text_stands_in_its_file_and_not_in_the_definition(
+    path, number, named, opened, moved
+):
+    text = flat(read(path))
+    definition = flat(read(INSPECTOR))
+    for said in moved:
+        assert said in text, f"`{path}` does not hold {said!r}"
+        assert said not in definition, f"the definition holds {said!r} again"
+    opening = flat(read(path).split("\n\n", 2)[1])
+    for said in (
+        f"The inspector opens this file at step {number} of `agents/inspector.md`",
+        opened,
+        # The steps and the placeholders are the definition's, which the file
+        # says since a definition is one agent's.
+        "`<root>`, `<base>` and `<item>`",
+        "`agents/inspector.md`",
+    ):
+        assert said in opening, f"`{path}` does not open by saying {said!r}"

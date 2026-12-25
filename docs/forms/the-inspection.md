@@ -226,8 +226,8 @@ An inspection after an earlier verdict, unless it audits as a first run does,
 re-runs the claims that the commits since that verdict touched, also where a
 round record was written in between, and reads that round's record and its
 closes whole. Which claims are touched, and what else such a run reads,
-`agents/inspector.md` *The inspection covers HEAD, and a re-run audits what
-came after* states (#2147).
+`skills/code-review/later-inspection.md` *The inspection covers HEAD, and a
+re-run audits what came after* states (#2147).
 check: tests/behaviour/test_the_inspector_inspects.py
 
 **The body names, outside every fold, each test file the newest run block of

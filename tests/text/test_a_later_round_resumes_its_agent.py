@@ -23,6 +23,7 @@ AFTER = "skills/code-review/after-the-inspection.md"
 ROUTE = "skills/implement/agentic-route.md"
 PROOFER = "agents/proofer.md"
 INSPECTOR = "agents/inspector.md"
+LATER = "skills/code-review/later-inspection.md"
 MEASURING = "docs/running/measuring-a-run.md"
 MERGE = "skills/code-review/merge-of-the-base.md"
 RULE = "A verifying round and an inspection after the work item's first each resume one agent"
@@ -133,14 +134,14 @@ def test_the_resumed_proofer_reads_what_the_range_changed():
 def test_the_resumed_inspector_takes_its_context_as_a_place_to_look():
     """S5: it reads what the re-run rule gives, and no row of its earlier
     audit is a result at HEAD."""
-    text = flat(INSPECTOR)
+    text = flat(LATER)
     for fact in (
         "An inspector resumed for a re-run reads what this rule gives, as one spawned fresh does",
         "no row of it is a result at HEAD",
         "each read and each run this rule gives is taken again at HEAD",
         "a claim of the earlier audit that this rule does not reach stands as it stands for an inspector spawned fresh",
     ):
-        assert fact in text, f"{INSPECTOR} lost {fact!r}"
+        assert fact in text, f"{LATER} lost {fact!r}"
 
 
 def test_the_cost_statements_name_the_proofer_that_runs_the_round():

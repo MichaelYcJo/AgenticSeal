@@ -83,8 +83,8 @@ such commit is a fix nobody reviewed, refused with the count and the bound,
 or why there is none, and with the words that a verifying round is owed,
 since a change to the records does not answer, unread by a round, a
 finding the round placed wholly outside them. Those are the rule the row
-*No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
-licence to skip a party* cites. A last record whose findings all read
+*No fix that no round reads* of `docs/running/what-a-script-gates.md` *What
+holds each invariant* cites. A last record whose findings all read
 `deferred <home>` or a `fixed` that passes, or that holds none, passes.
 check: last-record-at-head
 
