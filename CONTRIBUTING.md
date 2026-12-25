@@ -158,15 +158,18 @@ shards that `pytest-split` divides by the durations union `division` hands
 them,
 and ubuntu as one job, on every run but one on which `version-only` reported
 a skip; `pytest-wide`, the suite on macOS at
-the floor and on ubuntu at Python 3.14, each as one job, on every run but a
-pull request into a release branch, so a contribution's pull request skips
-it and the release pull request into `main` runs it; `durations`, which
+the floor and on ubuntu at Python 3.14, each as one job, on a pull request
+into `main`, on a push to `main`, and on a dispatch that asks for it or is at
+a branch under `release/`, so a contribution's pull request skips it and the
+release pull request into `main` runs it; `durations`, which
 unions what the Windows shards measured, on every run whose `pytest` job ran,
 and, on a run that is no pull request's, saves the union to the cache;
 `broad gate`, one check of one name with no matrix value that passes where
-lint and every leg that ran passed, a version move's skipped legs among
-them, and fails on a leg that failed, timed out, was cancelled or was taken
-by no runner, on every
+lint passed and every leg passed or was skipped as the event allows, which
+is a version move's own pull request for `pytest`, and a pull request into a
+release branch or a dispatch that did not ask at a branch not under
+`release/` for `pytest-wide`, and fails on a leg that failed, timed out, was
+cancelled or was taken by no runner, on every
 run, a cancelled one among them; it is the check this repository's
 `Test runner` key names and the rulesets require;
 `release-report`, which on a pull request into `main` only prints the
@@ -174,6 +177,15 @@ release table against the last release tag, with each preload's and each
 document's change since an older release tag beside it, and fails nothing;
 and the hygiene workflow that guards releases. A change to any gate needs a
 test that fails without it, as the counterfeit rule below says.
+
+**A dispatch runs the legs its pull request runs.** The `tests` workflow takes
+the input `wide`, a boolean that is off by default, and
+`gh workflow run test.yml --ref <branch> -f wide=true` runs macOS and ubuntu
+at Python 3.14 beside the other legs. The orchestrator passes it where an open
+row of the work item's `gaps.md` waits on macOS or Python 3.14, or where one of
+those two legs failed on the branch's last run that ran them, and dispatches
+without it in every other case. A dispatch at a branch under `release/` runs
+both legs without it.
 
 **A slow case is named, and each leg has a budget.** A case whose call runs
 longer than `SLOW_CASE_S` in `tests/conftest.py` is named with its seconds in

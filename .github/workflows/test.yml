@@ -9,8 +9,18 @@ on:
   # routing stops before the pull request runs nothing on push, and the
   # `durations` job's `test-durations` artifact is the only per-case figure
   # for it, beside the single phases the Windows leg's own `--durations`
-  # table prints.
+  # table prints. The dispatch skips `pytest-wide` below, as a pull request
+  # into a release branch does, unless the input `wide` asks for it or the
+  # branch is under `release/` (#2154).
   workflow_dispatch:
+    inputs:
+      wide:
+        description: >-
+          Also run macOS and ubuntu at Python 3.14, which a pull request into
+          a release branch skips.
+        type: boolean
+        required: false
+        default: false
 
 # A newer push to an open pull request cancels this workflow's run of the
 # commit before it. Any other run takes a group of its own: a `push` to
@@ -122,10 +132,11 @@ jobs:
         # the whole suite on ubuntu and on Windows at the stated floor, on
         # every run but a version move's own pull request into a release
         # branch (`version-only` above). `pytest-wide` below runs it on macOS
-        # at the floor and on ubuntu at Python 3.14, on every run but a pull
-        # request into
-        # `release/*`: a pull request into `main`, a push to `main` and a
-        # dispatch run every leg. Over the feature pull requests before the
+        # at the floor and on ubuntu at Python 3.14: on a pull request into
+        # `main`, on a push to `main`, and on a dispatch whose input `wide`
+        # asks for it or whose branch is under `release/` (#2154). A pull
+        # request into `release/*` and any other dispatch skip it. Over the
+        # feature pull requests before the
         # split, macOS met no defect and every long wait was a macOS job
         # queued for a runner, and ubuntu at 3.14 never failed where ubuntu
         # at 3.12 passed. So the release pull request is where those two legs
@@ -278,11 +289,16 @@ jobs:
           retention-days: 7
 
   # The legs a pull request into `release/*` does not run, `pytest` above
-  # says why (#1516). The steps are `pytest`'s, through the YAML alias, and
-  # the name is the one `pytest`'s legs take by default, which the release
-  # table reads a leg's minutes by.
+  # says why (#1516), and nor does a dispatch that did not ask for them at a
+  # branch not under `release/` (#2154). A dispatch at a branch under
+  # `release/` runs them without asking: that branch is the release pull
+  # request's head, GitHub keeps checks by commit, and a skip there would
+  # put a passed `broad gate` on the commit whose own run has to hold them.
+  # The steps are `pytest`'s, through the YAML alias, and the name is the
+  # one `pytest`'s legs take by default, which the release table reads a
+  # leg's minutes by.
   pytest-wide:
-    if: ${{ !startsWith(github.base_ref, 'release/') }}
+    if: ${{ !startsWith(github.base_ref, 'release/') && (github.event_name != 'workflow_dispatch' || inputs.wide || startsWith(github.ref_name, 'release/')) }}
     name: pytest (${{ matrix.os }}, ${{ matrix.python }}, ${{ matrix.timeout }})
     strategy:
       fail-fast: false
@@ -356,8 +372,9 @@ jobs:
   # passed. `.github/scripts/broad_gate_job.py` judges the results: it passes
   # where `lint` succeeded, `pytest` succeeded or was skipped on a version
   # move, and `pytest-wide` succeeded or was skipped on a pull request into a
-  # release branch. A leg that failed, timed out, was cancelled or was taken by
-  # no runner fails it.
+  # release branch or on a dispatch that did not ask for it at a branch not
+  # under `release/`. A leg that failed, timed out, was cancelled or was
+  # taken by no runner fails it.
   # The values go in through `env`, since a branch name is the author's.
   broad-gate:
     name: broad gate
@@ -375,6 +392,9 @@ jobs:
           PYTEST_WIDE: ${{ needs.pytest-wide.result }}
           VERSION_SKIP: ${{ needs.version-only.outputs.skip }}
           BASE_REF: ${{ github.base_ref }}
+          EVENT_NAME: ${{ github.event_name }}
+          WIDE: ${{ inputs.wide }}
+          REF_NAME: ${{ github.ref_name }}
         run: python3 lib/stop_commands.py python3 .github/scripts/broad_gate_job.py
 
   # On a pull request into `main`, the release table: each agent's preload
