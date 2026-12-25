@@ -41,3 +41,4 @@
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-25 | What did the reading of the frame against the issue propose? 1 proposal: 1 agree, 0 agree with a change, 0 reject | A hand-back that lands before the hook counts was counted as an earlier one, so the wait ran its whole 540 seconds for an agent that had ended. The framer took the second way proposed, on `frame/grounding.md` F15, and folded it into H2 and S11 before the frame's commit. The orchestrator corrected the figures in the issue's body from F1 | `skills/implement/frame-reading.md` *The frame is read against the issue at the spawn* |
