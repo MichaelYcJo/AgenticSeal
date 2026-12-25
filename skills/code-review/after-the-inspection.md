@@ -12,7 +12,11 @@ describes.
 **Commit `inspection.md`; a verdict other than `cleared` opens no pull
 request.** `withheld` names the claim and the coordinate, and the row *No
 fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence
-to skip a party* gives the repair one of three readers. The repair changes
+to skip a party* gives the repair one of three readers. Before any repair
+the orchestrator reads the dispatched run as
+`skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull request
+opens once the work item is cleared* gives, so that one repair answers the
+verdict's reason and a run that failed for a defect. The repair changes
 the words the reason names and adds no clause the reason did not name, for a
 repair to the records alone and for one outside them; each other statement
 of the same fact is corrected as contract rule 19 states, and each sentence
