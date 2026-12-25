@@ -249,8 +249,8 @@ check: tests/lib/test_answerer.py tests/skills/test_gate_records.py tests/skills
 
 **A closed row of a memo says in its `closure:` value what closed it, in an
 opening the form gives, and the gate refuses a closed row whose value holds
-no opening, a run's commit the branch does not hold, and a record's path
-where no file stands.** Before the openings, the answer was prose that the
+no opening, a run's commit that neither the branch nor the base's own copy of
+the row accounts for, and a record's path where no file stands.** Before the openings, the answer was prose that the
 orchestrator wrote by hand after its run, so the first party to read
 whether it named a command and a commit was the inspector: 5 of the 26
 grounds on a row of the memo that its verdicts withheld on between
@@ -265,8 +265,15 @@ each closed row through `lib/closed_row.py`. `` ran `<command>` at
 `<commit>` `` resolves where git reads `<commit>` as one commit that is
 HEAD or that HEAD descends from, and `` recorded in `<path>` `` where a
 file other than the memo stands at the path under the work item's
-directory. The arm reads nothing after the opening's colon.
-check: tests/lib/test_closed_row.py tests/skills/test_close_row.py tests/skills/test_gate_records.py
+directory. A run's commit that does not resolve so is not refused where a
+commit HEAD shares with the base holds the work item's `gaps.md` with a
+closed row of the same `item:` value and the same `closure:` value, since
+the pull request that brought the row there was judged on it, as after an
+earlier part of the work item merged by a squash or a rebase. The arm reads
+that copy through `lib/earlier_part.py`, a copy with a line the memo's
+reader refuses holds nothing, and the base's tip is not read. The arm reads
+nothing after the opening's colon.
+check: tests/lib/test_closed_row.py tests/lib/test_earlier_part.py tests/skills/test_close_row.py tests/skills/test_gate_records.py
 
 ## What the runner owes the person who typed it
 

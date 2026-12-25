@@ -27,6 +27,8 @@ held = load_lib_module("earlier_part.py", "earlier_part_under_test")
 
 Record = collections.namedtuple("Record", "target findings")
 Finding = collections.namedtuple("Finding", "number verdict located paths")
+Memo = collections.namedtuple("Memo", "rows")
+Row = collections.namedtuple("Row", "item closure")
 
 REL = "r.md"
 
@@ -191,6 +193,45 @@ class Test_holds_close:
             return read(text)[0], ["refused"]
 
         assert not held.holds_close(str(world), "main", REL, refusing, closed())
+
+
+def read_memo(text):
+    """A memo of one row, `<item> <closure>`, a `-` for an open row's absent
+    closure, and a refusal for a line that opens with `refused`."""
+    item, closure = text.split()[-2:]
+    errors = ["refused"] if text.startswith("refused") else []
+    return Memo([Row(item, None if closure == "-" else closure)]), errors
+
+
+def memo_repo(where, text):
+    """`main` holding `m.md` with TEXT, checked out."""
+    d = git_repo(where)
+    git_out(d, "branch", "-m", "main")
+    write(d, "m.md", text + "\n")
+    commit_everything(d, "memo")
+    return str(d)
+
+
+class Test_holds_closed_row:
+    def test_accepts_the_row_the_shared_memo_holds(self, tmp_path):
+        """H3: the same `item:` and `closure:` values."""
+        d = memo_repo(tmp_path / "r", "t1 done")
+        assert held.holds_closed_row(d, "main", "m.md", read_memo, Row("t1", "done"))
+
+    @pytest.mark.parametrize(
+        ("text", "row"),
+        [
+            ("t1 done", Row("t2", "done")),
+            ("t1 done", Row("t1", "other")),
+            ("t1 -", Row("t1", "done")),
+            ("refused t1 done", Row("t1", "done")),
+        ],
+        ids=["item", "closure", "open in the base", "a refused memo"],
+    )
+    def test_refuses_a_row_the_shared_memo_does_not_hold(self, tmp_path, text, row):
+        """S12: each value is compared, and a refused memo holds no row."""
+        d = memo_repo(tmp_path / "r", text)
+        assert not held.holds_closed_row(d, "main", "m.md", read_memo, row)
 
 
 test_census = census_case(TARGET)

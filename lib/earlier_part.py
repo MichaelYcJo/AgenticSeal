@@ -12,10 +12,13 @@ reads at the pull request* states the rule.
 
 `texts` gives each shared commit's copy of one file. `held_target` and
 `holds_close` judge a round record by it, for the records arm of
-`skills/code-review/scripts/chain_check.py`, which hands in the reader of a
-record. READ takes a record's text and returns `(record, errors)`, as that
-check's `round_of` does, `record` holding `target` and `findings`. A record
-with an error holds nothing, and nothing here names it.
+`skills/code-review/scripts/chain_check.py`, and `holds_closed_row` judges a
+closing memo, for the records arm of `skills/verify/scripts/gate_records.py`.
+Each caller hands in its reader. READ takes a record's text and returns
+`(record, errors)`: `record` holds `target` and `findings` for a round record,
+as the chain check's `round_of` gives it, and `rows` for a memo, as
+`lib/gaps.py#check_text` gives it. A record with an error holds nothing, and
+nothing here names it.
 
 Each git command goes through `lib/gitcmd.py#git`: an exit code that is not
 zero holds nothing, and a command that does not answer is its `Failed`.
@@ -85,4 +88,15 @@ def holds_close(root, base, path, read, finding):
         _close(held) == _close(finding)
         for _commit, record in _records(root, base, path, read)
         for held in record.findings
+    )
+
+
+def holds_closed_row(root, base, path, read, row):
+    """True where a shared commit's memo at PATH holds a row with the `item:`
+    value and the `closure:` value of ROW, a closed row. An open row holds no
+    `closure:` value, so it is never one."""
+    return any(
+        (held.item, held.closure) == (row.item, row.closure)
+        for _commit, memo in _records(root, base, path, read)
+        for held in memo.rows
     )
