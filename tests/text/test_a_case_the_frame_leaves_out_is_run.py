@@ -167,7 +167,7 @@ def test_a_case_left_out_is_a_finding_by_what_the_target_gives():
         (
             "takes each row of `### Cases left out`",
             "runs the case at the target",
-            "each item that *Scope* puts out",
+            "`frame/design.md`, each item that *Scope* puts out",
             "each acceptance row whose *Given* says less than the issue's words",
             "a *Done when* item or a decision of the issue not met",
             "the harm the issue describes, or something that worked at the base",
