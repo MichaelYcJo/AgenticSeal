@@ -63,14 +63,14 @@ def test_the_crafter_cites_the_rule_by_the_start_of_its_lead():
 
 
 def test_the_commands_own_document_asks_no_call_for_each_break():
-    """Its sentence above the one-pair example once said "so the loop is one
-    command per break", over the paragraph that batches them. It now says a
-    call takes one break or the batch, and the paragraph stands."""
+    """Its sentence above the example once said "so the loop is one command
+    per break", over the paragraph that batches them. It now says each break
+    is a pair and one call takes the pairs of one file, and the paragraph
+    stands."""
     text = flat(read(*MUTATE))
     assert "one command per break" not in text
     assert (
-        "each break is written, run and restored alone. A call takes one break, "
-        "as below, or the batch that **Several mutants of one file go in one "
-        "call** states:"
+        "each break is written, run and restored alone. Each break is one "
+        "`--replace` pair, and one call takes the pairs of one file:"
     ) in text
     assert "**Several mutants of one file go in one call.**" in text

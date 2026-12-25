@@ -1,106 +1,63 @@
 # verify, `agentic mutate`
 
-A party that proves condition 2 of `skills/verify/SKILL.md` *2. Able to
-fail* for one unit opens this file before it runs `agentic mutate`. Who runs
-it, and at which step, is the row of `agentic mutate` in
-`docs/running/what-a-script-gates.md` *The checks*. This file holds the
-command, its verdicts with their exit codes, and its bound.
+A builder, a proofer or an inspector opens this file before it runs
+`agentic mutate`, to break a unit or a seam or to run a claim's break again.
+The docstrings of `skills/verify/scripts/mutation_check.py`, and of the
+modules it loads from the same directory, hold the mechanics, and no step
+needs them opened.
 
 ## `agentic mutate` asks condition 2 of one unit, one break at a time
 
 The unit an implementer has just added can be a constant, a flipped
 comparison or a sentence a case pins. The break is whatever makes that unit
-wrong, and each break is written, run and restored alone. A call takes one
-break, as below, or the batch that **Several mutants of one file go in one
-call** states:
+wrong, and each break is written, run and restored alone. Each break is one
+`--replace` pair, and one call takes the pairs of one file:
 
 ```
-agentic mutate <file> --replace "<old>" "<new>" --tests "<the runner> tests/<module>.py -q -k <cases> -p no:xdist"
+agentic mutate <file> --replace "<old 1>" "<new 1>" --replace "<old 2>" "<new 2>" --tests "<the runner> tests/<module>.py -x -q -k <cases> -p no:xdist" --out "<scratch>/mutants-<file>"
 ```
 
-`<the runner>` stands for the repository's own test command, and the
-example shows a repository whose tests run under pytest.
+One mutant is the same call with one pair. `<the runner>` stands for the
+repository's own test command, `<cases>` selects the cases, and `<scratch>`
+is your scratch directory.
+
+**The flags shown are pytest's, and `-x` stops a run at its first failing
+case.** The command stops no case itself. Another runner takes its own flag
+that stops at the first failure, such as `--bail 1` under Vitest or
+`-failfast` under `go test`. Where the runner has none, the flag is left out,
+and the verdict is the same. A stopped run shows nothing of the cases after
+the first red one, so a run that has to show one named case failing selects
+that case alone. A run that has to know every case that notices a mutant
+leaves the flag out.
 
 `<old>` is literal text and must occur exactly once in the file, or nothing
 is written; `<new>` may be empty, which deletes. Any UTF-8 text file can be
 the target.
 
-**`--tests` is one command, split into words and run with no shell.** A
-quote groups a word, and on POSIX a backslash escapes the next character;
-on Windows it is a path's separator. Nothing else a shell does happens: no
-operator, redirect or expansion. So a `--tests` holding `;`, `&`, `|`, `<`,
-`>` or a newline outside quotes, and on POSIX not after a backslash, is
-`refused`, with nothing written, and the line names each operator. Blank
-space at either end of the line, a final newline among it, separates no
-two commands and is not read. Run as
-written, the first program would get the operator as its argument, and the
-cases after it would never run, so each mutant would read `SURVIVED` for a
-run that measured nothing. A line that needs a shell is passed to one on
-purpose, as `--tests "sh -c '<command>'"`, where a POSIX shell is there to
-run it.
+**`--tests` is one command run with no shell.** A `--tests` that holds a
+shell's operator outside quotes is `refused`, with nothing written, and the
+line names each operator. A line that needs a shell is passed to one on
+purpose, as `--tests "sh -c '<command>'"`.
 
-**A `.py` mutant that does not compile is refused before anything is written
-or run.** Cases that load the module fail on the syntax error whatever the
-unit does, and that red would read as a case noticing the break. For a target
-whose name ends in `.py`, the command compiles each mutant with the builtin
-`compile` over the bytes the write would put on disk, and refuses at the
-first `SyntaxError`, naming its line. The file as it is is compiled first.
-Where it does not compile under the interpreter running `agentic`, no mutant is
-compiled, the verdict comes from the cases' exit code alone, and the first
-line printed says the mutants were not compiled, with that interpreter's
-version and the error's line: the cases may run under another interpreter
-that reads the file. No other kind of file is compiled or parsed, a `.md`,
-a `.yml`, a JSON or TOML file and a script with no `.py` suffix among them,
-so a mutant its loader cannot parse can still read `red`. Two limits stay
-beside the limit that no file but a `.py` file is compiled. The compile
-uses the grammar of the interpreter running `agentic`, not the cases', so a
-construct only one of the two accepts is read wrongly in one direction or
-the other. And a mutant that compiles and then fails at import, a misspelt
-module-level name for one, is not refused: whether its red watches the unit
-is for the reader of the run, and running that one pair alone shows the
-output.
+**A `.py` mutant that does not compile is refused** before anything is written
+or run, unless the first line printed says the mutants were not compiled. A
+`red` does not prove that a case watches the unit where the mutant
+fails at import, or where the file is of another kind and its loader cannot
+parse the mutant: each of those also reads `red`. The cases' output, which
+the call prints for one mutant and `--out` keeps, shows which failure it
+was.
 
-The command first runs `--tests` against the file as it is, and
-goes on only if that passes. A `-k` that selects nothing, a mistyped module
-and a case that already fails each exit non-zero, and without that run each
-would read `red` for a unit no case ran against. Then it writes the break,
-removes that file's cached bytecode
-for every interpreter tag, runs `--tests` with `PYTHONDONTWRITEBYTECODE=1`,
-puts the file back from the copy it wrote before the baseline run and
-compares the sha256 of what it wrote, and removes the bytecode again. The
-script is `skills/verify/scripts/mutation_check.py`.
+The command first runs `--tests` against the file as it is, and goes on only
+if that passes.
 
-**The original is kept in a copy, and the next start restores a file an ended
-run left.** The copy stands at `<git dir>/agentic-mutate/<name>.copy`, where
-`<git dir>` is what `git rev-parse --absolute-git-dir` prints in the file's
-directory, and beside the file as `<file>.agentic-mutate` where git cannot
-say. That is the one thing the command reads from git. It writes the copy
-there and nothing else to git, and to the work tree it writes the file it is
-named and, at its start, a file an ended run left holding a mutant. The run
-holds a lock on
-the copy and removes the copy once its last restore has landed. A `SIGKILL`,
-an out-of-memory kill or a power loss ends the run with no restore, and
-leaves the mutant on the file and the copy beside it. The next `agentic
-mutate` in the same work tree, on any file, decides each such copy before it
-reads its own file: it writes the original back where the file holds a mutant
-the copy names, removes a copy whose file holds the original, and prints a
-`restored:` line ahead of its own lines. It prints a `refused:` line, ends at
-exit 2 and writes nothing to any file, where the file holds neither, is gone
-or stands and cannot be read, where a copy cannot be opened or read or its
-bytes are not the original it names, where another run holds the file, and
-where the copy of its own run cannot be written, and the line names the copy or
-the place. A copy that is gone from its path when the start opens it is no left
-copy and is skipped. Where the start wrote a file and the bytes did not land,
-it prints a `not restored:` line instead, keeps that copy, restores the other
-copies, and ends at exit 2. A start that cannot remove a copy after it wrote a
-file ends as `could not run`, after the `restored:` lines it printed, and
-names that file and the copy that stands. The
-original's bytes follow the copy's first line, and the person or the builder
-reading a `refused:` or `not restored:` line restores the file from them and
-removes the copy.
-`SIGTERM` and `SIGHUP` end a run on POSIX as Ctrl-C does, and the file is
-restored before anything is printed. On Windows there is no `SIGHUP`, and a
-run ended by anything but Ctrl-C is restored by the next start.
+**A run ended by `SIGKILL` or a power loss leaves the mutant in the file**,
+and a copy of the original outside it. The next `agentic mutate` in the same
+work tree, on any file, writes the original back before it reads its own
+file. A `refused:` line on a left copy, and a `not restored` line, name the
+copy and say what was written. The original's bytes follow the copy's first
+line. The party that reads the line decides from it whether the file needs
+restoring, restores the file from those bytes where it does, and removes the
+copy once the file holds what it should.
 
 The first line printed is the verdict, then the command's own output, unless
 a start restored a file, refused a copy or failed to restore one, whose lines
@@ -136,28 +93,16 @@ verdicts. A red line carries the cases' exit code, `mutant <n>: red (exit
 <N>, <s>s)`, and the command decides nothing from it: under pytest a 2 is a
 collection error, and a 1 is a failing case or an import error raised
 inside one. The call exits 1 where any mutant survived, 2 where none did
-and a run measured nothing, and 0 where every mutant is red. Put `-x` in `--tests`, so
-each mutant's run stops at the first case that notices it; the command does
-not stop the cases itself.
+and a run measured nothing, and 0 where every mutant is red.
 
 **`--out <directory>` keeps each mutant's output, so no mutant runs a second
 time to be read.** The lines above hold no output of a red or a surviving
-mutant. A party that needs the case that noticed a mutant, or its failing
-line, passes `--out` in the batch call, with a directory of its own for that
-call under its scratch directory, and opens `<directory>/mutant-<n>.txt`,
-`<n>` the pair's place counted from 1. The file's first line is the line the
-call printed for the mutant, and the cases' whole output follows it. Every
-mutant whose run ended has one, a timed-out run's among them, and the
-baseline has none. The call prints what it prints without the option, and
-one pair writes `mutant-1.txt`. A relative directory is read from where the
-call starts, not from `--cwd`. The call makes the directory where it is
-absent, and is `refused`, exit 2, before the baseline runs, where the path
-stands as something other than a directory, where the directory cannot be
-made or written, and where it already holds a file named `mutant-<n>.txt`,
-since the earlier call's file of a higher number would read as this one's. A
-file that cannot be written once the batch runs ends the call at `could not
-run`, with the target restored. A batch cut by an interrupt, a `no baseline`
-or a `not restored` leaves the files of the mutants whose runs had ended.
+mutant. The call writes `<directory>/mutant-<n>.txt` for each mutant whose run
+ended, `<n>` the pair's place counted from 1. The file's first line is the
+line the call printed for the mutant, and the cases' whole output follows it.
+Each call takes a directory of its own under your scratch directory: a call
+whose directory already holds a file named `mutant-<n>.txt` is `refused`,
+exit 2, before the baseline runs.
 
 **The cases inherit `PYTHONDONTWRITEBYTECODE=1`.** A case that needs a
 `.pyc` to exist, such as one that plants a cache to show it is removed, has
@@ -166,18 +111,8 @@ switched off for the plant. An import made under the variable writes
 nothing, and the case then goes red on its own precondition whatever the
 break was.
 
-**The bound ends the run, not only the process it spawned.** `--timeout` is
-300 seconds by default for each of the two runs, and `0` removes it. On
-POSIX the command runs in a session of its own and a timed-out run's whole
-process group is killed, so a wrapper's pytest does not outlive the verdict.
-The group of a run that exited is ended too, and the wait is on the process
-rather than on its output, so a child the cases leave behind neither
-outlives the verdict nor holds it back. A process that put itself in yet
-another session is outside the group and outlives the kill; the verdict
-names that as the bound's limit, and cannot tell whether one did. Ctrl-C
-reaches this command rather than the cases, and it ends the group before the
-restore. On Windows only the direct child is ended, and the verdict says that
-anything it started was not.
+**Each run is bounded.** `--timeout` is 300 seconds by default for each run,
+and `0` removes the bound.
 
 In a repository whose tests run under pytest with pytest-xdist starting
 workers by default, `-p no:xdist` belongs on a handful of cases: starting
