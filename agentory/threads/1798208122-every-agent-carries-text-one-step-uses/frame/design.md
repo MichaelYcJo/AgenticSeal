@@ -63,7 +63,7 @@ An agent reaches each `skills/` path as contract rule 11 gives: under the plugin
 
 - The core's table has two columns, `Invariant` and `What it protects`. Both cells of each row keep their words.
 - The core's sentence "Each names what it protects and is held by a mechanism" gains, after "mechanism", that `docs/running/what-a-script-gates.md` *What holds each invariant* names it. The rest of the sentence stays.
-- `docs/running/what-a-script-gates.md` gains the section `## What holds each invariant` before `## The checks`. It holds one rule sentence, a table with the header `| Invariant | Held by |` and the four rows in the core's order, and a check line. Each invariant's name and each `Held by` cell keeps its words, with two changes in the row *No merge without the broad gate*: "the key" becomes "`Test runner`", which the cell that stays in the core named, and "`agents/inspector.md` step 5" is followed by the file it reads by, `skills/code-review/gate-record.md`.
+- `docs/running/what-a-script-gates.md` gains the section `## What holds each invariant` before `## The checks`. It holds one rule sentence, a table with the header `| Invariant | Held by |` and the four rows in the core's order, and a check line. Each invariant's name and each `Held by` cell keeps its words, with one change in the row *No review without a build*, whose "every record" becomes "every round record", since the cell that stays in the core named the record, and two in the row *No merge without the broad gate*: "the key" becomes "`Test runner`", which the cell that stays in the core named, and "`agents/inspector.md` step 5" is followed by the file it reads by, `skills/code-review/gate-record.md`.
 
 ### H2, the forms for another commit's code
 
@@ -94,7 +94,7 @@ Each of these places keeps its citation of rule 22, except the proofer's second,
 
 ### H4, the record of the gate's run
 
-- `skills/code-review/gate-record.md` takes the text of step 5 from "Where your prompt names the gate's PID, wait for the run to end" to the end of the last of the three bullets, with the fenced command. The indentation of the step goes, and "rule 2" becomes "contract rule 2".
+- `skills/code-review/gate-record.md` takes the text of step 5 from "Where your prompt names the gate's PID, wait for the run to end" to the end of the last of the three bullets, with the fenced command. The indentation of the step goes, "rule 2" becomes "contract rule 2", and "go on" in the first bullet names what it goes on to, the writing of `inspection.md` at step 5.
 - Its opening says that the inspector opens it at step 5 of `agents/inspector.md` *Order of work*, where `Test runner` at the audited commit reads `local` or is absent, and not otherwise. It gives the steps and the placeholders the same meaning as H3's opening does.
 - Step 5 keeps its lead **Read the gate's record.**, its sentences on a key that names a check and on a key that will not read, and the paragraph opening **Write `inspection.md`**. Where the key reads `local` or is absent it opens the file, whether or not the prompt names a PID.
 - **Write `inspection.md`** excepts the case in which `gate-record.md` has the inspector hand back with nothing written, in place of "the first of the two bullets above".

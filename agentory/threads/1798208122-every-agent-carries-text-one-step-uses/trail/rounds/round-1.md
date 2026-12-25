@@ -29,6 +29,11 @@ whoever made the clone. A run of `agentic red` in your own worktree uses none
 of that file's forms and does not call for opening it.
 ```
 
+```aicd
+verdict: fixed af9af596e
+answer: Rule 22's first paragraph gained the finding's sentence at its end, and `RULE_22_KEEPS` holds it; `test_rule_22_keeps_each_prohibition_and_names_the_file_of_the_forms` was seen red with `agentic red --from a6bd8bfea`. df50afb6a rewrote the sentence of `changelog.md` that said an agent opens the forms before any such run. The evidence command still prints `agents/crafter.md:245` (the pointer for a `new?` file, a run by the forms), `docs/running/the-agent-set.md:126` ("before such a run" of a run by the forms, as the finding says), `skills/agent-contract/SKILL.md:181` (rule 15, on how a case is shown red), `skills/agent-contract/SKILL.md:291`, `:293` and `:295` (the paragraph with its exception), and `skills/implement/SKILL.md:287` and `:290` (the `agentic red` command, which names no file of forms).
+```
+
 ### 2. The moved `Held by` cell says "the key" where nothing near it names `Test runner`, and its row reads as the `Broad gate` key
 
 ```aicd
@@ -44,6 +49,11 @@ The command printed this one place, and it misses a string that wraps. `tests/te
 
 ```markdown
 | No merge without the broad gate | `agentic pr-wait`, `agentic pr-merge` and the ruleset where `Test runner` names a check; else `agents/inspector.md` step 5, which reads by `skills/code-review/gate-record.md`, the same check's broad gate arm and, after a merge of the base, the broad run or `agentic pr-wait` |
+```
+
+```aicd
+verdict: fixed af9af596e
+answer: The `Held by` cell of *No merge without the broad gate* reads "where `Test runner` names a check", and the case in `tests/text/test_a_declaring_repository_takes_no_broad_run.py` pins it. A read of the four moved cells and the three moved files for other words that leaned on a neighbour they left found two. The cell of *No review without a build* said "every record", which the core's cell beside it had named as a round's record, and now says "every round record". The first bullet of `skills/code-review/gate-record.md` said "go on", which led to the write that stayed in `agents/inspector.md`, and now says "go on to the writing of `inspection.md` at step 5"; df50afb6a rewrapped that bullet. Those two are gaps of the frame, filled, for the verifying round to read: H1 gives the cells two changes and no third, and H4 moves the text word for word. Each changed case was seen red with `agentic red --from a6bd8bfea`. No mutation run was made by this pass. The evidence command now prints only records of this work item: `trail/rounds/round-1.md`, and `trail/phases/phase-1.md`, whose comparison and whose `agentic mutate` command quote the cell as it stood at phase 1's commit. That record's sentence that each `Held by` cell is in the section word for word, and `trail/phases/phase-3.md`'s comparison, no longer describe HEAD for these words.
 ```
 
 ## Confirmations
