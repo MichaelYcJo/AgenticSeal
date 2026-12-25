@@ -29,6 +29,13 @@ past it owes is `skills/settle/SKILL.md` *A document past its ceiling is
 split, never trimmed*.
 check: tests/skills/test_fold_check.py
 
+**A file under `skills/` that a party opens whole is under the 30,000 bytes
+the shell shows of one command's output.** A `SKILL.md` past that size which
+the orchestrator opens says at its top which part is opened at which step. A
+session that prints a longer file is shown its beginning and misses the rest.
+A supporting file past the size is cut at the step that opens each part.
+check: tests/text/test_a_file_opened_whole_fits_one_shell_call.py
+
 ## A change writes fragments, never a shared file
 
 A file every branch appends to costs a conflict at the worst moment — after

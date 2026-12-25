@@ -78,6 +78,10 @@ ORCH = ("skills", "implement", "start-of-a-run.md")
 # Each case reads the file its sentence stands in.
 QUESTION = ("skills", "implement", "routing-question.md")
 
+# The reasons for the question's shape, the cap on its options among them,
+# since #2155.
+SHAPE_DOC = ("docs", "running", "the-routing-declaration.md")
+
 # The route the orchestrator chooses under `agentic`, *Under agentic*, and the
 # orchestrator's reading of the frame at the spawn are files of their own
 # since #2032, each opened at the step that needs it.
@@ -500,12 +504,13 @@ def test_the_boxes_are_in_the_stated_order():
 
 def test_the_ceiling_is_stated_beside_the_shape():
     """S7. The next person meets the constraint instead of discovering it:
-    the section states the cap on a question's options. Where the room for
+    the section states the cap on a question's options, in the file that
+    holds the reasons for the question's shape since #2155. Where the room for
     the fourth box came from, and what a fifth does to the shape, are the
     proofer's to read. Since #1459 question 1 sits at four too, so the
     paragraph names it beside question 2.
     """
-    raw = read(*QUESTION)
+    raw = read(*SHAPE_DOC)
     skill = flattened(raw)
     # The value four, the most options the harness's `AskUserQuestion`
     # takes per question, which bounds the boxes the orchestrator puts.

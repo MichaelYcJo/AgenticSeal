@@ -16,13 +16,23 @@ description: |
 
 The proofer opens this file at step 1 of `agents/proofer.md` *Order of
 work* and follows it, and each instruction of the file that names no actor
-binds the proofer. The orchestrator reads this file with
-`skills/code-review/orchestration.md`. A session orchestrating a review
+binds the proofer. The orchestrator opens the parts of this file that the
+table below names, each at its step. A session orchestrating a review
 run opens `skills/code-review/the-rounds.md` before round 1. The
 orchestrator of any work item opens
 `skills/code-review/preflight.md` at the moment
 `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*,
 step 2, gives for its runs on the real path.
+
+| The orchestrator opens | At this step |
+|---|---|
+| *Two stages, in order* | before it spawns round 1 |
+| *The record* | once a round's record stands, before it routes a finding |
+| *Comparison axes*, *Probes and regression tests* | before it verifies the proofer's report |
+| *Earlier rounds* | before it starts a verifying round |
+
+Where a text cites a part of this file, the orchestrator opens it at the step
+that holds the citation.
 
 The proofer assumes the code has defects, and looks for them. A pass with
 no grounds is forbidden: where the proofer is unsure, it writes a

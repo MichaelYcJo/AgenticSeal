@@ -108,3 +108,73 @@ orchestrator says so in its report to the person, worded as
 during a run* states, and the broad run's record is owed when a pull request
 opens.
 check: tests/lib/test_routing.py tests/behaviour/test_waiver_decided_at_start.py
+
+## Why the routing question has its shape
+
+What `skills/implement/routing-question.md` has the orchestrator do stands
+in that file. The reasons for those acts stand here, for whoever changes the
+question.
+
+**The routing question is asked once.** It is one decision about where the
+work goes, and asking a part of it later is the mid-run question the batch
+exists to remove. Opening a pull request is an outward-facing act, not a
+detail that can wait for the end. Routing asked at the start, the reviewer
+in the middle and the pull request at the end would be three waits where one
+is due.
+
+**Why question 1's call holds no box.** Three of its four answers settle
+every row the boxes write: under `agentic` the orchestrator writes them,
+`complete` writes them, and `direct` opens nothing, so under any of them the
+boxes mean nothing and are not shown. The harness shows every question of a
+call at once, so boxes put beside question 1 would be shown under the three
+answers they mean nothing for.
+
+**Why question 3 goes in that call.** Because it means something under three
+of question 1's answers, where the boxes mean something under one, and a
+call of its own would add a wait under `agentic` and `complete`.
+
+**Why the boxes are a second question.** Three presets beside the four boxes
+would pass the cap on a question's options that the paragraph opening **The
+ceiling.** states, which is why the shape is two questions rather than one.
+
+**The routing question is the orchestrator's.** `agents/framer.md`'s rule
+*You ask nobody anything* is the other half of this, and its step 1 and its
+`## Never` tell a framer that arrives to a missing `routing.md` to report it
+rather than write one: a declaration written from a guess is a recorded
+answer nobody gave.
+
+**A label names no destination, and its description says what it turns
+off.** A label that names a destination is read as what runs:
+`straight to the PR` reads as *call no agents at all*, where that answer
+turns off `proofer` alone. So each label names a mode, each description
+says what its answer does, and the exit's description names every party and
+record that does not run or is not written.
+
+**The exit is last.** It is the least-verified path and one click, so it
+sits where a reader's eye lands last, and its description states the cost.
+It stays visible in use where the root is shared: every commit it covers,
+whether the person chose it or the orchestrator chose it under `agentic`,
+says `no work item` in its trailer, and the pull request's check prints
+each one.
+
+**Why the mark is `agentic`.** A mark read off the ladder would mark
+`complete` for nearly every item, because nearly every change alters
+observable behaviour and sits above its last rung.
+
+**The order of question 2's boxes.** The first box is a property of the run;
+the three below name parties, in the order they run. A reader meeting four
+boxes of apparently the same kind reads the first as a fourth party to
+switch on, and the separation is the cheapest defence against it.
+
+**What is checked is the answer, and each box is a row of the declaration**,
+which is why each box's description carries its unchecked meaning too: that
+is the half a label cannot say. Box 1's unchecked half is the one most easily
+misread: `no` says this run may stop to ask, never that a person did the work
+by hand.
+
+**The ceiling.** `AskUserQuestion` allows at most four options per question.
+Question 1 and question 2 each sit at exactly four. **Both are fully spent:
+a fifth answer or a fifth box breaks this shape.** Whoever adds an answer
+to question 1 needs another shape for the routing question, and whoever
+adds a box to question 2 needs another question of boxes or a preset that
+hides the axes. Question 3 holds two answers.

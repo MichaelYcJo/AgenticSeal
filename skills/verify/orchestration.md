@@ -108,6 +108,15 @@ goes stale the moment its issue closes. Where no issue has ever carried
 `flow-baseline`, the repository has no durable log, and a cross-version
 reading stays in the record that would have cited it.
 
+**A token table of a work item that the orchestrator posts outside the
+comment of `agentic cost`, such as one on the item's issue, holds one row for
+each `orchestrator <n>` block that `agentic cost --work-item <dir>` prints,
+beside the agents' rows.** The row gives the block's model calls, cache
+write, cache read, output and largest context, and the context at the first
+spawn. Where the block names other work items in its window, the table says
+that the row covers them too. The rule asks for no table where none is
+posted.
+
 **The run ends when the work item's last segment has handed back**, the
 inspector's where one runs. The orchestrator first reads the run, and the read
 posts nothing:

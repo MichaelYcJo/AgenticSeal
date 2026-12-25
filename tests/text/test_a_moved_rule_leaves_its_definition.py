@@ -778,7 +778,7 @@ def test_a_crafter_takes_its_act_from_the_sentence_that_cites_an_orchestrators_f
     file beside it, and says once what such a citation is to a crafter."""
     text = read(IMPLEMENT)
     under_the_title = opening_of(text, "# implement, spec-driven implementation")
-    lead = "**The orchestrator reads this file"
+    lead = "**The orchestrator reads `skills/implement/orchestration.md`"
     under_the_title = flat(under_the_title[under_the_title.index(lead) :])
     # The two orchestrator's files the crafter does not open.
     assert (
@@ -2290,3 +2290,61 @@ def test_a_repository_whose_test_runner_names_a_check_is_sent_to_the_broad_run_n
     ):
         assert lead in flat(read(path)), f"`{path}` lost {lead}"
         assert lead not in broad, f"`{BROAD_RUN}` holds {lead}, which `{path}` holds"
+
+
+# --- #2155, the reasons that left the routing question, and the posted table ---
+
+DECLARATION = os.path.join("docs", "running", "the-routing-declaration.md")
+SHAPE = "## Why the routing question has its shape"
+
+# The words of each reason H6 of #2155 moved, which stand in the new section
+# and nowhere in the file the orchestrator opens at the batch.
+REASONS_FOR_THE_SHAPE = (
+    "It is one decision about where the work goes",
+    "Three of its four answers settle every row the boxes write",
+    "Because it means something under three of question 1's answers",
+    "Three presets beside the four boxes would pass the cap",
+    "is the other half of this, and its step 1",
+    "**A label names no destination,",
+    "**The exit is last.**",
+    "A mark read off the ladder",
+    "The first box is a property of the run",
+    "**What is checked is the answer,",
+    "**The ceiling.** `AskUserQuestion`",
+)
+
+
+def test_the_reasons_for_the_routing_questions_shape_stand_with_the_declaration():
+    """H6 of #2155. The orchestrator opens `routing-question.md` to put the
+    batch, so the file holds the acts and names the section that holds their
+    reasons, for whoever changes the question."""
+    reasons = flat(section(read(DECLARATION), SHAPE))
+    question = flat(read(ROUTING_QUESTION))
+    for words in REASONS_FOR_THE_SHAPE:
+        assert words in reasons, f"`{DECLARATION}` lost the reason {words!r}"
+        assert words.lower() not in question.lower(), (
+            f"`{ROUTING_QUESTION}` holds the reason {words!r} again"
+        )
+    named = "`docs/running/the-routing-declaration.md` *Why the routing question"
+    assert named in flat(read(ROUTING_QUESTION).split("\n## ")[0]), (
+        f"the opening of `{ROUTING_QUESTION}` does not name the section"
+    )
+
+
+def test_a_posted_token_table_holds_the_orchestrators_row():
+    """A8 of #2155, H7. A table the orchestrator writes by hand, such as one on
+    the work item's issue, holds a row for each `orchestrator <n>` block the
+    reading prints, and no post is asked for where none is written."""
+    measure = flat(
+        section(read(VERIFY_ORCHESTRATION), "## Measure the run, and feed the flow log")
+    )
+    for said in (
+        "outside the comment of `agentic cost`",
+        "holds one row for each `orchestrator <n>` block that "
+        "`agentic cost --work-item <dir>` prints",
+        "model calls, cache write, cache read, output and largest context, and "
+        "the context at the first spawn",
+        "the table says that the row covers them too",
+        "asks for no table where none is posted",
+    ):
+        assert said in measure, f"*Measure the run* lost {said!r}"
