@@ -86,6 +86,12 @@ class Test_count_lines:
             "no document named",
         ]
 
+    def test_accepts_the_rows_of_two_cells_on_one_line(self):
+        lines = counts.count_lines(
+            [("`a.md`", "v0.1.0", 2), ("`a.md` *S*", "v0.1.0", 3)]
+        )
+        assert lines == ["a.md  5 rows: v0.1.0 5"]
+
     def test_refuses_to_count_a_row_twice_for_a_document_its_cell_names_twice(self):
         lines = counts.count_lines(
             [("`a.md` and `a.md#s` and `b.md`", "v0.1.0", 2), ("the same", None, 1)]
