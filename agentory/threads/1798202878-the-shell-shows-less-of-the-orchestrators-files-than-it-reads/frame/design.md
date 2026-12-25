@@ -69,13 +69,14 @@ The opening of each new file begins `The orchestrator opens this file` and names
 | `skills/implement/orchestration.md` | before the first edit of a work item, as today | `skills/implement/SKILL.md`, its opening |
 | `skills/implement/start-of-a-run.md` | before the orchestrator collects the questions of the batch; and at a section of it, where a text cites one | the first sentence of step 1 of *Orchestrator: the order inside a ticket*, since the `SessionStart` hook sends a session to that heading and not to the file's opening; and that opening |
 | `skills/implement/reports-and-lessons.md` | once the batch is answered, before the first reply of the run; and where a decision or a lesson is to be written | step 1 of the same order, and the paragraph of `start-of-a-run.md` opening **Once the batch is answered** |
-| `skills/code-review/orchestration.md` | before the first phase is spawned or built | step 2, at the spawn of the crafter |
-| `skills/code-review/the-rounds.md` | before round 1 is spawned | step 2, at the proofer's rounds, and the opening of `skills/code-review/orchestration.md` |
+| `skills/code-review/orchestration.md` | before the first phase is spawned or built; and in a session asked only for a review, before round 1 | step 2, at the spawn of the crafter; and the opening of `skills/code-review/SKILL.md`, in the sentence on a session orchestrating a review run |
+| `skills/code-review/the-rounds.md` | before round 1 is spawned | step 2, at the proofer's rounds, the opening of `skills/code-review/orchestration.md`, and that sentence of `skills/code-review/SKILL.md` |
 | `skills/code-review/dispatch-and-opening.md` | when the build's last phase closes | step 2, where it cites the dispatch, and the opening of `skills/code-review/orchestration.md` |
 | `skills/code-review/preflight.md` | once no round is to follow, before the runs on the real path | step 2, at the drain of the rows, and the opening of `skills/code-review/SKILL.md` |
 | `skills/code-review/broad-run.md` | where `Test runner` reads `local` or is absent: before `agentic gate --record` is started, when a gate run ends, and when a merge of the base follows a broad run | `preflight.md` (H3, J12); `skills/verify/orchestration.md` *The broad gate*; `merge-of-the-base.md` |
 | `skills/code-review/after-the-inspection.md` | once the inspector has handed back | step 2, after the inspector's spawn |
 | `skills/code-review/open-pull-request.md` | once `inspection.md` reading `cleared` is committed, before `pr.md` is written | step 2, at that point |
+| `skills/verify/orchestration.md` | once the pull request is open and the work item's last segment has handed back, for *Measure the run, and feed the flow log*; and at a section of it, where a text cites one | step 2, before the scratch directory is removed, and the opening of `skills/implement/orchestration.md` |
 
 Step 1 of the order also says once that each file is printed in a call of its own, because the shell shows 30,000 bytes of one command's output and saves a longer one to a file. No other file repeats it.
 
@@ -190,9 +191,8 @@ The table stands in the file's opening, under its title, with the header `The or
 | The orchestrator opens | At this step |
 |---|---|
 | *1. Read the documents that outrank the code first* | before it collects the questions of the batch |
-| *The language the records are written in*, *Document layout* | before it writes the work item's first record |
+| *The language the records are written in*, *Document layout*, *3. The SDD file set* | before it creates the work item's directory and writes its first record |
 | *A commit names its repository in the command that makes it*, *A work item's branch is never rewritten, and a correction is a new commit* | before its first commit |
-| *3. The SDD file set* | once the framer hands the frame back, or before it draws one itself |
 | *The builder is the party that builds a phase or makes a fix pass*, *2. Implement test-first, and let each rule name its test* | before it builds a phase or writes a fix itself |
 | *5. Incorporate review: read the round records first* | once a round's record stands |
 | *4. The closing memo holds only what the diff cannot show* | before it writes, closes or drains a row of the memo |
@@ -225,7 +225,7 @@ These leave `skills/implement/routing-question.md` for a new section of `docs/ru
 
 | Rule | Document |
 |---|---|
-| A file under `skills/` that a party opens whole is under the 30,000 bytes the shell shows of one command's output, and a `SKILL.md` past it that the orchestrator opens says which part is opened at which step; the check of H4 holds both | `docs/layout/the-record-layout.md` *The size a reader takes whole* |
+| A supporting file under `skills/`, a Markdown file beside a skill's `SKILL.md`, is under the 30,000 bytes the shell shows of one command's output, and a `SKILL.md` past it that stands beside an `orchestration.md` says which part the orchestrator opens at which step; any other `SKILL.md` is held to no size; the check of H4 holds both | `docs/layout/the-record-layout.md` *The size a reader takes whole* |
 | The reasons for the shape of the routing question stand with the declaration it writes, and the file the orchestrator opens at the batch holds the acts alone | `docs/running/the-routing-declaration.md`, a new heading *Why the routing question has its shape*, and the citation of the reports rule in *The declaration, and where the check went* |
 | The files whose change owes a process row are the present pieces: the list gains the eight new files of H1 and loses `gate-to-pull-request.md` | `docs/layout/the-record-layout.md`, the paragraph opening **A change to the way of working writes its process row in its own fragment.** under the heading that holds it |
 | The rounds, the regression's route, the reports, the lessons, the dispatch and the update of an open pull request's body are cited where they now stand | `docs/running/the-run.md` *The run* |
@@ -272,7 +272,8 @@ bin/test tests/behaviour/test_a_cited_section_stands_in_its_file.py -q
 | `README.md`, `README.ko.md`, `agents/crafter.md`, `docs/forms/the-round-record.md`, `docs/running/the-agent-set.md`, `docs/running/the-run.md`, `lib/chain_stop.py`, `lib/finding_chain.py`, `skills/code-review/SKILL.md`, `skills/code-review/scripts/chain_check.py`, `skills/code-review/scripts/pr_body.py`, `skills/implement/scripts/close_blocks.py`, `skills/implement/agentic-route.md`, `skills/implement/before-the-preflight.md`, `skills/implement/fix-pass.md`, `skills/implement/fold-and-reframe.md`, `skills/implement/merged-in-parts.md`, `skills/implement/orchestration.md`, `skills/code-review/gate-to-pull-request.md` and `templates/records/sdd-plan.md`, the rounds and the regression's route | rewritten: `the-rounds.md` |
 | `CONTRIBUTING.md` *Opening a pull request*, `docs/running/the-run.md`, `templates/setup/config.md`, `skills/implement/orchestration.md`, `skills/code-review/gate-to-pull-request.md`, `skills/code-review/merge-of-the-base.md` and `skills/verify/orchestration.md`, when the pull request opens and the dispatch | rewritten: `dispatch-and-opening.md` |
 | `gate-to-pull-request.md`, "unless the dispatched run of" and "the inspector's next spawn waits as that section of"; `skills/implement/before-the-preflight.md`, "unless a dispatched run of"; `skills/implement/orchestration.md`, "as that section of". They name no section, so no check reads them | rewritten: `dispatch-and-opening.md` |
-| `skills/code-review/SKILL.md`, "opens `skills/code-review/orchestration.md` before round 1" | rewritten: `the-rounds.md` |
+| `skills/code-review/SKILL.md`, "opens `skills/code-review/orchestration.md` before round 1" | rewritten: names `skills/code-review/orchestration.md` and then `the-rounds.md`, since the first holds how a round is spawned |
+| `dispatch-and-opening.md`, "what the merge owes a round, the broad run and the inspector" | rewritten: `merge-of-the-base.md` for the round and the inspector, `broad-run.md` *Orchestrator: a merge after the newest broad run* for the broad run |
 | the tests the search prints, where a case reads a moved text | rewritten: the path, with the assertions unchanged |
 | each citation of `skills/code-review/orchestration.md` for the resume of an agent, the route of a finding by its `kind:` line or a nit's correction | stands: that section stays |
 
@@ -310,7 +311,8 @@ git grep -l -E 'verify/orchestration\.md|"verify", "orchestration\.md"' -- . ':!
 |---|---|
 | `skills/verify/SKILL.md`, "the rule that nothing outside those records is edited" and "states of a `new` failure"; `skills/verify/failing-on-base.md` step 1; `skills/verify/one-run-of-two.md`, its opening; `skills/verify/scripts/gate_compare.py`, its docstring; `templates/records/sdd-plan.md` *Judgments of the run* | rewritten: `broad-run.md` *Orchestrator: what the broad run covers and how it is read* |
 | the cases of `tests/behaviour/test_the_inspection_is_made_once_by_the_inspector.py`, `tests/behaviour/test_a_run_of_another_commits_code_writes_nothing_another_worktree_reads.py`, `tests/behaviour/test_a_document_that_names_a_script_says_how_to_reach_it.py`, `tests/text/test_a_run_that_failed_only_at_the_base_is_read.py` and `tests/text/test_broad_gate_rule.py` that read a moved paragraph | rewritten: the path, with the assertions unchanged |
-| `skills/verify/SKILL.md`, the table row "holds it, read against the base commit"; each citation of *Three returns and stop*, those of the dispatch and of `skills/implement/agentic-route.md` among them | stands: *The broad gate* keeps when the run is taken and the returns, and names `broad-run.md` for the rest |
+| `skills/verify/SKILL.md`, the sentence "holds it, read against the base commit" | rewritten: *The broad gate* for when the run is taken, and `broad-run.md` for how it is read |
+| each citation of *Three returns and stop*, those of the dispatch and of `skills/implement/agentic-route.md` among them | stands: *The broad gate* keeps when the run is taken and the returns, and names `broad-run.md` for the rest |
 
 ### R5 The conditions under which the pull request's checks stand in for the broad run
 
@@ -324,7 +326,7 @@ git grep -n -E 'stand-in|stands? in for it|stood in for|stand in for the broad' 
 |---|---|
 | `gate-to-pull-request.md`, the row of exit 0 and the paragraph opening **Where the work item's `routing.md` reads `Merge`** | rewritten: the conditions are `broad-run.md` *Orchestrator: a merge after the newest broad run*'s, and the read of the base's tip stays `merge-of-the-base.md`'s, so each sentence cites both |
 | `merge-of-the-base.md`, the three paragraphs that name the stand-in | rewritten, by J25 and J26 |
-| `skills/verify/SKILL.md` *Scope: cheap and often, broad and once*, the row of a merge | stands: `merge-of-the-base.md` still says which run takes the checks, and names `broad-run.md` |
+| `skills/verify/SKILL.md` *Scope: cheap and often, broad and once*, the row of a merge | rewritten: `broad-run.md` *Orchestrator: a merge after the newest broad run* says which run takes the checks, and `merge-of-the-base.md` what holds where `Test runner` names a check |
 
 ### R6 The orchestrator reads each half whole
 
