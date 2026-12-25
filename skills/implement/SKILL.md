@@ -295,6 +295,16 @@ the repository names, and adds the case to that group; a case that covers
 nothing its group does not already cover is not added. In a repository
 whose test files declare `TARGET`, `agentic layout --pairs` is that check.
 
+**A case that drives a window or a process waits for each state it stands
+on.** Before the builder writes a case that drives a window, or a process it
+does not own, or changes such a case, it opens
+`skills/code-review/when-a-case-acts.md`. It writes the case so that each act and each read waits, through the
+harness's own wait for a condition, for the state it stands on. Where the
+harness has no wait for that state, the builder adds one to the case or to a
+helper only the tests read. A pass of the case at full speed on the
+builder's machine does not show that the case waits.
+check: tests/text/test_a_moved_rule_leaves_its_definition.py
+
 **The build holds to the request.** It adds no speculative feature, no
 drive-by refactor and no TODO stub in a core path.
 

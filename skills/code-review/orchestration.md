@@ -290,7 +290,8 @@ close in `inspection.md`. Before the orchestrator leaves it there, it
 weighs the two judged clauses of `skills/implement/orchestration.md` *A
 small change* against the pass's diff: where either fails, it starts the
 verifying round as above, since a pass the inspector withholds over a clause costs
-an inspection and then the round. Where a line names that record with
+a second inspection with a repair, and a round besides where the second judged
+clause failed. Where a line names that record with
 other words, the check could not read the record as the pass left it.
 The orchestrator has the party that wrote the named line repair it, the
 fix pass where the line is a close block and the proofer where it is

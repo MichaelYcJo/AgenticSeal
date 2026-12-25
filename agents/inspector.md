@@ -206,8 +206,11 @@ return.
    on a `confirms: round-<N>#<n>` line. Where the close does not hold, the
    block names it on no line, and its `Verdict:` reads `withheld` with a
    reason naming the finding as `round-<N>#<n>` and what does not hold;
-   where a judged clause fails, the reason says a verifying round reads
-   the pass. A commit after the last record that touches a path outside
+   where the second judged clause fails, the reason says a verifying round
+   reads the pass. Where the first judged clause fails and the second holds,
+   the reason names the case, or the changed behaviour that no case holds,
+   and names no reader of the repair. A commit after the last record that
+   touches a path outside
    `agentory/threads/<item>/` and that no finding names is a fix no round
    read: read it against the issue and the two judged clauses, and give a
    `withheld` reason naming the commit where it does not hold.
@@ -215,8 +218,8 @@ return.
    a process it does not own, open `skills/code-review/when-a-case-acts.md`
    and read the case as that file states, under the first judged clause. A
    case found acting before its state is a `withheld` reason that names the
-   case and says a verifying round reads the pass. Each such reason is a
-   ground (b).
+   case and the line of its act or read, and no verifying round where the
+   second judged clause holds. Each such reason is a ground (b).
 5. **Read the gate's record.** Where `agentory/config.json` at the audited
    commit names a check in `Test runner`, a string other than `local`, no gate
    runs beside your spawn and your prompt names no PID: open no `trail/gate.md`,
@@ -275,8 +278,14 @@ return.
      run block at the audited commit is such a record under either bullet.
 
    **Write `inspection.md`**, except where the first of the two bullets
-   above has you hand back, from `templates/records/sdd-inspection.md`, every row of
-   its tables filled for this run, and append one verdict block below every
+   above has you hand back, from `templates/records/sdd-inspection.md`. A first
+   run, and a run that audits as a first run does, fills every row of its
+   tables for this run. A later run other than those replaces, in
+   `## Claims re-run`, the row of each claim it took again with this run's
+   row, adds a row for a claim it takes for the first time, and leaves the row
+   of an untouched claim as it reads. In `## The change against the issue` it
+   fills every row where it takes step 4 whole, and otherwise replaces the rows
+   it read again. Then append one verdict block below every
    block an earlier run left, each line spelt as `lib/fields.py`
    reads it: `target:` naming the audited commit as `<sha> against <base>`,
    a `confirms:` line for each close step 4 confirmed, and one
@@ -374,8 +383,9 @@ resolution changed a path other than the closing records, as
 `skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the base
 into the branch* reads it. Where `inspection.md` holds a
 verdict block when you start, the new audit reads that block's reasons and
-what changed since it, and opens no other record, except where the closing
-paragraph below has the run audit as a first run does:
+what changed since it, and opens no other record, except a round record that
+holds a close the check below names, and where the closing paragraph below
+has the run take steps 2 and 4 whole or audit as a first run does:
 
 - each reason of the newest verdict block, or its question with the
   `Answered <date> by <who>:` line below it, read against HEAD with each
@@ -398,8 +408,20 @@ paragraph below has the run audit as a first run does:
 
   Read the resolution of each merge of the base as this rule reads it
   above, and none of the base's commits the merge brings, since each passed
-  its own inspection. Then re-run the claims whose coordinates those
-  commits touched.
+  its own inspection. Then re-run the touched claims. A claim is touched
+  where one of those commits, or the resolution of a merge of the base,
+  changes a file the claim names (the file of the unit it breaks, of a case
+  it runs, or that it searches or reads), a file such a case loads, such as a
+  helper or a fixture, or a file that decides how the claim's command runs,
+  such as a lockfile or a runner's configuration. A claim a record makes of
+  one of those commits is touched too, whether or not `## Claims re-run`
+  holds a row for it. A claim you cannot tell to be untouched is touched.
+  Step 3's exceptions still hold for a touched claim, so one the broad run
+  answers is not re-run;
+- the closes the earlier verdict left unconfirmed: take the check of step 4
+  with `--inspecting`, and read each finding it names in the words of
+  `skills/code-review/scripts/chain_check.py#CONFIRMATION_OWED` as step 4
+  reads a close, from the round record that holds it.
 
 Where only the closing records follow `<target>`, the branch holds nothing
 more to read, and a reason of the newest block stands unless the gate's
@@ -414,17 +436,18 @@ whose verdict was written before an audit, as *Job* writes one, or a
 `no broad run at HEAD` block that `inspection.md`'s tables show no audit
 for, as an inspector of an earlier release wrote one before its audit, or a
 block whose `target:` names a commit HEAD does not descend from, stands on
-no audit, and the run after it audits as a first run does. So does the run
-after a block where a commit the first command lists touches a path under
+no audit, and the run after it audits as a first run does, every step whole.
+The same holds where the first command exits non-zero. A run after a block
+where a commit the first command lists touches a path under
 `agentory/threads/<item>/trail/rounds/`, since a round record was written or
-changed after the block. It runs steps 2 to 4 whole, the check step 4 runs
-among them, so it reads the round's record and its closes as a first run
-reads them and judges no commit that round read as a fix no round read.
-The same holds where that command exits non-zero. The same holds where the
-records root stands under the common git directory, as in local mode, since no
-commit holds a round record there and the listing cannot show one. Such a run
-carries a `confirms:` line only as step 4 carries one, and none for a finding
-of an earlier record, which the check refuses.
+changed after the block, and each run where the records root stands under the
+common git directory, as in local mode, since no commit holds a round record
+there and the listing cannot show one, gives all that the list above gives and
+takes steps 2 and 4 whole, the check step 4 runs among them. In place of step
+3's sample it re-runs the touched claims alone. So it reads the round's record
+and its closes as a first run reads them, judges no commit that round read as
+a fix no round read, and carries a `confirms:` line only as step 4 carries
+one, and none for a finding of an earlier record, which the check refuses.
 
 An inspector resumed for a re-run reads what this rule gives, as one spawned
 fresh does. What your context holds of the earlier audit tells you where to

@@ -805,7 +805,8 @@ class TestDefinition:
         diff, each a row of `## Claims re-run`. A close that holds with
         both clauses is named on a `confirms:` line; one that does not
         holds no line and gives a `withheld` reason naming the finding, and
-        a failed clause says a verifying round reads the pass. A commit
+        a failed second clause says a verifying round reads the pass, while a
+        failed first one alone names no reader of the repair (#2147). A commit
         after the record that no finding names is read as a fix no round
         read. Shown red with the paragraph and step 5's line removed. How
         the inspector reads a close is the proofer's to read."""
@@ -834,7 +835,9 @@ class TestDefinition:
             # The line a confirmed close takes, and the verdict one that is not.
             f"`{fields.CONFIRMS} round-<N>#<n>`",
             f"`{fields.WITHHELD}` with a reason naming the finding as `round-<N>#<n>`",
-            "a verifying round reads the pass",
+            "where the second judged clause fails, the reason says a verifying "
+            "round reads the pass",
+            "Where the first judged clause fails and the second holds",
             # A commit no finding names.
             "a fix no round read",
         ]
@@ -869,6 +872,9 @@ class TestDefinition:
             "the two judged clauses of `skills/implement/orchestration.md` "
             "*A small change*",
             "where either fails, it starts the verifying round as above",
+            # #2147, *Scope* item 10: what a withheld verdict costs.
+            "costs a second inspection with a repair, and a round besides where "
+            "the second judged clause failed",
         ):
             assert fact in paragraph, f"the paragraph lost {fact!r}"
 
@@ -896,15 +902,14 @@ class TestDefinition:
         """#1925, design *Scope* item 4, H2 and row A7. Where `inspection.md`
         holds a verdict block when the inspector starts, the run reads that
         block's reasons, the gate's record and what changed since the
-        block's `target:`, re-runs the claims whose coordinates the branch's
-        own commits touched, and opens no other record, in place of #969's
+        block's `target:`, re-runs the claims the branch's own commits
+        touched (#2147), and opens no other record, in place of #969's
         reading of the parties again, which `## Removes` takes out. Step 2
         sends such a run to the rule, and `cleared` names the reading as the
         audit that earns it. Seen red against the definition before #1925.
         What the run lists since the block is
         `test_a_run_after_a_verdict_reads_the_branchs_own_commits_and_no_base_commit`'s.
-        Whether a claim's coordinate is one the commits touched is the
-        inspector's to judge and the proofer's to read."""
+        Whether a claim is touched is the inspector's to judge and the proofer's to read."""
         text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
         rule = text[text.index("**The inspection covers HEAD") :]
         for fact in (
@@ -920,7 +925,7 @@ class TestDefinition:
             # A commit outside the records is read as a fix no round read.
             "as step 4 reads a close or a fix no round read",
             # The claims re-run, and no other record opened.
-            "re-run the claims whose coordinates those commits touched",
+            "Then re-run the touched claims.",
             "opens no other record",
         ):
             assert fact in rule, f"the rule no longer says {fact!r}"
@@ -1015,19 +1020,88 @@ class TestDefinition:
             "block"
         ) in step_4, step_4
 
-    def test_a_run_after_a_round_read_repair_audits_as_a_first_run_does(self):
-        """#1954, design *Scope* item 2, H1 and rows A1, A2 and A4. Where a
+    def test_a_run_after_a_verdict_rereads_each_claim_the_commits_touched(self):
+        """#2147, design H1 and rows A9 and A12. A claim is touched by a file
+        it names, a file its case loads, or a file that decides how its command
+        runs, and a claim in doubt is touched. Seen red against the definition
+        before #2147. Which claim is touched is the inspector's to judge."""
+        text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
+        rule = text[text.index("**The inspection covers HEAD") :]
+        for fact in (
+            "A claim is touched where one of those commits, or the resolution of "
+            "a merge of the base, changes a file the claim names",
+            "a file such a case loads",
+            "a file that decides how the claim's command runs",
+            "A claim a record makes of one of those commits is touched too",
+            "A claim you cannot tell to be untouched is touched.",
+            "Step 3's exceptions still hold for a touched claim",
+        ):
+            assert fact in rule, f"the rule no longer says {fact!r}"
+
+    def test_a_run_after_a_verdict_confirms_the_closes_left_unconfirmed(self):
+        """#2147, *Scope* item 6 and row A8. A run with no round since takes
+        step 4's check, reads each close it names as owed, and may open the
+        round record that holds it. Seen red against the definition before
+        #2147."""
+        text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
+        rule = text[text.index("**The inspection covers HEAD") :]
+        for fact in (
+            "except a round record that holds a close the check below names",
+            "take the check of step 4 with `--inspecting`",
+            "`skills/code-review/scripts/chain_check.py#CONFIRMATION_OWED` as "
+            "step 4 reads a close, from the round record that holds it",
+        ):
+            assert fact in rule, f"the rule no longer says {fact!r}"
+
+    def test_a_later_run_fills_the_rows_of_the_claims_it_took_again(self):
+        """#2147, design H2. A first run fills every row, and a later run
+        replaces the row of each claim it took again and leaves an untouched
+        one. Seen red against the definition before #2147."""
+        step_5 = between(INSPECTOR, "**Write `inspection.md`**", "6. **")
+        for fact in (
+            "A first run, and a run that audits as a first run does, fills every "
+            "row of its tables for this run.",
+            "replaces, in `## Claims re-run`, the row of each claim it took again",
+            "leaves the row of an untouched claim as it reads",
+            "fills every row where it takes step 4 whole",
+        ):
+            assert fact in step_5, f"step 5 no longer says {fact!r}"
+
+    def test_a_repair_of_tests_alone_is_read_with_no_round(self):
+        """#2147, *Scope* item 5 and rows A4 to A7. A repair touching only
+        paths the `tests` globs match goes to the inspector's next run, a test
+        file no glob matches is counted, and a reason that says a verifying
+        round reads the pass still gets its round, as a reason an earlier
+        release wrote does. Seen red against the text before #2147."""
+        text = " ".join(GATE_TO_PR.read_text(encoding="utf-8").split())
+        start = text.index(
+            "**Commit `inspection.md`; a verdict other than `cleared` opens no pull"
+        )
+        paragraph = text[start : text.index("`undecided` is a question", start)]
+        for fact in (
+            "and the reason does not say that a verifying round reads the pass",
+            "A path the `tests` globs of the `Small change` key match is not "
+            "counted, so a repair that touches such paths alone adds nothing to "
+            "the count, and the inspector's next run reads it, with no verifying "
+            "round.",
+            "A test file no glob matches is counted as any other file.",
+            "Where the reason says that a verifying round reads the pass, a round "
+            "reads the repair whatever the count gives.",
+        ):
+            assert fact in paragraph, f"the paragraph lost {fact!r}"
+
+    def test_a_run_after_a_round_read_repair_reruns_the_touched_claims_alone(self):
+        """#1954, and #2147 *Scope* items 7 and 8, rows A9 to A11. Where a
         commit the rule's first command lists touches a path under
         `trail/rounds/`, a round record was written or changed after the newest
-        block, and the run audits as a first run does: steps 2 to 4 whole,
-        step 4's check among them, and no commit the round read
-        judged as a fix no round read. The same where that command exits
-        non-zero, and where the records root stands under the common git
-        directory, as in local mode, since the listing shows no round record
-        there (round-1#1). The sentence that opens the rule's list names the
-        exception. Seen red against the definition at `5f6a980a7`. Whether a
-        commit touched a round record is the inspector's to read in the
-        listing."""
+        block, and the run takes steps 2 and 4 whole, step 4's check among
+        them, re-runs the touched claims alone, and judges no commit the round
+        read as a fix no round read. The same where the records root stands
+        under the common git directory, as in local mode, since the listing
+        shows no round record there (round-1#1). A listing that exits non-zero
+        audits as a first run does. Seen red against the definition before
+        #2147. Whether a commit touched a round record is the inspector's to
+        read in the listing."""
         text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
         rule = text[text.index("**The inspection covers HEAD") :]
         for fact in (
@@ -1036,18 +1110,20 @@ class TestDefinition:
             "`agentory/threads/<item>/trail/rounds/`",
             # What it means, and what the run then does.
             "a round record was written or changed after the block",
-            "It runs steps 2 to 4 whole, the check step 4 runs among them",
+            "takes steps 2 and 4 whole, the check step 4 runs among them",
+            "In place of step 3's sample it re-runs the touched claims alone.",
             # The failure case of the listing.
-            "The same holds where that command exits non-zero",
+            "audits as a first run does, every step whole. The same holds where "
+            "the first command exits non-zero.",
             # A root no commit holds, where the listing shows no round record.
-            "The same holds where the records root stands under the common git "
+            "each run where the records root stands under the common git "
             "directory, as in local mode",
             # The consequence for the closes and the commits the round read.
             "judges no commit that round read as a fix no round read",
             "none for a finding of an earlier record",
             # The opening sentence names the exception.
-            "opens no other record, except where the closing paragraph below "
-            "has the run audit as a first run does",
+            "and where the closing paragraph below has the run take steps 2 and 4 "
+            "whole or audit as a first run does",
         ):
             assert fact in rule, f"the rule no longer says {fact!r}"
 

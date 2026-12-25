@@ -139,6 +139,12 @@ holds the first actor inside the window. Where the fix pass can open the
 window in no case, it writes no case in the race's name, and the `answer:`
 says that no case opens the window and what the pass tried.
 
+A fix pass that is about to write a case, or to change one, which drives a
+window, or a process the case does not own, opens
+`skills/code-review/when-a-case-acts.md` first, in the repair of a
+`withheld` verdict too, as `skills/implement/SKILL.md`
+*2. Implement test-first, and let each rule name its test* states.
+
 **A mutant that survives in a fix pass is closed before the hand-back.** A
 mutant survives where a mutation run of the fix pass leaves every case
 green, as `agentic mutate` reports with `SURVIVED`. The fix pass closes it
