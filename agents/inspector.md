@@ -84,6 +84,8 @@ return.
 3. **A claim against the fact.** Choose a sample of the crafter's `executed`
    and `seen red` claims in the phase records, where the evidence is thinnest
    or the outcome rests on it, and re-run each, the claims below excepted.
+   Before the first run in a clone of yours, a `seen red` re-run's or a
+   mutation claim's, open `skills/agent-contract/another-commits-code.md`.
    The sample holds the `seen red` claims, the mutation claims, and each
    `executed` claim no broad run holds: a claim in a suite the `Broad gate`
    key's command does not run, a claim that is no test run, such as a

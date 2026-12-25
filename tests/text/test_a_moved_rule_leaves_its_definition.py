@@ -26,6 +26,7 @@ restating a universal rule in fresh words is a reviewer's finding.
 import os
 import re
 
+import pytest
 from conftest import ROOT, read, section
 from conftest import flattened as flat
 from conftest import opening as opening_of
@@ -2433,3 +2434,152 @@ def test_the_run_is_measured_at_a_step_of_the_order_that_names_the_file():
         ORCHESTRATION, "# implement, the orchestrator's half", "This file is the"
     )
     assert "`skills/verify/orchestration.md`, opened once the pull" in opening
+
+
+# --- #2158, the forms for another commit's code ------------------------------
+
+AGENT_CONTRACT = os.path.join("skills", "agent-contract", "SKILL.md")
+FORMS_FILE = os.path.join("skills", "agent-contract", "another-commits-code.md")
+FAILING_ON_BASE = os.path.join("skills", "verify", "failing-on-base.md")
+RULE_22 = (
+    "## 22 Run another commit's code where no other worktree reads what the run writes"
+)
+
+# The paragraphs of rule 22 that moved, by their openings.
+MOVED_OUT_OF_RULE_22 = (
+    "**In the worktree you work in, while no other party works in it.**",
+    "**In a clone of your own.**",
+    "- Where the worktree holds the dependencies the run needs",
+)
+
+# What an agent that opens no further file still holds, since each binds what
+# such a run may do to another worktree.
+RULE_22_KEEPS = (
+    "no stash entry, no ref and no worktree entry",
+    "Never `git stash`",
+    "Never `git worktree add`",
+    "Never a branch or a tag made for the run",
+    "Never a link to a dependency directory of the worktree in place of a copy",
+    "Open `skills/agent-contract/another-commits-code.md` before the first run "
+    "of another commit's code, and before the first run of the repository's "
+    "code in a clone, whoever made the clone.",
+)
+
+# (party, file, heading, the block of the step, what the step is) for each
+# text that names the file of the forms.
+NAMES_THE_FORMS = (
+    (
+        "each agent",
+        AGENT_CONTRACT,
+        RULE_22,
+        "Where you run the code",
+        "before the first run of another commit's code",
+    ),
+    (
+        "crafter",
+        os.path.join("agents", "crafter.md"),
+        "## Rules",
+        "**The broad gate is not yours, and its label is.**",
+        "run a `new?` file at the base yourself",
+    ),
+    (
+        "proofer",
+        os.path.join("agents", "proofer.md"),
+        "## Order of work",
+        "2. Work in the clone",
+        "before you first run the repository's code in that clone",
+    ),
+    (
+        "proofer",
+        os.path.join("agents", "proofer.md"),
+        "## Rules",
+        "**Runs are narrow, through the repository's runner.**",
+        "copies no dependency directory into the clone",
+    ),
+    (
+        "framer",
+        os.path.join("agents", "framer.md"),
+        "## Rules",
+        "**A question a command answers is answered by running it.**",
+        "A probe that runs the repository's code",
+    ),
+    (
+        "inspector",
+        os.path.join("agents", "inspector.md"),
+        "## Order of work",
+        "3. **A claim against the fact.**",
+        "Before the first run in a clone of yours",
+    ),
+    (
+        "inspector",
+        FAILING_ON_BASE,
+        "## An `on-base:` line names files the gate's own run at the base failed",
+        "`on-base:` line names files",
+        "run the file at the base's code",
+    ),
+    (
+        "inspector",
+        FAILING_ON_BASE,
+        "## An `on-base-by-hand:` line names files an agent ran at the base",
+        "2. Run that command",
+        "Run that command at the base's code",
+    ),
+    (
+        "orchestrator",
+        BROAD_RUN,
+        "## Orchestrator: what the broad run covers and how it is read",
+        "**That comparison is reactive.**",
+        "A file run at the base by hand",
+    ),
+    (
+        "orchestrator",
+        BROAD_RUN,
+        "## Orchestrator: what the broad run covers and how it is read",
+        "- **`new?`**",
+        "runs each failing file at the base's code",
+    ),
+)
+
+
+def test_rule_22_keeps_each_prohibition_and_names_the_file_of_the_forms():
+    """A4 of #2158. An agent that opens no further file holds what such a run
+    never writes and never uses, and reads which file to open first."""
+    body = flat(section(read(AGENT_CONTRACT), RULE_22))
+    for said in RULE_22_KEEPS:
+        assert said in body, f"rule 22 lost {said!r}"
+
+
+def test_the_forms_stand_in_their_file_and_not_in_the_contract():
+    contract = flat(read(AGENT_CONTRACT))
+    forms_file = flat(read(FORMS_FILE))
+    for lead in MOVED_OUT_OF_RULE_22:
+        assert flat(lead) in forms_file, f"`{FORMS_FILE}` does not hold {lead}"
+        assert flat(lead) not in contract, f"the contract holds {lead} again"
+    opening = flat(read(FORMS_FILE).split("\n\n", 2)[1])
+    for said in (
+        "An agent, or the orchestrator, opens this file",
+        "before its first run of another commit's code",
+        "before its first run of the repository's code in a clone",
+        "Contract rule 22",
+    ):
+        assert said in opening, f"`{FORMS_FILE}` does not open by saying {said!r}"
+
+
+@pytest.mark.parametrize(
+    "party, path, heading, start, step",
+    NAMES_THE_FORMS,
+    ids=[f"{each[0]}-{i}" for i, each in enumerate(NAMES_THE_FORMS)],
+)
+def test_the_text_of_each_step_names_the_file_of_the_forms(
+    party, path, heading, start, step
+):
+    """A5 of #2158. The text a party works from at the step that runs another
+    commit's code names the file, so it opens the forms before the run."""
+    text = read(path)
+    under = section(text, heading)
+    blocks = re.split(r"\n(?:[ \t]*\n|(?=\d+\. )|(?=- )|(?=## ))", "\n" + under)
+    found = [flat(b) for b in blocks if step in flat(b)]
+    assert len(found) == 1, f"`{path}` {heading} holds {len(found)} blocks {step!r}"
+    assert _cited(FORMS_FILE) in found[0], (
+        f"`{path}` does not send the {party} to `{FORMS_FILE}` where it says {step!r}"
+    )

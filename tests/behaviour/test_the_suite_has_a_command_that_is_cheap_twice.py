@@ -295,14 +295,15 @@ def test_proofer_cites_the_handoff_for_the_narrow_form():
 
 def test_proofer_makes_its_own_venv_only_where_the_contract_copies_none():
     """#1883. A proofer's clone reaches the worktree's dependencies by the
-    copy contract rule 22 states, so the sentence that has it make a `uv`
-    venv in the clone applies where that rule copies no dependency
-    directory, and cites the rule the way `agents/` cites the contract."""
+    copy the file of contract rule 22's forms states, so the sentence that
+    has it make a `uv` venv in the clone applies where that file copies no
+    dependency directory, and names the file."""
     text = read("agents", "proofer.md")
     lead = "**Runs are narrow, through the repository's runner.**"
     rule = flattened(text[text.index(lead) :].split("\n\n", 1)[0])
     # The sentence that has the proofer build an environment of its own.
     sentence = next(each for each in rule.split(". ") if "`uv` venv" in each)
-    assert "rule 22 copies no dependency directory into the clone" in sentence, (
-        "the proofer builds a venv in its clone whatever contract rule 22 copies"
-    )
+    assert (
+        "`skills/agent-contract/another-commits-code.md` copies no dependency "
+        "directory into the clone"
+    ) in sentence, "the proofer builds a venv in its clone whatever the forms copy"

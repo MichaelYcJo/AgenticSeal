@@ -145,7 +145,8 @@ failed. The gate then runs its whole command once more at the base for the
 other failing files alone, and reads each of them against that run.
 `templates/setup/config.md` *What the gate reads when a test fails* states
 each run and each word. A file run at the base by hand runs as
-contract rule 22 states.
+contract rule 22 states, in the forms of
+`skills/agent-contract/another-commits-code.md`.
 
 - **`failing on base too`** (`skills/verify/scripts/gate_compare.py#ON_BASE`):
   not this work's finding: the base's record holds failing every case a run at
@@ -218,7 +219,8 @@ contract rule 22 states.
   which commands the gate cannot measure and how a command earns the
   measured word. The gate exits 1 and appends no run block over such a file
   until it is named. The orchestrator then runs each failing file at the base's
-  code and at `HEAD` as contract rule 22 states. A file that passes at the
+  code and at `HEAD` as contract rule 22 states, with a way of
+  `skills/agent-contract/another-commits-code.md`. A file that passes at the
   base is `new`, and the work returns to the implement and review loop. Where
   each case that fails in the file at `HEAD` fails at the base's code too, the
   orchestrator writes one row of

@@ -28,7 +28,9 @@ here is a write you do not make.
 1. Open `skills/code-review/SKILL.md` and follow it: its two stages, its
    axes, its probe rules and what a finding holds.
 2. Work in the clone your prompt names, or else in a `git clone --no-local`
-   of the repository at the target SHA.
+   of the repository at the target SHA. Open
+   `skills/agent-contract/another-commits-code.md` before you first run the
+   repository's code in that clone.
 3. Read the issue your prompt names, through `gh issue view <N>` or the file it names in
    its place, and the `routing.md` of the work item that names the branch, and no other
    record of the work item yet. In a verifying round, read the record of the
@@ -264,7 +266,8 @@ you build your own: a wrapper in `bin/`, or whatever the contribution guide
 names first, works in your clone and is cheap on the second call. Type the
 narrow form, one module (`docs/running/the-run.md` *The handoff*). Where
 the repository's tests run under `pytest` and it ships no runner, and where
-rule 22 copies no dependency directory into the clone, make a `uv` venv
+`skills/agent-contract/another-commits-code.md` copies no dependency
+directory into the clone, make a `uv` venv
 inside the clone, since `pytest` is not installed for the system interpreter.
 A claim of absence, such as nothing in the suite catching this, is a probe:
 run it over the module that should catch it, report it as a probe, never as a

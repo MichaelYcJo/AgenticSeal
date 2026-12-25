@@ -20,7 +20,9 @@ The gate read each such file failing in the record of its run of the whole
 command at the base, so the file is not shown passing at any commit of this
 work. For each file, read whether the diff changes the file or the code its
 tests exercise. Where it does, run the file at the base's code and at the
-audited commit, as contract rule 22 states. A case that fails at the audited
+audited commit, as contract rule 22 states, by the forms of
+`skills/agent-contract/another-commits-code.md`. A case that fails at the
+audited
 commit and does not fail at the base, a case the base does not hold among
 them, is a `withheld` reason that names the file and the case. Where the diff
 reaches neither, the line is no reason to withhold.
@@ -37,7 +39,8 @@ ran it and named it. Do not take its word. For each file:
    row with no command, is a `withheld` reason that names the file and what is
    missing.
 2. Run that command at the base's code and at the audited commit, as contract
-   rule 22 states. A file that passes at the base, or a case that fails at the
+   rule 22 states, in a way `skills/agent-contract/another-commits-code.md`
+   gives. A file that passes at the base, or a case that fails at the
    audited commit and does not fail at the base, a case the base does not hold
    among them, is a `withheld` reason that names the file and the case.
 3. Read the command's output at the audited commit, the file `suite.txt` in the

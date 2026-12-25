@@ -119,8 +119,12 @@ orchestrator among them, cannot see that it caused one.
 check: tests/text/test_the_agent_contract_holds_the_universal_rules.py
 
 **Contract rule 22 names the ways an agent runs the code of another
-commit, bars `git stash`, `git worktree add` and a branch or a tag made
-for the run, and nothing reads an agent's command for them.** The stash
+commit, bars `git stash`, `git worktree add`, a branch or a tag made for
+the run and a link to the worktree's dependencies, and nothing reads an
+agent's command for them.** The rule holds what such a run never writes and
+never uses, which binds an agent that opens no further file. The forms stand
+in `skills/agent-contract/another-commits-code.md`, which an agent opens
+before such a run. The stash
 list, the refs and the worktree list are one for every worktree of a
 clone. A `git stash push` that saves nothing exits 0, and the pop after
 it applies and drops another worktree's entry: a crafter of a repository
