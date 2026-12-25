@@ -26,7 +26,7 @@ Out of scope:
 
 | The issue's words | Case left out | What the tree gives in it once the work is built | Why it is left out |
 |---|---|---|---|
-| "The core's hook output stands at least 1,000 characters under the cap" | A session in a clone of the plugin, whose path and whose installed plugin's root are both 200 characters long. The output then names both | The core is printed whole, about 830 characters under the cap. At `fbbe725fc` that session receives no core, since the output is 10,058 characters | The issue's figure is the output for the installed plugin's own core at `lib/core.py#ROOT_ROOM`, 9,846 characters today. The longest paths known are 141 and 146 characters, and at such paths the clone's output has the room too |
+| "The core's hook output stands at least 1,000 characters under the cap" | A session in a clone of the plugin, whose path and whose installed plugin's root are both 200 characters long. The output then names both | The core is printed whole, about 830 characters under the cap. At `fbbe725fc` that session receives no core, since the output is 10,058 characters | The issue's figure is the output for the installed plugin's own core at `lib/core.py#ROOT_ROOM`, 9,846 characters today. The longest paths known are 141 and 146 characters, and at such paths the clone's output stands 939 characters under the cap |
 
 ## User scenarios & acceptance *(mandatory)*
 
@@ -63,13 +63,13 @@ An agent reaches each `skills/` path as contract rule 11 gives: under the plugin
 
 - The core's table has two columns, `Invariant` and `What it protects`. Both cells of each row keep their words.
 - The core's sentence "Each names what it protects and is held by a mechanism" gains, after "mechanism", that `docs/running/what-a-script-gates.md` *What holds each invariant* names it. The rest of the sentence stays.
-- `docs/running/what-a-script-gates.md` gains the section `## What holds each invariant` before `## The checks`. It holds one rule sentence, a table with the header `| Invariant | Held by |` and the four rows in the core's order, and a check line. Each invariant's name and each `Held by` cell keeps its words, with one change: in the row *No merge without the broad gate*, "`agents/inspector.md` step 5" is followed by the file it reads by, `skills/code-review/gate-record.md`.
+- `docs/running/what-a-script-gates.md` gains the section `## What holds each invariant` before `## The checks`. It holds one rule sentence, a table with the header `| Invariant | Held by |` and the four rows in the core's order, and a check line. Each invariant's name and each `Held by` cell keeps its words, with two changes in the row *No merge without the broad gate*: "the key" becomes "`Test runner`", which the cell that stays in the core named, and "`agents/inspector.md` step 5" is followed by the file it reads by, `skills/code-review/gate-record.md`.
 
 ### H2, the forms for another commit's code
 
 Rule 22 keeps its number, its heading and these parts:
 
-- its first paragraph, with one change: "Two ways keep that." names the two ways, the worktree the agent works in while no other party works in it, and a clone of its own. After that it says that the agent opens `skills/agent-contract/another-commits-code.md` before the first run of another commit's code, and before the first run of the repository's code in a clone, whoever made the clone. The sentence on `agentic red` stays;
+- its first paragraph, with one change: "Two ways keep that." names the two ways, the worktree the agent works in while no other party works in it, and a clone of its own. After that it says that the agent opens `skills/agent-contract/another-commits-code.md` before the first run of another commit's code, and before the first run of the repository's code in a clone, whoever made the clone. The sentence on `agentic red` stays, and the paragraph ends by saying that a run of `agentic red` in the agent's own worktree uses none of the file's forms and does not call for opening it;
 - its last paragraph, the prohibitions, whole. It gains the text of the item opening "A link is never made", reworded as one more prohibition.
 
 The new file takes the rest: the paragraphs opening **In the worktree you work in, while no other party works in it.** and **In a clone of your own.**, the fenced forms, the paragraph under them, and the list without the item on the link. "rule 17" becomes "contract rule 17" there. Its opening names its readers and their step, and says that contract rule 22 holds what such a run never writes.
