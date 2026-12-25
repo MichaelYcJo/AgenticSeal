@@ -244,6 +244,24 @@ def test_the_policy_documents_say_what_a_declaring_repository_does():
     )
 
 
+def test_the_ruleset_table_and_the_checklist_name_each_required_check():
+    """S1 and S2 of #2162. A person sets the two rulesets up from the table,
+    so a check it leaves out is a check no merge waits on. Seen red against
+    both documents as they stood before."""
+    text = read("docs", "releasing", "branch-and-release.md")
+    rows = text.split("\n| Ruleset | Targets |")[1].split("\n\n")[0].splitlines()[2:]
+    table = [
+        [cell.strip() for cell in row.strip().strip("|").split(" | ")] for row in rows
+    ]
+    assert [row[0] for row in table] == ["`main`", "`release`"]
+    for row in table:
+        assert row[3] == "`lint`, `release`, `broad gate`", row
+    _has(
+        flat("docs", "releasing", "release-checklist.md"),
+        "The rulesets hold the `lint`, `broad gate` and `release` jobs there",
+    )
+
+
 def test_the_policy_says_what_answers_a_leg_no_runner_took():
     """S9 of #2135. A red required check is answered by a commit, except where
     no hosted runner took a job: the `broad gate` check stays red, its log

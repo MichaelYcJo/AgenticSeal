@@ -299,8 +299,8 @@ branch pattern, so two of them can disagree on purpose.
 
 | Ruleset | Targets | `allowed_merge_methods` | Required checks |
 |---|---|---|---|
-| `main` | the default branch, `main` | `merge` | `lint`, `release` |
-| `release` | `release/**/*` | `squash` | `lint`, `release` |
+| `main` | the default branch, `main` | `merge` | `lint`, `release`, `broad gate` |
+| `release` | `release/**/*` | `squash` | `lint`, `release`, `broad gate` |
 
 GitHub hides the merge methods a ruleset excludes, so the wrong button is not
 offered. Both rulesets require a pull request, so neither branch takes a
