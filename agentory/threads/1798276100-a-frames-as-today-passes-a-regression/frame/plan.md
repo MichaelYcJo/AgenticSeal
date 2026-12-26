@@ -48,3 +48,4 @@ The spawn names #2162 as the release's other work item, merged before this branc
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
 | 2026-12-26 | What did the reading of the frame at the spawn propose? 2 proposals: 1 agree, 1 agree with a change, 0 reject | The frame as the framer handed it back, before its first commit, which holds the fold. Both proposals speak of a deferral or a section that no text led its reader to | `skills/implement/frame-reading.md` *The frame is read against the issue at the spawn* |
+| 2026-12-26 | Does the fix of round 1 owe the measurement of the changed proofer again? No | The fix takes out a contradiction between two sentences on a deferred case and a bar that a deferral met by its own exception. Run 2 of the measurement already read the deferral as the text now states it, so no sentence asks for another reading | `frame/design.md` *The measurement of the changed proofer*, **When** |
