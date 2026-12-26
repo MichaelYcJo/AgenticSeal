@@ -6,14 +6,16 @@
 unverified: 1
 item: Done when 1 (S4) on the real path: a session and a spawned agent that open two rule files print each in a command of its own
 answerer: before the preflight: the orchestrator, by `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the real path*: a session whose plugin directory is a clone of the branch is asked for work that opens two rule files, and spawns one agent whose step opens two; the transcripts show, for each, the rule in the context before the first command and whether each file went out in a command of its own
-state: open
+state: closed
+closure: ran `bash <scratch>/take2.sh a21` at `50953d28f`: USD 1.39, on a copy of the branch as plugin directory. The hook printed the core into the session, and the crafter it spawned held it preloaded. The session opened six rule files whole, each in a command of its own, up to five in one message; one of them, docs/running/the-agent-set.md, is longer than the limit by itself, came back as a preview, and was then read at the part its step needs. The crafter printed each skill file or part of one in a command of its own, and joined two short templates once, 2,038 bytes, not cut. No joined print of rule files was cut
 ```
 
 ```aicd
 unverified: 2
 item: Done when 1 (S8) on the real path: a session with no core printed opens the core first, alone, when it takes up an issue through a skill
 answerer: before the preflight: the orchestrator, by `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the real path*: a session with the same plugin directory, in a repository with no agentory/ root, is asked to work an issue; its transcript holds no output opening AICD core from, and shows by which skill it came in and that skills/core/SKILL.md went out in a command that opens nothing else, before the first supporting file
-state: open
+state: closed
+closure: ran `bash <scratch>/take2.sh b21` at `50953d28f`: taken twice, with the prompts b21 and b22, USD 1.32 and 1.23, in a repository with no agentory/ root, where the hook printed nothing. Both sessions came in by the Skill tool on implement. b22 printed the core in a message of one command, which listed directories after it, and opened each supporting file after that in a command of its own. b21 joined the core with skills/implement/orchestration.md in one command of 28,521 bytes, which was not cut, beside a second command in the same message, so it opened its first supporting files before it had read the core. No joined print of rule files was cut in either. With the three runs of F16 on the same three texts, three of five sessions printed the core first and by itself, and two joined it with that file
 ```
 
 ```aicd
