@@ -410,5 +410,21 @@ def test_step_1_holds_the_core_before_it_opens_the_start_of_a_run():
         "in a message that holds that one command and nothing else",
         "reads the output before it opens another file",
         "because the core says how each other file is opened",
+        "`skills/agent-contract/SKILL.md` once, after it has read the core",
     ):
         assert part in step, part
+
+
+def test_the_batching_texts_ask_for_one_message_and_no_copy_of_the_rule_is_back():
+    """S5, S7 and H3 of #2182."""
+    contract = flattened(read("skills", "agent-contract", "SKILL.md"))
+    framing = flattened(read("skills", "implement", "framing.md"))
+    for text, part in (
+        (contract, "Open every file a coordinate names in one message;"),
+        (contract, "names is one message that takes every one of them"),
+        (framing, "go out in one message of several calls"),
+        (framing, "Each message of the reading after that holds about six"),
+    ):
+        assert part in text, part
+    for text in (opening("skills/code-review/SKILL.md"), step_1()):
+        assert "in a call of its own" not in text

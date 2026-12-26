@@ -60,8 +60,8 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    *Orchestrator: how the work is routed*).
    The orchestrator makes the branch with `git switch`, and a worktree only
    where another session works in the same clone at the same time.
-   The orchestrator opens `skills/agent-contract/SKILL.md` once, beside the
-   core. In every route, the orchestrator's own commands, its
+   The orchestrator opens `skills/agent-contract/SKILL.md` once, after it has
+   read the core. In every route, the orchestrator's own commands, its
    commits and the broad run among them, follow contract rule 21, and its
    commits and its pushes follow `skills/implement/SKILL.md` *A work item's
    branch is never rewritten, and a correction is a new commit*. The text
