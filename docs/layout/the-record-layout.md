@@ -242,9 +242,8 @@ taken from a `left to the build` row, what the next phase needs and each claim
 that a case was seen red; the inspector opens it only for the claims it samples.
 The round and the orchestrator read its `Cases that drive another program:`
 line, and the orchestrator reads the round record's line of the same label
-(`skills/code-review/orchestration.md`, the paragraph opening **A round record
-that does not answer for the cases that drive another program goes back to its
-proofer.**).
+(`skills/code-review/orchestration.md` states what the orchestrator does with
+it).
 The record of the plan's last phase holds the account of its search, which the
 round reads and the inspector samples
 (`skills/implement/sentences-against-the-code.md` *Each fact the change
