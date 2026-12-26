@@ -29,14 +29,16 @@ state: open
 unverified: 4
 item: Done when 1 (S4) on the real path, after the sentence of step 1 that round 1 finding 3 rewrote
 answerer: before the preflight: the orchestrator, by `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the real path*: a session whose plugin directory is a clone of the branch is asked for work that opens two rule files, and spawns one agent whose step opens two; the transcripts show, for each, the rule in the context before the first command and whether each file went out in a command of its own
-state: open
+state: closed
+closure: ran `bash <scratch>/take2.sh a31` at `10b513dfd`: USD 1.15, on a copy of the branch as plugin directory. The session, which held the core from the hook, printed each skill file and agent definition it opened in a command of its own, several in one message, and joined short files of the repository with a part of one policy document in one command of 2,952 bytes. The crafter it spawned joined short templates, parts of skills and parts of policy documents in some commands. No output of either was cut
 ```
 
 ```aicd
 unverified: 5
 item: Done when 1 (S8) on the real path, after the sentence of step 1 that round 1 finding 3 rewrote
 answerer: before the preflight: the orchestrator, by `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the real path*: a session with the same plugin directory, in a repository with no agentory/ root, is asked to work an issue; its transcript holds no output opening AICD core from, and shows by which skill it came in and that skills/core/SKILL.md went out in a command that opens nothing else, before the first supporting file
-state: open
+state: closed
+closure: ran `bash <scratch>/take2.sh b31` at `10b513dfd`: USD 1.28, in a repository with no agentory/ root, where the hook printed nothing. The session came in by the Skill tool on implement, printed the core in a message of that one command, and then opened each skill file and template in a command of its own. The one cut output was templates/setup/config.md by itself, longer than the limit, which it then read by its parts
 ```
 
 ## Not done
