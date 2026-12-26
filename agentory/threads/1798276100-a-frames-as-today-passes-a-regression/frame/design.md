@@ -12,14 +12,14 @@ In scope:
 2. **What a finding round does with a failure row** (H3): the paragraph of `skills/code-review/SKILL.md` *Two stages, in order* opening **A promise that a later act keeps**, and one row of `## Probes` in `templates/records/sdd-round.md`.
 3. **Who reads that the evidence stands** (H4): the orchestrator, at its reading of the frame in `skills/implement/frame-reading.md`, and once a finding round's record stands, in `skills/code-review/the-rounds.md` *Orchestrator: verify the proofer's report before acting on it*.
 4. **What a row of *Cases left out* says** (H5): two more columns in `templates/records/sdd-design.md`, and the rule of `skills/implement/framing.md` opening **A case the issue's words cover**.
-5. **The orchestrator's decision on each row, and what it may not defer** (H6): a section of its own in `skills/implement/frame-reading.md`, with the sentences of that file, of `skills/implement/framing.md` and of `skills/implement/SKILL.md` that say the orchestrator edits no frame file or only proposes. Step 2 of `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* sends the orchestrator to the section, also where the session drew the frame. The builder names each deferred case in `gaps.md` `## Not done`, by the placeholder of `templates/records/sdd-gaps.md` and `skills/implement/SKILL.md` *4. The closing memo holds only what the diff cannot show*, item 2.
-6. **What a finding round does with a decided row** (H7): the paragraph of `skills/code-review/SKILL.md` opening **A case the frame leaves out is run**, and the sentence of `agents/proofer.md` *Rules* that cites it.
+5. **The orchestrator's decision on each row, and what it may not defer** (H6): a section of its own in `skills/implement/frame-reading.md`, with the sentences of that file, of `skills/implement/framing.md` and of `skills/implement/SKILL.md` that say the orchestrator edits no frame file or only proposes. Step 2 of `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* sends the orchestrator to the section, also where the session drew the frame. The builder names each deferred case in `gaps.md` `## Not done`, by the placeholder of `templates/records/sdd-gaps.md` and `skills/implement/SKILL.md` *4. The closing memo holds only what the diff cannot show*, item 2. `skills/implement/decisions-after-the-frame.md` says which framer takes a case decided as built. `agents/inspector.md` *Job* says when an exception the orchestrator wrote into an item is part of that item.
+6. **What a finding round does with a decided row** (H7): the paragraph of `skills/code-review/SKILL.md` opening **A case the frame leaves out is run**, the sentence of stage 2 there on a stage 1 finding that a run showed, and the sentence of `agents/proofer.md` *Rules* that cites it.
 7. **The rules in the policy root**, as `## Rule changes` states.
-8. **The cases that hold items 1 to 7**, in `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, whose subject these rules are.
+8. **The cases that hold items 1 to 7**, in `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, whose subject these rules are. The docstring of `tests/text/test_review_axes.py` that restates the stage 1 sentence follows it.
 
 Out of scope:
 
-- `agents/inspector.md`, `lib/`, `hooks/`, `.github/` and every script. `frame/grounding.md` *Alternatives dropped* gives the reasons.
+- `lib/`, `hooks/`, `.github/` and every script. `frame/grounding.md` *Alternatives dropped* gives the reasons.
 - The two defects in Owlery's kept code. Nothing merges from those commits.
 
 ### Cases left out
@@ -39,11 +39,11 @@ Out of scope:
 | A3. The round runs the row | Given a failure row, whatever its `at the base:` says, then the round's text has the same events run at the base and at the target, the failure coming once, and does not let a reading close the row. | a case that reads the paragraph |
 | A4. A skipped run is seen | Given a round's record in which a failure row has neither a row of `## Probes` with both results nor a row of `## Not judged`, then the orchestrator's text has it resume the proofer, also where the round found nothing. | a case that reads `skills/code-review/the-rounds.md` and the row of `templates/records/sdd-round.md` |
 | A5. A left-out row says its cost | Given a row of *Cases left out*, then it says what handling the case would take, and its *Decision* cell reads `open` until the orchestrator decides. | a case that runs `agentic section` on the template in the tree |
-| A6. The decision stands before the build | Given a frame with such rows, whoever drew it, then the orchestrator decides each before the first build spawn. A deferral stands in the *Decision* cell with its grounds, and a case decided as built stands as an acceptance row, its grounds in *Judgments of the run*. | a case that reads the section, and one that reads step 2 of `skills/implement/orchestration.md` for the frame the session drew |
-| A7. The inspector meets a deferral | Given a deferral that departs from a decision or a *Done when* item, then the item in the issue's body excepts the case, so the inspector reads the exception where it reads the item. | a case that reads the section |
-| A8. What may not be deferred | Given a case under a bar of H6, then it is not deferred, and a round that meets it deferred raises it and names the bar. | a case that reads the section and the round's paragraph |
-| A9. A deferred case is no finding | Given a row deferred within H6, then the round runs it and raises nothing on it. | a case that reads the paragraph, and the second run of H8 |
-| A10. An undecided case is still raised | Given a row that reads `open`, or a table with no *Decision* cell as an earlier frame has, then the round judges it as before this work. | a case that reads the paragraph, and the first run of H8 |
+| A6. The decision stands before the build | Given a frame with such rows, whoever drew it, then the orchestrator decides each before the first build spawn. A deferral stands in the *Decision* cell with its grounds, and a case decided as built stands as an acceptance row, its grounds in a row of *Judgments of the run* of its own. That holds also where the framer's answer to the reading first gave the row or its cost. | a case that reads the section, one that reads the framer's half in `skills/implement/framing.md` and the sentence of `skills/implement/decisions-after-the-frame.md`, and one that reads step 2 of `skills/implement/orchestration.md` for the frame the session drew |
+| A7. The inspector meets a deferral | Given a deferral that departs from a decision or a *Done when* item, then the item in the issue's body excepts the case, so the inspector reads the exception where it reads the item. It takes an exception timed before the build as part of the item, and one timed later, or with no time, as an agent's word. | a case that reads the section, and one that reads `agents/inspector.md` *Job* |
+| A8. What may not be deferred | Given a case under a bar of H6, then it is not deferred, and a round that meets it deferred raises it and names the bar, also where the orchestrator wrote an exception into the issue. That exception by itself puts no case under a bar. | a case that reads the section and the round's paragraph, the words that keep the orchestrator's deferral out of the first ground among them |
+| A9. A deferred case is no finding | Given a row deferred within H6, then the round runs it and raises nothing on it, also where stage 1 ran the case and saw the harm. | a case that reads the paragraph and the sentence of stage 2 on a stage 1 finding, and the second run of H8 |
+| A10. An undecided case is still raised | Given a row that reads `open`, or a table with no *Decision* cell as an earlier frame has, then the round judges it as before this work. A row that is barred and not built, or added after the first build spawn, reads `open`. | a case that reads the paragraph, one that reads the last sentence of the section, and the first run of H8 |
 | A11. The changed round on the kept build | Given the target of H8, when the changed proofer reviews it alone, then it raises the milestone that keeps the wrong title for good. | the orchestrator's runs, H8 |
 | A12. The person meets a deferral at the end | Given any deferred case, whether or not it departs from an item, then its cell names the home of what is left, or says that nothing is owed, and `gaps.md` `## Not done` names the case, what it gives and that home, which `agentic pr-body` copies into the pull request body. | a case that reads the section, the template of the memo and item 2 of `skills/implement/SKILL.md` *4. The closing memo holds only what the diff cannot show* |
 
@@ -60,8 +60,8 @@ The work changes no flow a user follows.
 | H3 | The round's paragraph and the row of its template, the third text. | the proofer |
 | H4 | The orchestrator's two reads, the fourth text. | the orchestrator |
 | H5 | The columns of *Cases left out* and the framer's sentence, the fifth text. | the framer or the session that draws the frame, the orchestrator, the finding round |
-| H6 | The section *Each case left out is decided before the build*, the sixth text. A deferral is spelt `deferred <date>, <home>: <grounds>` in the *Decision* cell. | the orchestrator, the finding round where a cell reads `deferred`, and the builder for the memo |
-| H7 | The grounds that pass a case, the seventh text. | the proofer |
+| H6 | The section *Each case left out is decided before the build*, the sixth text. A deferral is spelt `deferred <date>, <home>: <grounds>` in the *Decision* cell. The exception in the issue's item gives the deferral's date and time with its zone. | the orchestrator, the framer, the finding round where a cell reads `deferred`, the builder for the memo, and the inspector for the exception |
+| H7 | The grounds that pass a case, at both stages, the seventh text. | the proofer |
 | H8 | *The measurement of the changed proofer* below. | the orchestrator |
 
 ### The wording
@@ -129,19 +129,37 @@ The sixth, H6, a `##` section of `skills/implement/frame-reading.md` directly af
 
 **The orchestrator decides each row of `frame/design.md` *Cases left out* as built or as deferred before the first build spawn, or before its own first edit of the build.** It weighs what handling the case would take, as the row says, against who meets the result and for how long.
 
-- **Built.** The orchestrator's message to the framer names the case and the grounds, as a decision and not a proposal. The framer handles the case in an acceptance row, which takes the place of the case's row, and the reading's row of *Judgments of the run* names the case and the grounds. Where the session drew the frame, it does both itself.
-- **Deferred.** The orchestrator writes `deferred <date>, <home>: <grounds>` into the row's *Decision* cell, `<home>` being the home that `docs/running/the-run.md` *The run* gives a leftover finding at its rungs 2 and 3, or `nothing owed` where the grounds say why nobody has to act on the case later. The builder names the case in `gaps.md` `## Not done`, which the pull request body carries. Where the case departs from a decision or a *Done when* item of the issue, the orchestrator also rewrites that item in the issue's body, or in the file that holds the body where the session has no tracker, so that the item excepts the case, says what the case gives, and says that the orchestrator deferred it and when. The inspector reads the exception there, since it opens no frame.
+- **Built.** The orchestrator's message to the framer names the case and the grounds, as a decision and not a proposal. A case it can decide only from the framer's answer, which first gave the row or its cost, goes in a message after that answer that holds such cases and nothing else. The framer rejects none: it handles the case in an acceptance row, which takes the place of the case's row, and changes what else of the frame that takes. Where handling the case takes more than the row said, or cannot be done, the framer writes that into the row instead, and the orchestrator decides the row once more; a case that can be handled and is again decided as built is handled. Where the session drew the frame, it handles the case itself. One row of *Judgments of the run*, apart from a reading's row and with none of its numbers, names the cases decided as built and the grounds of each.
+- **Deferred.** The orchestrator writes `deferred <date>, <home>: <grounds>` into the row's *Decision* cell, `<home>` being the home that `docs/running/the-run.md` *The run* gives a leftover finding at its rungs 2 and 3, or `nothing owed` where the grounds say why nobody has to act on the case later. The builder names the case in `gaps.md` `## Not done`, which the pull request body carries. Where the case departs from a decision or a *Done when* item of the issue, the orchestrator also rewrites that item in the issue's body, or in the file that holds the body where the session has no tracker, so that the item excepts the case, says what the case gives, and says that the orchestrator deferred it, with the date and the time with its zone. The inspector reads the exception there, since it opens no frame.
 
 **A case is not deferred where one of these holds of it**, whatever handling it would take:
 
 - something that worked at the base no longer does in it;
-- the issue names the case itself, and not only by a word that also covers it;
+- the issue names the case itself, outside an exception the orchestrator wrote for a deferral, and not only by a word that also covers it;
 - the harm the issue describes comes in it, unless only a state that the merged version cannot bring about leads there, such as an entry that an earlier version left.
 
 Only an answer of the owner's leaves out a case that one of these bars. A row that is barred and not built keeps `open`, and so does a row added after the first build spawn: the finding round judges it as a case nobody decided on.
 ```
 
-The file's opening says that the orchestrator opens this section alone where the session drew the frame and it leaves out a case, and that a finding round opens it where a *Decision* cell reads `deferred`. Its sentence on each reading going to the framer "as a proposal" excepts a case decided as built, and its sentence that the orchestrator edits no frame file excepts the *Decision* cells. The same two exceptions stand in `skills/implement/framing.md` *An orchestrator's reading of the frame is answered in one exchange*, for the first, and in the `frame/design.md` row of `skills/implement/SKILL.md` *3. The SDD file set*, for the second.
+The file's opening says that the orchestrator opens this section alone where the session drew the frame and it leaves out a case, that a finding round opens it where a *Decision* cell reads `deferred`, and that a framer opens it where `skills/implement/framing.md` *A case the issue's words cover is handled or listed as left out* has it ask whether a case may be deferred, and where the orchestrator hands it a case decided as built. Its sentence on each reading going to the framer "as a proposal" excepts a case decided as built, and its sentence that the orchestrator edits no frame file excepts the *Decision* cells. Its sentence "One exchange is the bound" reads "One exchange is the bound of the proposals". The exception for the *Decision* cells also stands in the `frame/design.md` row of `skills/implement/SKILL.md` *3. The SDD file set*.
+
+In `skills/implement/framing.md` *An orchestrator's reading of the frame is answered in one exchange*, the first sentence excepts a case decided as built, the second reads "Answer each proposal with", and the last sentence is replaced by:
+
+```
+The exchange of proposals is one message each way, and what is left after it stands as your judgment. A message after it may hold cases decided as built and nothing else. Handle each case decided as built, whichever message holds it, as that section states, and reject none.
+```
+
+In `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision made after the frame is committed*, in place of "is no fold, and stays one message to the framer that framed":
+
+```
+is no fold, and neither is a case left out that the orchestrator decides as built before the first build spawn: both go to the framer that framed, in the messages that file gives
+```
+
+In `agents/inspector.md` *Job*, directly after the sentence that opens "Your reference is the owner's decision":
+
+```
+An exception in an item that says the orchestrator deferred the case is part of the item where the time it gives is before the branch's first commit outside `agentory/`, and an agent's word otherwise.
+```
 
 In `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*, step 2, directly after the sentence that opens `skills/implement/frame-reading.md`:
 
@@ -159,6 +177,12 @@ The seventh, H7. In `skills/code-review/SKILL.md`, in place of the sentence open
 
 ```
 Three grounds pass it: the issue's body leaves the case out in words that are not the orchestrator's deferral; an answer of the owner's that `routing.md` or `frame/questions.md` quotes does; or the row's *Decision* cell reads `deferred`, and what the case gave is under no bar of `skills/implement/frame-reading.md` *Each case left out is decided before the build*. A deferral under a bar is a finding that names the bar, and a row that reads `open` or has no *Decision* cell is one nobody decided on.
+```
+
+In stage 2 of the same section, in place of "A stage 1 finding a run showed stands whatever the frame says,":
+
+```
+A stage 1 finding a run showed stands whatever the frame says, except on a case that a ground of *A case the frame leaves out is run, and the frame's word does not settle it* below passes,
 ```
 
 In `agents/proofer.md`, in place of "and never for a case the frame leaves out, by":
@@ -203,9 +227,10 @@ The orchestrator posts on #2177 and #2176, for each run, what was raised, the fi
 | Rule | Document |
 |---|---|
 | A frame that says a failure, an interruption or a race ends as today shows what the same events gave at the base, and the finding round runs them at the base and at the target. | `docs/running/the-agent-set.md`, *What each party writes, and when*, directly after the rule opening **A frame lists each case the issue's words cover that it leaves out** |
-| A frame lists each case the issue's words cover that it leaves out with what handling it would take, the orchestrator decides each before the build, the closing memo names each deferred one with its home, and the finding round runs each and raises the ones that are not deferred within the limits. | `docs/running/the-agent-set.md`, *What each party writes, and when*, in place of the rule opening **A frame lists each case the issue's words cover that it leaves out** |
-| In the exchange at the spawn the orchestrator edits no frame file but the *Decision* cells of the cases left out, and a case it decides as built is no proposal. | `docs/running/the-agent-set.md`, *One contract every agent receives, and one definition each*, the rule opening **The orchestrator reads the frame against the issue before the first build spawn** |
-| A case the orchestrator defers before the build, within the limits, is no default that leaves the issue's *Done when*, since the issue's item excepts it. | `docs/running/the-run.md`, *The run*, the rule opening **After the batch asked before the first edit** |
+| A frame lists each case the issue's words cover that it leaves out with what handling it would take, the orchestrator decides each before the build, the closing memo names each deferred one with its home, and the finding round runs each and raises, among those not deferred within the limits, the ones in which the issue is not met, its harm comes or something that worked is broken. | `docs/running/the-agent-set.md`, *What each party writes, and when*, in place of the rule opening **A frame lists each case the issue's words cover that it leaves out** |
+| In the exchange at the spawn the orchestrator edits no frame file but the *Decision* cells of the cases left out, and a case it decides as built is no proposal: the framer rejects none, and one that waited on the framer's answer goes in a message after the exchange, which bounds the proposals alone. | `docs/running/the-agent-set.md`, *One contract every agent receives, and one definition each*, the rule opening **The orchestrator reads the frame against the issue before the first build spawn** |
+| A case the orchestrator defers before the build, within the limits, is no default that leaves the issue's *Done when*, since an item it departs from excepts it. | `docs/running/the-run.md`, *The run*, the rule opening **After the batch asked before the first edit** |
+| An exception that the orchestrator's deferral writes into an item of the issue is part of the inspector's reference where it was written before the build, and an agent's word otherwise. | `docs/running/the-agent-set.md`, *What each party writes, and when*, the rule opening **The last party audits the others, and is independent of them** |
 
 ## Statements of a rewritten fact
 
@@ -235,14 +260,15 @@ git grep -n -E "grounds pass it|never for a case|whatever the frame says|the har
 | Statement | The build |
 |---|---|
 | `skills/code-review/SKILL.md`, *Two stages, in order*, "Two grounds pass it:" | rewritten |
-| `skills/code-review/SKILL.md`, *Two stages, in order*, "stands whatever the frame says, and where the frame told the build to" | stands: it speaks of a finding of stage 1 |
+| `skills/code-review/SKILL.md`, *Two stages, in order*, "stands whatever the frame says, and where the frame told the build to" | rewritten: the round runs a deferred case at stage 1 too, so the sentence excepts a case a ground passes |
 | `agents/proofer.md`, *Rules*, "open, and never for a case the frame leaves out, by" | rewritten |
 | `skills/implement/framing.md`, *Rules*, "round raises it whatever the frame says" | rewritten |
 | `skills/implement/frame-reading.md`, *The frame is read against the issue at the spawn*, "holds, a row of that table in which the harm the issue describes comes" | rewritten |
 | `templates/records/sdd-design.md`, *Cases left out*, the table's header | rewritten |
 | `docs/running/the-agent-set.md`, *What each party writes, and when*, "its harm comes or something that worked is broken, whatever the frame says" | rewritten |
 | `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, the header, "a row of that table in which the harm", "Two grounds pass it" and "and never for a case the frame leaves out" | rewritten |
-| `tests/text/test_review_axes.py`, "whatever the frame says. The handover rule is narrowed to it" and "A stage 1 finding a run showed stands whatever the frame says" | stands: both speak of a finding of stage 1 |
+| `tests/text/test_review_axes.py`, "whatever the frame says. The handover rule is narrowed to it" | rewritten: the docstring takes the exception |
+| `tests/text/test_review_axes.py`, "A stage 1 finding a run showed stands whatever the frame says" | stands: the words it pins stay, and the exception follows them |
 
 ### R3 What the orchestrator writes in the frame before the build
 
@@ -291,6 +317,40 @@ git grep -n -E "within reach and|what was not done|Not done section" -- agents s
 | `agents/crafter.md`, *Order of work*, "and whose section of what was not done you write" | stands: the crafter fills the template's placeholder, which names the case |
 | `skills/implement/SKILL.md`, *3. The SDD file set*, the row of `gaps.md`, "what was within reach and not taken" | stands: a deferred case is one of those things |
 | `tests/skills/test_agentic.py`, "other is the reader's, then what was not done." | stands: it speaks of the order of two sections |
+
+### R6 What the one exchange with the framer bounds
+
+H6 changes it.
+
+```
+git grep -n -i -E "one exchange|stays one message|one message each way" -- agents skills docs templates tests CONTRIBUTING.md
+```
+
+| Statement | The build |
+|---|---|
+| `skills/implement/frame-reading.md`, *The frame is read against the issue at the spawn*, "One exchange is the bound" | rewritten |
+| `skills/implement/frame-reading.md`, the same section, "framer in one exchange.** It looks for where the frame is weaker" | stands: it speaks of what the reading finds, which goes as proposals |
+| `skills/implement/framing.md`, *Rules*, "is one message each way, and what is left after it stands as your judgment" | rewritten |
+| `skills/implement/framing.md`, *Rules*, "An orchestrator's reading of the frame is answered in one exchange" | stands: the reading's proposals are, and the rule's text says what follows |
+| `skills/implement/decisions-after-the-frame.md`, *Orchestrator: a decision made after the frame is committed*, "is no fold, and stays one message" | rewritten |
+| `skills/implement/fold-and-reframe.md`, "frame is answered in one exchange* has you answer a proposal" | stands: it cites the answers to a proposal |
+| `docs/running/the-agent-set.md`, *One contract every agent receives, and one definition each*, "One exchange bounds the reading before the first build" | rewritten |
+| `docs/running/the-agent-set.md`, the same rule, "what it finds is settled with the framer in one exchange" and "reading of the frame is answered in one exchange*" | stands: the first speaks of the proposals, and the second is a citation |
+| `tests/behaviour/test_waiver_decided_at_start.py`, `tests/text/test_a_moved_rule_leaves_its_definition.py` and `tests/text/test_the_rules_have_one_owner.py`, the lead of the framer's rule and "answers in one exchange" | stands: the lead stays, and the docstring speaks of the proposals |
+
+### R7 What the inspector takes for its reference
+
+H6 changes it.
+
+```
+git grep -n -i -E "agent's word|reference is the|against the issue and the tree" -- agents skills docs templates tests CONTRIBUTING.md
+```
+
+| Statement | The build |
+|---|---|
+| `agents/inspector.md`, *Job*, "the issue body states it, and the tree, never an agent's word" | stands: the sentence after it says which exception is part of the item |
+| `docs/running/the-agent-set.md`, *What each party writes, and when*, "inspector's reference is the issue body and the tree" | rewritten: the rule takes the fifth row of `## Rule changes` |
+| `agents/inspector.md`, the description, `docs/layout/the-record-layout.md`, *agentory/threads/<work-item-id>/*, `docs/method/aicd.md` and `skills/core/SKILL.md`, *The first value: efficient development through the AICD process*, "against the issue and the tree" | stands: the exception is part of the issue |
 
 ## Removes
 
