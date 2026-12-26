@@ -14,13 +14,18 @@ description: |
 
 # code-review, the issue and the code first, then the frame
 
+**If nothing headed *The core* stands in your context, print
+`skills/core/SKILL.md` now, in a message that holds this one command alone.**
+Open no other file until you have read its output: the core is what says how a
+file is opened.
+
 The proofer opens this file at step 1 of `agents/proofer.md` *Order of
 work* and follows it, and each instruction of the file that names no actor
 binds the proofer. The orchestrator opens the parts of this file that the
 table below names, each at its step. A session orchestrating a review
 run opens `skills/code-review/orchestration.md` and then
-`skills/code-review/the-rounds.md` before round 1, each in a call of its own. The
-orchestrator of any work item opens
+`skills/code-review/the-rounds.md` before round 1. The orchestrator of any work
+item opens
 `skills/code-review/preflight.md` at the moment
 `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*,
 step 2, gives for its runs on the real path.
@@ -538,8 +543,10 @@ round writes, are among what stays English.
   one `What matched:` line, the yes of a diff that touches no seam among
   them (*Probes and regression tests*), and a file the
   change grew past the guide that holds one subject is the `One subject:`
-  line `skills/code-review/file-length.md` gives it. A claim of the frame,
-  of the build or of a record that the round found to hold takes no line:
+  line `skills/code-review/file-length.md` gives it. Every round record also
+  holds the line `Cases that drive another program:`, as
+  `templates/records/sdd-round.md` gives it, a bare `none` included. A claim
+  of the frame, of the build or of a record that the round found to hold takes no line:
   the round's findings, its nits and the rows of its `## Not judged` and
   `## Probes` are its account of stage 2.
 - A nit is a difference that stands in the work item's records alone, and it is no

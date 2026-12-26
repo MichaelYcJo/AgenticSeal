@@ -193,6 +193,11 @@ every repository, whatever either key says:
   ``, which `lib/closed_row.py` reads, the line `## From the records` that
   opens the part of a pull request body `agentic pr-body` copies from the
   records, and the anchor table's header cells `Pact`, `Clause` and `Hash`.
+- **The statement of a case that drives another program.** The label
+  `Cases that drive another program:` of a phase record, a round record, a
+  close block's `answer:` or `gaps.md` `## Not done`, and its words `none` and
+  `none in`, which the round and the orchestrator read
+  (`skills/code-review/when-a-case-acts.md` *The statement of a case*).
 - **Code.** Identifiers, comments, docstrings, file names, and test function
   names.
 - **The keys of this file**, and the members of `File length`'s and

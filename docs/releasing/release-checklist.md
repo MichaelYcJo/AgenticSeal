@@ -112,27 +112,10 @@ restores every deleted file that differs between the two branches, saying nothin
 about it. A
 comparison with another ref runs in a `git worktree` of that ref.
 
-**Before `agentic settle --apply`, the settling session reads the dry
-run's *The judgments* and the counts of *The judgments earlier settles
-removed*, prints the earlier rows where step 5 of
-`skills/settle/SKILL.md` *The settling session's procedure* says so, and
-rewrites a section where the same kind of judgment came back, within
-this release or over several, or cost rounds each time it was made.**
-Step 5 also says where a kept correction of the person's goes.
-*The judgments* holds the orchestrators' rows from every released
-`frame/plan.md`, grouped by the document each row stands on. *The
-judgments earlier settles removed* counts, for each document and
-release, the rows of the plans the two newest removing commits deleted,
-read from the history. `agentic settle --all-earlier` counts the older
-ones too, and `agentic settle --earlier-rows` prints the rows
-(`skills/settle/SKILL.md` *What the dry run shows*). The pull request body
-names each kind that recurred across releases with the releases it
-recurred in. The rows
-leave the tree with their directories at `--apply`, and the history
-keeps them for the next settle, so nothing is kept beside the tree to
-carry them; `skills/core/SKILL.md` *A judgment stands on a source
-document, and is written down with both* says the guidance improves from
-that record and not from memory.
+**The settling session reads the judgments of the released runs, and those
+earlier settles removed, as step 5 of `skills/settle/SKILL.md` *The settling
+session's procedure* states**, before `agentic settle --apply` takes the
+released rows out of the tree.
 
 ## The release pull request
 
@@ -199,8 +182,9 @@ release branch's commits on their `target:` lines, and a squash discards
 them.
 
 **The release pull request is waited on by its required checks, and never
-on the macOS leg.** The macOS leg runs in `pytest-macos`, a job no other job
-needs, so `broad gate` passes without it. `agentic pr-wait <N>`, and
+on the macOS leg.** The `broad gate` job does not judge that leg, as
+`docs/releasing/branch-and-release.md` *Work accumulates on a release branch*
+states. `agentic pr-wait <N>`, and
 `gh pr checks <N> --watch` without `--required`, read every check and so
 wait for macOS; neither is used at this pull request. The wait is these
 four commands, `<N>` being the pull request:

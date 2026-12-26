@@ -68,3 +68,81 @@ does not hold for it, and at step 4 the reason gives the case with its line
 and asks no verifying round unless the second judged clause fails.
 For the builder the reading is no finding: the builder writes the wait into
 the case.
+
+## The statement of a case
+
+The statement is what the builder leaves in its record, and what a round
+leaves in its own, on the line `Cases that drive another program:`: what each
+act and read of a case of this class waits for, and what the changed cases of
+each other changed test file drive. A test file is a file that holds test
+cases, or a helper only the tests read. The builder writes it where
+`templates/records/sdd-phase.md` or `skills/implement/fix-pass.md` *A fix
+covers the class, not the coordinate* puts it, and a round where
+`templates/records/sdd-round.md` puts it.
+
+**A case is changed where the diff changes any line of it**, its title or one
+assertion alone among them. A case whose changed lines carry only a rename or
+a move is not changed. A helper only the tests read is read as part of each
+case that acts or waits through it, and a changed helper that sends an act or
+holds a wait is an item of its own.
+
+**The party reads the case whole**, in the file as the commit it judges holds
+it, from the case's first line to its last, with the helpers it acts and waits
+through. A diff shows the changed lines and a few around them, and the act
+that comes too early can stand outside them.
+
+**An item of the statement** reads:
+
+```
+- `<path>` "<the opening words of the case's title>": <the act or read, at its line> stands on <the state>, shown reached by <the wait, at its line>
+```
+
+The item names each act and each read that stands on a state the other program
+reaches in its own time, parted by `;`. Steps that follow each other and stand
+on one wait share one entry. In a round, an act or read with no such wait ends
+`shown reached by nothing: finding <n>` in place of the wait.
+
+**Every other test file the statement answers for stands in one entry**, on
+the label's line where the statement holds no item and as the last list item
+where it holds some: `` none in `<path>`: <what its changed cases drive, in a
+few words> ``, the files parted by `;`. Files whose cases drive the same thing
+are listed before one `:`, each by its whole path, and a file that was only
+renamed or moved says so in place of what it drives. The label
+`Cases that drive another program:` and the words `none` and `none in` stay as
+spelt in every record language.
+
+**The statement answers for each test file that the commits or the diff it
+answers for add or change**, a deleted file and a file that only a merge of
+the base brought in excepted. A test file of which no changed case is of the
+class is named after `none in`, also where the statement holds items for
+other files, since an item for one file says nothing of the next. A bare
+`none` stands only where the statement answers for no test file.
+
+**The builder writes the statement from the case as it stands before the commit
+that holds it.** Where an act or a read has no wait, the builder writes the
+wait into the case first.
+
+**A round reaches its own statement from the cases, and never from the
+builder's.** It drafts the statement at step 4 of `agents/proofer.md` *Order of
+work*, and a proofer resumed for a verifying round where it reads the fix diff
+with the code it calls, in both before it opens a phase record at this target.
+It compares the builder's with its own at step 5. A verifying round has by then
+read the fix pass's line, which stands in a close block of the record it opens
+first, and a resumed proofer also holds the records it read at an earlier
+target. It takes each such line as a claim. A builder's line that is absent, as
+in a record of an earlier release, or that leaves out a case or a test file, is
+no finding and no nit, since the round's own statement covers both.
+
+**A round delays the other program where reading does not show the wait.** For
+each act or read that no wait in the case or its helpers precedes, and for each
+whose wait reading cannot tie to the state, the round runs the case in its
+clone with that state reached late. The delay goes into the command or the
+stand-in the case starts, or into the clone's copy of the program. It is longer
+than the case takes to reach that act or read, and shorter than the harness's
+own bound. A case that fails so is the finding's `executed` evidence. A pass
+clears the act or read only where the run shows that the state came after the
+delay, since a delay that did not reach the state leaves the program as fast as
+before. Where no place takes a delay, the reading decides, and the finding's
+evidence is `read`. An act or read whose wait the reading shows is not run.
+Each run is a row of the round record's `## Probes`.
+check: tests/text/test_a_record_states_what_each_case_waits_for.py

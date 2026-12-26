@@ -144,6 +144,17 @@ window or a process that is not the case's own, opens
 verdict too, as `skills/implement/SKILL.md` *2. Implement test-first, and let
 each rule name its test* states.
 
+A fix pass that adds or changes a test file writes the line
+`Cases that drive another program:`, as
+`skills/code-review/when-a-case-acts.md` *The statement of a case* states it,
+in the `answer:` of the close block of the finding whose fix changed the file.
+The line answers for the test files of that fix, `none in` included, with its
+items on that one line parted by `;`. Where the pass appends no close block,
+as in the repair of a `withheld` verdict, and where a work item has no phases,
+the line stands in `gaps.md` `## Not done`, and a builder of a work item with
+no phases writes it there too. A fix pass that adds or changes no test file
+writes nothing.
+
 **A mutant that survives in a fix pass is closed before the hand-back.** A
 mutant survives where a mutation run of the fix pass leaves every case
 green, as `agentic mutate` reports with `SURVIVED`. The fix pass closes it

@@ -13,6 +13,11 @@ description: |
 
 # settle, write each section's latest decision
 
+**A settling session that holds no text headed *The core* first prints
+`skills/core/SKILL.md`, as the single command of one message.** Only once it
+has read that output does it open another file, for the core states the way
+each is opened.
+
 A work item's design states the rules the work changes in its
 `## Rule changes` section, one row for each, and the section is reviewed with
 the design. The work item's build writes each rule into the policy root in
