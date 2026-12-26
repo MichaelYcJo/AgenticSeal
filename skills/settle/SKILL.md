@@ -13,6 +13,9 @@ description: |
 
 # settle, write each section's latest decision
 
+A settling session whose context lacks the core first opens
+`skills/core/SKILL.md` by itself, and every other file after that.
+
 A work item's design states the rules the work changes in its
 `## Rule changes` section, one row for each, and the section is reviewed with
 the design. The work item's build writes each rule into the policy root in

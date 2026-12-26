@@ -10,6 +10,9 @@ description: |
 
 # implement, spec-driven implementation
 
+A session or an agent whose context does not hold the core opens
+`skills/core/SKILL.md` first, alone, and any other file after it.
+
 Methodology for implementing against a written design, leaving a case behind
 each rule, and closing the loop with review. The crafter opens the parts of
 this file that `agents/crafter.md` *Order of work* names, each at the step

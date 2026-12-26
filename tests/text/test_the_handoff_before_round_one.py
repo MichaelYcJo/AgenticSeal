@@ -97,7 +97,7 @@ def test_the_framers_definition_carries_its_opening():
     a large file among them, is held by its spelling; the bound's own wording is the
     proofer's to read."""
     text = read("skills", "implement", "framing.md")
-    rule = framer_rule(text, "Bound each call, not the reading.")
+    rule = framer_rule(text, "Bound each message, not the reading.")
     # The contract rule number the framer resolves for the rule the bound
     # applies.
     assert "rule 10" in rule, "the bound stopped citing the rule it applies"

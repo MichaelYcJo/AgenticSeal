@@ -14,13 +14,16 @@ description: |
 
 # code-review, the issue and the code first, then the frame
 
+Where your context holds no core, open `skills/core/SKILL.md` before any other
+file, in a command that opens nothing else.
+
 The proofer opens this file at step 1 of `agents/proofer.md` *Order of
 work* and follows it, and each instruction of the file that names no actor
 binds the proofer. The orchestrator opens the parts of this file that the
 table below names, each at its step. A session orchestrating a review
 run opens `skills/code-review/orchestration.md` and then
-`skills/code-review/the-rounds.md` before round 1, each in a call of its own. The
-orchestrator of any work item opens
+`skills/code-review/the-rounds.md` before round 1. The orchestrator of any work
+item opens
 `skills/code-review/preflight.md` at the moment
 `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*,
 step 2, gives for its runs on the real path.

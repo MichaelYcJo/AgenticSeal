@@ -1506,7 +1506,7 @@ MOVED_OUT_OF_FRAMER = (
     "**A search you write into a cell is run before the cell states its result.**",
     "**A phase is verified by its suites, and each promise by a run on the real path.**",
     "**Each fact of the checklist is stated, or left to the build in so many words.**",
-    "**Bound each call, not the reading.**",
+    "**Bound each message, not the reading.**",
     "**An orchestrator's reading of the frame is answered in one exchange.**",
 )
 # The first words of the steps of a first frame that stand in

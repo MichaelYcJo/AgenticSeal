@@ -103,7 +103,7 @@ def test_the_framer_handles_or_lists_each_case_and_reads_past_a_later_act():
     """Row A2."""
     order = [
         position(FRAMING, lead)
-        for lead in (HANDLED, LATER, "**Bound each call, not the reading.**")
+        for lead in (HANDLED, LATER, "**Bound each message, not the reading.**")
     ]
     assert order == list(range(order[0], order[0] + 3))
     # The checklist's bullets stand in one paragraph.

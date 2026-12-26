@@ -1,4 +1,4 @@
-"""A supporting file under `skills/` fits what the shell shows of one command's output.
+"""A supporting file fits what the shell shows, and a rule file is printed alone.
 
 The shell shows `BOUND` bytes of one command's output and saves a longer one to
 a file, so a party that prints a longer file through it misses the end (#2155).
@@ -18,6 +18,12 @@ paragraph are named instead. The text a part opens is at or under the bound.
 Not read: a `SKILL.md` with no `orchestration.md` beside it, such as
 `skills/settle/SKILL.md`; a file outside `skills/`; and several files printed by
 one command. Whether a step names the right part is a reader's to judge.
+
+The core states that a rule file is printed in a command of its own (#2182).
+The openings of `implement`, `code-review`, `settle` and
+`skills/implement/orchestration.md` send a session whose context does not hold
+the core to it before a supporting file. The cases read the text; no script
+reads the commands a party runs.
 """
 
 import os
@@ -25,7 +31,7 @@ import re
 import subprocess
 
 import pytest
-from conftest import ROOT, load_lib_module, load_module, on_disk
+from conftest import ROOT, flattened, load_lib_module, load_module, on_disk, read
 
 # No TARGET: its cases read every file under skills/ and the SKILL.md files beside an orchestration.md.
 
@@ -300,3 +306,74 @@ def test_a_skill_past_the_bound_is_named_with_the_part(text, said):
     faults = table_faults("skills/x/SKILL.md", text)
     assert any(said in fault for fault in faults), faults
     assert all("skills/x/SKILL.md" in fault for fault in faults)
+
+
+LEAD = "**A rule file opened through the shell is printed in a command of its own.**"
+CORE = "skills/core/SKILL.md"
+
+
+def opening(rel):
+    """The text of REL before its first `##` heading, frontmatter left out."""
+    text = ("\n" + read(*rel.split("/"))).split("\n# ", 1)[1]
+    return flattened(text.split("\n## ", 1)[0])
+
+
+def test_the_core_states_each_part_of_the_rule():
+    """S1 and H1 of #2182."""
+    paragraphs = [
+        flattened(p) for p in read(*CORE.split("/")).split("\n\n") if p.startswith(LEAD)
+    ]
+    assert len(paragraphs) == 1, paragraphs
+    for part in (
+        "each file whose rules a party follows",
+        "the plugin's, the repository's or the user's",
+        "whole or at the section or sections its step names",
+        f"shows {BOUND:,} bytes of one command's output",
+        "saves a longer one to a file",
+        "printed in parts that each fit, to its end",
+        "go out in one message",
+    ):
+        assert part in paragraphs[0], part
+
+
+@pytest.mark.parametrize(
+    "rel, order",
+    [
+        (
+            "skills/implement/SKILL.md",
+            "whose context does not hold the core opens `skills/core/SKILL.md` "
+            "first, alone, and any other file after it",
+        ),
+        (
+            "skills/code-review/SKILL.md",
+            "Where your context holds no core, open `skills/core/SKILL.md` before "
+            "any other file, in a command that opens nothing else",
+        ),
+        (
+            "skills/settle/SKILL.md",
+            "whose context lacks the core first opens `skills/core/SKILL.md` by "
+            "itself, and every other file after that",
+        ),
+        (
+            "skills/implement/orchestration.md",
+            "With no core in its context, a session opens `skills/core/SKILL.md` "
+            "alone as its first file",
+        ),
+    ],
+    ids=["implement", "code-review", "settle", "orchestration"],
+)
+def test_an_opening_sends_a_session_to_the_core_before_a_supporting_file(rel, order):
+    """S6 and S8 of #2182."""
+    text = opening(rel)
+    assert order in text, rel
+    first = SUPPORTING.search(text.replace(CORE, ""))
+    assert first, f"{rel} sends a session to no supporting file"
+    assert text.index(CORE) < text.index(first.group()), first.group()
+
+
+def test_step_1_holds_the_core_before_it_opens_the_start_of_a_run():
+    """S6 of #2182."""
+    text = read("skills", "implement", "orchestration.md")
+    step = flattened(text.split("## Orchestrator: the order inside a ticket", 1)[1])
+    step = step.split(" 2. ", 1)[0]
+    assert step.index(CORE) < step.index("skills/implement/start-of-a-run.md")

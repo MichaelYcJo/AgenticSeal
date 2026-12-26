@@ -328,12 +328,12 @@ the act, or the first try, behind that state, they end otherwise, and the row
 states that result and no "as today": that the base ends so after other
 events, such as after each of two tries failed, does not make it one.
 
-**Bound each call, not the reading.** The files your spawn prompt names go
-out in one call whatever their number, as rule 10 says. Each call of the
-reading after that holds about six reads or ranges, never the whole reading
-list of steps 2 and 3 at once; six is a default and not a measured limit. A
-large file is opened at the section the step names, as contract rule 24
-states, and `Read` pages it where no section is named. A `wc -l` goes out
+**Bound each message, not the reading.** The files your spawn prompt names go
+out in one message of several calls, whatever their number, as rule 10 says.
+Each message of the reading after that holds about six reads or ranges, never
+the whole reading list of steps 2 and 3 at once; six is a default and not a
+measured limit. A large file is opened at the section the step names, as
+contract rule 24 states, and `Read` pages it where no section is named. A `wc -l` goes out
 beside the other reads. A file outside the worktree, the clone and the scratch
 directory, the plugin's own among them, is paged with `Read` only, as contract
 rule 23 states.

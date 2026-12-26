@@ -118,14 +118,13 @@ environment leaves no choice, assert that every substitution matched.
 
 ## 10 Batch independent reads and runs
 
-Open every file a coordinate names in one call; run the cases from one file
+Open every file a coordinate names in one message; run the cases from one file
 in one command. A spawn's work is mostly round-trips and command waits, so
 cut the trips and never the investigation: an axis you skipped is not a
-pass. Where one call can open every file the spawn prompt or the handoff
-names, the first read of those files is that one call. An edit-test loop is
-serial, since a call whose input depends on the last result cannot go out
-with it. A review reads independent things, which is where batching pays
-most.
+pass. The first read of the files the spawn prompt or the handoff names is one
+message that takes every one of them. An edit-test loop is serial, since a
+call whose input depends on the last result cannot go out with it. A review
+reads independent things, which is where batching pays most.
 
 ## 11 Where the plugin's paths and the `agentory/` root resolve, and the record language
 
