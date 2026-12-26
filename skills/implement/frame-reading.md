@@ -6,7 +6,13 @@ its own first edit of the build where it builds itself, and where a
 round's finding or the inspector's `withheld` reason has a frame that
 departs from the issue as its cause. Step 2 of
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket* names it, and that file holds the rest of the order.
+ticket* names it, and that file holds the rest of the order. Where the
+session drew the frame and it leaves out a case, the orchestrator opens *Each
+case left out is decided before the build* alone. A finding round opens that
+section where a *Decision* cell reads `deferred`, and a framer opens it where
+`skills/implement/framing.md` *A case the issue's words cover is handled or
+listed as left out* has it ask whether a case may be deferred, and where the
+orchestrator hands it a case decided as built.
 
 ## The frame is read against the issue at the spawn
 
@@ -19,10 +25,12 @@ framer in one exchange.** It looks for where the frame is weaker than the
 issue asks, case by case, as `skills/implement/framing.md` *A case the
 issue's words cover is handled or listed as left out* has the framer list
 them: a case that neither an acceptance row nor a row of *Cases left out*
-holds, a row of that table in which the harm the issue describes comes and
-that neither the issue nor an answer of the owner's leaves out, and a result
-that a later act brings, stated with no word on the state in which the act
-does not come. It also looks for where the frame departs from the issue's
+holds, a row of that table that does not say what handling the case would
+take, a result that a later act brings, stated with no word on the state in
+which the act does not come, and a row that says "as today" of a failure, an
+interruption or a race with no `at the base:` in its *Verifiable how* cell.
+It decides each row of the table as *Each case left out is decided before the
+build* below states. It also looks for where the frame departs from the issue's
 direction, or would grow the review load, for a fact the frame states in two
 places or a sentence of code detail, each as `agents/framer.md` *A frame
 states the plan and leaves the code to the build* defines it, and for a gap
@@ -51,12 +59,14 @@ it also reads the route against `## Removes` as the paragraph of
 **A route is raised when the work outgrows it** states, and that reading
 is no proposal to the framer.
 Each reading goes to the framer in one message, as a proposal with its
-grounds and coordinates and never as an instruction. The framer answers each with
+grounds and coordinates and never as an instruction, except a case decided as
+built, which goes as *Each case left out is decided before the build* below
+states. The framer answers each proposal with
 agree, agree with a change, or reject with grounds, folds what it agreed
 into the frame's files, and writes each rejected proposal as one row of
 `frame/grounding.md` `## Alternatives dropped`; the orchestrator edits no
-frame file.
-One exchange is the bound: a disagreement left after it stands as the
+frame file but the *Decision* cells of the cases left out.
+One exchange is the bound of the proposals: a disagreement left after it stands as the
 framer's judgment, which the orchestrator quotes in the work item's
 `pr.md` from its row of `frame/grounding.md` `## Alternatives dropped`, because
 each party judges its own target
@@ -118,3 +128,48 @@ counts of these rows and of the readings' rows
 (`skills/verify/orchestration.md` *Measure the run, and feed the flow
 log*), and the settle weighs the reading at the spawn against what it cost
 and what it missed under the core's mechanism rule.
+
+## Each case left out is decided before the build
+
+**The orchestrator decides each row of `frame/design.md` *Cases left out* as
+built or as deferred before the first build spawn, or before its own first
+edit of the build.** It weighs what handling the case would take, as the row
+says, against who meets the result and for how long.
+
+- **Built.** The orchestrator's message to the framer names the case and the
+  grounds, as a decision and not a proposal. A case it can decide only from the
+  framer's answer, which first gave the row or its cost, goes in a message
+  after that answer that holds such cases and nothing else. The framer rejects
+  none: it handles the case in an acceptance row, which takes the place of the
+  case's row, and changes what else of the frame that takes. Where handling the
+  case takes more than the row said, or cannot be done, the framer writes that
+  into the row instead, and the orchestrator decides the row once more; a case
+  that can be handled and is again decided as built is handled. Where the
+  session drew the frame, it handles the case itself. One row of *Judgments of
+  the run*, apart from a reading's row and with none of its numbers, names the
+  cases decided as built and the grounds of each.
+- **Deferred.** The orchestrator writes `deferred <date>, <home>: <grounds>`
+  into the row's *Decision* cell, `<home>` being the home that
+  `docs/running/the-run.md` *The run* gives a leftover finding at its rungs 2
+  and 3, or `nothing owed` where the grounds say why nobody has to act on the
+  case later. The builder names the case in `gaps.md` `## Not done`, which the
+  pull request body carries. Where the case departs from a decision or a *Done
+  when* item of the issue, the orchestrator also rewrites that item in the
+  issue's body, or in the file that holds the body where the session has no
+  tracker, so that the item excepts the case, says what the case gives, and
+  says that the orchestrator deferred it, with the date and the time with its
+  zone. The inspector reads the exception there, since it opens no frame.
+
+**A case is not deferred where one of these holds of it**, whatever handling it
+would take:
+
+- something that worked at the base no longer does in it;
+- the issue names the case itself, outside an exception the orchestrator wrote
+  for a deferral, and not only by a word that also covers it;
+- the harm the issue describes comes in it, unless only a state that the
+  merged version cannot bring about leads there, such as an entry that an
+  earlier version left.
+
+Only an answer of the owner's leaves out a case that one of these bars. A row
+that is barred and not built keeps `open`, and so does a row added after the
+first build spawn: the finding round judges it as a case nobody decided on.

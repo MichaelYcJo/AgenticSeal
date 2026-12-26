@@ -556,7 +556,7 @@ without a registry; the party that creates the directory takes it from
 | File | Starts from | Written by | Holds | When |
 |---|---|---|---|---|
 | `routing.md` | `templates/records/sdd-routing.md` | the session that spawns the work, from the batch it asked, and never a subagent, which has no way to put the question to anybody | the routing answer | before the first edit, and so before a framer is spawned |
-| `frame/design.md` | `templates/records/sdd-design.md` | the framer | WHAT: the commit the framer read, scope, mandatory user scenarios & acceptance, the rule changes the build writes into the policy root (`## Rule changes`), and the framer's mark at its foot, with a `Reframed` line under it for each time the review chain sent the work item back (`docs/running/the-run.md` *The run* owns that rule and spells the line) | before implementing |
+| `frame/design.md` | `templates/records/sdd-design.md` | the framer; the *Decision* cells of *Cases left out* the orchestrator | WHAT: the commit the framer read, scope, mandatory user scenarios & acceptance, the rule changes the build writes into the policy root (`## Rule changes`), and the framer's mark at its foot, with a `Reframed` line under it for each time the review chain sent the work item back (`docs/running/the-run.md` *The run* owns that rule and spells the line) | before implementing |
 | `frame/grounding.md` | `templates/records/sdd-grounding.md` | the framer | the grounds of the frame: the policy clauses each scope edge, decision and phase stands on, the facts they stand on with the runs that gave them, and the alternatives dropped. The orchestrator opens it in its reading of the frame, a framer opens it for a fold or a routed `regression:`, and a proofer opens it only before a finding that disputes a fact or a decision the frame states; the crafter and the inspector open no part of it | before implementing |
 | `frame/plan.md` | `templates/records/sdd-plan.md` | the framer; the orchestrator adds the rows of `## Judgments of the run` | HOW: phases as vertical slices, decisions with failure scenarios. It is what the build is approved against, as the sentence under this table states. Its last section holds the orchestrator's judgments of the run, each with its grounds and the document it stands on, which `agentic settle`'s dry run reads | before implementing, for work on the first rung of the ladder in `skills/implement/start-of-a-run.md` *Orchestrator: when a work item is required*; a judgment's row when it is made. On the second rung the orchestrator begins the file from the template with the first row it adds, and the file holds its title line and *Judgments of the run* alone; a crafter's item holds both frame files before the build, whatever its rung, by the row *`crafter` building with no frame* of `skills/implement/agentic-route.md` *Under agentic* |
 | `frame/questions.md` | `templates/records/sdd-questions.md` | the framer opens the rows of the frame, and the orchestrator adds the rows the run writes, for a question it went on by default and for an act it left for the person (`docs/running/the-run.md` *The run*); each row's `Who can answer` cell names who closes it | the open questions, each with who answers it and its default. What stands open in a row is a question the tree and a probe could not settle, or what waits for a person to do: a run on the real path or an act that leaves the machine, as the value `a person` above names them. The file holds them so nothing ships on a silent assumption | one batch before the first edit, then as they arise |
@@ -648,12 +648,14 @@ to get a worse answer.
 1. What was not verified, with **who has to answer it**, written at the
    moment the builder decides not to run something (`## Not verified`).
 2. What was within reach and deliberately not taken, with its grounds, in
-   prose, because those are decisions rather than pending claims
-   (`## Not done`). A fix pass that appends no close block also writes
-   here what a close block would have carried: the account of its read of
-   the range (`skills/implement/fix-pass.md` *The narrow set, then the read
-   of the range*) and each gap of the frame it filled (*The frame is judged
-   before it is built to* above).
+   prose, because those are decisions rather than pending claims (`## Not
+   done`). A case that the *Decision* column of `frame/design.md` *Cases
+   left out* marks `deferred` is one of those, and its line says what the
+   case gives and where the cell says it goes. A fix pass that appends no
+   close block also writes here what a close block would have carried: the
+   account of its read of the range (`skills/implement/fix-pass.md` *The
+   narrow set, then the read of the range*) and each gap of the frame it
+   filled (*The frame is judged before it is built to* above).
 
 On the ladder's second rung (`skills/implement/start-of-a-run.md`
 *Orchestrator: when a work item is required*) where no crafter builds the
