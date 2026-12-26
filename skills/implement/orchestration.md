@@ -1,5 +1,9 @@
 # implement, the orchestrator's half
 
+A session whose context does not hold the text headed *The core* prints
+`skills/core/SKILL.md` in its next message, with no other command in it, and
+reads it before it opens a file this one names.
+
 This file is the orchestrator's: the session that starts a work item, asks
 the person what only the person can answer, and spawns the agents. It holds
 the order of the parties. The parts cut from it stand in files of their own,
@@ -35,14 +39,19 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
 
 ## Orchestrator: the order inside a ticket
 
-1. Before the orchestrator collects the questions of the batch, it opens
+1. Before the orchestrator opens another file for this step, it holds the
+   core once, which the plugin's `SessionStart` hook printed where an
+   `agentory/` root stood when the session started. Where no output opening
+   `AICD core from` stands in the session's context, the orchestrator prints
+   `skills/core/SKILL.md` once, in a message that holds that one command and
+   nothing else, and reads the output before it opens another file, because
+   the core says how each other file is opened.
+   Before the orchestrator collects the questions of the batch, it opens
    `skills/implement/start-of-a-run.md`, and it opens a section of that
    file later where a text cites one.
    The orchestrator opens `skills/implement/reports-and-lessons.md` once the
    batch is answered, before the first reply of the run, and again where it is
-   to write a decision or a lesson. It prints each file in a call of
-   its own, because the shell shows 30,000 bytes of one command's output and
-   saves a longer one to a file.
+   to write a decision or a lesson.
    The orchestrator branches from the branch the pull request lands on,
    which it decides as the paragraph opening **The orchestrator decides
    which branch the pull request lands on** of
@@ -51,12 +60,8 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    *Orchestrator: how the work is routed*).
    The orchestrator makes the branch with `git switch`, and a worktree only
    where another session works in the same clone at the same time.
-   Before the first edit the orchestrator holds the core once, which the
-   plugin's `SessionStart` hook printed where an `agentory/` root stood when the
-   session started. Where no output opening `AICD core from` stands
-   in the session's context, the orchestrator opens `skills/core/SKILL.md`
-   once. The orchestrator opens `skills/agent-contract/SKILL.md` once,
-   beside the core. In every route, the orchestrator's own commands, its
+   The orchestrator opens `skills/agent-contract/SKILL.md` once, after it has
+   read the core. In every route, the orchestrator's own commands, its
    commits and the broad run among them, follow contract rule 21, and its
    commits and its pushes follow `skills/implement/SKILL.md` *A work item's
    branch is never rewritten, and a correction is a new commit*. The text

@@ -10,6 +10,11 @@ description: |
 
 # implement, spec-driven implementation
 
+**Where your context does not hold the text headed *The core*, your next
+message is one command that prints `skills/core/SKILL.md`, and nothing goes out
+with it.** The core says how each other file is opened, so read its output
+before you open one.
+
 Methodology for implementing against a written design, leaving a case behind
 each rule, and closing the loop with review. The crafter opens the parts of
 this file that `agents/crafter.md` *Order of work* names, each at the step

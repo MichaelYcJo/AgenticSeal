@@ -1,4 +1,4 @@
-"""A supporting file under `skills/` fits what the shell shows of one command's output.
+"""A supporting file fits what the shell shows, and a rule file is printed alone.
 
 The shell shows `BOUND` bytes of one command's output and saves a longer one to
 a file, so a party that prints a longer file through it misses the end (#2155).
@@ -18,6 +18,12 @@ paragraph are named instead. The text a part opens is at or under the bound.
 Not read: a `SKILL.md` with no `orchestration.md` beside it, such as
 `skills/settle/SKILL.md`; a file outside `skills/`; and several files printed by
 one command. Whether a step names the right part is a reader's to judge.
+
+The core states that one command prints one rule file (#2182).
+The openings of `implement`, `code-review`, `settle` and
+`skills/implement/orchestration.md` send a session whose context does not hold
+the core to it before a supporting file. The cases read the text; no script
+reads the commands a party runs.
 """
 
 import os
@@ -25,7 +31,7 @@ import re
 import subprocess
 
 import pytest
-from conftest import ROOT, load_lib_module, load_module, on_disk
+from conftest import ROOT, flattened, load_lib_module, load_module, on_disk, read
 
 # No TARGET: its cases read every file under skills/ and the SKILL.md files beside an orchestration.md.
 
@@ -300,3 +306,125 @@ def test_a_skill_past_the_bound_is_named_with_the_part(text, said):
     faults = table_faults("skills/x/SKILL.md", text)
     assert any(said in fault for fault in faults), faults
     assert all("skills/x/SKILL.md" in fault for fault in faults)
+
+
+LEAD = "**One command prints one rule file.**"
+CORE = "skills/core/SKILL.md"
+HEADED = "text headed *The core*"
+
+
+def opening(rel):
+    """The text of REL before its first `##` heading, frontmatter left out."""
+    text = ("\n" + read(*rel.split("/"))).split("\n# ", 1)[1]
+    return flattened(text.split("\n## ", 1)[0])
+
+
+def step_1():
+    """Step 1 of the order inside a ticket, as one line."""
+    text = read("skills", "implement", "orchestration.md")
+    step = text.split("## Orchestrator: the order inside a ticket", 1)[1]
+    return flattened(step).split(" 2. ", 1)[0]
+
+
+def test_the_core_states_each_part_of_the_rule():
+    """S1 and H1 of #2182."""
+    paragraphs = [
+        flattened(p) for p in read(*CORE.split("/")).split("\n\n") if p.startswith(LEAD)
+    ]
+    assert len(paragraphs) == 1, paragraphs
+    for part in (
+        "any file whose rules a party follows",
+        "a skill's file, a template, a policy document, a convention of the "
+        "repository or the user",
+        "`cat a b` and `cat a; cat b` each print two",
+        f"shows {BOUND:,} bytes of one command's output",
+        "saves a longer one to a file, so a joined print loses the rest",
+        "or the sections a step names",
+        "printed in parts that each fit, to its end",
+        "go out in one message",
+    ):
+        assert part in paragraphs[0], part
+
+
+@pytest.mark.parametrize(
+    "rel, parts",
+    [
+        (
+            "skills/implement/SKILL.md",
+            (
+                "Where your context does not hold the " + HEADED,
+                "your next message is one command that prints "
+                "`skills/core/SKILL.md`, and nothing goes out with it",
+                "The core says how each other file is opened",
+                "read its output before you open one",
+            ),
+        ),
+        (
+            "skills/code-review/SKILL.md",
+            (
+                "If nothing headed *The core* stands in your context",
+                "print `skills/core/SKILL.md` now, in a message that holds this "
+                "one command alone",
+                "Open no other file until you have read its output",
+                "the core is what says how a file is opened",
+            ),
+        ),
+        (
+            "skills/settle/SKILL.md",
+            (
+                "A settling session that holds no " + HEADED,
+                "first prints `skills/core/SKILL.md`, as the single command of "
+                "one message",
+                "Only once it has read that output does it open another file",
+                "the core states the way each is opened",
+            ),
+        ),
+        (
+            "skills/implement/orchestration.md",
+            (
+                "A session whose context does not hold the " + HEADED,
+                "prints `skills/core/SKILL.md` in its next message, with no "
+                "other command in it",
+                "reads it before it opens a file this one names",
+            ),
+        ),
+    ],
+    ids=["implement", "code-review", "settle", "orchestration"],
+)
+def test_an_opening_sends_a_session_to_the_core_before_a_supporting_file(rel, parts):
+    """S6, S8 and H2 of #2182."""
+    text = opening(rel)
+    for part in parts:
+        assert part in text, part
+    first = SUPPORTING.search(text.replace(CORE, ""))
+    assert first, f"{rel} sends a session to no supporting file"
+    assert text.index(CORE) < text.index(first.group()), first.group()
+
+
+def test_step_1_holds_the_core_before_it_opens_the_start_of_a_run():
+    """S6 and H2 of #2182."""
+    step = step_1()
+    assert step.index(CORE) < step.index("skills/implement/start-of-a-run.md")
+    for part in (
+        "no output opening `AICD core from`",
+        "in a message that holds that one command and nothing else",
+        "reads the output before it opens another file",
+        "because the core says how each other file is opened",
+        "`skills/agent-contract/SKILL.md` once, after it has read the core",
+    ):
+        assert part in step, part
+
+
+def test_the_batching_texts_ask_for_one_message_and_no_copy_of_the_rule_is_back():
+    """S5, S7 and H3 of #2182."""
+    contract = flattened(read("skills", "agent-contract", "SKILL.md"))
+    framing = flattened(read("skills", "implement", "framing.md"))
+    for text, part in (
+        (contract, "Open every file a coordinate names in one message;"),
+        (contract, "names is one message that takes every one of them"),
+        (framing, "go out in one message of several calls"),
+        (framing, "Each message of the reading after that holds about six"),
+    ):
+        assert part in text, part
+    for text in (opening("skills/code-review/SKILL.md"), step_1()):
+        assert "in a call of its own" not in text
