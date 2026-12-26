@@ -6,4 +6,4 @@
 
 | Date | Change | Why | Source |
 |---|---|---|---|
-| 2026-12-26 | The core states that each rule file is printed in a command of its own, a session without the core is sent to it first, and batched reads are asked for as one message of several calls | a rule at one step was read too late, and sessions kept cutting their own output | https://github.com/MichaelYcJo/AgenticSeal/issues/2182 |
+| 2026-12-26 | The core states that one command prints one rule file, a session without the core is told to print it first, and batched reads are asked for as one message of several calls | a rule at one step was read too late, and sessions kept cutting their own output | https://github.com/MichaelYcJo/AgenticSeal/issues/2182 |
