@@ -252,7 +252,13 @@ two runs of #1922, and each cost a repair and a second inspection (#2147). The
 rule stands in `skills/implement/SKILL.md` *2. Implement test-first, and let
 each rule name its test*, and the description in
 `skills/code-review/when-a-case-acts.md`.
-check: tests/text/test_a_moved_rule_leaves_its_definition.py
+The builder states in its phase record what each act and read of such a case
+waits for, and names each other test file it changed with what the changed
+cases drive. The round answers the same in its record from its own reading,
+because a rule that was shown and not acted on left nothing a later party
+could read (#2181). The statement's form stands in
+`skills/code-review/when-a-case-acts.md` *The statement of a case*.
+check: tests/text/test_a_moved_rule_leaves_its_definition.py tests/text/test_a_record_states_what_each_case_waits_for.py
 
 ## What each party writes, and when
 

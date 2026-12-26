@@ -45,7 +45,10 @@ here is a write you do not make.
    of stage 1 before you open the records of step 5. Where that diff adds or
    changes a case that drives a window or a process it does not own, open
    `skills/code-review/when-a-case-acts.md` and read each such case as that
-   file states.
+   file states. The record answers on its
+   `Cases that drive another program:` line, which names each test file the
+   diff adds or changes, and a case that gets an item on it is read whole at
+   the target.
 5. Then read the work item's records, each whole at the target, in a finding
    round and in a verifying round run by a fresh proofer, and in a verifying
    round you were resumed for as the paragraph opening **A proofer resumed

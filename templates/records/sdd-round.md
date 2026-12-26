@@ -37,6 +37,8 @@ What holds: <what, at `path:line`, and how this round confirmed it>
 
 What matched: <a question of stage 1 the round answered yes, and what the round ran or read for it, at `path:line`>
 
+Cases that drive another program: <`none`, where the diff adds or changes no test file or test helper; a changed case whose window or process is not its own gets an item, read whole at the target, as `skills/code-review/when-a-case-acts.md` *The statement of a case* states; every test file or helper left without an item is named after `none in`, each with a few words on what the changed cases there drive>
+
 One subject: `<the path the check's notice names>` <why the file the change grew past the guide still holds one subject, in one sentence>
 
 ## Nits
