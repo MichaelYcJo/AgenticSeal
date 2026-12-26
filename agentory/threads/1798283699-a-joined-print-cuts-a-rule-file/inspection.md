@@ -51,3 +51,5 @@ confirms: round-1#2
 confirms: round-1#3
 Verdict: undecided question: does the owner accept the third exception of *Done when* 1 of #2182, which the orchestrator wrote at 20:48 KST, after the build's first commit 1ba54ab4b at 20:28 KST: a session into which the hook printed no core, and which comes in by `implement`, `code-review` or `settle`, is only told to print the core first and by itself, and may still open its first supporting files before it has read the rule, as two of the orchestrator's sessions did with no output cut; or is a mechanism owed that puts the core into such a session?
 ```
+
+Answered 2026-12-27 by the owner: the third exception is accepted. The session put the question with the exception recommended, and the owner agreed; no mechanism that puts the core into such a session is owed by this item.
