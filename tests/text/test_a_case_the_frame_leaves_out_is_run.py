@@ -205,7 +205,7 @@ def test_the_frames_word_is_no_ground_for_a_case_it_leaves_out():
     holds(
         paragraph(PROOFER, "**The implementer's account is a claim.**"),
         (
-            "and for a case the frame leaves out only through a deferral",
+            "and for a case the frame leaves out only on a ground that passes it by",
             "*A case the frame leaves out is run, and the frame's word does not "
             "settle it*",
         ),

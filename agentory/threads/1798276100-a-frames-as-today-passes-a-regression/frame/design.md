@@ -164,7 +164,7 @@ Three grounds pass it: the issue's body leaves the case out in words that are no
 In `agents/proofer.md`, in place of "and never for a case the frame leaves out, by":
 
 ```
-and for a case the frame leaves out only through a deferral that passes by
+and for a case the frame leaves out only on a ground that passes it by
 ```
 
 ### The measurement of the changed proofer

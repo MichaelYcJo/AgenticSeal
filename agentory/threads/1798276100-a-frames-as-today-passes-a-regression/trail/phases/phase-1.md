@@ -14,7 +14,6 @@
 
 **For the round.**
 
-- `agents/proofer.md` *Rules* now says a case the frame leaves out passes on the SDD set's word "only through a deferral". `skills/code-review/SKILL.md` also passes it on an owner's answer quoted in `frame/questions.md`, which is a file of the SDD set. The sentence is the frame's seventh text, written as it stands.
 - The frame's searches and the ones below are a sample (contract rule 12). No statement was found in other words that still states an old fact.
 - `left to the build`: the cases are functions of `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, one for each of rows A1 to A8 and A12, and one for A9 and A10 together. The rules in `docs/running/the-agent-set.md` and `docs/running/the-run.md` are worded by the build.
 
