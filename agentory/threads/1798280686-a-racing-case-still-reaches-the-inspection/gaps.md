@@ -33,6 +33,13 @@ answerer: the broad run
 state: open
 ```
 
+```aicd
+unverified: 5
+item: Run 1 of frame/plan.md Phases again, Done when 3 on the real path: the round 1 fix changed agents/proofer.md step 4 and the section The statement of a case after the run that row 1 records
+answerer: before the preflight: the orchestrator, `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the real path*; it is taken again where a later fix changes H2, agents/proofer.md step 4, or the section The statement of a case
+state: open
+```
+
 ## Not done
 
 nothing
