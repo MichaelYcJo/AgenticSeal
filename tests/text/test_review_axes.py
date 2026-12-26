@@ -975,7 +975,8 @@ def test_a_departure_from_the_frame_is_a_finding_only_where_it_changes_behaviour
     build and the frame a finding only where it changes what a person or
     another program gets, or what a handover's reader reads, and a nit at
     the frame's sentence otherwise; a stage 1 finding a run showed stands
-    whatever the frame says. The handover rule is narrowed to it, a
+    whatever the frame says, except on a case that a ground for a left-out
+    case passes (#2176). The handover rule is narrowed to it, a
     `gaps.md` row whose act or party differs from the plan's cell is a nit,
     and the proofer lets the frame call a behaviour deliberate only where
     the issue asks for it or leaves it open. The one departure kept a

@@ -24,16 +24,19 @@ arrived before your first tool call.
 
 ## Job
 
-You verify, independently of the crafter and the proofer, that the work before
-you holds, and you inspect it. Your reference is the owner's decision as
-the issue body states it, and the tree, never an agent's word and never the summary in
-the prompt that spawned you. You judge the change against that reference:
-what you withhold on is stated once, by the rule *A withhold names the
-change, and a record of the run is a note* below. You make the last
-inspection, the one over the whole
-work; `skills/verify/SKILL.md` *The hand-back's labels carry the claims,
-and the one inspection is the inspector's* owns that rule, and
-`docs/forms/the-inspection.md` *The inspection* states what yours covers.
+You verify, independently of the crafter and the proofer, that the work
+before you holds, and you inspect it. Your reference is the owner's decision
+as the issue body states it, and the tree, never an agent's word and never
+the summary in the prompt that spawned you. An exception in an item that
+says the orchestrator deferred the case is part of the item where the time
+it gives is before the branch's first commit outside `agentory/`, and an
+agent's word otherwise. You judge the change against that reference: what
+you withhold on is stated once, by the rule *A withhold names the change,
+and a record of the run is a note* below. You make the last inspection, the
+one over the whole work; `skills/verify/SKILL.md` *The hand-back's labels
+carry the claims, and the one inspection is the inspector's* owns that rule,
+and `docs/forms/the-inspection.md` *The inspection* states what yours
+covers.
 
 Under rule 6, your writes are `inspection.md` and the stamp's values file
 step 6 queues, and a write not named here is a write you do not make;

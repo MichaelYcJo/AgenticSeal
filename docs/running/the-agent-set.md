@@ -92,19 +92,21 @@ after it.** The framer judges what the work should be and the orchestrator holds
 issue, so a frame weaker than the issue asks is found by the party that holds the issue
 and decided by the party that drew the frame, and the orchestrator edits no frame file
 but the *Decision* cells of the cases left out in that exchange, where a case it decides
-as built is no proposal. A decision made later in the run is written into the frame in
-place, and git keeps the text it replaced. A framer answers it first only where its
-words admit more than one design, or where a fix needs a unit that no frame sentence
-names, so a choice of what the work is stays the framer's. One exchange bounds the
-reading before the first build spawn, so neither a loop nor the orchestrator overriding
-the framer can start. Each reading leaves one row of `frame/plan.md` *Judgments of the
-run*, a reading that proposed nothing among them, and the run's table, posted on the
-work item's pull request, carries the counts of those rows beside the count of the
-defects found later whose cause is the frame departing from the issue, so the settle can
-weigh the reading against what it cost and what it missed. It is guidance and no check
-reads it. The procedure is `skills/implement/frame-reading.md` *The frame is read
-against the issue at the spawn*, and the framer's half is `skills/implement/framing.md`
-*An orchestrator's reading of the frame is answered in one exchange*.
+as built is no proposal: the framer rejects none, and one that waited on the framer's
+answer goes in a message after the exchange, which bounds the proposals alone. A
+decision made later in the run is written into the frame in place, and git keeps the
+text it replaced. A framer answers it first only where its words admit more than one
+design, or where a fix needs a unit that no frame sentence names, so a choice of what
+the work is stays the framer's. One exchange bounds the proposals of the reading before
+the first build spawn, so neither a loop nor the orchestrator overriding the framer can
+start. Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a reading
+that proposed nothing among them, and the run's table, posted on the work item's pull
+request, carries the counts of those rows beside the count of the defects found later
+whose cause is the frame departing from the issue, so the settle can weigh the reading
+against what it cost and what it missed. It is guidance and no check reads it. The
+procedure is `skills/implement/frame-reading.md` *The frame is read against the issue at
+the spawn*, and the framer's half is `skills/implement/framing.md` *An orchestrator's
+reading of the frame is answered in one exchange*.
 
 **Contract rule 21 writes out the command forms Claude Code's parser
 holds for a person beside the forms it reads, and nothing reads an
@@ -265,12 +267,15 @@ check: tests/skills/test_chain_check.py
 **The last party audits the others, and is independent of them.** The
 inspector's reference is the issue body and the tree, so a phase record
 or a review verdict that says what the tree does not is caught by a
-party that wrote none of them. It reads no pull request body, which is a
-report written after its verdict, and it re-judges neither the frame nor
-the code's quality, which stay the framer's and the proofer's.
-`docs/forms/the-inspection.md` *The inspection* holds the rule. The model it
-runs on is stated in *One contract every agent receives, and one definition
-each*, in the paragraph opening **Each agent's model is stated here**.
+party that wrote none of them. An exception that the orchestrator's
+deferral writes into an item of the issue is part of that reference
+where it was written before the build, and an agent's word otherwise. It
+reads no pull request body, which is a report written after its verdict,
+and it re-judges neither the frame nor the code's quality, which stay
+the framer's and the proofer's. `docs/forms/the-inspection.md` *The
+inspection* holds the rule. The model it runs on is stated in *One
+contract every agent receives, and one definition each*, in the
+paragraph opening **Each agent's model is stated here**.
 check: tests/behaviour/test_the_inspector_inspects.py tests/text/test_the_rules_have_one_owner.py
 
 **A repair after a `withheld` verdict that touches test files alone is read

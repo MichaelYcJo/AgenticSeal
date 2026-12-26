@@ -24,6 +24,8 @@ FRAMING = os.path.join("skills", "implement", "framing.md")
 READING = os.path.join("skills", "implement", "frame-reading.md")
 REVIEW = os.path.join("skills", "code-review", "SKILL.md")
 PROOFER = os.path.join("agents", "proofer.md")
+AFTER = os.path.join("skills", "implement", "decisions-after-the-frame.md")
+INSPECTOR = os.path.join("agents", "inspector.md")
 ROUNDS = os.path.join("skills", "code-review", "the-rounds.md")
 ROUND_TEMPLATE = os.path.join("templates", "records", "sdd-round.md")
 AGENTIC = os.path.join(ROOT, "skills", "implement", "scripts", "agentic.py")
@@ -138,6 +140,11 @@ def test_the_reading_of_the_frame_looks_for_each_case():
             "a row of that table that does not say what handling the case would take",
             "a result that a later act brings, stated with no word on the state",
             "It also looks for where the frame departs from the issue's direction",
+            "A finding round opens that section where a *Decision* cell reads "
+            "`deferred`",
+            "and a framer opens it where `skills/implement/framing.md`",
+            "the orchestrator edits no frame file but the *Decision* cells of the "
+            "cases left out",
         ),
         READING,
     )
@@ -264,7 +271,7 @@ def test_a_round_runs_an_as_today_at_the_base_and_at_the_target():
             "the same events in the same order at both commits, the failure "
             "coming once",
             "Each such row has a row of `## Probes` that gives both results",
-            "a row of `## Not judged`",
+            "or, where the round could not run it at both, a row of `## Not judged`",
             "a result the base gave better",
         ),
         KEPT,
@@ -331,9 +338,33 @@ def test_the_orchestrator_decides_each_row_before_the_build():
             "as a decision and not a proposal",
             "takes the place of the case's row",
             "`deferred <date>, <home>: <grounds>`",
-            "Where the session drew the frame, it does both itself",
+            "goes in a message after that answer that holds such cases and nothing "
+            "else",
+            "The framer rejects none",
+            "the orchestrator decides the row once more",
+            "Where the session drew the frame, it handles the case itself",
+            "One row of *Judgments of the run*, apart from a reading's row and "
+            "with none of its numbers",
         ),
         DECIDED,
+    )
+    holds(
+        flattened(read(FRAMING)),
+        (
+            "except a case it decides as built, which is a decision",
+            "Answer each proposal with agree",
+            "A message after it may hold cases decided as built and nothing else",
+            "and reject none",
+        ),
+        FRAMING,
+    )
+    holds(
+        flattened(read(AFTER)),
+        (
+            "neither is a case left out that the orchestrator decides as built "
+            "before the first build spawn",
+        ),
+        AFTER,
     )
     order = flattened(read(os.path.join("skills", "implement", "orchestration.md")))
     holds(
@@ -355,8 +386,17 @@ def test_a_deferral_that_departs_from_an_item_is_written_into_it():
             "departs from a decision or a *Done when* item of the issue",
             "rewrites that item in the issue's body",
             "so that the item excepts the case",
+            "with the date and the time with its zone",
         ),
         DECIDED,
+    )
+    holds(
+        flattened(read(INSPECTOR)),
+        (
+            "part of the item where the time it gives is before the branch's "
+            "first commit outside `agentory/`, and an agent's word otherwise",
+        ),
+        INSPECTOR,
     )
 
 
@@ -366,7 +406,8 @@ def test_a_case_under_a_bar_is_not_deferred():
         decided(),
         (
             "something that worked at the base no longer does in it",
-            "the issue names the case itself",
+            "the issue names the case itself, outside an exception the "
+            "orchestrator wrote for a deferral",
             "the harm the issue describes comes in it, unless only a state that "
             "the merged version cannot bring about",
             "Only an answer of the owner's leaves out a case",
@@ -375,8 +416,20 @@ def test_a_case_under_a_bar_is_not_deferred():
     )
     holds(
         paragraph(REVIEW, LEFT_OUT),
-        ("A deferral under a bar is a finding that names the bar",),
+        (
+            "A deferral under a bar is a finding that names the bar",
+            "the issue's body leaves the case out in words that are not the "
+            "orchestrator's deferral",
+        ),
         LEFT_OUT,
+    )
+    holds(
+        decided(),
+        (
+            "A row that is barred and not built keeps `open`, and so does a row "
+            "added after the first build spawn",
+        ),
+        DECIDED,
     )
 
 
@@ -391,6 +444,10 @@ def test_a_deferred_case_within_the_limits_passes_and_an_undecided_one_does_not(
             "decided on",
         ),
         LEFT_OUT,
+    )
+    assert (
+        "stands whatever the frame says, except on a case that a ground of *A "
+        "case the frame leaves out is run" in flattened(read(REVIEW))
     )
 
 

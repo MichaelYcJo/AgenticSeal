@@ -90,8 +90,10 @@ proofer reads that diff with the frame in context.
    `agents/proofer.md` *A round reads where the diff put each subject the
    frame placed*, since that logic stands in the code and a nit would
    correct the frame and leave it there. A stage 1 finding a run showed
-   stands whatever the frame says, and where the frame told the build to
-   do what the finding names, its grounds name the frame's coordinate.
+   stands whatever the frame says, except on a case that a ground of *A case
+   the frame leaves out is run, and the frame's word does not settle it*
+   below passes, and where the frame told the build to do what the finding
+   names, its grounds name the frame's coordinate.
 check: tests/text/test_review_axes.py
 
 **An item of the issue is answered in each case its words cover.** At stage

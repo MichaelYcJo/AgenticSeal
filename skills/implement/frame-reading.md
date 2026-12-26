@@ -9,7 +9,10 @@ departs from the issue as its cause. Step 2 of
 ticket* names it, and that file holds the rest of the order. Where the
 session drew the frame and it leaves out a case, the orchestrator opens *Each
 case left out is decided before the build* alone. A finding round opens that
-section where a *Decision* cell reads `deferred`.
+section where a *Decision* cell reads `deferred`, and a framer opens it where
+`skills/implement/framing.md` *A case the issue's words cover is handled or
+listed as left out* has it ask whether a case may be deferred, and where the
+orchestrator hands it a case decided as built.
 
 ## The frame is read against the issue at the spawn
 
@@ -63,7 +66,7 @@ agree, agree with a change, or reject with grounds, folds what it agreed
 into the frame's files, and writes each rejected proposal as one row of
 `frame/grounding.md` `## Alternatives dropped`; the orchestrator edits no
 frame file but the *Decision* cells of the cases left out.
-One exchange is the bound: a disagreement left after it stands as the
+One exchange is the bound of the proposals: a disagreement left after it stands as the
 framer's judgment, which the orchestrator quotes in the work item's
 `pr.md` from its row of `frame/grounding.md` `## Alternatives dropped`, because
 each party judges its own target
@@ -134,10 +137,17 @@ edit of the build.** It weighs what handling the case would take, as the row
 says, against who meets the result and for how long.
 
 - **Built.** The orchestrator's message to the framer names the case and the
-  grounds, as a decision and not a proposal. The framer handles the case in an
-  acceptance row, which takes the place of the case's row, and the reading's
-  row of *Judgments of the run* names the case and the grounds. Where the
-  session drew the frame, it does both itself.
+  grounds, as a decision and not a proposal. A case it can decide only from the
+  framer's answer, which first gave the row or its cost, goes in a message
+  after that answer that holds such cases and nothing else. The framer rejects
+  none: it handles the case in an acceptance row, which takes the place of the
+  case's row, and changes what else of the frame that takes. Where handling the
+  case takes more than the row said, or cannot be done, the framer writes that
+  into the row instead, and the orchestrator decides the row once more; a case
+  that can be handled and is again decided as built is handled. Where the
+  session drew the frame, it handles the case itself. One row of *Judgments of
+  the run*, apart from a reading's row and with none of its numbers, names the
+  cases decided as built and the grounds of each.
 - **Deferred.** The orchestrator writes `deferred <date>, <home>: <grounds>`
   into the row's *Decision* cell, `<home>` being the home that
   `docs/running/the-run.md` *The run* gives a leftover finding at its rungs 2
@@ -147,14 +157,15 @@ says, against who meets the result and for how long.
   when* item of the issue, the orchestrator also rewrites that item in the
   issue's body, or in the file that holds the body where the session has no
   tracker, so that the item excepts the case, says what the case gives, and
-  says that the orchestrator deferred it and when. The inspector reads the
-  exception there, since it opens no frame.
+  says that the orchestrator deferred it, with the date and the time with its
+  zone. The inspector reads the exception there, since it opens no frame.
 
 **A case is not deferred where one of these holds of it**, whatever handling it
 would take:
 
 - something that worked at the base no longer does in it;
-- the issue names the case itself, and not only by a word that also covers it;
+- the issue names the case itself, outside an exception the orchestrator wrote
+  for a deferral, and not only by a word that also covers it;
 - the harm the issue describes comes in it, unless only a state that the
   merged version cannot bring about leads there, such as an entry that an
   earlier version left.

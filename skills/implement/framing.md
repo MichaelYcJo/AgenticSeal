@@ -343,7 +343,10 @@ Before the first build spawn the orchestrator may send you its reading of
 the frame against the issue, each point a proposal with grounds and
 coordinates, except a case it decides as built, which is a decision, as
 `skills/implement/frame-reading.md` *Each case left out is decided before the
-build* states. Answer each with agree, agree with a change, or reject with
-grounds; fold what you agreed into the frame's files; write each rejected
-proposal as one row of `frame/grounding.md` `## Alternatives dropped`. The exchange
-is one message each way, and what is left after it stands as your judgment.
+build* states. Answer each proposal with agree, agree with a change, or
+reject with grounds; fold what you agreed into the frame's files; write each
+rejected proposal as one row of `frame/grounding.md` `## Alternatives
+dropped`. The exchange of proposals is one message each way, and what is left
+after it stands as your judgment. A message after it may hold cases decided as
+built and nothing else. Handle each case decided as built, whichever message
+holds it, as that section states, and reject none.
