@@ -3,9 +3,11 @@
 #2146: a review round passed a case that the frame had narrowed or dropped, on
 the frame's word. The frame now lists such a case, the orchestrator reads that
 list before the build, and the finding round runs each row and answers the
-issue in each case its words cover. Each case here holds what the work item's
-design asks of a text, in an acceptance row or in *Scope*. Whether a party does what the
-text says is the party's act, which no case holds.
+issue in each case its words cover. #2176 has the orchestrator decide each such
+row before the build, and #2177 has an "as today" of a failure run at the base
+and at the target. Each case here holds what the design of the work item that
+took its issue asks of a text, in an acceptance row or in *Scope*. Whether a
+party does what the text says is the party's act, which no case holds.
 """
 
 import os

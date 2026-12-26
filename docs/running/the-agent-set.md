@@ -418,19 +418,21 @@ check: tests/text/test_review_axes.py
 **A frame lists each case the issue's words cover that it leaves out with what
 handling it would take, the orchestrator decides each before the build, the
 closing memo names each deferred one with its home, and the finding round runs
-each and raises the ones that are not deferred within the limits.** In the
-comparison of #1922, as #2146 reports it, a review round passed a case that the
-frame had narrowed or dropped, on the frame's word. In #2176 a finding round
-raised a case the frame had left out for a reason, and the fix cost more than
-the case was weighed for, since nobody had decided it. A decision before the
-build is read by the round and the inspector. The list is made as
-`skills/implement/framing.md` *A case the issue's words cover is handled or
-listed as left out* states, the orchestrator decides it and the limits stand as
-`skills/implement/frame-reading.md` *Each case left out is decided before the
-build* states, the memo names a deferred case as `skills/implement/SKILL.md` *4.
-The closing memo holds only what the diff cannot show* states, and the round
-reads it as `skills/code-review/SKILL.md` *A case the frame leaves out is run,
-and the frame's word does not settle it* states.
+each and raises, among those not deferred within the limits, the ones in which
+the issue is not met, its harm comes or something that worked is broken.** In
+the comparison of #1922, as #2146 reports it, a review round passed a case that
+the frame had narrowed or dropped, on the frame's word. In #2176 a finding round
+raised a case the frame had left out for a reason, and building it after the
+finished build took a second framer's run and a second round, since nobody had
+weighed that cost. A decision made before the build stands where the round reads
+it, and, where it departs from an item of the issue, where the inspector does.
+The list is made as `skills/implement/framing.md` *A case the issue's words
+cover is handled or listed as left out* states, the orchestrator decides it and
+the limits stand as `skills/implement/frame-reading.md` *Each case left out is
+decided before the build* states, the memo names a deferred case as
+`skills/implement/SKILL.md` *4. The closing memo holds only what the diff cannot
+show* states, and the round reads it as `skills/code-review/SKILL.md` *A case
+the frame leaves out is run, and the frame's word does not settle it* states.
 check: tests/text/test_a_case_the_frame_leaves_out_is_run.py
 
 **A frame that says a failure, an interruption or a race ends as today shows
