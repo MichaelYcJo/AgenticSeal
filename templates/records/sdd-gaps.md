@@ -15,4 +15,4 @@ state: open
 
 ## Not done
 
-Write here what was within reach and deliberately not taken, with its grounds; for a fix pass that appends no close block, also the account of its read and each gap of the frame it filled; or "nothing".
+Write here what was within reach and deliberately not taken, with its grounds, each case among it whose *Decision* cell in `frame/design.md` *Cases left out* reads `deferred`, with what the case gives and the home the cell names; for a fix pass that appends no close block, also the account of its read and each gap of the frame it filled; or "nothing".

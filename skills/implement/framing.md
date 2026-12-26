@@ -306,9 +306,11 @@ from the issue's examples. Then find each case in an acceptance row, its
 step" and the *Given* says "an open release", a release that is no longer
 open is a case no row holds. A case that a probe of yours showed is on the
 list whatever you conclude about it. Handle a case in which the harm comes,
-unless the issue or an answer of the owner's leaves it out: the finding
-round raises it whatever the frame says, so leaving it out moves its cost to
-a later step. A case not handled is a row of *Cases left out*, and never a
+unless the issue or an answer of the owner's leaves it out, or
+`skills/implement/frame-reading.md` *Each case left out is decided before the
+build* lets the orchestrator defer it. The finding round raises every other
+one whatever the frame says, so leaving it out moves its cost to a later
+step. A case not handled is a row of *Cases left out*, and never a
 `left to the build` row.
 
 **A result that a later act brings is stated with the state in which that act
@@ -339,7 +341,9 @@ rule 23 states.
 **An orchestrator's reading of the frame is answered in one exchange.**
 Before the first build spawn the orchestrator may send you its reading of
 the frame against the issue, each point a proposal with grounds and
-coordinates. Answer each with agree, agree with a change, or reject with
+coordinates, except a case it decides as built, which is a decision, as
+`skills/implement/frame-reading.md` *Each case left out is decided before the
+build* states. Answer each with agree, agree with a change, or reject with
 grounds; fold what you agreed into the frame's files; write each rejected
 proposal as one row of `frame/grounding.md` `## Alternatives dropped`. The exchange
 is one message each way, and what is left after it stands as your judgment.

@@ -150,9 +150,14 @@ and no longer does. None of these is a ground for passing it: a *Scope*
 item, an acceptance row, a `chosen` row, a row of `gaps.md`, a test that
 pins the result, that the issue does not name the case, or that the base
 gives the same, since the harm an issue reports stands at the base. A close
-that rejects the finding on these alone does not hold. Two grounds pass it:
-the issue's body leaves the case out, or an answer of the owner's that
-`routing.md` or `frame/questions.md` quotes does. Where the issue accepts a
+that rejects the finding on these alone does not hold. Three grounds pass it:
+the issue's body leaves the case out in words that are not the orchestrator's
+deferral; an answer of the owner's that `routing.md` or `frame/questions.md`
+quotes does; or the row's *Decision* cell reads `deferred`, and what the case
+gave is under no bar of `skills/implement/frame-reading.md` *Each case left
+out is decided before the build*. A deferral under a bar is a finding that
+names the bar, and a row that reads `open` or has no *Decision* cell is one
+nobody decided on. Where the issue accepts a
 written reason in place of the result, the round reads that reason as a
 claim against what the case gave, and a text that says the case is not
 handled, with no reason why its harm is accepted, is no such reason. The

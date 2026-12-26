@@ -90,6 +90,9 @@ the decision is costly to undo, on the choice easiest to undo. It writes that de
 A default that leaves the issue's decisions or its *Done when* is no
 default the run goes on: the inspector withholds on a change that departs
 from the issue (`agents/inspector.md` step 4), so no verdict clears it.
+A case the orchestrator defers before the build, within the limits of
+`skills/implement/frame-reading.md` *Each case left out is decided before the
+build*, is no such default, since the issue's item excepts it.
 Such a question is one only a person answers, and it stops its one work
 item as `skills/implement/agentic-route.md` *Under agentic* states
 (#1691, #2017). An act the next paragraph withholds from the run is left for

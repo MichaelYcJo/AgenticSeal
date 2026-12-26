@@ -110,7 +110,8 @@ defect, located there, and never a finding located in the claim's own
 sentence. Behaviour called deliberate is grounds only where a policy
 document, the SDD set or a test a rule names says so, and the SDD set's
 word is grounds only where the issue asks for the behaviour or leaves it
-open, and never for a case the frame leaves out, by
+open, and for a case the frame leaves out only through a deferral that passes
+by
 `skills/code-review/SKILL.md` *A case the frame leaves out is run, and the
 frame's word does not settle it*; found in the account alone, it is a
 question, never a pass. A

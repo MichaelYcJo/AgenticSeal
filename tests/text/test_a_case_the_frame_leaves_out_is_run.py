@@ -29,7 +29,8 @@ AGENTIC = os.path.join(ROOT, "skills", "implement", "scripts", "agentic.py")
 TABLE = "### Cases left out"
 HEADER = (
     "| The issue's words | Case left out "
-    "| What the tree gives in it once the work is built | Why it is left out |"
+    "| What the tree gives in it once the work is built | Why it is left out "
+    "| What handling it would take | Decision |"
 )
 # The kinds of a case, which the framer's template and the round's text each
 # name: the round does not open the template, and the framer not the round's
@@ -132,7 +133,7 @@ def test_the_reading_of_the_frame_looks_for_each_case():
         (
             "weaker than the issue asks, case by case",
             "a case that neither an acceptance row nor a row of *Cases left out* holds",
-            "a row of that table in which the harm the issue describes comes",
+            "a row of that table that does not say what handling the case would take",
             "a result that a later act brings, stated with no word on the state",
             "It also looks for where the frame departs from the issue's direction",
         ),
@@ -177,7 +178,7 @@ def test_a_case_left_out_is_a_finding_by_what_the_target_gives():
             "None of these is a ground for passing it: a *Scope* item, an acceptance "
             "row, a `chosen` row, a row of `gaps.md`, a test that pins the result, "
             "that the issue does not name the case, or that the base gives the same",
-            "Two grounds pass it",
+            "Three grounds pass it",
         ),
         LEFT_OUT,
     )
@@ -202,7 +203,7 @@ def test_the_frames_word_is_no_ground_for_a_case_it_leaves_out():
     holds(
         paragraph(PROOFER, "**The implementer's account is a claim.**"),
         (
-            "and never for a case the frame leaves out",
+            "and for a case the frame leaves out only through a deferral",
             "*A case the frame leaves out is run, and the frame's word does not "
             "settle it*",
         ),
@@ -287,3 +288,136 @@ def test_a_round_that_skipped_the_run_is_seen():
     ]
     assert len(rows) == 1
     holds(rows[0], ("`at the base:`", "`at the target:`"), ROUND_TEMPLATE)
+
+
+DECIDED = "## Each case left out is decided before the build"
+
+
+def decided():
+    return flattened(section(read(READING), DECIDED))
+
+
+def test_a_left_out_row_says_what_handling_it_would_take():
+    """#2176, row A5."""
+    run = subprocess.run(
+        [sys.executable, AGENTIC, "section", os.path.join(ROOT, TEMPLATE), TABLE],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        cwd=ROOT,
+    )
+    assert run.returncode == 0, run.stderr
+    holds(
+        run.stdout,
+        (
+            "| What handling it would take | Decision |",
+            "The fifth names what handling the case would add",
+            "The sixth reads `open` until the orchestrator decides the row",
+            "| <what handling it would add> | `open` |",
+        ),
+        TABLE,
+    )
+
+
+def test_the_orchestrator_decides_each_row_before_the_build():
+    """#2176, row A6."""
+    holds(
+        decided(),
+        (
+            "as built or as deferred before the first build spawn",
+            "what handling the case would take, as the row says",
+            "as a decision and not a proposal",
+            "takes the place of the case's row",
+            "`deferred <date>, <home>: <grounds>`",
+            "Where the session drew the frame, it does both itself",
+        ),
+        DECIDED,
+    )
+    order = flattened(read(os.path.join("skills", "implement", "orchestration.md")))
+    holds(
+        order,
+        (
+            "it opens that file's *Each case left out is decided before the "
+            "build* where `frame/design.md` *Cases left out* holds a row, also "
+            "where the session drew the frame",
+        ),
+        "step 2 of the order inside a ticket",
+    )
+
+
+def test_a_deferral_that_departs_from_an_item_is_written_into_it():
+    """#2176, row A7."""
+    holds(
+        decided(),
+        (
+            "departs from a decision or a *Done when* item of the issue",
+            "rewrites that item in the issue's body",
+            "so that the item excepts the case",
+        ),
+        DECIDED,
+    )
+
+
+def test_a_case_under_a_bar_is_not_deferred():
+    """#2176, row A8."""
+    holds(
+        decided(),
+        (
+            "something that worked at the base no longer does in it",
+            "the issue names the case itself",
+            "the harm the issue describes comes in it, unless only a state that "
+            "the merged version cannot bring about",
+            "Only an answer of the owner's leaves out a case",
+        ),
+        DECIDED,
+    )
+    holds(
+        paragraph(REVIEW, LEFT_OUT),
+        ("A deferral under a bar is a finding that names the bar",),
+        LEFT_OUT,
+    )
+
+
+def test_a_deferred_case_within_the_limits_passes_and_an_undecided_one_does_not():
+    """#2176, rows A9 and A10."""
+    holds(
+        paragraph(REVIEW, LEFT_OUT),
+        (
+            "the row's *Decision* cell reads `deferred`, and what the case gave "
+            "is under no bar of",
+            "a row that reads `open` or has no *Decision* cell is one nobody "
+            "decided on",
+        ),
+        LEFT_OUT,
+    )
+
+
+def test_a_person_meets_each_deferred_case_in_the_memo():
+    """#2176, row A12."""
+    holds(
+        decided(),
+        ("`nothing owed`", "The builder names the case in `gaps.md` `## Not done`"),
+        DECIDED,
+    )
+    facts = (
+        "each case among it whose *Decision* cell in `frame/design.md` *Cases "
+        "left out* reads `deferred`, with what the case gives and the home the "
+        "cell names",
+    )
+    memo = os.path.join("templates", "records", "sdd-gaps.md")
+    holds(flattened(section(read(memo), "## Not done")), facts, memo)
+    builder = os.path.join("skills", "implement", "SKILL.md")
+    holds(
+        flattened(
+            section(
+                read(builder),
+                "### 4. The closing memo holds only what the diff cannot show",
+            )
+        ),
+        (
+            "A case that the *Decision* column of `frame/design.md` *Cases left "
+            "out* marks `deferred` is one of those",
+            "what the case gives and where the cell says it goes",
+        ),
+        builder,
+    )
