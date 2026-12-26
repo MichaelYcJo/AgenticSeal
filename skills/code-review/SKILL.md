@@ -90,8 +90,10 @@ proofer reads that diff with the frame in context.
    `agents/proofer.md` *A round reads where the diff put each subject the
    frame placed*, since that logic stands in the code and a nit would
    correct the frame and leave it there. A stage 1 finding a run showed
-   stands whatever the frame says, and where the frame told the build to
-   do what the finding names, its grounds name the frame's coordinate.
+   stands whatever the frame says, except on a case that a ground of *A case
+   the frame leaves out is run, and the frame's word does not settle it*
+   below passes, and where the frame told the build to do what the finding
+   names, its grounds name the frame's coordinate.
 check: tests/text/test_review_axes.py
 
 **An item of the issue is answered in each case its words cover.** At stage
@@ -150,9 +152,14 @@ and no longer does. None of these is a ground for passing it: a *Scope*
 item, an acceptance row, a `chosen` row, a row of `gaps.md`, a test that
 pins the result, that the issue does not name the case, or that the base
 gives the same, since the harm an issue reports stands at the base. A close
-that rejects the finding on these alone does not hold. Two grounds pass it:
-the issue's body leaves the case out, or an answer of the owner's that
-`routing.md` or `frame/questions.md` quotes does. Where the issue accepts a
+that rejects the finding on these alone does not hold. Three grounds pass it:
+the issue's body leaves the case out in words that are not the orchestrator's
+deferral; an answer of the owner's that `routing.md` or `frame/questions.md`
+quotes does; or the row's *Decision* cell reads `deferred`, and what the case
+gave is under no bar of `skills/implement/frame-reading.md` *Each case left
+out is decided before the build*. A deferral under a bar is a finding that
+names the bar, and a row that reads `open` or has no *Decision* cell is one
+nobody decided on. Where the issue accepts a
 written reason in place of the result, the round reads that reason as a
 claim against what the case gave, and a text that says the case is not
 handled, with no reason why its harm is accepted, is no such reason. The
@@ -166,14 +173,21 @@ made after the frame is committed*. Each case run is a row of `## Probes`.
 One that gives none of the three results takes no other line, and one the
 round can neither run nor read to its end is a row of `## Not judged`.
 
-**A promise that a later act keeps is read in the state where that act does
-not come.** Such a promise says that a retry, a later read or the next
-start, for example, puts a failure, an interruption or a race right. The
-round looks in the code for the state in which the act no longer comes, such
-as a release that is no longer read once it is closed, and for a change that
-moved the act behind that state, and runs or reads the promise there. A
-promise the code does not keep there is a finding, one that says "as today"
-and that the base kept there among them.
+**A promise that a later act keeps is judged in the state where that act does
+not come, and an "as today" is run at the base and at the target.** Such a
+promise says that a retry, a later read or the next start, for example, puts
+a failure, an interruption or a race right, or, by "as today" or other words,
+that what one of the three leaves stays as it was. The round looks in the
+code for the state in which the act no longer comes, such as a release that
+is no longer read once it is closed, and for a change that moved the act
+behind that state, and runs or reads the promise there. A row that says "as
+today" so is run and not closed by reading, whatever its `at the base:` says:
+the same events in the same order at both commits, the failure coming once
+and that state after it. Each such row has a row of `## Probes` that gives
+both results, or, where the round could not run it at both, a row of
+`## Not judged`. A promise the code does not keep there is a finding, and so
+is a result the base gave better, even where the row's words are true of the
+base after other events.
 
 **A handover and a fixed decision are compared word for word, and a
 difference is a finding where it changes behaviour.** A handover is an
