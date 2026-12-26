@@ -16,6 +16,8 @@ LABEL = "Cases that drive another program:"
 CASE_FILE = os.path.join("skills", "code-review", "when-a-case-acts.md")
 PHASE_TEMPLATE = os.path.join("templates", "records", "sdd-phase.md")
 ROUND_TEMPLATE = os.path.join("templates", "records", "sdd-round.md")
+GAPS_TEMPLATE = os.path.join("templates", "records", "sdd-gaps.md")
+CONFIG = os.path.join("templates", "setup", "config.md")
 IMPLEMENT = os.path.join("skills", "implement", "SKILL.md")
 FIX_PASS = os.path.join("skills", "implement", "fix-pass.md")
 REVIEW = os.path.join("skills", "code-review", "SKILL.md")
@@ -125,8 +127,13 @@ def test_the_round_reaches_its_own_statement_and_a_missing_line_is_no_finding():
     holds(
         statement_section(),
         CASE_FILE,
-        "at step 4 of `agents/proofer.md` *Order of work*, before it opens a phase record",
+        "A round reaches its own statement from the cases, and never from the builder's.",
+        "at step 4 of `agents/proofer.md` *Order of work*",
+        "a proofer resumed for a verifying round where it reads the fix diff",
+        "before it opens a phase record at this target",
         "compares the builder's with its own at step 5",
+        "read the fix pass's line",
+        "takes each such line as a claim",
         "as in a record of an earlier release",
         "is no finding and no nit",
     )
@@ -177,6 +184,19 @@ def test_a_fix_pass_puts_the_statement_in_its_account():
     )
 
 
+def test_the_memo_and_the_untranslated_list_name_the_statement():
+    """A7 and H3, *Scope* item 5: the closing memo gives the line a place, and
+    the list of what stays English holds its words."""
+    puts = "`skills/implement/fix-pass.md` *A fix covers the class, not the coordinate*"
+    memo = "### 4. The closing memo holds only what the diff cannot show"
+    for path, heading, *facts in (
+        (GAPS_TEMPLATE, "## Not done", f"the line `{LABEL}` where {puts}"),
+        (IMPLEMENT, memo, f"`{LABEL}` stands here where {puts}"),
+        (CONFIG, "## What no key governs", f"`{LABEL}`", "`none` and `none in`"),
+    ):
+        holds(flat(section(read(path), heading)), path, *facts)
+
+
 def test_the_proofer_and_the_review_skill_name_the_rounds_line():
     """A3 and A5: step 4 asks for the case read whole at the target and the
     line, and *The record* lists the line beside the blocks."""
@@ -190,6 +210,9 @@ def test_the_proofer_and_the_review_skill_name_the_rounds_line():
         f"`{LABEL}`",
         "each test file the diff adds or changes",
         "read whole at the target",
+        "Draft that answer, a `none in` or a bare `none` included, at this step",
+        "from the cases, before you open at this target a record of step 5",
+        "the record of the round before excepted",
     )
     holds(
         flat(section(read(REVIEW), "## The record")),

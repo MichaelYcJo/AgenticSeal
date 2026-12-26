@@ -48,7 +48,10 @@ here is a write you do not make.
    file states. The record answers on its
    `Cases that drive another program:` line, which names each test file the
    diff adds or changes, and a case that gets an item on it is read whole at
-   the target.
+   the target. Draft that answer, a `none in` or a bare `none` included, at
+   this step, from the cases, before you open at this target a record of step
+   5, the record of the round before excepted, whose line by a fix pass is a
+   claim.
 5. Then read the work item's records, each whole at the target, in a finding
    round and in a verifying round run by a fresh proofer, and in a verifying
    round you were resumed for as the paragraph opening **A proofer resumed

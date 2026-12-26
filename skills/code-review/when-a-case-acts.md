@@ -122,11 +122,16 @@ other files, since an item for one file says nothing of the next. A bare
 that holds it.** Where an act or a read has no wait, the builder writes the
 wait into the case first.
 
-**A round reaches its own statement before it reads the builder's**: at step 4
-of `agents/proofer.md` *Order of work*, before it opens a phase record, and it
-compares the builder's with its own at step 5. A builder's line that is absent,
-as in a record of an earlier release, or that leaves out a case or a test file,
-is no finding and no nit, since the round's own statement covers both.
+**A round reaches its own statement from the cases, and never from the
+builder's.** It drafts the statement at step 4 of `agents/proofer.md` *Order of
+work*, and a proofer resumed for a verifying round where it reads the fix diff
+with the code it calls, in both before it opens a phase record at this target.
+It compares the builder's with its own at step 5. A verifying round has by then
+read the fix pass's line, which stands in a close block of the record it opens
+first, and a resumed proofer also holds the records it read at an earlier
+target. It takes each such line as a claim. A builder's line that is absent, as
+in a record of an earlier release, or that leaves out a case or a test file, is
+no finding and no nit, since the round's own statement covers both.
 
 **A round delays the other program where reading does not show the wait.** For
 each act or read that no wait in the case or its helpers precedes, and for each
