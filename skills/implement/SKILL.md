@@ -665,7 +665,10 @@ to get a worse answer.
    close block also writes here what a close block would have carried: the
    account of its read of the range (`skills/implement/fix-pass.md` *The
    narrow set, then the read of the range*) and each gap of the frame it
-   filled (*The frame is judged before it is built to* above).
+   filled (*The frame is judged before it is built to* above). The line
+   `Cases that drive another program:` stands here where
+   `skills/implement/fix-pass.md` *A fix covers the class, not the coordinate*
+   puts it here.
 
 On the ladder's second rung (`skills/implement/start-of-a-run.md`
 *Orchestrator: when a work item is required*) where no crafter builds the
