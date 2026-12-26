@@ -14,7 +14,8 @@ closure: ran `gh run rerun 51197273813 --job 158131241678` at `f8907d760`: attem
 unverified: 2
 item: The full suite, the repository-wide lint and the typecheck at the head
 answerer: the broad run: the orchestrator's broad run, or the check Test runner names on the pull request's head
-state: open
+state: closed
+closure: settle, answered: the `broad gate` check passed at the head of pull request #2142
 ```
 
 ```aicd

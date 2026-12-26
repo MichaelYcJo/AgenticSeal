@@ -30,7 +30,8 @@ closure: ran `gh run watch 51787875072 --exit-status` at `e047f04274a8671013040e
 unverified: 4
 item: promise 2: a pull request into main and a push to main run both legs and fail broad gate on a skip; the act applies the promise first
 answerer: a later act, phase 1: the tests run of the release pull request, read by the orchestrator that opens it
-state: open
+state: closed
+closure: settle, answered: release pull request #2172 and the push to main after it started both legs, by the comment of 2026-12-25 on #2160; the refusal of a skip was not met there and is held by the cases of tests/github and tests/text alone
 ```
 
 ```aicd

@@ -14,14 +14,16 @@ closure: ran `claude -p 'Spawn the agent agentic:proofer once for review round 1
 unverified: 2
 item: The full suite, the repository-wide lint and the typecheck
 answerer: the broad run
-state: open
+state: closed
+closure: settle, answered: the `broad gate` check passed at the head of pull request #2150
 ```
 
 ```aicd
 unverified: 3
 item: The cases of tests/text/test_a_case_the_frame_leaves_out_is_run.py on Windows
 answerer: the pull request checks, `.github/workflows/test.yml`
-state: open
+state: closed
+closure: settle, answered: the ubuntu and Windows legs of pull request #2150 passed at its head
 ```
 
 ## Not done

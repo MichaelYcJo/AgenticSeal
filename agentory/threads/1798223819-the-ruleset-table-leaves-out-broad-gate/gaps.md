@@ -14,14 +14,16 @@ closure: ran `sh -c 'for i in 23856929 23858898; do gh api "repos/{owner}/{repo}
 unverified: 2
 item: the broad gate: the full suite, the repository-wide lint and the typecheck (contract rule 2)
 answerer: the broad run
-state: open
+state: closed
+closure: settle, answered: the `broad gate` check passed at the head of pull request #2175
 ```
 
 ```aicd
 unverified: 3
 item: the changed cases on Windows and ubuntu, run on this macOS machine alone
 answerer: the pull request checks, `.github/workflows/test.yml`
-state: open
+state: closed
+closure: settle, answered: the ubuntu and Windows legs of pull request #2175 passed at its head
 ```
 
 ## Not done

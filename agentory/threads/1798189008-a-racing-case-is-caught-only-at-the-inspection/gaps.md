@@ -22,7 +22,8 @@ closure: ran `claude -p 'Spawn the agent agentic:inspector once for the next ins
 unverified: 3
 item: the whole suite, the repository-wide lint and the typecheck at HEAD
 answerer: the broad run
-state: open
+state: closed
+closure: settle, answered: the `broad gate` check passed at the head of pull request #2149
 ```
 
 ## Not done

@@ -14,21 +14,24 @@ closure: ran `claude -p 'You are the orchestrator of the agentic plugin'"'"'s AI
 unverified: 2
 item: S10 (Done when 2): the act applies the promise first, the next unattended run of a whole work item on a release that holds this work, started by the owner and read by the session that measures it, which posts the polling turns on #2148
 answerer: a later act, phase 1
-state: open
+state: closed
+closure: settle, answered: the reading of 2026-12-26 on #2148, https://github.com/MichaelYcJo/AgenticSeal/issues/2148#issuecomment-8090829032: 10 of 10 spawns in a foreground call, no polling turn at a spawn, in the three unattended runs of #2173
 ```
 
 ```aicd
 unverified: 3
 item: the broad gate: the full suite, the repository-wide lint and the typecheck
 answerer: the broad run
-state: open
+state: closed
+closure: settle, answered: the `broad gate` check passed at the head of pull request #2151
 ```
 
 ```aicd
 unverified: 4
 item: the hook's cases, and the printed wait with a Windows transcript path, on Windows under Git Bash
 answerer: the pull request checks, `.github/workflows/test.yml`
-state: open
+state: closed
+closure: settle, answered: the ubuntu and Windows legs of pull request #2151 passed at its head
 ```
 
 ## Not done

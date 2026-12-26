@@ -68,6 +68,8 @@ has just written into a frame file. Where it is, the commit's body above holds t
 decision and its record, and the row would be the second statement of one fact. A
 rewrite in place takes no row whatever asked for it: a builder's hand-back, a round's
 finding, the inspector's verdict, or a merge of the base that changed the frame. A row
+that answers what the frame takes from a round's findings, or which gaps of the frame a
+build filled, is such a second statement: the answer is the rewritten sentences. A row
 about the same event that states a judgment the frame holds nowhere, such as what a
 merge owed, stands, and holds no account of the rewrite beside it.
 

@@ -22,7 +22,8 @@ closure: ran `gh pr checks 2168 --required --watch` at `cc72c525a6d4ae0580352140
 unverified: 3
 item: The first release pull request opened after this work merges applies the promise first: broad gate passes with the macOS leg outside its needs, H3 ends without waiting on the leg, and the owner is told the leg's state before the merge, as frame/plan.md *What the release pull request shows* states
 answerer: a later act, phase 1: that release pull request, read by the orchestrator that opens it
-state: open
+state: closed
+closure: settle, answered: the comment of 2026-12-25 on #2160: the required checks of #2172 passed 4.3 minutes after it opened with the macOS leg still queued, and the owner was told so before the merge
 ```
 
 ```aicd

@@ -14,7 +14,8 @@ closure: ran `claude -p --model opus --plugin-dir '<clone>'` at `e4f531a8bf1fe98
 unverified: 2
 item: Done when 3: the next work item's run after this one merges applies the rule first, and its spawn of the inspector comes under a minute after the later of the newest dispatch and the preflight's exit 0, posted on issue #2156
 answerer: a later act, phase 1: the inspector spawn of the next work item's run, taken by that run's orchestrator
-state: open
+state: closed
+closure: settle, answered: the comment of 2026-12-25 on #2156: the inspector of the next work item, #2158, started 7 seconds after the preflight's exit 0
 ```
 
 ```aicd

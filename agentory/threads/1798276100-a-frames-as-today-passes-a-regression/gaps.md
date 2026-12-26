@@ -22,7 +22,8 @@ closure: ran `claude -p 'Spawn the agent agentic:proofer once for review round 1
 unverified: 3
 item: the full suite and the typecheck at this branch's tip
 answerer: the broad run
-state: open
+state: closed
+closure: settle, answered: the `broad gate` check passed at the head of pull request #2178
 ```
 
 ## Not done

@@ -6,7 +6,8 @@
 unverified: 1
 item: #2118 Done when 2, which a later act applies first: each work item's orchestrator block of the run set against the table of #2115
 answerer: a later act, phase 1: the reading step of docs/releasing/release-checklist.md *The release pull request*, taken by the orchestrator of the release, which comments on #2118
-state: open
+state: closed
+closure: settle, a measurement no record asks for: it would have compared a run started from a cleared session with the table of #2115 as context; the lowest context at a first spawn posted since is 183,989 (#2178), so no such run is on record, and no open issue or rule waits on it
 ```
 
 ```aicd

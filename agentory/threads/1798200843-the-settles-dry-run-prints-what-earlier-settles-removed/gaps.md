@@ -22,7 +22,8 @@ closure: ran `gh run watch 51788191312 --exit-status` at `1f5adcc0ca85e5ae3fe309
 unverified: 3
 item: the next settle after the release applies step 5's instruction on printing the earlier rows first (S11 of the design); a case holds the step's words, and no settling session has followed them
 answerer: a later act, phase 2: the settling session takes it at that settle
-state: open
+state: closed
+closure: settle, answered: this settle printed the earlier rows of skills/implement/decisions-after-the-frame.md with --earlier-rows before it rewrote that section
 ```
 
 ```aicd

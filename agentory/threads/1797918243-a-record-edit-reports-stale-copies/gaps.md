@@ -38,7 +38,8 @@ closure: ran `gh run view 50993055708 --exit-status` at `5891b2b37`: the dispatc
 unverified: 5
 item: Done when 2 of #2119: the act below applies the promise first, the places `agentic replace` printed and the round findings located in a work item's own records, read as context
 answerer: a later act, phase 2: the reading, over the milestone after the release that carries this work, of the places `agentic replace` printed in the orchestrator's sessions and of the round findings located in a work item's own records, as context; the party that takes it is the repository owner
-state: open
+state: closed
+closure: settle, a measurement no record asks for: it would have shown, as context only, how often `agentic replace` named a stale copy; #2119 is closed and no open issue or rule waits on it
 ```
 
 ```aicd

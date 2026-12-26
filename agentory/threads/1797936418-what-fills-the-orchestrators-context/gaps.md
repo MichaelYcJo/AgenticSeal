@@ -6,7 +6,8 @@
 unverified: 1
 item: the full suite, the repository-wide lint and the typecheck
 answerer: the broad run
-state: open
+state: closed
+closure: settle, answered: the `broad gate` check passed at the head of pull request #2139
 ```
 
 ```aicd
