@@ -1,7 +1,8 @@
 # implement, the orchestrator's half
 
-With no core in its context, a session opens `skills/core/SKILL.md` alone as
-its first file, ahead of whatever else this file names.
+A session whose context does not hold the text headed *The core* prints
+`skills/core/SKILL.md` in its next message, with no other command in it, and
+reads it before it opens a file this one names.
 
 This file is the orchestrator's: the session that starts a work item, asks
 the person what only the person can answer, and spawns the agents. It holds
@@ -41,8 +42,10 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
 1. Before the orchestrator opens another file for this step, it holds the
    core once, which the plugin's `SessionStart` hook printed where an
    `agentory/` root stood when the session started. Where no output opening
-   `AICD core from` stands in the session's context, the orchestrator opens
-   `skills/core/SKILL.md` once, alone, before any other file.
+   `AICD core from` stands in the session's context, the orchestrator prints
+   `skills/core/SKILL.md` once, in a message that holds that one command and
+   nothing else, and reads the output before it opens another file, because
+   the core says how each other file is opened.
    Before the orchestrator collects the questions of the batch, it opens
    `skills/implement/start-of-a-run.md`, and it opens a section of that
    file later where a text cites one.

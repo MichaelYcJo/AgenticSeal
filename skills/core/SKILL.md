@@ -71,12 +71,13 @@ opens by naming the party that opens it and the step, and the text that
 party works from at that step, its definition or the file that sends it
 there, names the supporting file.
 
-**A rule file opened through the shell is printed in a command of its own.**
-This holds for each file whose rules a party follows, the plugin's, the
-repository's or the user's, printed whole or at the section or sections its
-step names: the shell shows 30,000 bytes of one command's output and saves a
-longer one to a file. What is longer is printed in parts that each fit, to
-its end. Commands that wait on no other's output go out in one message.
+**One command prints one rule file.** A rule file is any file whose rules a
+party follows: a skill's file, a template, a policy document, a convention of
+the repository or the user. `cat a b` and `cat a; cat b` each print two. The
+shell shows 30,000 bytes of one command's output and saves a longer one to a
+file, so a joined print loses the rest. A file, or the sections a step names,
+past that length is printed in parts that each fit, to its end. Commands that
+wait on no other's output go out in one message.
 
 **A rule is guidance for a judgment, not a sequence to execute.** The
 orchestrator and the agents it spawns read a rule for what to weigh, what

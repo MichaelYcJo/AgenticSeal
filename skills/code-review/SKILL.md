@@ -14,8 +14,10 @@ description: |
 
 # code-review, the issue and the code first, then the frame
 
-Where your context holds no core, open `skills/core/SKILL.md` before any other
-file, in a command that opens nothing else.
+**If nothing headed *The core* stands in your context, print
+`skills/core/SKILL.md` now, in a message that holds this one command alone.**
+Open no other file until you have read its output: the core is what says how a
+file is opened.
 
 The proofer opens this file at step 1 of `agents/proofer.md` *Order of
 work* and follows it, and each instruction of the file that names no actor
