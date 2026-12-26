@@ -25,7 +25,22 @@ answerer: the broad run: Test runner names the check broad gate
 state: open
 ```
 
+```aicd
+unverified: 4
+item: Done when 1 (S4) on the real path, after the sentence of step 1 that round 1 finding 3 rewrote
+answerer: before the preflight: the orchestrator, by `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the real path*: a session whose plugin directory is a clone of the branch is asked for work that opens two rule files, and spawns one agent whose step opens two; the transcripts show, for each, the rule in the context before the first command and whether each file went out in a command of its own
+state: open
+```
+
+```aicd
+unverified: 5
+item: Done when 1 (S8) on the real path, after the sentence of step 1 that round 1 finding 3 rewrote
+answerer: before the preflight: the orchestrator, by `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the real path*: a session with the same plugin directory, in a repository with no agentory/ root, is asked to work an issue; its transcript holds no output opening AICD core from, and shows by which skill it came in and that skills/core/SKILL.md went out in a command that opens nothing else, before the first supporting file
+state: open
+```
+
 ## Not done
 
 - Case left out, deferred: a session that does not hold the core is sent straight to a file of the plugin by its path, by a text that is not the plugin's. It can join that file with another and be shown only a preview. Where the file is `skills/implement/SKILL.md`, `skills/code-review/SKILL.md`, `skills/settle/SKILL.md` or `skills/implement/orchestration.md`, it sends the session to the core before the next file. Home: the exception stands in issue #2182, nothing owed.
 - Case left out, deferred: a session that does not hold the core and does work outside the process comes in by `writing-style`, `commit-pr-convention`, `verify`, `config` or `update`, and joins the supporting file that skill names with another rule file. It can be shown only a preview, and a later issue, review or settle taken up by its skill has it open the core first. Home: the exception stands in issue #2182, nothing owed.
+- Case left out, deferred: a session into which the hook printed no core comes in by `implement`, `code-review` or `settle` and joins the core with the first supporting files, although the opening asks for the core by itself. It holds the rule from its next message on. Home: the exception stands in issue #2182, nothing owed.
