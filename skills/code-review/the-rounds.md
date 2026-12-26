@@ -289,8 +289,8 @@ The framer's route:
 ## Orchestrator: verify the proofer's report before acting on it
 
 Before the orchestrator routes a finding of the proofer's record to a fix
-pass or a fold, or relays one to a person, it opens these coordinates
-itself:
+pass or a fold, or relays one to a person, or takes a finding round as having
+left nothing open, it opens these coordinates itself:
 
 1. The coordinates behind every highest-severity finding, because those are
    the heaviest to act on and the hardest to retract.
@@ -299,6 +299,12 @@ itself:
 3. Citations of a policy's or a design's clauses, because clause numbers move
    while a review runs.
 4. Test-pass claims: run them, and count the skips, which read as passes.
+5. In a finding round's record, the row of `## Probes` or of `## Not judged`
+   that `skills/code-review/SKILL.md` *A promise that a later act keeps is
+   judged in the state where that act does not come, and an "as today" is run
+   at the base and at the target* asks for, for each acceptance row that says
+   "as today" so. Where one is missing, the orchestrator resumes the proofer
+   to run it and complete the record.
 
 The orchestrator also reads whether HEAD moved during the review. Where
 source changed, it starts the round again on the new HEAD, as the paragraph

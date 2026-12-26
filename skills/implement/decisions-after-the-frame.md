@@ -198,8 +198,9 @@ tree outside the frame. What of that reading a fold needs stands in
 and a fact a fold needs that stands in neither, the fold reads again from
 its coordinates or names as a gap of the frame. The reading of
 `skills/implement/frame-reading.md` *The frame is read against the issue at
-the spawn* is no fold, and stays one message
-to the framer that framed.
+the spawn* is no fold, and neither is a case left out that the orchestrator
+decides as built before the first build spawn: both go to the framer that
+framed, in the messages that file gives.
 
 **The orchestrator hands a decision to a framer in the spawn prompt, and
 commits the fold before the next spawn or resume.** The prompt gives the

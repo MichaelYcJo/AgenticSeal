@@ -91,14 +91,16 @@ what it finds is settled with the framer in one exchange, the framer's judgment 
 after it.** The framer judges what the work should be and the orchestrator holds the
 issue, so a frame weaker than the issue asks is found by the party that holds the issue
 and decided by the party that drew the frame, and the orchestrator edits no frame file
-in that exchange. A decision made later in the run is written into the frame in place,
-and git keeps the text it replaced. A framer answers it first only where its
-words admit more than one
+but the *Decision* cells of the cases left out in that exchange, where a case it decides
+as built is no proposal: the framer rejects none, and one that waited on the framer's
+answer goes in a message after the exchange, which bounds the proposals alone. A
+decision made later in the run is written into the frame in place, and git keeps the
+text it replaced. A framer answers it first only where its words admit more than one
 design, or where a fix needs a unit that no frame sentence names, so a choice of what
-the work is stays the framer's. One exchange bounds the reading before the first build
-spawn, so neither a loop nor the orchestrator overriding the framer can start. Each
-reading leaves one row of `frame/plan.md` *Judgments of the run*, a reading that
-proposed nothing among them, and the run's table, posted on the work item's pull
+the work is stays the framer's. One exchange bounds the proposals of the reading before
+the first build spawn, so neither a loop nor the orchestrator overriding the framer can
+start. Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a reading
+that proposed nothing among them, and the run's table, posted on the work item's pull
 request, carries the counts of those rows beside the count of the defects found later
 whose cause is the frame departing from the issue, so the settle can weigh the reading
 against what it cost and what it missed. It is guidance and no check reads it. The
@@ -265,12 +267,15 @@ check: tests/skills/test_chain_check.py
 **The last party audits the others, and is independent of them.** The
 inspector's reference is the issue body and the tree, so a phase record
 or a review verdict that says what the tree does not is caught by a
-party that wrote none of them. It reads no pull request body, which is a
-report written after its verdict, and it re-judges neither the frame nor
-the code's quality, which stay the framer's and the proofer's.
-`docs/forms/the-inspection.md` *The inspection* holds the rule. The model it
-runs on is stated in *One contract every agent receives, and one definition
-each*, in the paragraph opening **Each agent's model is stated here**.
+party that wrote none of them. An exception that the orchestrator's
+deferral writes into an item of the issue is part of that reference
+where it was written before the build, and an agent's word otherwise. It
+reads no pull request body, which is a report written after its verdict,
+and it re-judges neither the frame nor the code's quality, which stay
+the framer's and the proofer's. `docs/forms/the-inspection.md` *The
+inspection* holds the rule. The model it runs on is stated in *One
+contract every agent receives, and one definition each*, in the
+paragraph opening **Each agent's model is stated here**.
 check: tests/behaviour/test_the_inspector_inspects.py tests/text/test_the_rules_have_one_owner.py
 
 **A repair after a `withheld` verdict that touches test files alone is read
@@ -415,15 +420,37 @@ the frame is a finding are `skills/code-review/SKILL.md` *Two stages, in
 order* and *Probes and regression tests*.
 check: tests/text/test_review_axes.py
 
-**A frame lists each case the issue's words cover that it leaves out, and the
-finding round runs each and raises the ones in which the issue is not met,
-its harm comes or something that worked is broken, whatever the frame says
-of them.** In the comparison of #1922, as #2146 reports it, a review round
-passed a case that the frame had narrowed or dropped, on the frame's word.
+**A frame lists each case the issue's words cover that it leaves out with what
+handling it would take, the orchestrator decides each before the build, the
+closing memo names each deferred one with its home, and the finding round runs
+each and raises, among those not deferred within the limits, the ones in which
+the issue is not met, its harm comes or something that worked is broken.** In
+the comparison of #1922, as #2146 reports it, a review round passed a case that
+the frame had narrowed or dropped, on the frame's word. In #2176 a finding round
+raised a case the frame had left out for a reason, and building it after the
+finished build took a second framer's run and a second round, since nobody had
+weighed that cost. A decision made before the build stands where the round reads
+it, and, where it departs from an item of the issue, where the inspector does.
 The list is made as `skills/implement/framing.md` *A case the issue's words
-cover is handled or listed as left out* states, and the round reads it as
-`skills/code-review/SKILL.md` *A case the frame leaves out is run, and the
-frame's word does not settle it* states.
+cover is handled or listed as left out* states, the orchestrator decides it and
+the limits stand as `skills/implement/frame-reading.md` *Each case left out is
+decided before the build* states, the memo names a deferred case as
+`skills/implement/SKILL.md` *4. The closing memo holds only what the diff cannot
+show* states, and the round reads it as `skills/code-review/SKILL.md` *A case
+the frame leaves out is run, and the frame's word does not settle it* states.
+check: tests/text/test_a_case_the_frame_leaves_out_is_run.py
+
+**A frame that says a failure, an interruption or a race ends as today shows
+what the same events gave at the base, and the finding round runs them at the
+base and at the target.** In #2177 a frame named the state in which a retry
+no longer comes and called the result unchanged, where the base did not give
+that result, and the round took the word. A run at both commits shows what
+reading the row did not. The framer's half is
+`skills/implement/framing.md` *A result that a later act brings is stated with
+the state in which that act does not come*, and the round's is
+`skills/code-review/SKILL.md` *A promise that a later act keeps is judged in
+the state where that act does not come, and an "as today" is run at the base
+and at the target*.
 check: tests/text/test_a_case_the_frame_leaves_out_is_run.py
 
 ## What a spawn costs

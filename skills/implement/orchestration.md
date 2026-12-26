@@ -84,7 +84,10 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    `skills/implement/frame-reading.md` *The frame is read against the issue
    at the spawn* for that reading once the framer hands the frame back, and
    again for a finding or a `withheld` reason whose cause is a frame that
-   departs from the issue. The proofer's rounds follow the build's last
+   departs from the issue. Before the first build spawn or its own first edit
+   of the build, it opens that file's *Each case left out is decided before
+   the build* where `frame/design.md` *Cases left out* holds a row, also where
+   the session drew the frame. The proofer's rounds follow the build's last
    phase. Before round 1 is spawned, the orchestrator opens
    `skills/code-review/the-rounds.md`. When the build's last phase closes, it
    opens `skills/code-review/dispatch-and-opening.md`. At that phase's close,

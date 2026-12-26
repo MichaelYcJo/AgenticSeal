@@ -12,9 +12,9 @@ running.
 
 - [ ] Every work item of the release is squash-merged into `release/next`
       and no check of its pull request was red **at the commit that
-      merged**. The rulesets hold the `lint` and `release` jobs there
-      (`docs/releasing/branch-and-release.md` *Work accumulates on a
-      release branch*), so the look is for the checks no ruleset requires.
+      merged**. The rulesets hold the `lint`, `broad gate` and `release`
+      jobs there (`docs/releasing/branch-and-release.md` *Work accumulates
+      on a release branch*), so the look is for the checks no ruleset requires.
       A merge pressed while a later push was still on its way takes the
       earlier commit; the corrections then need a pull request of their
       own.
