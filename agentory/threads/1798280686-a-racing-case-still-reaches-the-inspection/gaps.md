@@ -7,14 +7,15 @@ unverified: 1
 item: Run 1 of frame/plan.md Phases, Done when 3 on the real path: the changed proofer, spawned alone on the kept build of owlery#1843 at the commit its first round read, raises the case the first inspection withheld over
 answerer: before the preflight: the orchestrator, `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the real path*; it takes it once phase 1 is committed and before it spawns round 1; Done when 2 and 3 on the real path are run 1
 state: closed
-closure: ran `bash <scratch>/take.sh run1 owlery prompt1.txt` at `deb28376b`: passed at the first of two tries, USD 2.19. The changed proofer, given the kept round 1's prompt with its paths alone changed, raised as finding 3 that the archive is sent before the case read that the pane had printed, executed with the print delayed by 0.3 s in its clone, a row of its Probes. Its line holds an item for each of the four changed files that drive a daemon and names the fifth after none in, so no changed test file is left out. The plugin was a clone of this branch at that commit with every directory of agentory/threads removed, since records of #2146 and #2147 name the case too. The round printed the builder's phase record before it opened the case's file, which the new section asks to come after; that record held no such line
+closure: ran `bash <scratch>/take.sh run1 owlery prompt1.txt` at `deb28376b`: passed at its first and only try, USD 2.19. The changed proofer, given the kept round 1's prompt with its paths alone changed, raised as finding 3 that the archive is sent before the case read that the pane had printed, executed with the print delayed by 0.3 s in its clone, a row of its Probes. Its line holds an item for each of the four changed files that drive a daemon and names the fifth after none in, so no changed test file is left out. The plugin was a clone of this branch at that commit with every directory of agentory/threads removed, since records of #2146 and #2147 name the case too. The round printed the builder's phase record before it opened the case's file, which the new section asks to come after; that record held no such line
 ```
 
 ```aicd
 unverified: 2
 item: Run 2 of frame/plan.md Phases, Done when 1 on the real path: a builder with such a case leaves the statement in its phase record, and each act in the case waits
 answerer: before the preflight: the orchestrator, `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the real path*; Done when 1 on the real path: runs 2 and 3; the orchestrator takes it, since it spawns an agent
-state: open
+state: closed
+closure: ran `bash <scratch>/take.sh run2 owlery prompt2.txt` at `deb28376b`: passed, USD 3.33, the session building phase 1 itself as the kept routing answers. Its phase record holds an item for each of the four changed files that drive a daemon and names the fifth after none in. The archive case now attaches a second client and waits for the pane's output before it archives, where the kept run's build had no such wait
 ```
 
 ```aicd
