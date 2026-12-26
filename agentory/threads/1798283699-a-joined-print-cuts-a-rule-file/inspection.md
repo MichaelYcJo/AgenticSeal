@@ -22,7 +22,7 @@ In the commands below, `<clone>` is the inspector's clone at the audited commit,
 | Both rows of `## Removes` are gone | `frame/design.md` *Removes* | the searches above, and `git grep -nEi 'command of its own\|call of its own\|one command\|30,000\|beside the core'` over `agents`, `skills`, `docs`, `templates`, `hooks`, `lib`, `bin` and the top documents, a sample | holds: no other text states that a file is printed by itself |
 | Rows 1 and 4: no joined print of rule files was cut in a session with the core, or in the crafter it spawned | `gaps.md` *Not verified* | `<runs>/a21/order.txt` and `<runs>/a31/order.txt`, read | holds: the one cut output is `docs/running/the-agent-set.md` by itself, in `a21` |
 | Rows 2 and 5: what the sessions with no core printed did first | `gaps.md` *Not verified* | `<runs>/b21/order.txt`, `<runs>/b22/order.txt`, `<runs>/b31/order.txt` and `<runs>/b13/order.txt`, read | holds: `b22` and `b31` printed the core in a message of one command. `b13` and `b21` joined it with `skills/implement/orchestration.md`, in 28,369 and 28,521 bytes, beside a second command that opened `skills/implement/start-of-a-run.md` |
-| F16: the review and the settle session printed the core first, by itself | `frame/grounding.md` F16 | `<runs>/c/order.txt` and `<runs>/d/order.txt`, read | holds for the core. What F16 says of the files opened after it is a note below |
+| F16, as `56be3dd2d` rewrote its last sentences: the review and the settle session each printed the core first, by itself, and nothing was cut; the review session printed each supporting file in a command of its own, and parts of two files together in one command of 7,698 bytes; the settle session opened no supporting file after the core | `frame/grounding.md` F16 | `<runs>/c/order.txt` and `<runs>/d/order.txt`, and the commands of both transcripts in full, read | holds: the lists show each of these, and no output marked `CUT` |
 
 ## The change against the issue
 
@@ -33,7 +33,7 @@ In the commands below, `<clone>` is the inspector's clone at the audited commit,
 | *Direction*: this asks nobody to read less | `skills/core/SKILL.md`, the same paragraph; contract rule 10; `skills/implement/framing.md`, the paragraph opening **Bound each message, not the reading.** | holds: a longer file is printed in parts to its end |
 | *Done when* 1, for a session the hook prints the core into and for an agent | `hooks/core-start.py`; the `skills:` list of each file of `agents/` | holds: each has the core before its first command |
 | *Done when* 1, the two exceptions given at 20:24 KST | the branch's first commit outside `agentory/`, `1ba54ab4b`, at 20:28 KST | holds: both were written before it, so they are part of the item |
-| *Done when* 1, for a session into which the hook printed no core and which comes in by a skill of the plugin | `skills/implement/SKILL.md:13`, `skills/code-review/SKILL.md:17`, `skills/settle/SKILL.md:16`, `skills/implement/orchestration.md:3`; the sessions `b13` and `b21` | not decided: each opening asks for the core first and by itself, and in two sessions the first supporting files were opened before the rule was read. The exception that covers this was given at 20:48 KST, after `1ba54ab4b`, so it is the orchestrator's word and not part of the item |
+| *Done when* 1, for a session into which the hook printed no core and which comes in by a skill of the plugin | the third exception of the item, the owner's answer of 2026-12-27 below the first verdict block, and the openings of `skills/implement/SKILL.md`, `skills/code-review/SKILL.md`, `skills/settle/SKILL.md` and `skills/implement/orchestration.md` | holds: the owner accepts the exception and owes no mechanism here, so the item asks what the exception says, that such a session is told to print the core by itself first. Each opening says so. `changelog.md` names the case among the three that remain |
 | *Done when* 2: no other text states it a second time | the searches of the table above | holds: the openings send a session to the core and state no part of the rule |
 | *Done when* 3: the core the hook prints stays under the cap | `lib/core.py#CAP`, and the measure of the table above | holds: 9,688 characters at most, for a root of 200 characters |
 | The sentences the diff adds outside the work item's directory | the seven files of `skills/` and the docstring of `<file>`, against HEAD | holds: none contradicts the code |
@@ -41,9 +41,7 @@ In the commands below, `<clone>` is the inspector's clone at the audited commit,
 
 ## Notes
 
-| Record | What HEAD or the issue gives |
-|---|---|
-| `frame/grounding.md` F16, "then opened each supporting file in a command of its own" | The settle session's list shows no supporting file opened after the core. The review session printed parts of `agents/inspector.md` and of `docs/running/the-run.md` in one command of 7,698 bytes, which was not cut |
+No note.
 
 ```aicd
 target: 62299eb74885aa8a055044f5cdb8e2a505337c55 against origin/release/next
@@ -53,3 +51,10 @@ Verdict: undecided question: does the owner accept the third exception of *Done 
 ```
 
 Answered 2026-12-27 by the owner: the third exception is accepted. The session put the question with the exception recommended, and the owner agreed; no mechanism that puts the core into such a session is owed by this item.
+
+```aicd
+target: 501018fd53cf7bc12b015d81a2be3fdfe6513f5b against origin/release/next
+confirms: round-1#2
+confirms: round-1#3
+Verdict: cleared
+```
