@@ -54,3 +54,4 @@ One subject: `<the path the check's notice names>` <why the file the change grew
 | Command | Result |
 |---|---|
 | <the command> | <what came back: what ran, never what was read> |
+| <the command that ran a frame's "as today" of a failure, an interruption or a race; delete this row where the frame says none> | `at the base:` <what came back>, `at the target:` <what came back> |

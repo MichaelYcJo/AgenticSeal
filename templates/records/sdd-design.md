@@ -16,7 +16,7 @@ The tree as read at `<commit>`.
 
 | Scenario | Given / When / Then | Verifiable how |
 |---|---|---|
-| <a short name> | <a result a person or another program sees, the cases of failure, concurrent runs, interruption and older builds among them> | <the case or the reader that holds it> |
+| <a short name> | <a result a person or another program sees, the cases of failure, concurrent runs, interruption and older builds among them> | <the case or the reader that holds it; and, where the row says, by "as today" or other words, that what stands after a failure, an interruption or a race stays as it was, `at the base:` and what `skills/implement/framing.md` *A result that a later act brings is stated with the state in which that act does not come* asks for> |
 
 ## User flow
 

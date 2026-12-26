@@ -166,14 +166,21 @@ made after the frame is committed*. Each case run is a row of `## Probes`.
 One that gives none of the three results takes no other line, and one the
 round can neither run nor read to its end is a row of `## Not judged`.
 
-**A promise that a later act keeps is read in the state where that act does
-not come.** Such a promise says that a retry, a later read or the next
-start, for example, puts a failure, an interruption or a race right. The
-round looks in the code for the state in which the act no longer comes, such
-as a release that is no longer read once it is closed, and for a change that
-moved the act behind that state, and runs or reads the promise there. A
-promise the code does not keep there is a finding, one that says "as today"
-and that the base kept there among them.
+**A promise that a later act keeps is judged in the state where that act does
+not come, and an "as today" is run at the base and at the target.** Such a
+promise says that a retry, a later read or the next start, for example, puts
+a failure, an interruption or a race right, or, by "as today" or other words,
+that what one of the three leaves stays as it was. The round looks in the
+code for the state in which the act no longer comes, such as a release that
+is no longer read once it is closed, and for a change that moved the act
+behind that state, and runs or reads the promise there. A row that says "as
+today" so is run and not closed by reading, whatever its `at the base:` says:
+the same events in the same order at both commits, the failure coming once
+and that state after it. Each such row has a row of `## Probes` that gives
+both results, or, where the round could not run it at both, a row of
+`## Not judged`. A promise the code does not keep there is a finding, and so
+is a result the base gave better, even where the row's words are true of the
+base after other events.
 
 **A handover and a fixed decision are compared word for word, and a
 difference is a finding where it changes behaviour.** A handover is an

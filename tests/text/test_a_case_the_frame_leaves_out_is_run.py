@@ -14,13 +14,16 @@ import sys
 
 from conftest import ROOT, flattened, read, section
 
-# No TARGET: its cases hold the texts that state the rules of #2146.
+# No TARGET: its cases hold the texts that state the rules of #2146, #2176
+# and #2177.
 
 TEMPLATE = os.path.join("templates", "records", "sdd-design.md")
 FRAMING = os.path.join("skills", "implement", "framing.md")
 READING = os.path.join("skills", "implement", "frame-reading.md")
 REVIEW = os.path.join("skills", "code-review", "SKILL.md")
 PROOFER = os.path.join("agents", "proofer.md")
+ROUNDS = os.path.join("skills", "code-review", "the-rounds.md")
+ROUND_TEMPLATE = os.path.join("templates", "records", "sdd-round.md")
 AGENTIC = os.path.join(ROOT, "skills", "implement", "scripts", "agentic.py")
 
 TABLE = "### Cases left out"
@@ -45,8 +48,8 @@ LEFT_OUT = (
     "**A case the frame leaves out is run, and the frame's word does not settle it.**"
 )
 KEPT = (
-    "**A promise that a later act keeps is read in the state where that act does "
-    "not come.**"
+    "**A promise that a later act keeps is judged in the state where that act does "
+    'not come, and an "as today" is run at the base and at the target.**'
 )
 
 
@@ -205,3 +208,82 @@ def test_the_frames_word_is_no_ground_for_a_case_it_leaves_out():
         ),
         PROOFER,
     )
+
+
+def test_the_frame_shows_what_the_base_gave_where_it_says_as_today():
+    """#2177, row A1."""
+    cell = [
+        line
+        for line in read(TEMPLATE).splitlines()
+        if line.startswith("| <a short name>")
+    ]
+    assert len(cell) == 1
+    holds(
+        cell[0],
+        (
+            'by "as today" or other words',
+            "after a failure, an interruption or a race stays as it was",
+            "`at the base:`",
+        ),
+        "the *Verifiable how* cell of the template",
+    )
+    holds(
+        paragraph(FRAMING, LATER),
+        (
+            "its *Verifiable how* cell holds `at the base:`",
+            "the events in their order, the failure coming once",
+            "what they gave at the commit you read",
+            "the command that ran them there or the file and the quoted line",
+            "the row states that result and no",
+        ),
+        LATER,
+    )
+
+
+def test_the_reading_of_the_frame_looks_for_a_missing_base_result():
+    """#2177, row A2."""
+    holds(
+        flattened(read(READING)),
+        (
+            'a row that says "as today" of a failure, an interruption or a race '
+            "with no `at the base:` in its *Verifiable how* cell",
+        ),
+        READING,
+    )
+
+
+def test_a_round_runs_an_as_today_at_the_base_and_at_the_target():
+    """#2177, row A3."""
+    holds(
+        paragraph(REVIEW, KEPT),
+        (
+            "is run and not closed by reading, whatever its `at the base:` says",
+            "the same events in the same order at both commits, the failure "
+            "coming once",
+            "Each such row has a row of `## Probes` that gives both results",
+            "a row of `## Not judged`",
+            "a result the base gave better",
+        ),
+        KEPT,
+    )
+
+
+def test_a_round_that_skipped_the_run_is_seen():
+    """#2177, row A4."""
+    text = flattened(read(ROUNDS))
+    holds(
+        text,
+        (
+            "or takes a finding round as having left nothing open",
+            "In a finding round's record, the row of `## Probes` or of `## Not judged`",
+            "the orchestrator resumes the proofer to run it",
+        ),
+        ROUNDS,
+    )
+    rows = [
+        line
+        for line in section(read(ROUND_TEMPLATE), "## Probes").splitlines()
+        if '"as today"' in line
+    ]
+    assert len(rows) == 1
+    holds(rows[0], ("`at the base:`", "`at the target:`"), ROUND_TEMPLATE)

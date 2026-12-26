@@ -20,9 +20,10 @@ issue asks, case by case, as `skills/implement/framing.md` *A case the
 issue's words cover is handled or listed as left out* has the framer list
 them: a case that neither an acceptance row nor a row of *Cases left out*
 holds, a row of that table in which the harm the issue describes comes and
-that neither the issue nor an answer of the owner's leaves out, and a result
+that neither the issue nor an answer of the owner's leaves out, a result
 that a later act brings, stated with no word on the state in which the act
-does not come. It also looks for where the frame departs from the issue's
+does not come, and a row that says "as today" of a failure, an interruption
+or a race with no `at the base:` in its *Verifiable how* cell. It also looks for where the frame departs from the issue's
 direction, or would grow the review load, for a fact the frame states in two
 places or a sentence of code detail, each as `agents/framer.md` *A frame
 states the plan and leaves the code to the build* defines it, and for a gap

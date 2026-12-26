@@ -316,8 +316,15 @@ does not come.** A later act is a retry, a later read or the next start, for
 example. Where a row says that such an act puts a failure, an interruption
 or a race right, read in the code when the act stops coming, such as for an
 object that is no longer read once it is closed, and state in the same row
-what stands then. A result that holds "as today" is read the same way at the
-commit you read, since the work can move the act behind that state.
+what stands then. Where a row says, by "as today" or other words, that what
+stands after one of the three stays as it was, its *Verifiable how* cell
+holds `at the base:`, then the events in their order, the failure coming once
+and the state above among them, then what they gave at the commit you read,
+with the command that ran them there or the file and the quoted line that
+shows it. Then ask what the work gives after the same events. Where it moves
+the act, or the first try, behind that state, they end otherwise, and the row
+states that result and no "as today": that the base ends so after other
+events, such as after each of two tries failed, does not make it one.
 
 **Bound each call, not the reading.** The files your spawn prompt names go
 out in one call whatever their number, as rule 10 says. Each call of the

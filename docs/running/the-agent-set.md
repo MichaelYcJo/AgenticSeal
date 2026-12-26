@@ -426,6 +426,19 @@ cover is handled or listed as left out* states, and the round reads it as
 frame's word does not settle it* states.
 check: tests/text/test_a_case_the_frame_leaves_out_is_run.py
 
+**A frame that says a failure, an interruption or a race ends as today shows
+what the same events gave at the base, and the finding round runs them at the
+base and at the target.** In #2177 a frame named the state in which a retry
+no longer comes and called the result unchanged, where the base did not give
+that result, and the round took the word. A run at both commits shows what
+reading the row did not. The framer's half is
+`skills/implement/framing.md` *A result that a later act brings is stated with
+the state in which that act does not come*, and the round's is
+`skills/code-review/SKILL.md` *A promise that a later act keeps is judged in
+the state where that act does not come, and an "as today" is run at the base
+and at the target*.
+check: tests/text/test_a_case_the_frame_leaves_out_is_run.py
+
 ## What a spawn costs
 
 **A spawn's payload is measurable, and it is written into the context of every
