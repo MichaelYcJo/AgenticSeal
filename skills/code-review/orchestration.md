@@ -156,6 +156,22 @@ at the spawn* gives the defect, whatever the finding's `kind:` line reads.
   frame file. Any other goes to
   the fix pass, as this section states.
 
+**A round record that does not answer for the cases that drive another program
+goes back to its proofer.** Before it routes a finding or commits the record,
+the orchestrator reads the record's line `Cases that drive another program:`
+beside the builder's statement and the list of paths the round's range adds or
+changes: `git diff --name-only --diff-filter=d <base>...<target>` for a finding
+round, and `git diff --name-only --diff-filter=d <a>..<b>` for a verifying
+round, whose target names `fixes <a>..<b>`. It resumes the proofer that wrote
+the record in three cases: the record holds no such line; the line holds no
+item for a case the builder's statement names; or the line leaves out a test
+file of the list, one that only a merge of the base brought in excepted. The
+message names what is missing. No script reads the line or the list. The
+proofer adds its answer, and any finding it yields, to the same record at the
+same target. The orchestrator asks once, and the answer that comes back
+stands.
+check: tests/text/test_a_record_states_what_each_case_waits_for.py
+
 **A nit obtains no fix pass, no round and no spawn.** A nit is a row of a
 round record's `## Nits`, a difference that stands in the work item's
 records alone, as `skills/code-review/SKILL.md` *The record* defines it.

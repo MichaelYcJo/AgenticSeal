@@ -321,7 +321,15 @@ the case's own, or changes such a case, it opens
 and each read waits, through the harness's own wait for a condition, for the
 state it stands on. Where the harness has no wait for that state, the builder
 adds one to the case or to a helper only the tests read. A pass of the case at
-full speed on the builder's machine does not show that the case waits.
+full speed on the builder's machine does not show that the case waits. A case
+of which the change edits only the title or one assertion is a changed case
+too, and the builder reads it whole. The builder then states what each act and
+read waits for on the line `Cases that drive another program:`, which names
+each test file the phase adds or changes and is a bare `none` where there is
+none. The line stands in the phase record, as
+`templates/records/sdd-phase.md` gives it, and a builder that writes no phase
+record puts it where `skills/implement/fix-pass.md` *A fix covers the class,
+not the coordinate* says.
 check: tests/text/test_a_moved_rule_leaves_its_definition.py
 
 **The build holds to the request.** It adds no speculative feature, no
@@ -582,14 +590,16 @@ claim, for the inspector; in the plan's last phase, the account of its
 search, in the form
 `skills/implement/sentences-against-the-code.md` *Each fact the change
 removed or changed* states; and the suite commands and the census that steps
-5 and 7 of `agents/crafter.md` *Order of work* send there. A `seen red` or
+5 and 7 of `agents/crafter.md` *Order of work* send there. It ends with the line
+`Cases that drive another program:`, for the round, as *2. Implement
+test-first, and let each rule name its test* states. A `seen red` or
 a mutation claim is two lines in a fenced block: the command as typed,
 then the last line it printed. The words `seen red` stay in the sentence
 that introduces the block. The record holds no account of what the diff
 shows, and no sentence about what a run showed beside the run's own line.
 Each decision it holds keeps its grounds and the document it was judged
 against. A phase that found none of these writes one sentence that says
-so, and the file is still written, since
+so beside that line, and the file is still written, since
 `skills/code-review/scripts/run_path.py` reads a phase with no record as a
 step that left none. A builder that resumes reads the
 Status cells of *Phases* for the phases that closed, the record of each
@@ -655,7 +665,10 @@ to get a worse answer.
    close block also writes here what a close block would have carried: the
    account of its read of the range (`skills/implement/fix-pass.md` *The
    narrow set, then the read of the range*) and each gap of the frame it
-   filled (*The frame is judged before it is built to* above).
+   filled (*The frame is judged before it is built to* above). The line
+   `Cases that drive another program:` stands here where
+   `skills/implement/fix-pass.md` *A fix covers the class, not the coordinate*
+   puts it here.
 
 On the ladder's second rung (`skills/implement/start-of-a-run.md`
 *Orchestrator: when a work item is required*) where no crafter builds the

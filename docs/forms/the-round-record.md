@@ -6,10 +6,14 @@ The proofer writes this record, the crafter closes its findings, and
 ## The round record
 
 **A round is one file the proofer writes.** `agentory/threads/<id>/trail/rounds/round-N.md`,
-from `templates/records/sdd-round.md`, in the branch worktree under review: an `aicd` block holding its `target:` line, then `## Findings` with one `### <n>. <symptom>` section per finding, `## Confirmations` where the round confirmed something, `## Nits`, `## Not judged` and `## Probes`. A finding holds one `aicd` block of its fields, why it matters with its grounds, the paste-ready fix in a fenced block, and, once it is closed, its close block. The record is written in words, and no
+from `templates/records/sdd-round.md`, in the branch worktree under review: an `aicd` block holding its `target:` line, then `## Findings` with one `### <n>. <symptom>` section per finding, `## Confirmations`, `## Nits`, `## Not judged` and `## Probes`. A finding holds one `aicd` block of its fields, why it matters with its grounds, the paste-ready fix in a fenced block, and, once it is closed, its close block. The record is written in words, and no
 emoji stands anywhere in it. No report file stands beside it and nothing
-generates, copies or derives any part of it.
-check: tests/skills/test_chain_check.py tests/text/test_the_record_is_written_in_words.py
+generates, copies or derives any part of it. Every round record holds
+`## Confirmations`, since the answer for the cases that drive another program
+stands there in each round, on the line `Cases that drive another program:`, a
+bare `none` included. `chain_check.py` still accepts a record without the
+section.
+check: tests/skills/test_chain_check.py tests/text/test_the_record_is_written_in_words.py tests/text/test_a_record_states_what_each_case_waits_for.py
 
 **The record's fields stand in `aicd` blocks, and `lib/fields.py` is the one spelling of their grammar.** An `aicd` block is a fenced block opened by a line of three backticks and `aicd`, or of three backticks and `iadd`, with nothing before or after them, outside every other fence. The readers take the two openers alike, `iadd` being the spelling of the method's former name, IADD, which every record written before the method was renamed holds, and a command that writes a block writes `aicd`. The first line of a block names its kind. `target:` opens the round's one block, which stands outside every finding and holds that line alone. `severity:` opens a finding's one block, which stands in the finding's `### <n>. <symptom>` section and holds its `location:` line and at most one each of `kind:`, `evidence:` and `recurs:`, with at most one of a `regression:` and a `reopens:` line. `verdict:` opens a finding's close block, at most one in its section, with its `answer:` line and a `location:` line where the fix went to a path the finding does not name. `confirms:` opens a confirmation's block outside every finding. Every line of a block is a field its kind takes, written `<key>: <value>` with the key exactly as the module spells it and the value matching the key's shape whole; a line that is not, a key over its count and a blank line are refused at their line, and the block is not read past it. Nothing outside a block is a field: a line shaped like one in prose decides nothing and is named by nothing, and where a field is owed its absence is refused. A finding with no close block is open. The record holds one `## Findings` heading, under which each `### <n>. <symptom>` heading opens a finding, and no two findings share a number. No `Record language` translates a key, a value's fixed words or the info string. A list of the ways a label is written grows by one row for every near miss a round finds and never converges, and a block leaves a reader nothing to guess: inside it every line is the form, and outside it none is (`skills/core/SKILL.md` *Judgment is spent where meaning is the question, and a script answers the rest*).
 check: tests/skills/test_chain_check.py
@@ -96,7 +100,8 @@ names a finding, since a fix pass no finding named closed nothing to
 reopen. Beside its `confirms:` blocks, a round records under
 `## Confirmations` only what a later reader acts on: each yes it gave a
 stage-1 question, and the line a one-subject file
-takes, as `skills/code-review/SKILL.md` *The record* lists them. A claim it
+takes, and the `Cases that drive another program:` line, as
+`skills/code-review/SKILL.md` *The record* lists them. A claim it
 checked and found to hold, whether the frame's, the build's or a record's,
 leaves no line.
 Every finding of round N at `fixed <commit>` or `rejected` is named by a
@@ -104,7 +109,8 @@ Every finding of round N at `fixed <commit>` or `rejected` is named by a
 left unnamed is refused at its own heading in round N's record; a
 `deferred <home>` finding owes nothing. Round 1 has no earlier record, so
 it writes no `confirms:`, `reopens:`, `regression:` or `recurs:` line. A
-round with nothing to confirm leaves `## Confirmations` out.
+round with nothing to confirm holds the `Cases that drive another program:`
+line in `## Confirmations`.
 check: tests/skills/test_chain_check.py
 
 **Every round file stays, so a finding can be followed from the round that

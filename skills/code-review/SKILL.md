@@ -538,8 +538,10 @@ round writes, are among what stays English.
   one `What matched:` line, the yes of a diff that touches no seam among
   them (*Probes and regression tests*), and a file the
   change grew past the guide that holds one subject is the `One subject:`
-  line `skills/code-review/file-length.md` gives it. A claim of the frame,
-  of the build or of a record that the round found to hold takes no line:
+  line `skills/code-review/file-length.md` gives it. Every round record also
+  holds the line `Cases that drive another program:`, as
+  `templates/records/sdd-round.md` gives it, a bare `none` included. A claim
+  of the frame, of the build or of a record that the round found to hold takes no line:
   the round's findings, its nits and the rows of its `## Not judged` and
   `## Probes` are its account of stage 2.
 - A nit is a difference that stands in the work item's records alone, and it is no

@@ -240,6 +240,10 @@ reads it for the commits that changed it.
 resumes the run and the round, for each departure from the frame, each choice
 taken from a `left to the build` row, what the next phase needs and each claim
 that a case was seen red; the inspector opens it only for the claims it samples.
+The round and the orchestrator read its `Cases that drive another program:`
+line, and the orchestrator reads the round record's line of the same label
+(`skills/code-review/orchestration.md` states what the orchestrator does with
+it).
 The record of the plan's last phase holds the account of its search, which the
 round reads and the inspector samples
 (`skills/implement/sentences-against-the-code.md` *Each fact the change
@@ -256,7 +260,7 @@ release note, the round and the inspector.
 `chain_check.py` and the stamp for its newest verdict block, and by an inspector
 that runs again for the claims and their commands. `pr.md` and `pr.<lang>.md`
 are read whole by `agentic pr-body` and by the pull request's reader. `user-flow.md` is read whole by `agentic pr-body`, by the inspector against the tree and the issue, and by the pull request's reader.
-check: tests/text/test_a_change_reads_its_sentences_against_the_code.py
+check: tests/text/test_a_change_reads_its_sentences_against_the_code.py tests/text/test_a_record_states_what_each_case_waits_for.py
 
 ## The root records
 
