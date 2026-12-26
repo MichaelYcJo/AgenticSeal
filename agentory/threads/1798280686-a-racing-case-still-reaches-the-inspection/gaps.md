@@ -37,7 +37,8 @@ state: open
 unverified: 5
 item: Run 1 of frame/plan.md Phases again, Done when 3 on the real path: the round 1 fix changed agents/proofer.md step 4 and the section The statement of a case after the run that row 1 records
 answerer: before the preflight: the orchestrator, `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the real path*; it is taken again where a later fix changes H2, agents/proofer.md step 4, or the section The statement of a case
-state: open
+state: closed
+closure: ran `bash <scratch>/take.sh run4 owlery prompt4.txt` at `899e8ea78`: passed at its first and only try, USD 2.23, with the plugin copy made as row 1 says. Finding 3 is that the archive is sent before the pane had printed, executed with the print delayed by 1 s in its clone. The line holds an item for each of the four changed files that drive a daemon and names the fifth after none in. The proofer opened the file on the class at its call 19 and the changed cases by call 24, and the frame and the phase record only at calls 25 and 26. The transcript shows the order of the reads, and no draft it wrote before them
 ```
 
 ## Not done
