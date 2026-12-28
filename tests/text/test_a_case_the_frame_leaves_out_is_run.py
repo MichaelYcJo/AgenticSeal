@@ -631,9 +631,6 @@ def test_the_policy_root_states_what_a_row_says_and_when_a_deferral_stands():
     )
     holds(
         paragraph(path, "**The orchestrator reads the frame against the issue"),
-        (
-            "a row of *Cases left out* that the framer has to fill, are no "
-            "proposals",
-        ),
+        ("a row of *Cases left out* that the framer has to fill, are no proposals",),
         path,
     )

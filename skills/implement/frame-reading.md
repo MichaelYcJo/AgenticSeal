@@ -26,8 +26,9 @@ issue asks, case by case, as `skills/implement/framing.md` *A case the
 issue's words cover is handled or listed as left out* has the framer list
 them: a case that neither an acceptance row nor a row of *Cases left out*
 holds, a row of that table that does not say what handling the case would
-take, a row that lacks the base's result or what shows it, a result that a later act brings, stated with no word on the state in
-which the act does not come, and a row that says "as today" of a failure, an
+take, a row that lacks the base's result or what shows it, a result that a
+later act brings, stated with no word on the state in which the act does not
+come, and a row that says "as today" of a failure, an
 interruption or a race with no `at the base:` in its *Verifiable how* cell.
 It decides each row of the table as *Each case left out is decided before the
 build* below states. It also looks for where the frame departs from the issue's
@@ -162,9 +163,9 @@ Where the session drew the frame, it fills the cell itself.
   grounds, as a decision and not a proposal. A case it can decide only from the
   framer's answer, which first gave the row or its cost, goes in a message
   after that answer, which holds such cases and rows to fill and nothing else.
-  The framer rejects none: it handles the case in an acceptance row, which takes the place of the
-  case's row, and changes what else of the frame that takes. Where handling the
-  case takes more than the row said, or cannot be done, the framer writes that
+  The framer rejects none: it handles the case in an acceptance row, which
+  takes the place of the case's row, and changes what else of the frame that
+  takes. Where handling the case takes more than the row said, or cannot be done, the framer writes that
   into the row instead, and the orchestrator decides the row once more; a case
   that can be handled and is again decided as built is handled. Where the
   session drew the frame, it handles the case itself. One row of *Judgments of
