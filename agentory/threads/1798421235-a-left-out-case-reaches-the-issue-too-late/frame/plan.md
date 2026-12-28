@@ -20,7 +20,7 @@
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | A case left out before the build says what the base gives in it, so one that worked before is not deferred, and a deferral stands in the issue's item before the build begins. *Scope* items 1 to 9, H1, H2, H3, H4, H5, R1, R2, R3, R4 | `bin/test tests/text tests/behaviour tests/skills/test_pact_check.py -q` and the command of the `Fast checks` key. Each new or changed case is seen red by `agentic red` against the texts before the change. #2189, first and second *Done when*: the cases of A6 and A7 on the file in the tree; third: the standing case on `agents/inspector.md`, unedited. #2190, each *Done when* on the real path: the run below, the orchestrator's, because it spawns an agent. The build writes its row of `gaps.md` as `before the preflight` | |
+| 1 | nothing | A case left out before the build says what the base gives in it, so one that worked before is not deferred, and a deferral stands in the issue's item before the build begins. *Scope* items 1 to 9, H1, H2, H3, H4, H5, R1, R2, R3, R4 | `bin/test tests/text tests/behaviour tests/skills/test_pact_check.py -q` and the command of the `Fast checks` key. Each new or changed case is seen red by `agentic red` against the texts before the change. #2189, first and second *Done when*: the cases of A6 and A7 on the file in the tree; third: the standing case on `agents/inspector.md`, unedited. #2190, each *Done when* on the real path: the run below, the orchestrator's, because it spawns an agent. The build writes its row of `gaps.md` as `before the preflight` | e11deca42 |
 
 **The run on the kept frame is the orchestrator's.** It takes the run once phase 1 is committed and before it spawns round 1.
 
