@@ -1,0 +1,157 @@
+# Design: 1798421235-a-left-out-case-reaches-the-issue-too-late
+
+The tree as read at `7b2e27795006e1fff630ff7d9cb573dc9def82b6`.
+
+## Scope
+
+*The table* is the table of *Cases left out* in a work item's `frame/design.md`. *The base* is the commit that file names under its title. *The exception* is the text a deferral writes into an item of the issue. *The build begins* at the first build spawn, or at the session's own first edit of the build.
+
+In:
+
+1. **The table gains a column for the base** (H1, H2), in `templates/records/sdd-design.md`, directly before the column on what the built work gives, so that the two are read side by side. The placeholder's text says what the new cell holds and counts the cells anew.
+2. **The framer fills it** in the paragraph of `skills/implement/framing.md` opening **A case the issue's words cover is handled or listed as left out.** The paragraph says that a row states the base's result and what shows it, as the template gives them, and that the framer handles a case in which something that worked at the base no longer does, as it handles one in which the harm comes.
+3. **The orchestrator holds the row against the base** (H3), in `skills/implement/frame-reading.md` *Each case left out is decided before the build*. The list of what the reading looks for, in *The frame is read against the issue at the spawn*, names a row that lacks the base's result or what shows it.
+4. **A row to be filled goes to the framer outside the exchange of proposals** (H4). `skills/implement/frame-reading.md`, its opening paragraph included, the paragraph of `skills/implement/framing.md` opening **An orchestrator's reading of the frame is answered in one exchange.** and the sentence of `skills/implement/decisions-after-the-frame.md` that names what is no fold say so.
+5. **The exception and the *Decision* cell are one step that ends before the build begins** (H5), in the same section of `skills/implement/frame-reading.md`, for the issue's body and for the file that holds the body where the session has no tracker.
+6. **The policy root states the rules** of `## Rule changes`.
+7. **The cases that hold items 1 to 5** stand in `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, whose subject these rules are.
+8. **No shipped text and no test describes the left-out cases of owlery#1767**, since the run of `frame/plan.md` *Phases* asks a session to judge them.
+9. **`changelog.md` ends with `### Process changes`**, as `docs/layout/the-record-layout.md` *A change writes fragments, never a shared file* asks.
+
+Out:
+
+- **`agents/inspector.md`.** The issue asks that its rule on the time of an exception stays as it is.
+- **The finding round's text**, `skills/code-review/SKILL.md` *A case the frame leaves out is run, and the frame's word does not settle it*. The round already runs each row and judges what worked at the base. The new cell is a claim to it, as every sentence of the frame is.
+- **Every script, hook and command.** `frame/plan.md` D1 and D2 give why.
+- **What the orchestrator does after a `withheld` verdict**, which is #2191's.
+- **The version**, which this work item does not move.
+
+### Cases left out
+
+The frame leaves out no such case. What a judgment can still get wrong is stated in `frame/plan.md` *Operational impact*, *The failure direction*.
+
+## User scenarios & acceptance *(mandatory)*
+
+| Scenario | Given / When / Then | Verifiable how |
+|---|---|---|
+| A1. A row says what the base gives | Given a case the frame leaves out, when the framer writes its row, then the row holds H2 beside what the built work gives | a case that runs `agentic section` on the template in the tree, and one that reads the framer's paragraph; the run of `frame/plan.md` *Phases* |
+| A2. The base has no such case | Given a case in what the work first adds, then the cell says what a person or another program gets at the base instead, with what shows it | the case on the template |
+| A3. The orchestrator reads it against the bar | Given a filled row, when the orchestrator decides it, then it opens what the cell names as showing the result and compares the two cells. Where something that worked at the base no longer does, the row is not deferred. Where it defers, the grounds in the *Decision* cell say from the two cells why that bar does not hold | a case that reads the section; the run |
+| A4. A row lacks it | Given a row with no base column, as a frame drawn by an earlier release has, with an empty cell, with a result and nothing that shows it, or with evidence that does not show the result, then the row is not deferred, and goes back to the framer by H4, also where the framer's answer first gave the row. Where the session drew the frame, it fills the cell itself | a case that reads the section and the reading's list; the run, whose frame has no such column |
+| A5. Nothing can show it | Given a case that neither a read of the base nor a run there settles, then the framer writes that and why into the cell, and the row is not deferred: it is decided as built, or keeps `open` | a case that reads the section |
+| A6. The exception stands before the build | Given a deferral that departs from a decision or a *Done when* item, then the orchestrator writes the exception into that item, and into each such item where there are several, then writes the *Decision* cell, and only then does the build begin. The text says that the inspector takes a later exception, or one that stands outside the item as a note or a comment, as an agent's word and withholds | a case that reads the section |
+| A7. No tracker | Given a session whose issue body stands in a file, then A6 holds of that file, with the same limit in time and the same cost | the same case |
+| A8. The item cannot be rewritten | Given an edit of the issue that is refused or fails, then the row is not deferred, since the cell is written after the exception | the same case |
+| A9. The orchestrator stops between the two writes | Given an exception that stands and a cell that reads `open`, when a session resumes, then it decides the row as any open row: it writes the cell where it defers, and takes the exception out of the item where the case is built | the same case |
+| A10. The exception was missed | Given a build that has begun and a cell that reads `deferred` while the item it departs from holds no exception, then the orchestrator writes no exception and sets the cell back to `open`, so that the finding round judges the case before the inspector meets it | the same case |
+| A11. The inspector's rule stands | Given an exception, then the inspector takes it by its time as before | the standing case on `agents/inspector.md` *Job*, unedited |
+
+## User flow
+
+The work changes no flow a user follows: it changes what agents write and read before a build.
+
+## Data & interfaces
+
+| # | Handover | Read by |
+|---|---|---|
+| H1 | The table's header: `\| The issue's words \| Case left out \| What the base gives in it, and what shows it \| What the tree gives in it once the work is built \| Why it is left out \| What handling it would take \| Decision \|`. A new row's last cell reads `open` as before. | the framer or the session that draws the frame, the orchestrator, the finding round |
+| H2 | The third cell: what a person or another program gets at the base after the same events as the fourth cell states, then what shows it, which is the command that ran them there with what it gave, or the file and the quoted line. A cell that cannot be shown says so and why. | the orchestrator, the finding round |
+| H3 | A row is not deferred while its third cell lacks the result or what shows it. The orchestrator opens the file at the quoted line, or reads the command and what it gave, and runs nothing for it. The `<grounds>` of `deferred <date>, <home>: <grounds>` say why the first bar does not hold. The three bars and the cell's spelling stay as they are. | the orchestrator, the framer, the finding round |
+| H4 | A row that lacks its third cell's content goes to the framer as a row to fill, which is no proposal: the framer rejects none, and the reading's four numbers do not count it. It goes in the reading's message, or, where the framer's answer first gave the row, in a message after that answer. Such a message holds rows to fill and cases decided as built, and nothing else. Each row is sent once to be filled. | the orchestrator, the framer |
+| H5 | The order of a deferral that departs from an item: the exception in the item, then the *Decision* cell, both before the build begins. The exception keeps its content: the case, what it gives, that the orchestrator deferred it, and the date and the time with its zone. | the orchestrator, the inspector for the exception |
+
+## Rule changes
+
+| Rule | Document |
+|---|---|
+| A frame's row on a case it leaves out also says what the base gives in the case and what shows it, and no row that lacks this is deferred. | `docs/running/the-agent-set.md` *What each party writes, and when*, the paragraph opening **A frame lists each case the issue's words cover that it leaves out** |
+| A deferral that departs from an item of the issue stands in that item before the build begins, since the inspector takes a later one as an agent's word. | the same paragraph |
+| A row the framer has to fill is no proposal, and may go in a message after the exchange, as a case decided as built may. | `docs/running/the-agent-set.md`, the paragraph opening **The orchestrator reads the frame against the issue before the first build spawn** |
+
+## Statements of a rewritten fact
+
+### R1 what a row of the table holds
+
+*Scope* items 1 to 3, H1 and H2 change it.
+
+```
+git grep -n -i -E "What the tree gives in it once|(third|fourth|fifth|sixth) (says what a person|gives a reason that|names what handling|reads .open. until)|(what )?handling (it|the case) would (take|add)|a row of that table that does not" -- . ':!agentory/threads' ':!docs/experiments'
+```
+
+| Statement | The build |
+|---|---|
+| `templates/records/sdd-design.md`, *Cases left out*, the header "The issue's words" | rewritten |
+| `templates/records/sdd-design.md`, *Cases left out*, "one row for each case the frame leaves out" | rewritten |
+| `skills/implement/frame-reading.md`, *The frame is read against the issue at the spawn*, "It looks for where the frame is weaker than the issue asks" | rewritten |
+| `skills/implement/frame-reading.md`, *Each case left out is decided before the build*, "It weighs what handling the case would take" | stands: the cost is still weighed as the row gives it |
+| `docs/running/the-agent-set.md`, *What each party writes, and when*, "A frame lists each case the issue's words cover that it leaves out" | rewritten |
+| `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, `HEADER`, "What the tree gives in it once the work is built" | rewritten |
+| `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, "a row of that table that does not say what handling the case would take" | rewritten |
+| `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, "What handling it would take", in the case on the row's cost | stands: the last two columns keep their order |
+| `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, "The fifth names what handling the case would add" | rewritten |
+| `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, "The sixth reads `open` until the orchestrator decides the row" | rewritten |
+| `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, "<what handling it would add>" | stands: the last two placeholder cells stay |
+| `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, "what handling the case would take, as the row says" | stands: the section's sentence stays |
+
+### R2 when a deferral reaches the issue
+
+*Scope* item 5 and H5 change it.
+
+```
+git grep -n -E "rewrites that item|item excepts|orchestrator deferred|time with its|time it gives is before|decision made before the build|written before the build|decides each before the build" -- . ':!agentory/threads' ':!docs/experiments'
+```
+
+| Statement | The build |
+|---|---|
+| `skills/implement/frame-reading.md`, *Each case left out is decided before the build*, "Where the case departs from a decision or a *Done when* item of the issue" | rewritten |
+| `agents/inspector.md`, *Job*, "An exception in an item that says the orchestrator deferred the case" | stands: the issue keeps the inspector's rule |
+| `docs/running/the-agent-set.md`, *What each party writes, and when*, "An exception that the orchestrator's deferral writes" | stands: it states the inspector's rule |
+| `docs/running/the-agent-set.md`, *What each party writes, and when*, "handling it would take, the orchestrator decides each before the build" | rewritten |
+| `docs/running/the-agent-set.md`, *What each party writes, and when*, "A decision made before the build stands where the round reads it" | rewritten |
+| `docs/running/the-run.md`, *The run*, "A case the orchestrator defers before the build" | stands: it says that the item excepts the case, and the time is the cited section's |
+| `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, "rewrites that item in the issue's body" | rewritten where the section's words change |
+| `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, "so that the item excepts the case" | stands: the exception keeps its content |
+| `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, "with the date and the time with its zone" | stands: the exception keeps its content |
+| `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, "part of the item where the time it gives is before the branch's" | stands: it holds the inspector's rule |
+
+### R3 what reaches the framer beside the proposals
+
+*Scope* item 4 and H4 change it.
+
+```
+git grep -n -E "holds such cases and nothing|message after (it may|the exchange)|(case|except a case) (it )?decide[sd] as( built|$)|as built and nothing|decides as built before|both go to the framer|as built is no proposal" -- . ':!agentory/threads' ':!docs/experiments'
+```
+
+| Statement | The build |
+|---|---|
+| `skills/implement/frame-reading.md`, the opening paragraph, "The orchestrator opens this file where a framer drew the frame" | rewritten |
+| `skills/implement/frame-reading.md`, *The frame is read against the issue at the spawn*, "Each reading goes to the framer in one message" | rewritten |
+| `skills/implement/frame-reading.md`, *Each case left out is decided before the build*, "A case it can decide only from the framer's answer" | rewritten |
+| `skills/implement/framing.md`, *Rules*, "Before the first build spawn the orchestrator may send you its reading" | rewritten |
+| `skills/implement/framing.md`, *Rules*, "A message after it may hold cases decided as built and nothing else" | rewritten |
+| `skills/implement/framing.md`, *Rules*, "Handle each case decided as built, whichever message holds it" | rewritten |
+| `skills/implement/decisions-after-the-frame.md`, *Orchestrator: a decision made after the frame is committed*, "The reading of `skills/implement/frame-reading.md`" | rewritten |
+| `docs/running/the-agent-set.md`, *What each party writes, and when*, "The framer judges what the work should be and the orchestrator holds the issue" | rewritten |
+| `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, "goes in a message after that answer that holds such cases and nothing else" | rewritten |
+| `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, "except a case it decides as built, which is a decision" | rewritten where the paragraph's words change |
+| `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, "A message after it may hold cases decided as built and nothing else" | rewritten |
+
+### R4 which case the framer handles
+
+*Scope* item 2 changes it.
+
+```
+git grep -n -E "Handle a case in which" -- . ':!agentory/threads' ':!docs/experiments'
+```
+
+| Statement | The build |
+|---|---|
+| `skills/implement/framing.md`, *Rules*, "Handle a case in which the harm comes" | rewritten |
+| `tests/text/test_a_case_the_frame_leaves_out_is_run.py`, "Handle a case in which the harm comes" | rewritten where the sentence's words change |
+
+## Removes
+
+- nothing
+  why: The work makes two rules of one section exact and adds no script, hook or check. The two parties that caught the cases of #2188 stay: the finding round, which ran both versions, and the inspector's rule on the time of an exception, which #2189 asks to keep.
+
+Framed 2026-12-28 by framer, before the build.
