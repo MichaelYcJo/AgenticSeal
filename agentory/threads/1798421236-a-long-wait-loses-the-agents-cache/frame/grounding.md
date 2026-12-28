@@ -1,0 +1,60 @@
+# Grounding: 1798421236-a-long-wait-loses-the-agents-cache
+
+## Policy clauses
+
+| Policy clause | What it fixes for this work |
+|---|---|
+| `docs/running/the-agent-set.md` *One contract every agent receives, and one definition each* | A rule true of every agent stands in the contract, takes the number after the highest used, which is 24, and its grounds stand in that document: *Scope* items 1 and 5 |
+| `docs/running/the-run.md` *The handoff* | The session's waits and their bound, which H1 (g) cites and the work leaves |
+| `skills/core/SKILL.md` *The rule a mechanism is kept against* | One statement of the bound, cited elsewhere, and a mechanism only for what it would catch: `frame/plan.md` D1 to D3 and D7 |
+
+## Facts
+
+The probes below are scripts of the framer's that read transcripts of Claude Code, `<projects>` being the directory where Claude Code keeps them on the owner's machine. Each cost is at the list prices of Opus 5.6 per million tokens: 0.20 for a cache read, 5 for a five-minute write, 8 for a one-hour write, 20 for output. "Recent" means agents of this plugin whose transcripts were last written from 2026-12-23 to 2026-12-28, in every repository of the machine, under Claude Code 2.1.358 for the latest. An own wait is a gap the agent's own calls made, and a resume gap one that a message of the orchestrator ended.
+
+- **F1. Where the producer stands.** What produces the cost is a gap of more than five minutes between two model requests of an agent. The lifetime is Claude Code's. The length of the gap is the agent's, and the tree allows it: `skills/verify/SKILL.md` and `skills/code-review/gate-record.md` let one call run for up to ten minutes. No text an agent holds says that a gap costs anything. The issue asks to change this producer.
+- **F2. The lifetime.** `executed`, `python3 test_tmp_ttl.py` over 2,948 agents of December 2026. Every cache write of an agent was a five-minute one. Between requests 270 to 299 seconds apart the cache was kept 71 times of 71, and between requests 300 to 329 seconds apart it was lost 40 times of 68, and 138 of 143 in the next half minute.
+- **F3. The three runs of the issue.** `executed`, `python3 test_tmp_gaps.py` and `python3 test_tmp_waits.py`. The inspectors lost their cache on seven own waits, each a message with calls of 300 to 600 seconds, most of them with a `timeout` of 590 seconds or more: a loop over a flaky case, `agentic mutate`, and a loop that waited for a file. The proofers lost it on no own wait. Four of the five resumes that followed a round or an inspection by more than five minutes were proofers', after 18, 22, 22 and 39 minutes, and one was an inspector's, after 14.
+- **F4. Most losses come from several calls in one message.** `executed`, `python3 test_tmp_over.py` and `python3 test_tmp_msgs.py`, recent. No call that went out alone with a `timeout` of 240 seconds or less, or with none, took more than 300 seconds. 267 messages of several calls did, and 246 of them held two or more waiting loops. The loops shown ran one after another, about 178 seconds each, and the next model request followed the last. So a bound on one call alone would have left most of the losses.
+- **F5. How long a message takes to write.** `executed`, `python3 test_tmp_gen.py`, recent, 1,925 messages whose calls ran a minute or longer: median 6 to 10 seconds, 95 of 100 within 33 seconds, and 25 over 55 seconds. A bound of 240 seconds leaves 60 for it. The limit outside the repository is the five minutes of F2.
+- **F6. What a timeout does.** `executed`, `python3 test_tmp_timeout.py`, recent. In 140 results Claude Code says that the command did not complete within its timeout, was moved to the background, and is running now.
+- **F7. What each design would have cost.** `executed`, `python3 test_tmp_sim2.py`, recent: the cost of cache reads and writes in USD, and own waits that lost the cache. The rule's column assumes that every agent follows it, so it is the most the rule can save. The one-hour column is simulated from the same requests.
+
+  | Agent | Agents | Own waits lost | Resumes lost | As it was | With the rule | With a one-hour cache |
+  |---|---|---|---|---|---|---|
+  | crafter, not Sonnet | 61 | 149 | 51 | 556 | 388 | 424 |
+  | crafter, Sonnet, at the prices of Opus | 34 | 1 | 13 | 88 | 87 | 96 |
+  | framer | 62 | 14 | 1 | 154 | 139 | 191 |
+  | inspector | 81 | 104 | 22 | 245 | 153 | 177 |
+  | proofer | 84 | 13 | 82 | 328 | 319 | 332 |
+
+  The one-hour cache costs less than the rule only where agents follow the rule in fewer than about 74 of 100 cases for the inspector and 78 for the crafter that is not Sonnet.
+- **F8. A one-hour cache is Claude Code's to give.** Claude Code's documentation, read on 2026-12-28 at `https://code.claude.com/docs/en/prompt-caching` and `https://code.claude.com/docs/en/sub-agents`: an agent's definition takes `cacheTtl` under the field `experimental`, from version 2.1.248 on. A user's setting or environment variable outranks it, and Claude Code ignores `1h` there while a subscription draws on usage credits. The fields it says a plugin's agent may not set do not name this one. `unverified` that it works from a plugin's definition: the framer may start no agent, and no decision of the frame stands on it. The owner answers it if H3's reading calls for the field. The same page gives the main conversation one hour on a subscription within its included usage, and five minutes otherwise.
+- **F9. A resumed agent against a fresh one.** `executed`, `python3 test_tmp_era.py`, December 2026, the median of each group. A slice of fewer than three calls is not counted. A fresh later round or inspection is told by the words of its spawn's description, a sample. The last column of cost leaves out what own waits lost, which the rule answers.
+
+  | Later round or inspection | Period | Number | USD | USD without own waits | Minutes |
+  |---|---|---|---|---|---|
+  | proofer, resumed, cache expired | 12-22 to 12-28 | 107 | 2.23 | 2.19 | 4.7 |
+  | proofer, fresh | 12-10 to 12-21 | 215 | 2.65 | 2.56 | 7.5 |
+  | proofer, fresh | 12-01 to 12-09 | 135 | 2.76 | 2.75 | 6.4 |
+  | inspector, resumed, cache expired | 12-22 to 12-28 | 40 | 2.32 | 1.57 | 6.4 |
+  | inspector, resumed, cache expired | 12-10 to 12-21 | 19 | 1.85 | 1.85 | 2.3 |
+  | inspector, fresh | 12-10 to 12-21 | 101 | 1.25 | 1.25 | 4.4 |
+  | inspector, fresh | 12-01 to 12-09 | 64 | 1.84 | 1.84 | 4.1 |
+
+  A resume within the cache's life cost 0.48 to 0.78. The periods differ in the plugin's version and in the work, since later rounds were mostly fresh before 0.67.0 and resumed after it, so a difference of some tenths shows nothing.
+- **F10. What a fresh agent would lack.** `agents/proofer.md` has a resumed proofer reopen no file of the plugin it holds and judge the record sentences it holds against the fix, where a fresh one reads each record whole. `skills/code-review/later-inspection.md` has a resumed inspector take each read and run again at HEAD as a fresh one does, and its context tells it where to look. No measurement shows which of the two finds more.
+- **F11. Who opens the paragraph on a run in the background.** `agents/crafter.md` and `agents/framer.md` lead to it. `agents/proofer.md`, `skills/code-review/SKILL.md` and `agents/inspector.md` do not, and the inspector meets it only as a citation in `skills/code-review/gate-record.md`, for its wait on the gate. The contract reaches all four before their first call.
+
+## Alternatives dropped
+
+| Approach | Failure scenario | Why dropped |
+|---|---|---|
+| Lower the bound in `skills/verify/SKILL.md` and leave the contract alone | The inspector and the proofer, who are not sent there for their own runs, wait ten minutes as before | F11: the inspector's own runs are where the issue's cost arose |
+| State the bound for one call | An agent sends three waits of 178 seconds in one message, and the cache expires | F4: 246 of 267 such messages |
+| A `PreToolUse` hook that caps the `timeout` of an agent's shell call | Each call of the message is under the cap, and together they pass it | The hook sees one call and not its message, so it misses most losses (F4), and it starts a process at each shell call of every session. The rule's (e) reaches the calls it would catch |
+| `experimental:` `cacheTtl: 1h` in every definition | Every agent pays 1.6 times for each write, also one that never waits | F7: dearer than the rule for each agent, and dearer than no change at all for the framer, the proofer and the Sonnet crafter |
+| The same field for the inspector alone | The inspector pays more for each write once it waits as the rule says | F7: 177 against 153. It is ahead only where the rule is followed too seldom, which H3 reads |
+| A fresh proofer or inspector once the cache has expired | The proofer costs more and takes longer. The inspector may cost some tenths less, or not | F9 and F10: no saving is shown for the proofer, none beyond doubt for the inspector, and each loses what it knows. A round saved weighs more than a cheaper read |
+| Wake a finished agent now and then to keep its cache | Each wake is a call of the agent and one of the session, for a round that may not come | An agent that handed back has ended, and the calls buy no work |
+| A row in `agentic cost` for expired caches | The command grows a reader, its cases and its documents for one reading | H3 states the count in full, and the reading is taken once |
