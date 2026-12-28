@@ -27,3 +27,4 @@ state: open
 ## Not done
 
 - The case the *Decision* column of `frame/design.md` *Cases left out* marks `deferred`: a session whose own cache lasts five minutes waits up to 540 seconds, and its next call writes its conversation again, as at the base. The cell records that nothing is owed.
+- The case the owner left out in answer to Q1 of `frame/questions.md`: an agent that thinks for over three minutes before a foreground run that lasts its whole bound, or for over two before a wait that lasts its whole bound, writes its conversation again once. The follow-up row for #2192 names such a loss apart.
