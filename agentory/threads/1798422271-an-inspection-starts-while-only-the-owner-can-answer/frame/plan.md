@@ -48,3 +48,4 @@ This pull request carries no version move.
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
 | 2026-12-28 | What did the reading of the frame against the issue propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject. | The frame as the work item's first commit holds it. The three *Done when* items of #2191 have S1, S2 and S6, S3 and S4, and S1 with S9. A search of my own on the words `withheld` and `undecided` printed no statement of R1 to R3 that the frame leaves out. | `skills/implement/frame-reading.md` *The frame is read against the issue at the spawn* |
+| 2026-12-28 | Which prefix the pull request's title takes: `fix:`. | A run started an inspection that could not clear, since a reason only the owner could answer still stood; the change has it ask first. It adds no command, key or option | `skills/commit-pr-convention/SKILL.md` |
