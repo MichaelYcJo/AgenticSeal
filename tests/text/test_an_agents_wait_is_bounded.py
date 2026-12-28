@@ -36,7 +36,7 @@ def test_the_contract_states_each_part_of_the_bound():
         "A call that waits is the only call of its message.",
         "one after another and answers them together, so their lengths add up",
         "A run that may last longer goes in the background",
-        f"opening {RUN}, which you open before your first such run",
+        f"that opens {RUN}, which you open before your first such run",
         "A foreground run that is no wait carries a `timeout` of at most 180000.",
         "A wait runs until its run ends or until the bound",
         "you take no shorter wait to look at the run",

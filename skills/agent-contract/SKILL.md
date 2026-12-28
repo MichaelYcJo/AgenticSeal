@@ -376,7 +376,7 @@ definition each* gives the grounds.
   lengths add up.
 - **A run that may last longer goes in the background**, in the form of the
   paragraph of `skills/verify/SKILL.md` *Scope: cheap and often, broad and once*
-  opening **A suite's command runs to its exit code in one call.**, which you
+  that opens **A suite's command runs to its exit code in one call.**, which you
   open before your first such run.
 - **A foreground run that is no wait carries a `timeout` of at most 180000.**
 - **A wait runs until its run ends or until the bound**, and you take no shorter
