@@ -393,7 +393,6 @@ def test_a_deferral_that_departs_from_an_item_is_written_into_it():
         (
             "departs from a decision or a *Done when* item of the issue",
             "rewrites that item in the issue's body",
-            "or in the file that holds the body where the session has no tracker",
             "so that the item excepts the case",
             "with the date and the time with its zone",
         ),
