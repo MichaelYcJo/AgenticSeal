@@ -1627,10 +1627,10 @@ class TestPreflightBeforeEachSpawn:
         }, found
 
     def test_a_repair_of_the_records_alone_runs_the_preflight_before_its_spawn(self):
-        """#2066, H3: the paragraph that takes a `withheld` verdict has the
-        records-only repair, and an `Answered` line, run the preflight at the
-        new commit before the spawn, where it had spawned with no preflight
-        (#1938)."""
+        """#2066, H3: the paragraphs that take a verdict other than `cleared`
+        have the records-only repair, and an `Answered` line, run the preflight
+        at the new commit before the spawn, where it had spawned with no
+        preflight (#1938)."""
         text = " ".join(AFTER_FILE.read_text(encoding="utf-8").split())
         start = text.index("**Commit `inspection.md`; a verdict other than `cleared`")
         paragraph = text[start : text.index("**A note of `inspection.md`")]
