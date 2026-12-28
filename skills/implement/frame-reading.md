@@ -166,9 +166,9 @@ Where the session drew the frame, it fills the cell itself.
   The framer rejects none: it handles the case in an acceptance row, which
   takes the place of the case's row, and changes what else of the frame that
   takes. Where handling the case takes more than the row said, or cannot be
-  done, the framer writes that into the row instead, and the orchestrator decides the row once more; a case
-  that can be handled and is again decided as built is handled. Where the
-  session drew the frame, it handles the case itself. One row of *Judgments of
+  done, the framer writes that into the row instead, and the orchestrator
+  decides the row once more; a case that can be handled and is again decided
+  as built is handled. Where the session drew the frame, it handles the case itself. One row of *Judgments of
   the run*, apart from a reading's row and with none of its numbers, names the
   cases decided as built and the grounds of each.
 - **Deferred.** Where the case departs from a decision or a *Done when* item of
