@@ -6,7 +6,9 @@ list before the build, and the finding round runs each row and answers the
 issue in each case its words cover. #2176 has the orchestrator decide each such
 row before the build, and #2177 has an "as today" of a failure run at the base
 and at the target. Each case here holds what the design of the work item that
-took its issue asks of a text, in an acceptance row or in *Scope*. Whether a
+took its issue asks of a text, in an acceptance row or in *Scope*. #2189 and
+#2190 add what a row says of the base, and the order in which a deferral is
+written. Whether a
 party does what the text says is the party's act, which no case holds.
 """
 
@@ -16,8 +18,8 @@ import sys
 
 from conftest import ROOT, flattened, read, section
 
-# No TARGET: its cases hold the texts that state the rules of #2146, #2176
-# and #2177.
+# No TARGET: its cases hold the texts that state the rules of #2146, #2176,
+# #2177, #2189 and #2190.
 
 TEMPLATE = os.path.join("templates", "records", "sdd-design.md")
 FRAMING = os.path.join("skills", "implement", "framing.md")
@@ -33,6 +35,7 @@ AGENTIC = os.path.join(ROOT, "skills", "implement", "scripts", "agentic.py")
 TABLE = "### Cases left out"
 HEADER = (
     "| The issue's words | Case left out "
+    "| What the base gives in it, and what shows it "
     "| What the tree gives in it once the work is built | Why it is left out "
     "| What handling it would take | Decision |"
 )
@@ -117,7 +120,10 @@ def test_the_framer_handles_or_lists_each_case_and_reads_past_a_later_act():
             "each *Done when* item, each decision of the issue and the harm",
             "not from the issue's examples",
             "A case that a probe of yours showed is on the list",
-            "Handle a case in which the harm comes",
+            "A row of *Cases left out* states what the base gives in the case and "
+            "what shows it",
+            "Handle a case in which the harm comes, or in which something that "
+            "worked at the base no longer does",
             "never a `left to the build` row",
         ),
         HANDLED,
@@ -138,6 +144,7 @@ def test_the_reading_of_the_frame_looks_for_each_case():
             "weaker than the issue asks, case by case",
             "a case that neither an acceptance row nor a row of *Cases left out* holds",
             "a row of that table that does not say what handling the case would take",
+            "a row that lacks the base's result or what shows it",
             "a result that a later act brings, stated with no word on the state",
             "It also looks for where the frame departs from the issue's direction",
             "A finding round opens that section where a *Decision* cell reads "
@@ -320,8 +327,8 @@ def test_a_left_out_row_says_what_handling_it_would_take():
         run.stdout,
         (
             "| What handling it would take | Decision |",
-            "The fifth names what handling the case would add",
-            "The sixth reads `open` until the orchestrator decides the row",
+            "The sixth names what handling the case would add",
+            "The seventh reads `open` until the orchestrator decides the row",
             "| <what handling it would add> | `open` |",
         ),
         TABLE,
@@ -338,8 +345,8 @@ def test_the_orchestrator_decides_each_row_before_the_build():
             "as a decision and not a proposal",
             "takes the place of the case's row",
             "`deferred <date>, <home>: <grounds>`",
-            "goes in a message after that answer that holds such cases and nothing "
-            "else",
+            "goes in a message after that answer, which holds such cases and rows "
+            "to fill and nothing else",
             "The framer rejects none",
             "the orchestrator decides the row once more",
             "Where the session drew the frame, it handles the case itself",
@@ -353,7 +360,8 @@ def test_the_orchestrator_decides_each_row_before_the_build():
         (
             "except a case it decides as built, which is a decision",
             "Answer each proposal with agree",
-            "A message after it may hold cases decided as built and nothing else",
+            "A message after it may hold cases decided as built and rows to fill, and "
+            "nothing else",
             "and reject none",
         ),
         FRAMING,
@@ -427,7 +435,8 @@ def test_a_case_under_a_bar_is_not_deferred():
         decided(),
         (
             "A row that is barred and not built keeps `open`, and so does a row "
-            "added after the first build spawn",
+            "added after the first build spawn: the rule on an `open` row above "
+            "holds of each",
         ),
         DECIDED,
     )
@@ -479,4 +488,247 @@ def test_a_person_meets_each_deferred_case_in_the_memo():
             "what the case gives and where the cell says it goes",
         ),
         builder,
+    )
+
+
+def test_the_template_asks_what_the_base_gives_and_what_shows_it():
+    """#2190, rows A1 and A2: the cell, and the order of the two results."""
+    holds(
+        flattened(section(read(TEMPLATE), "## Scope")),
+        (
+            "| What the base gives in it, and what shows it | What the tree gives "
+            "in it once the work is built |",
+            "The third says what a person or another program gets at the base, the "
+            "commit named under the title, after the same events as the fourth "
+            "cell states",
+            "the command that ran them there with what it gave, or the file and "
+            "the quoted line",
+            "For a case in what the work first adds, it says what they get at the "
+            "base instead",
+            "A third cell that cannot be shown says so and why",
+            "| <what the base gives, and what shows it> |",
+        ),
+        TABLE,
+    )
+
+
+def test_a_row_is_held_against_what_worked_at_the_base_before_it_is_deferred():
+    """#2190, rows A3 and A5."""
+    holds(
+        decided(),
+        (
+            "A row is not deferred while its cell *What the base gives in it, and "
+            "what shows it* lacks the result or what shows it",
+            "opens what the cell names, the file at the quoted line or the command "
+            "and what it gave, and runs nothing for it",
+            "compares that cell with the one on what the tree gives once the work "
+            "is built",
+            "Where something that worked at the base no longer does, the row is "
+            "not deferred",
+            "say from the two cells why that bar does not hold",
+            "A cell that says the result cannot be shown, and why, is filled, and "
+            "its row is not deferred: it is decided as built, or keeps `open`",
+        ),
+        DECIDED,
+    )
+
+
+def test_a_row_that_lacks_the_base_goes_to_the_framer_to_be_filled():
+    """#2190, row A4."""
+    holds(
+        decided(),
+        (
+            "where the table has no column for it",
+            "where it is empty",
+            "where it holds a result and nothing that shows it",
+            "where what it names does not show the result",
+            "as a row to fill, which is no proposal",
+            "the reading's four numbers do not count it",
+            "or, where the framer's answer first gave the row, in a message after "
+            "that answer",
+            "Each row is sent once to be filled",
+            "Where the session drew the frame, it fills the cell itself",
+        ),
+        DECIDED,
+    )
+    holds(
+        flattened(read(READING)),
+        (
+            "except a case decided as built and a row to fill",
+            "hands it a case decided as built or a row to fill",
+        ),
+        READING,
+    )
+    holds(
+        flattened(read(FRAMING)),
+        (
+            "a row of *Cases left out* that it sends you to fill, which is neither",
+            "adding its column where the table has none",
+        ),
+        FRAMING,
+    )
+    holds(
+        flattened(read(AFTER)),
+        ("or a row of that table that it sends to be filled",),
+        AFTER,
+    )
+
+
+def test_the_exception_stands_in_the_item_before_the_cell_and_the_build():
+    """#2189, rows A6, A7 and A8."""
+    text = decided()
+    holds(
+        text,
+        (
+            "The build begins at that spawn, or at that edit",
+            "the orchestrator first rewrites that item in the issue's body, or in "
+            "the file that holds the body where the session has no tracker",
+            "Each such item takes it where the case departs from several",
+            "Where the edit is refused or fails, the row is not deferred",
+            "Only then does the orchestrator write `deferred <date>, <home>: "
+            "<grounds>`",
+            "Both writes end before the build begins",
+            "takes one whose time is not before the branch's first commit outside "
+            "`agentory/`, or one that stands outside the item as a note or a "
+            "comment, as an agent's word, and withholds",
+        ),
+        DECIDED,
+    )
+    assert text.index("first rewrites that item") < text.index(
+        "Only then does the orchestrator write"
+    )
+
+
+def test_a_refused_edit_takes_out_what_another_item_took():
+    """#2189, row A8."""
+    holds(
+        decided(),
+        (
+            "Where the edit is refused or fails, the row is not deferred, and an "
+            "item that already took the exception loses it, as the rule on a "
+            "kept exception below has it",
+        ),
+        DECIDED,
+    )
+
+
+def test_a_stopped_deferral_has_three_outcomes():
+    """#2189, row A9."""
+    holds(
+        decided(),
+        (
+            "The exception then stands in the item and the cell reads `open`",
+            "Where the build has not begun, the session that resumes decides the "
+            "row as any open row",
+            "Where it defers, it writes the exception into each item the case "
+            "departs from that still lacks it, and then the cell",
+            "Where the case is built or the row keeps `open`, the rule on a kept "
+            "exception takes the exception out",
+            "Where the build has begun, the row is not deferred, and both rules "
+            "above hold: the one on a kept exception and the one on an `open` "
+            "row",
+        ),
+        DECIDED,
+    )
+
+
+def test_a_missed_exception_sets_the_cell_back_and_takes_the_others_out():
+    """#2189, row A10."""
+    holds(
+        decided(),
+        (
+            "the build has begun and an item the case departs from holds no "
+            "exception, the orchestrator writes no exception and sets the cell "
+            "back to `open`",
+            "Each other item that holds an exception then loses it, by the rule "
+            "on a kept exception above, and the rule on an `open` row above holds "
+            "of the row",
+        ),
+        DECIDED,
+    )
+
+
+def test_an_item_keeps_an_exception_only_for_a_deferred_row():
+    """#2189, row A12."""
+    holds(
+        decided(),
+        (
+            "An item holds an exception that says the orchestrator deferred a "
+            "case only while the row's *Decision* cell reads `deferred`, or "
+            "between the two writes of a deferral",
+            "In every other state the orchestrator takes the exception out of "
+            "each item that holds it, as soon as it decides or finds that the row "
+            "is not deferred, also once the build has begun",
+            "The item then reads as it did before the deferral, and what the "
+            "owner wrote stays",
+            "A cell that is set back to `open` is written before the exceptions "
+            "are taken out",
+        ),
+        DECIDED,
+    )
+
+
+def test_an_exception_that_cannot_be_taken_out_settles_nothing():
+    """#2189, row A13."""
+    holds(
+        decided(),
+        (
+            "the orchestrator makes it again before it spawns the inspector",
+            "Where it fails again, the item keeps the exception, and that settles "
+            "nothing",
+        ),
+        DECIDED,
+    )
+
+
+def test_an_open_row_waits_only_for_a_finding_round_still_to_come():
+    """#2189, rows A14, A15 and A16."""
+    holds(
+        decided(),
+        (
+            "An `open` row waits for nothing but a finding round that is still to come",
+            "In a work item that takes the review chain, before its finding "
+            "round, the row waits for that round",
+            "Where no finding round has read the row as `open` and none is to "
+            "come, as in a work item routed `straight to the PR` or one whose "
+            "finding round has run",
+            "the orchestrator settles the row itself, whatever left it `open`, as "
+            "soon as it finds this and at the latest before it spawns the "
+            "inspector",
+            "raises no route and spawns no finding round for it",
+            "decided as built where the build has not begun. After that, it is a "
+            "decision made after the frame is committed",
+            "a row of `frame/questions.md` whose `Who can answer` cell reads `a "
+            "person`",
+            "departs from a decision or a *Done when* item of the issue, or a bar "
+            "below holds of it or cannot be ruled out, the default of that "
+            "question is that the work item waits for the answer",
+            "a `cleared` verdict does not take the answer's place",
+            "In every other case the default leaves the case as the built work "
+            "gives it, and the run goes on",
+        ),
+        DECIDED,
+    )
+
+
+def test_the_policy_root_states_what_a_row_says_and_when_a_deferral_stands():
+    """*Scope* item 6."""
+    path = os.path.join("docs", "running", "the-agent-set.md")
+    holds(
+        paragraph(
+            path,
+            "**A frame lists each case the issue's words cover that it leaves out",
+        ),
+        (
+            "A row says what the base gives in the case and what shows it, and no "
+            "row that lacks this is deferred",
+            "stands in that item before the build begins",
+            "No item keeps such an exception for a case that is not deferred",
+        ),
+        path,
+    )
+    holds(
+        paragraph(path, "**The orchestrator reads the frame against the issue"),
+        ("a row of *Cases left out* that the framer has to fill, are no proposals",),
+        path,
     )
