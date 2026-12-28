@@ -76,6 +76,18 @@ other record of the work item restates either:
 | 2 | an open issue already owns the ground | a comment on that issue; the verdict reads `deferred #N` |
 | 3 | no open issue owns the ground | a new issue labelled `from-review`, or an `agentory/follow-up.md` row where there is no tracker; the verdict reads `deferred #N` |
 
+**After a work item's first inspection, no inspection starts while a reason
+of the newest verdict stands that only the owner can answer, or a question
+stands open whose default leaves the issue or has the work item wait for the
+answer.** The orchestrator first repairs
+what it can and puts such reasons to the owner together, and a run that may
+ask nobody ends the work item there. The kept run of #2188 started an
+inspection that could not clear, and that inspection cost USD 2.82 with its
+gate. How the reasons are sorted, written and answered is
+`skills/code-review/after-the-inspection.md` *Orchestrator: once the
+inspector hands back*.
+check: tests/behaviour/test_the_inspector_inspects.py
+
 **After the batch asked before the first edit, no decision about the
 branch's content stops a run, unless the person chose at the outset, under
 `manual`, a run that may stop to ask.** Leaving box 1 of
@@ -91,8 +103,9 @@ A default that leaves the issue's decisions or its *Done when* is no
 default the run goes on: the inspector withholds on a change that departs
 from the issue (`agents/inspector.md` step 4), so no verdict clears it.
 Such a question is one only a person answers, and it stops its one work
-item as `skills/implement/agentic-route.md` *Under agentic* states
-(#1691, #2017). A case the orchestrator defers before the build, within the
+item as `skills/implement/agentic-route.md` *Under agentic* states, but it
+holds no first inspection of work that is built (#1691, #2017, #2191). A
+case the orchestrator defers before the build, within the
 limits of `skills/implement/frame-reading.md` *Each case left out is decided
 before the build*, is no such default: where it departs from an item of the
 issue, that item excepts it. An act the next paragraph withholds from the
@@ -128,7 +141,7 @@ batch. A call made where the checked-out work item's row reads `no` and its
 run has not ended is refused on neither reading, since the person chose
 there a run that may stop to ask. `docs/running/what-a-script-gates.md` *The
 checks* states what each hook reads.
-check: tests/hooks/test_ask_under_automation.py tests/hooks/test_spawn_marks_orchestrator.py
+check: tests/hooks/test_ask_under_automation.py tests/hooks/test_spawn_marks_orchestrator.py tests/behaviour/test_the_inspector_inspects.py
 
 **An act that leaves the machine waits for the person, except the acts
 the plugin's documents order of the run itself: pushing the work item's

@@ -225,12 +225,15 @@ answer and how to reverse it. An answer the person gives later is taken
 up as that paragraph states. What only a person can give stops the one work
 item it belongs to, and no other: an act that leaves the machine and a
 refused merge (`docs/running/the-run.md` *The run*), a refusal about the
-`Broad gate` key and an `undecided` verdict (`skills/code-review/preflight.md`
-for the key, `skills/code-review/after-the-inspection.md` for the verdict),
+`Broad gate` key, an `undecided` verdict and a reason of a `withheld` verdict
+that waits on the owner (`skills/code-review/preflight.md` for the key,
+`skills/code-review/after-the-inspection.md` for the verdict and its
+reasons),
 the architecture question after a fourth return
 (`skills/verify/orchestration.md`), a row of `frame/questions.md` whose
 default leaves the issue's decisions or its *Done when*
-(`docs/running/the-run.md` *The run*), and a row that
+(`docs/running/the-run.md` *The run*), which holds no first inspection of
+work that is built, and a row that
 waits on a person's look (the paragraph above opening **Work whose done
 is a person's eye is not routed through review rounds**). For each, the
 orchestrator goes on with the request's other work items, puts no

@@ -37,8 +37,9 @@ commit, it writes no verdict and hands back with nothing written
 (`skills/code-review/gate-record.md`); where its prompt named no PID, a
 record with no run block at the audited commit comes back `Verdict: withheld
 reason: no broad run at HEAD`. A spawn that no gate runs beside, as after a
-merge of the base, after an `Answered` line or after a run that ended, names
-no PID, and the inspector reads the record at once. **Commit `trail/gate.md` once
+merge of the base, after an `Answered` line where no broad run is owed or
+after a run that ended, names no PID, and the inspector reads the record at
+once. **Commit `trail/gate.md` once
 the gate has written it, and `inspection.md` once the inspector has**, in
 one commit. Where the verdict is `withheld reason: no broad run at HEAD` and
 the gate has since recorded a run at the audited commit, passed or failed

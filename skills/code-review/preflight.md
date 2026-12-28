@@ -212,7 +212,11 @@ inspector after the work item's first, by this file, by
 the paragraph opening **A verifying round and an inspection** of
 `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh
 crafter, and a fix pass resumes the implementer* gives, and the preflight
-precedes it either way. Where the preflight already exited 0 at that commit,
+precedes it either way. No inspection after the work item's first starts
+while a reason waits on the owner, as the paragraph opening **Each reason is
+sorted before any is repaired** of
+`skills/code-review/after-the-inspection.md` states. Where the preflight
+already exited 0 at that commit,
 as for a spawn at the commit the last spawn audited, it is not run again.
 Where it exits other than 0, spawn no inspector: repair what its lines name,
 commit the repair, and run it again, and the spawn is at the commit that
