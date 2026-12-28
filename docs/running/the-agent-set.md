@@ -440,7 +440,8 @@ the orchestrator deferred a case in which something that worked at the base no
 longer did.
 A deferral that departs from an item of the issue stands in that item before the
 build begins, since the inspector takes a later one as an agent's word (#2189).
-In
+No item keeps such an exception for a case that is not deferred, since the
+inspector opens no frame and would read it as part of the item. In
 the comparison of #1922, as #2146 reports it, a review round passed a case that
 the frame had narrowed or dropped, on the frame's word. In #2176 a finding round
 raised a case the frame had left out for a reason, and building it after the

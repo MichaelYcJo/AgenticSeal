@@ -598,17 +598,84 @@ def test_the_exception_stands_in_the_item_before_the_cell_and_the_build():
     )
 
 
-def test_a_stopped_or_missed_deferral_leaves_an_open_row():
-    """#2189, rows A9 and A10."""
+def test_a_refused_edit_takes_out_what_another_item_took():
+    """#2189, row A8."""
+    holds(
+        decided(),
+        (
+            "Where the edit is refused or fails, the row is not deferred, and an "
+            "item that already took the exception loses it, as the rule on a "
+            "kept exception below has it",
+        ),
+        DECIDED,
+    )
+
+
+def test_a_stopped_deferral_has_three_outcomes():
+    """#2189, row A9."""
     holds(
         decided(),
         (
             "The exception then stands in the item and the cell reads `open`",
-            "decides the row as any open row: it writes the cell where it defers, "
-            "and takes the exception out of the item where the case is built",
+            "Where the build has not begun, the session that resumes decides the "
+            "row as any open row",
+            "Where it defers, it writes the exception into each item the case "
+            "departs from that still lacks it, and then the cell",
+            "Where the case is built or the row keeps `open`, the rule above "
+            "takes the exception out",
+            "Where the build has begun, the row is not deferred, and the rule "
+            "above holds",
+        ),
+        DECIDED,
+    )
+
+
+def test_a_missed_exception_sets_the_cell_back_and_takes_the_others_out():
+    """#2189, row A10."""
+    holds(
+        decided(),
+        (
             "the build has begun and an item the case departs from holds no "
             "exception, the orchestrator writes no exception and sets the cell "
             "back to `open`",
+            "Each other item that holds an exception then loses it, by the rule "
+            "on a kept exception above",
+        ),
+        DECIDED,
+    )
+
+
+def test_an_item_keeps_an_exception_only_for_a_deferred_row():
+    """#2189, row A12."""
+    holds(
+        decided(),
+        (
+            "An item holds an exception that says the orchestrator deferred a "
+            "case only while the row's *Decision* cell reads `deferred`, or "
+            "between the two writes of a deferral",
+            "In every other state the orchestrator takes the exception out of "
+            "each item that holds it, as soon as it decides or finds that the row "
+            "is not deferred, also once the build has begun",
+            "The item then reads as it did before the deferral, and what the "
+            "owner wrote stays",
+            "A cell that is set back to `open` is written before the exceptions "
+            "are taken out",
+        ),
+        DECIDED,
+    )
+
+
+def test_an_exception_that_cannot_be_taken_out_reaches_a_round():
+    """#2189, row A13."""
+    holds(
+        decided(),
+        (
+            "the orchestrator makes it again before it spawns the inspector",
+            "Where it fails again and the row reads `open`, the inspector is not "
+            "spawned until a finding round has read the row",
+            "a work item routed `straight to the PR` is raised to the review "
+            "chain for it",
+            "No person is asked",
         ),
         DECIDED,
     )
@@ -626,6 +693,7 @@ def test_the_policy_root_states_what_a_row_says_and_when_a_deferral_stands():
             "A row says what the base gives in the case and what shows it, and no "
             "row that lacks this is deferred",
             "stands in that item before the build begins",
+            "No item keeps such an exception for a case that is not deferred",
         ),
         path,
     )

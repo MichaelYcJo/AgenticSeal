@@ -177,7 +177,9 @@ Where the session drew the frame, it fills the cell itself.
   item excepts the case, says what the case gives, and says that the
   orchestrator deferred it, with the date and the time with its zone. Each such
   item takes it where the case departs from several. Where the edit is refused
-  or fails, the row is not deferred. Only then does the orchestrator write
+  or fails, the row is not deferred, and an item that already took the
+  exception loses it, as the rule on a kept exception below has it. Only then
+  does the orchestrator write
   `deferred <date>, <home>: <grounds>` into the row's *Decision* cell, `<home>`
   being the home that `docs/running/the-run.md` *The run* gives a leftover
   finding at its rungs 2 and 3, or `nothing owed` where the grounds say why
@@ -188,16 +190,34 @@ Where the session drew the frame, it fills the cell itself.
   an agent's word, and withholds. The builder names the case in `gaps.md`
   `## Not done`, which the pull request body carries.
 
+**An item holds an exception that says the orchestrator deferred a case only
+while the row's *Decision* cell reads `deferred`, or between the two writes of
+a deferral.** In every other state the orchestrator takes the exception out of
+each item that holds it, as soon as it decides or finds that the row is not
+deferred, also once the build has begun. The item then reads as it did before
+the deferral, and what the owner wrote stays. A cell that is set back to `open`
+is written before the exceptions are taken out. Where the edit is refused or
+fails, the orchestrator makes it again before it spawns the inspector. Where it
+fails again and the row reads `open`, the inspector is not spawned until a
+finding round has read the row, and a work item routed `straight to the PR` is
+raised to the review chain for it, as the paragraph of
+`skills/implement/agentic-route.md` *Under agentic* opening **A route is raised
+when the work outgrows it** raises a route. No person is asked.
+
 **A run that stopped between the two writes left an open row.** The exception
-then stands in the item and the cell reads `open`. The session that resumes
-decides the row as any open row: it writes the cell where it defers, and takes
-the exception out of the item where the case is built.
+then stands in the item and the cell reads `open`. Where the build has not
+begun, the session that resumes decides the row as any open row. Where it
+defers, it writes the exception into each item the case departs from that still
+lacks it, and then the cell. Where the case is built or the row keeps `open`,
+the rule above takes the exception out. Where the build has begun, the row is
+not deferred, and the rule above holds.
 
 **A missed exception is not written once the build has begun.** Where a cell
 reads `deferred`, the build has begun and an item the case departs from holds
 no exception, the orchestrator writes no exception and sets the cell back to
 `open`, so that the finding round judges the case before the inspector meets
-it.
+it. Each other item that holds an exception then loses it, by the rule on a
+kept exception above.
 
 **A case is not deferred where one of these holds of it**, whatever handling it
 would take:
