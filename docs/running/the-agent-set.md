@@ -33,6 +33,37 @@ spawned again to read only through its clone and the worktree finished in 11
 contract rule 23 alone.
 check: tests/text/test_the_agent_contract_holds_the_universal_rules.py
 
+**Contract rule 25 bounds what the calls of one message take, because an agent's
+conversation cache lasts five minutes in Claude Code.** The lifetime was measured
+on 2026-12-28 over 2,948 agents of December 2026, the latest under Claude Code
+2.1.358: every cache write of an agent was a five-minute one, the cache was kept
+between requests 270 to 299 seconds apart 71 times of 71, and lost between
+requests 300 to 329 seconds apart 40 times of 68. An expired cache makes the next
+request write the whole conversation again. In the agents of this plugin from
+2026-12-23 to 2026-12-28, the agent's own waits lost it 149 times in 61 crafters
+that did not run on Sonnet, 104 times in 81 inspectors, 14 times in 60 framers and
+13 times in 84 proofers. Their cache reads and writes, at the list prices of Opus
+5.6, came to USD 556 for those crafters and 245 for the inspectors, against 409
+and 161 simulated with the rule followed every time, each request a bound adds
+counted. Most losses came from several
+waits in one message: of 267 messages whose several calls took longer than 300
+seconds, 246 held two or more waiting loops, and no call that went out alone with
+a `timeout` of 240 seconds or less, or with none, took longer than 300.
+
+A foreground run has a lower bound than a wait. The message that carries a run
+can take long to write, and the message that carries a wait is one short command.
+
+No hook holds the rule, since a hook reads one call and not its message. No
+one-hour cache in a definition holds it either: that cache makes every write cost
+1.6 times as much, also for an agent that never waits, and it came out dearer
+than the rule followed, for each kind of agent. It is the cheaper of the two only
+where agents follow the rule in fewer than about 81 of 100 cases for the
+inspector and 90 for that crafter. The lifetime is Claude Code's and not the
+plugin's. The split of the cache writes in an agent's transcript shows which
+lifetime that agent had, and a changed lifetime changes contract rule 25 and no
+other rule.
+check: tests/text/test_an_agents_wait_is_bounded.py
+
 **The contract's rule numbers are stable.** A prompt saying *contract rule 3
 is narrowed this round*, and a round record compared with another months
 later, hold only while the number still means what it meant. So a rule
@@ -537,3 +568,18 @@ plugin, since no shell form knows a fenced block: a `## ` line quoted in one end
 the `sed -n` range there, so an agent sent to read a section of a user's document
 that quotes one acts on part of it (#2095).
 check: tests/text/test_the_agent_contract_holds_the_universal_rules.py tests/skills/test_section_read.py
+
+**A proofer or an inspector is resumed for its later round or inspection also
+after its cache has expired.** Read on 2026-12-28 in the agents of December 2026,
+as medians: a resumed proofer whose cache had expired cost USD 2.23 and took 4.7
+minutes (107 later rounds, 12-22 to 12-28), and a fresh one 2.65 and 7.5 (215,
+12-10 to 12-21). A resumed inspector whose cache had expired cost USD 2.32, 1.57
+without what its own waits lost, and took 6.4 minutes (40, 12-22 to 12-28), and a
+fresh one 1.25 and 4.4 (101, 12-10 to 12-21), or 1.84 (64, 12-01 to 12-09). The
+periods differ in the plugin's version and in the work, so a difference of some
+tenths shows nothing. A resume within the cache's life cost 0.48 to 0.78. A fresh
+proofer holds neither the plugin files the earlier round read nor the record
+sentences it judged. A fresh inspector does not hold the earlier audit, which
+tells a resumed one where to look, though a resumed one takes again at HEAD each
+read and run that `skills/code-review/later-inspection.md` gives.
+check: tests/text/test_a_later_round_resumes_its_agent.py tests/text/test_an_agents_wait_is_bounded.py
