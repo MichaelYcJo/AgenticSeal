@@ -20,10 +20,10 @@ what changed since it, and opens no other record, except a round record that
 holds a close the check below names, and where the closing paragraph below
 has the run take steps 2 and 4 whole or audit as a first run does:
 
-- each reason of the newest verdict block, or its question with the
-  `Answered <date> by <who>:` line below it, read against HEAD with each
-  other statement of the same fact in `changelog.md`, a claim it
-  names re-run as step 3 re-runs one;
+- each reason of the newest verdict block, or its question, read against
+  HEAD with each `Answered <date> by <who>:` line of `inspection.md`,
+  whichever block it stands below, and with each other statement of the same
+  fact in `changelog.md`, a claim it names re-run as step 3 re-runs one;
 - the gate's record, by the step whose lead is **Read the gate's record.**,
   which reads none where `Test runner` names a check, and each line of it
   that names a file `failing in one run of two`, read as step 3 reads one;

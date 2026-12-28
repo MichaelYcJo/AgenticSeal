@@ -16,7 +16,9 @@ to skip a party* gives the repair one of three readers. Before any repair
 the orchestrator reads the dispatched run as
 `skills/code-review/dispatch-and-opening.md` *Orchestrator: the pull request
 opens once the work item is cleared* gives, so that one repair answers the
-verdict's reason and a run that failed for a defect. The repair changes
+verdict's reason and a run that failed for a defect. It sorts the reasons
+before any repair, as the paragraph below opening **Each reason is sorted
+before any is repaired** states. The repair changes
 the words the reason names and adds no clause the reason did not name, for a
 repair to the records alone and for one outside them; each other statement
 of the same fact is corrected as contract rule 19 states, and each sentence
@@ -68,10 +70,7 @@ gate again and the spawn beside it, with no round. The orchestrator's broad
 run asks the records arm after its suite, and where the commits are not
 small by count that arm refuses each commit outside the work item after the
 last round's `target:` commit, so a run taken straight after such a fix
-returns the same refusal. `undecided` is a question for the owner, put after
-the run rather than during it; write the answer below the newest verdict
-block as `Answered <date> by <who>: <answer>`, commit, run the preflight at
-that commit, and start the inspector again on its exit 0. `withheld reason:
+returns the same refusal. `withheld reason:
 the base <name> resolves to no commit here` needs no commit: a `git clone`
 of the branch worktree copies its branches and none of its `origin/` refs,
 so start the inspector again with the branch worktree itself as its clone,
@@ -85,6 +84,61 @@ item's stamp (`docs/checks/the-stamp.md` *The stamp*). Each spawn of this
 paragraph follows the preflight, as the paragraph opening **Every spawn of
 the inspector follows the preflight** of `skills/code-review/preflight.md`
 states.
+
+**Each reason is sorted before any is repaired, and one that waits on the
+owner holds each later inspection.** After a verdict other than `cleared`,
+the orchestrator sorts each reason of the verdict, or its question, before
+it repairs any. A reason that a change, a run or a restart within the
+issue's words answers is the orchestrator's, and the orchestrator takes it.
+A defect is never put to the owner as a choice. Every other reason waits on
+the owner. Examples, which are no closed list, are a case the change leaves
+out against an item of the issue and that the orchestrator does not build, a
+value or an act only a person may give, such as the `Broad gate` key, a
+question that HEAD and the issue body cannot decide, the one an `undecided`
+verdict asks among them, and a reason the orchestrator holds to be wrong,
+since a restart over an unchanged tree cannot clear it. For a case left out,
+the orchestrator weighs building it against the stop and the question,
+because asking a person is the most expensive step. Only an answer of the
+owner's leaves the case out (`skills/implement/frame-reading.md` *Each case
+left out is decided before the build*). A question found since the verdict
+whose default leaves the issue's decisions or its *Done when* waits as a
+reason does. The orchestrator takes what is its own first, with everything
+that repair owes before the preflight, a verifying round and the runs on the
+real path among them, and commits it. While one reason waits, it starts no
+preflight for an inspection, no broad run beside one and no inspector. The
+preflight that the paragraph above runs to read the count of a repair is not
+one for an inspection. It writes one open row of `frame/questions.md` for
+each reason that waits, and takes an existing row where one already asks the
+question. The row's `Who can answer` cell reads `a person`, its `Question`
+cell names the item of the issue and what the change gives, and its `Default
+until answered` cell says that the work item waits for the answer and is not
+cleared without it. The rows are committed with the run's records before the
+run ends. The reasons go to the owner together, once what the orchestrator
+took is committed. A run whose `Automation` row does not read `no` ends that
+work item there and names each question in its report, and the request's
+other work items go on. A run whose row reads `no` may put them at that
+point, in one message. An answer is written in two places in one commit.
+Below the newest verdict block of `inspection.md`, outside the block, goes
+one line for each reason answered, `Answered <date> by <who>: <reason>:
+<answer>`, where `<reason>` is the reason's number where the verdict numbers
+its reasons and its words otherwise. The answer to an `undecided` verdict
+keeps the spelling `Answered <date> by <who>: <answer>`. `<who>` is the
+person, and the orchestrator writes no such line from its own judgment or
+from a default. In the row of that reason, the `Status` cell takes the form
+`templates/records/sdd-questions.md` gives. An answer that asks for a change
+is a decision made after the frame
+(`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
+made after the frame is committed*): the change is built, it gets the reader
+every repair gets, and the inspector starts after that. An answer that drops
+the work ends the work item. Once every waiting reason has its line, the
+orchestrator takes these acts in order: write the lines and the cells,
+commit, run the preflight at that commit, and start the inspector again on
+its exit 0. Where only some reasons are answered, it writes those answers
+and starts no inspector. A later session that takes the work item over reads
+which reasons still wait from the newest verdict block, the rows and the
+lines below the block. Each spawn of this paragraph follows the preflight,
+as the paragraph opening **Every spawn of the inspector follows the
+preflight** of `skills/code-review/preflight.md` states.
 
 **A note of `inspection.md` opens no repair before the pull request.** The
 orchestrator reads the rows of `## Notes` once the verdict is `cleared`. Where
