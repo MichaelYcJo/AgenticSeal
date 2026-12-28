@@ -78,7 +78,8 @@ other record of the work item restates either:
 
 **After a work item's first inspection, no inspection starts while a reason
 of the newest verdict stands that only the owner can answer, or a question
-found since whose default leaves the issue.** The orchestrator first repairs
+stands open whose default leaves the issue or has the work item wait for the
+answer.** The orchestrator first repairs
 what it can and puts such reasons to the owner together, and a run that may
 ask nobody ends the work item there. The kept run of #2188 started an
 inspection that could not clear, and that inspection cost USD 2.82 with its

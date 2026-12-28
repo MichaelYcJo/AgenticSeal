@@ -1270,8 +1270,8 @@ class TestDefinition:
             "read the whole log and the exit code from `gate.exit` directly",
             # #1983, S5: a spawn no gate runs beside names no PID.
             "A spawn that no gate runs beside, as after a merge of the base, after "
-            "an `Answered` line or after a run that ended, names no PID, and the "
-            "inspector reads the record at once.",
+            "an `Answered` line where no broad run is owed or after a run that "
+            "ended, names no PID, and the inspector reads the record at once.",
             "waits for the gate's run to end on the PID its prompt names, reads "
             "the gate's record once, before its verdict",
         ):
@@ -1810,8 +1810,9 @@ class TestAnOwnersReasonHoldsTheNextInspection:
             "A defect is never put to the owner as a choice. Every other reason "
             "waits on the owner.",
             "Only an answer of the owner's leaves the case out",
-            "A question found since the verdict whose default leaves the issue's "
-            "decisions or its *Done when* waits as a reason does.",
+            "An open question whose default leaves the issue's decisions or its "
+            "*Done when*, or is that the work item waits for the answer, waits as a "
+            "reason does, whether it was found before the verdict or since.",
             "While one reason waits, it starts no preflight for an inspection, no "
             "broad run beside one and no inspector.",
             "A run whose `Automation` row does not read `no` ends that work item "
@@ -1826,6 +1827,25 @@ class TestAnOwnersReasonHoldsTheNextInspection:
             "default",
             "Where only some reasons are answered, it writes those answers and "
             "starts no inspector.",
+            # What waits, and what is committed before the wait.
+            "a question that HEAD and the issue body cannot decide, the one an "
+            "`undecided` verdict asks among them",
+            "a verifying round and the runs on the real path among them, and "
+            "commits it.",
+            "The rows are committed with the run's records before the run ends.",
+            "The reasons go to the owner together, once what the orchestrator "
+            "took is committed.",
+            # The answer's place, and what follows it.
+            "Below the newest verdict block of `inspection.md`, outside the block, "
+            "goes one line for each reason answered",
+            "An answer that asks for a change is a decision made after the frame",
+            "the change is built, it gets the reader every repair gets, and the "
+            "inspector starts after that.",
+            "Once every waiting reason has its line, the orchestrator takes these "
+            "acts in order",
+            "the broad gate starts on that exit 0 too and the inspector is "
+            "started beside it",
+            "An answer alone owes no broad run.",
         ):
             assert fact in rule, f"the paragraph no longer says {fact!r}"
         # The paragraph the sort stands beside sends the reader to it.
@@ -1855,8 +1875,9 @@ class TestAnOwnersReasonHoldsTheNextInspection:
         assert (
             "An `Answered <date> by <who>:` line below a verdict block of "
             "`inspection.md`, whichever block it stands below, is part of that "
-            "reference: it is the owner's decision, so a reason or a question it "
-            "answers is no reason again."
+            "reference: it is the owner's decision. What it leaves out or accepts "
+            "is no reason again, and a change it asks for is read against HEAD as "
+            "an item of the issue is."
         ) in job, job
         later = " ".join(LATER.read_text(encoding="utf-8").split())
         assert (
@@ -1896,3 +1917,26 @@ class TestAnOwnersReasonHoldsTheNextInspection:
             "`withheld`, and the question is one of its reasons, which names the "
             "item and asks the question whole."
         ) in step, step
+
+    def test_the_policy_documents_state_the_hold_and_the_answer(self):
+        """#2191, the first and third rows of the frame's *Rule changes*. Seen
+        red with the sentences broken."""
+        run = " ".join(
+            (ROOT / "docs" / "running" / "the-run.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        assert (
+            "**After a work item's first inspection, no inspection starts while a "
+            "reason of the newest verdict stands that only the owner can answer, "
+            "or a question stands open whose default leaves the issue or has the "
+            "work item wait for the answer.**"
+        ) in run
+        form = " ".join(DOCUMENT.read_text(encoding="utf-8").split())
+        for fact in (
+            "so is a reason of a `withheld` verdict that only the owner can "
+            "answer: the answer to either goes on a line below the newest block",
+            "A question the inspector finds beside another reason stands among the "
+            "reasons of a `withheld` verdict.",
+        ):
+            assert fact in form, f"the document no longer says {fact!r}"

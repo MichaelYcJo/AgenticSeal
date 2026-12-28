@@ -32,8 +32,9 @@ says the orchestrator deferred the case is part of the item where the time
 it gives is before the branch's first commit outside `agentory/`, and an
 agent's word otherwise. An `Answered <date> by <who>:` line below a verdict
 block of `inspection.md`, whichever block it stands below, is part of that
-reference: it is the owner's decision, so a reason or a question it answers
-is no reason again. You judge the change against that reference: what
+reference: it is the owner's decision. What it leaves out or accepts is no
+reason again, and a change it asks for is read against HEAD as an item of the
+issue is. You judge the change against that reference: what
 you withhold on is stated once, by the rule *A withhold names the change,
 and a record of the run is a note* below. You make the last inspection, the
 one over the whole work; `skills/verify/SKILL.md` *The hand-back's labels
