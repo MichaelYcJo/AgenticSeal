@@ -435,7 +435,8 @@ def test_a_case_under_a_bar_is_not_deferred():
         decided(),
         (
             "A row that is barred and not built keeps `open`, and so does a row "
-            "added after the first build spawn",
+            "added after the first build spawn: the rule on an `open` row above "
+            "holds of each",
         ),
         DECIDED,
     )
@@ -621,10 +622,11 @@ def test_a_stopped_deferral_has_three_outcomes():
             "row as any open row",
             "Where it defers, it writes the exception into each item the case "
             "departs from that still lacks it, and then the cell",
-            "Where the case is built or the row keeps `open`, the rule above "
-            "takes the exception out",
-            "Where the build has begun, the row is not deferred, and the rule "
-            "above holds",
+            "Where the case is built or the row keeps `open`, the rule on a kept "
+            "exception takes the exception out",
+            "Where the build has begun, the row is not deferred, and both rules "
+            "above hold: the one on a kept exception and the one on an `open` "
+            "row",
         ),
         DECIDED,
     )
@@ -639,7 +641,8 @@ def test_a_missed_exception_sets_the_cell_back_and_takes_the_others_out():
             "exception, the orchestrator writes no exception and sets the cell "
             "back to `open`",
             "Each other item that holds an exception then loses it, by the rule "
-            "on a kept exception above",
+            "on a kept exception above, and the rule on an `open` row above holds "
+            "of the row",
         ),
         DECIDED,
     )
@@ -665,17 +668,44 @@ def test_an_item_keeps_an_exception_only_for_a_deferred_row():
     )
 
 
-def test_an_exception_that_cannot_be_taken_out_reaches_a_round():
+def test_an_exception_that_cannot_be_taken_out_settles_nothing():
     """#2189, row A13."""
     holds(
         decided(),
         (
             "the orchestrator makes it again before it spawns the inspector",
-            "Where it fails again and the row reads `open`, the inspector is not "
-            "spawned until a finding round has read the row",
-            "a work item routed `straight to the PR` is raised to the review "
-            "chain for it",
-            "No person is asked",
+            "Where it fails again, the item keeps the exception, and that settles "
+            "nothing",
+        ),
+        DECIDED,
+    )
+
+
+def test_an_open_row_waits_only_for_a_finding_round_still_to_come():
+    """#2189, rows A14, A15 and A16."""
+    holds(
+        decided(),
+        (
+            "An `open` row waits for nothing but a finding round that is still to come",
+            "In a work item that takes the review chain, before its finding "
+            "round, the row waits for that round",
+            "Where no finding round has read the row as `open` and none is to "
+            "come, as in a work item routed `straight to the PR` or one whose "
+            "finding round has run",
+            "the orchestrator settles the row itself, whatever left it `open`, as "
+            "soon as it finds this and at the latest before it spawns the "
+            "inspector",
+            "raises no route and spawns no finding round for it",
+            "decided as built where the build has not begun. After that, it is a "
+            "decision made after the frame is committed",
+            "a row of `frame/questions.md` whose `Who can answer` cell reads `a "
+            "person`",
+            "departs from a decision or a *Done when* item of the issue, or a bar "
+            "below holds of it or cannot be ruled out, the default of that "
+            "question is that the work item waits for the answer",
+            "a `cleared` verdict does not take the answer's place",
+            "In every other case the default leaves the case as the built work "
+            "gives it, and the run goes on",
         ),
         DECIDED,
     )

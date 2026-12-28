@@ -198,26 +198,48 @@ deferred, also once the build has begun. The item then reads as it did before
 the deferral, and what the owner wrote stays. A cell that is set back to `open`
 is written before the exceptions are taken out. Where the edit is refused or
 fails, the orchestrator makes it again before it spawns the inspector. Where it
-fails again and the row reads `open`, the inspector is not spawned until a
-finding round has read the row, and a work item routed `straight to the PR` is
-raised to the review chain for it, as the paragraph of
-`skills/implement/agentic-route.md` *Under agentic* opening **A route is raised
-when the work outgrows it** raises a route. No person is asked.
+fails again, the item keeps the exception, and that settles nothing: the rule
+on an `open` row below holds of the row as of any other.
+
+**An `open` row waits for nothing but a finding round that is still to come.**
+A finding round judges a row where it reads it as `open`. In a work item
+that takes the review chain, before its finding round, the row waits for that
+round. Where no finding round has read the row as `open` and none is to come,
+as in a work item routed `straight to the PR` or one whose finding round has
+run, the orchestrator settles the row itself, whatever left it `open`, as soon
+as it finds this and at the latest before it spawns the inspector. It weighs
+handling the case against asking the owner, and raises no route and spawns no
+finding round for it.
+
+A case to be handled is decided as built where the build has not begun. After
+that, it is a decision made after the frame is committed, as
+`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision made
+after the frame is committed* states, and the change gets the reader that any
+change at that point gets.
+
+A case that is the owner's is a row of `frame/questions.md` whose `Who can
+answer` cell reads `a person`. Where the case departs from a decision or a
+*Done when* item of the issue, or a bar below holds of it or cannot be ruled
+out, the default of that question is that the work item waits for the answer.
+That stops the work item as `docs/running/the-run.md` *The run* states of a default that
+leaves the issue, and a `cleared` verdict does not take the answer's place,
+since an item may still hold an exception. In every other case the default
+leaves the case as the built work gives it, and the run goes on.
 
 **A run that stopped between the two writes left an open row.** The exception
 then stands in the item and the cell reads `open`. Where the build has not
 begun, the session that resumes decides the row as any open row. Where it
 defers, it writes the exception into each item the case departs from that still
 lacks it, and then the cell. Where the case is built or the row keeps `open`,
-the rule above takes the exception out. Where the build has begun, the row is
-not deferred, and the rule above holds.
+the rule on a kept exception takes the exception out. Where the build has
+begun, the row is not deferred, and both rules above hold: the one on a kept
+exception and the one on an `open` row.
 
 **A missed exception is not written once the build has begun.** Where a cell
 reads `deferred`, the build has begun and an item the case departs from holds
 no exception, the orchestrator writes no exception and sets the cell back to
-`open`, so that the finding round judges the case before the inspector meets
-it. Each other item that holds an exception then loses it, by the rule on a
-kept exception above.
+`open`. Each other item that holds an exception then loses it, by the rule on a
+kept exception above, and the rule on an `open` row above holds of the row.
 
 **A case is not deferred where one of these holds of it**, whatever handling it
 would take:
@@ -231,4 +253,4 @@ would take:
 
 Only an answer of the owner's leaves out a case that one of these bars. A row
 that is barred and not built keeps `open`, and so does a row added after the
-first build spawn: the finding round judges it as a case nobody decided on.
+first build spawn: the rule on an `open` row above holds of each.
