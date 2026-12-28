@@ -42,7 +42,7 @@ requests 300 to 329 seconds apart 40 times of 68. An expired cache makes the nex
 request write the whole conversation again. In the agents of this plugin from
 2026-12-23 to 2026-12-28, the agent's own waits lost it 149 times in 61 crafters
 that did not run on Sonnet, 104 times in 81 inspectors, 14 times in 60 framers and
-13 times in 83 proofers. Their cache reads and writes, at the list prices of Opus
+13 times in 84 proofers. Their cache reads and writes, at the list prices of Opus
 5.6, came to USD 556 for those crafters and 245 for the inspectors, against 409
 and 161 simulated with the rule followed every time, each request a bound adds
 counted. Most losses came from several
