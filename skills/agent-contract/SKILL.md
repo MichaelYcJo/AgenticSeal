@@ -124,7 +124,8 @@ cut the trips and never the investigation: an axis you skipped is not a
 pass. The first read of the files the spawn prompt or the handoff names is one
 message that takes every one of them. An edit-test loop is serial, since a
 call whose input depends on the last result cannot go out with it. A review
-reads independent things, which is where batching pays most.
+reads independent things, which is where batching pays most. A call that waits
+or runs long is rule 25's.
 
 ## 11 Where the plugin's paths and the `agentory/` root resolve, and the record language
 
@@ -361,3 +362,27 @@ whole of what a form prints.
 
 A short form's output that still passes what the harness shows inline goes to the
 scratch file rule 23 names.
+
+## 25 End the calls of each message within the life of your cache
+
+The calls of one message end within 180 seconds together. Claude Code keeps an
+agent's conversation in a cache for five minutes from one model request to the
+next, and a request after that pays 25 times as much for the whole conversation.
+`docs/running/the-agent-set.md` *One contract every agent receives, and one
+definition each* gives the grounds.
+
+- **A call that waits is the only call of its message.** Claude Code runs the
+  calls of a message one after another and answers them together, so their
+  lengths add up.
+- **A run that may last longer goes in the background**, in the form of the
+  paragraph of `skills/verify/SKILL.md` *Scope: cheap and often, broad and once*
+  opening **A suite's command runs to its exit code in one call.**, which you
+  open before your first such run.
+- **A foreground run that is no wait carries a `timeout` of at most 180000.**
+- **A wait runs until its run ends or until the bound**, and you take no shorter
+  wait to look at the run.
+- **A script you write and a run of it that may last over a minute go out in two
+  messages, the script first**, since the five minutes also run while you write
+  a message.
+- **The bound is an agent's.** A session's waits are `docs/running/the-run.md`
+  *The handoff*'s, also where the session builds.

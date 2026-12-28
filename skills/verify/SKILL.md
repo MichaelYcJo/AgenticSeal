@@ -19,7 +19,8 @@ for its *Phase boundary* row and the paragraphs under the table.
 is only as good as the search behind it* for the lines of a keep file a phase
 adds, changes or removes. The framer is sent to the same section for a keep
 file, and to *Scope: cheap and often, broad and once* for a phase's suites.
-The proofer is sent from `skills/code-review/SKILL.md` to *2. Able to fail*
+Contract rule 25 sends each agent to the paragraph there opening **A suite's
+command runs to its exit code in one call.** The proofer is sent from `skills/code-review/SKILL.md` to *2. Able to fail*
 and to *The narrow command still has to be able to fail*.
 `agents/inspector.md` cites *The hand-back's labels carry the claims,
 and the one inspection is the inspector's* for the rule that section states.
@@ -284,16 +285,17 @@ holds each file that reads a changed path.
 a set types each suite's command in one call that ends when the command
 does, with its output in a file under its scratch directory (contract rule
 17), reads the exit code as contract rule 1 states, and opens the file for
-its failing lines where the code is not 0. A run that lasts longer than the
-harness lets one call run goes in the background, and the party may start any
-other run there to work while it runs: a suite, a timing script and a probe
-are examples. The command that starts a run in the background records the
+its failing lines where the code is not 0. A run that may last longer than
+`<bound>` seconds goes in the background, and the party may start any other run
+there to work while it runs: a suite, a timing script and a probe are examples.
+`<bound>` is, for an agent, the seconds contract rule 25 gives, and 540 for the
+session, below the 600,000 ms that one call may run. The command that starts a run in the background records the
 run's PID in a file under the scratch directory as its first act, and writes
 the run's exit code to a file under it as its last act. The party waits with a
 foreground call whose command ends at the first of three: the exit-code file
-stands, the run's PID is gone, or a bound the command holds, below the 600,000
-ms that one call may run, such as `i=0; until [ -f <exit file> ] || ! kill -0
-"$(cat <pid file>)" 2>/dev/null || [ "$i" -ge 540 ]; do sleep 5; i=$((i+5));
+stands, the run's PID is gone, or a bound the command holds, such as
+`i=0; until [ -f <exit file> ] || ! kill -0
+"$(cat <pid file>)" 2>/dev/null || [ "$i" -ge <bound> ]; do sleep 5; i=$((i+5));
 done`. The call's timeout stands above that bound. Where the call ends with no
 file and the PID standing, the party takes the next such call. Where it ends
 with no file and the PID gone, the run was killed before its last act. No call

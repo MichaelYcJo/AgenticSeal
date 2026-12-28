@@ -8,11 +8,10 @@ that definition gives them.
 
 Where your prompt names the gate's PID, wait for the run to end before you
 open the record. Take foreground shell calls that each end once
-`kill -0 <PID>` fails or at a bound below 600,000 ms, and take another while
+`kill -0 <PID>` fails or at contract rule 25's bound, and take another while
 the PID stands, as the paragraph of `skills/verify/SKILL.md` *Scope: cheap
 and often, broad and once* opening
-**A suite's command runs to its exit code in one call.** gives the bound and
-the next call. Wait on the PID alone: the call names it as a number and no
+**A suite's command runs to its exit code in one call.** gives the next call. Wait on the PID alone: the call names it as a number and no
 path, and of the gate's run you open `trail/gate.md` alone, by any tool.
 Where your prompt names no PID, no gate runs beside your spawn, and you read
 at once. Open `trail/gate.md` at the path your prompt names for it, in the
