@@ -38,7 +38,7 @@ No migration, environment variable or dependency. The next spawn of each agent h
 - **Prompt budget.** None: no question is added.
 - **Platforms not tested.** The measurements are of macOS. The waiting command uses `kill -0` in a POSIX shell, as before.
 - **What it removes.** `frame/design.md` `## Removes`.
-- **What stands outside the repository.** The five minutes are Claude Code's. If they grow, an agent wakes more often than it needs, at one cache read each time. If they shrink below the bound, the losses return, and the number in contract rule 25 changes.
+- **What stands outside the repository.** The five minutes are Claude Code's. If they grow, an agent wakes more often than it needs, at one cache read each time. If they shrink below the bound, the losses return, and contract rule 25 changes.
 
 This pull request carries no version move.
 
