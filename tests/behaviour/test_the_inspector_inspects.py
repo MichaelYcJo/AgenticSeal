@@ -1843,8 +1843,10 @@ class TestAnOwnersReasonHoldsTheNextInspection:
             "inspector starts after that.",
             "Once every waiting reason has its line, the orchestrator takes these "
             "acts in order",
-            "the broad gate starts on that exit 0 too and the inspector is "
-            "started beside it",
+            "Where `Test runner` reads `local` or is absent and a commit since the "
+            "newest broad run changed a path outside the work item's records, as a "
+            "repair made before the answer did, the broad gate starts on that exit "
+            "0 too and the inspector is started beside it",
             "An answer alone owes no broad run.",
         ):
             assert fact in rule, f"the paragraph no longer says {fact!r}"
