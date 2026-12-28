@@ -92,8 +92,9 @@ after it.** The framer judges what the work should be and the orchestrator holds
 issue, so a frame weaker than the issue asks is found by the party that holds the issue
 and decided by the party that drew the frame, and the orchestrator edits no frame file
 but the *Decision* cells of the cases left out in that exchange, where a case it decides
-as built is no proposal: the framer rejects none, and one that waited on the framer's
-answer goes in a message after the exchange, which bounds the proposals alone. A
+as built, and a row of *Cases left out* that the framer has to fill, are no proposals:
+the framer rejects none, and one that waited on the framer's answer goes in a message
+after the exchange, which bounds the proposals alone. A
 decision made later in the run is written into the frame in place, and git keeps the
 text it replaced. A framer answers it first only where its words admit more than one
 design, or where a fix needs a unit that no frame sentence names, so a choice of what
@@ -103,10 +104,11 @@ start. Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a 
 that proposed nothing among them, and the run's table, posted on the work item's pull
 request, carries the counts of those rows beside the count of the defects found later
 whose cause is the frame departing from the issue, so the settle can weigh the reading
-against what it cost and what it missed. It is guidance and no check reads it. The
+against what it cost and what it missed. It is guidance and no script reads it. The
 procedure is `skills/implement/frame-reading.md` *The frame is read against the issue at
 the spawn*, and the framer's half is `skills/implement/framing.md` *An orchestrator's
 reading of the frame is answered in one exchange*.
+check: tests/text/test_a_case_the_frame_leaves_out_is_run.py
 
 **Contract rule 21 writes out the command forms Claude Code's parser
 holds for a person beside the forms it reads, and nothing reads an
@@ -428,16 +430,25 @@ order* and *Probes and regression tests*.
 check: tests/text/test_review_axes.py
 
 **A frame lists each case the issue's words cover that it leaves out with what
-handling it would take, the orchestrator decides each before the build, the
-closing memo names each deferred one with its home, and the finding round runs
-each and raises, among those not deferred within the limits, the ones in which
-the issue is not met, its harm comes or something that worked is broken.** In
+the base gives in it and what handling it would take, the orchestrator decides
+each before the build, the closing memo names each deferred one with its home,
+and the finding round runs each and raises, among those not deferred within the
+limits, the ones in which the issue is not met, its harm comes or something that
+worked is broken.** A row says what the base gives in the case and what shows
+it, and no row that lacks this is deferred: in #2190 a row did not say it, and
+the orchestrator deferred a case in which something that worked at the base no
+longer did.
+A deferral that departs from an item of the issue stands in that item before the
+build begins, since the inspector takes a later one as an agent's word (#2189).
+No item keeps such an exception for a case that is not deferred, since the
+inspector opens no frame and would read it as part of the item. In
 the comparison of #1922, as #2146 reports it, a review round passed a case that
 the frame had narrowed or dropped, on the frame's word. In #2176 a finding round
 raised a case the frame had left out for a reason, and building it after the
 finished build took a second framer's run and a second round, since nobody had
 weighed that cost. A decision made before the build stands where the round reads
-it, and, where it departs from an item of the issue, where the inspector does.
+it, and, where it departs from an item of the issue, in that item, where the
+inspector reads it.
 The list is made as `skills/implement/framing.md` *A case the issue's words
 cover is handled or listed as left out* states, the orchestrator decides it and
 the limits stand as `skills/implement/frame-reading.md` *Each case left out is

@@ -305,8 +305,11 @@ from the issue's examples. Then find each case in an acceptance row, its
 *Given* read against the issue's words: where the issue says "after the
 step" and the *Given* says "an open release", a release that is no longer
 open is a case no row holds. A case that a probe of yours showed is on the
-list whatever you conclude about it. Handle a case in which the harm comes,
-unless the issue or an answer of the owner's leaves it out, or
+list whatever you conclude about it. A row of *Cases left out* states what the
+base gives in the case and what shows it, as that template gives the cell.
+Handle a case in which the harm comes, or in which something that worked at the
+base no longer does, unless the issue or an answer of the owner's leaves it
+out, or
 `skills/implement/frame-reading.md` *Each case left out is decided before the
 build* lets the orchestrator defer it. The finding round raises every other
 one whatever the frame says, so leaving it out moves its cost to a later
@@ -341,12 +344,15 @@ rule 23 states.
 **An orchestrator's reading of the frame is answered in one exchange.**
 Before the first build spawn the orchestrator may send you its reading of
 the frame against the issue, each point a proposal with grounds and
-coordinates, except a case it decides as built, which is a decision, as
+coordinates, except a case it decides as built, which is a decision, and a row
+of *Cases left out* that it sends you to fill, which is neither, as
 `skills/implement/frame-reading.md` *Each case left out is decided before the
 build* states. Answer each proposal with agree, agree with a change, or
 reject with grounds; fold what you agreed into the frame's files; write each
 rejected proposal as one row of `frame/grounding.md` `## Alternatives
 dropped`. The exchange of proposals is one message each way, and what is left
 after it stands as your judgment. A message after it may hold cases decided as
-built and nothing else. Handle each case decided as built, whichever message
-holds it, as that section states, and reject none.
+built and rows to fill, and nothing else. Handle each case decided as built,
+whichever message holds it, as that section states, and reject none. Fill each
+row to fill in the cell `templates/records/sdd-design.md` *Cases left out*
+gives for the base, adding its column where the table has none.
