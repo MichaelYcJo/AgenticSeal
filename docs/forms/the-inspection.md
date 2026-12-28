@@ -71,9 +71,11 @@ place of a verifying round, each naming one finding once, and one
 written exactly so. The last block is the newest run and the others are
 the earlier runs, which the stamp reads. An inspection with no verdict
 block, or with a line of a block that does not parse, is refused naming
-the file and the line. An undecided question is the owner's: the answer
-goes on a line below the newest block, and the inspector runs again at
-the new HEAD and appends its block.
+the file and the line. An undecided question is the owner's, and so is a
+reason of a `withheld` verdict that only the owner can answer: the answer to
+either goes on a line below the newest block, and the inspector runs again at
+the new HEAD and appends its block. A question the inspector finds beside
+another reason stands among the reasons of a `withheld` verdict.
 check: tests/behaviour/test_the_inspector_inspects.py tests/skills/test_chain_check.py
 
 **A ready pull request passes only where the newest verdict block of `inspection.md` names HEAD and reads `cleared`.** Only the closing records may follow the commit it names: `trail/gate.md` and `inspection.md`, and the files of the body's first part, `pr.md` and `pr.<lang>.md`, which the orchestrator writes after the verdict as a report of it. Every other file on the branch is one the inspector audited. A newest block reading `withheld` or `undecided`, an unfilled template, a block that does not parse or a lapsed inspection each fail naming the file; a draft prints them.
