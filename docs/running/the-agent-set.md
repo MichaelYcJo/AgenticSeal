@@ -47,7 +47,7 @@ that did not run on Sonnet, 104 times in 81 inspectors, 14 times in 60 framers a
 and 154 simulated with the rule followed every time. Most losses came from several
 waits in one message: of 267 messages whose several calls took longer than 300
 seconds, 246 held two or more waiting loops, and no call that went out alone with
-a `timeout` of 240 seconds or less took longer than 300.
+a `timeout` of 240 seconds or less, or with none, took longer than 300.
 
 No hook holds the rule, since a hook reads one call and not its message. No
 one-hour cache in a definition holds it either: that cache makes every write cost
@@ -563,7 +563,8 @@ without what its own waits lost, and took 6.4 minutes (40, 12-22 to 12-28), and 
 fresh one 1.25 and 4.4 (101, 12-10 to 12-21), or 1.84 (64, 12-01 to 12-09). The
 periods differ in the plugin's version and in the work, so a difference of some
 tenths shows nothing. A resume within the cache's life cost 0.48 to 0.78. A fresh
-proofer holds no file of the plugin and none of the record sentences the earlier
-round judged, and a fresh inspector does not know where to look. A resumed
-inspector takes each read and run again at HEAD, as a fresh one does.
+proofer holds neither the plugin files the earlier round read nor the record
+sentences it judged. A fresh inspector does not hold the earlier audit, which
+tells a resumed one where to look, though a resumed one takes again at HEAD each
+read and run that `skills/code-review/later-inspection.md` gives.
 check: tests/text/test_a_later_round_resumes_its_agent.py tests/text/test_an_agents_wait_is_bounded.py

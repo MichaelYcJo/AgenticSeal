@@ -20,8 +20,8 @@ is only as good as the search behind it* for the lines of a keep file a phase
 adds, changes or removes. The framer is sent to the same section for a keep
 file, and to *Scope: cheap and often, broad and once* for a phase's suites.
 Contract rule 25 sends each agent to the paragraph there opening **A suite's
-command runs to its exit code in one call.** The proofer is sent from `skills/code-review/SKILL.md` to *2. Able to fail*
-and to *The narrow command still has to be able to fail*.
+command runs to its exit code in one call.** The proofer is sent from
+`skills/code-review/SKILL.md` to *2. Able to fail* and to *The narrow command still has to be able to fail*.
 `agents/inspector.md` cites *The hand-back's labels carry the claims,
 and the one inspection is the inspector's* for the rule that section states.
 The orchestrator reads this file with `skills/verify/orchestration.md`, which
@@ -289,7 +289,8 @@ its failing lines where the code is not 0. A run that may last longer than
 `<bound>` seconds goes in the background, and the party may start any other run
 there to work while it runs: a suite, a timing script and a probe are examples.
 `<bound>` is, for an agent, the seconds contract rule 25 gives, and 540 for the
-session, below the 600,000 ms that one call may run. The command that starts a run in the background records the
+session, below the 600,000 ms that one call may run. The command that starts a
+run in the background records the
 run's PID in a file under the scratch directory as its first act, and writes
 the run's exit code to a file under it as its last act. The party waits with a
 foreground call whose command ends at the first of three: the exit-code file
