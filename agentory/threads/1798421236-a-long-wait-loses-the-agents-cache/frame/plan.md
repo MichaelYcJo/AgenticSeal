@@ -29,7 +29,7 @@ Read on 2026-12-28: the bodies of #2189, #2190 and #2191, and the frame of the w
 
 | Work item | Where both change | Merges first | Grounds |
 |---|---|---|---|
-| #2191 | `skills/code-review/orchestration.md`, if that item edits the paragraph on who is resumed. It decides when the inspector starts again after a `withheld` verdict, and this work decides that the start is a resume. This work does not edit `skills/code-review/after-the-inspection.md` | #2192 | #2191's branch is not cut, so its framer reads this work's sentence in the tree and no round is spent on a merge |
+| #2191 | `skills/code-review/orchestration.md`, if that item edits the paragraph on who is resumed. It decides when the inspector starts again after a `withheld` verdict, and this work decides that the start is a resume. This work does not edit `skills/code-review/after-the-inspection.md` | #2191 | Its built branch edits no text this work edits. This work waits on an answer of the owner's (`frame/questions.md` Q1), so it merges last and reads the three texts together |
 | #2189 with #2190 | No file by their issues, which name `skills/implement/frame-reading.md`, `templates/records/sdd-design.md` and the inspector's rule on the time of an exception, which stays. If its build edits `docs/running/the-agent-set.md`, the two change different sections | either | No text of one reads what the other changes. The framer of that item had written no scope when this was read, so the orchestrator holds the two frames beside each other once it stands |
 
 ## Operational impact
