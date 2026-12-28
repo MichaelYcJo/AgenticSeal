@@ -33,6 +33,37 @@ spawned again to read only through its clone and the worktree finished in 11
 contract rule 23 alone.
 check: tests/text/test_the_agent_contract_holds_the_universal_rules.py
 
+**Contract rule 25 bounds what the calls of one message take, because an agent's
+conversation cache lasts five minutes in Claude Code.** The lifetime was measured
+on 2026-12-28 over 2,948 agents of December 2026, the latest under Claude Code
+2.1.358: every cache write of an agent was a five-minute one, the cache was kept
+between requests 270 to 299 seconds apart 71 times of 71, and lost between
+requests 300 to 329 seconds apart 40 times of 68. An expired cache makes the next
+request write the whole conversation again. In the agents of this plugin from
+2026-12-23 to 2026-12-28, the agent's own waits lost it 149 times in 61 crafters
+that did not run on Sonnet, 104 times in 81 inspectors, 14 times in 60 framers and
+13 times in 84 proofers. Their cache reads and writes, at the list prices of Opus
+5.6, came to USD 556 for those crafters and 245 for the inspectors, against 409
+and 161 simulated with the rule followed every time, each request a bound adds
+counted. Most losses came from several
+waits in one message: of 267 messages whose several calls took longer than 300
+seconds, 246 held two or more waiting loops, and no call that went out alone with
+a `timeout` of 240 seconds or less, or with none, took longer than 300.
+
+A foreground run has a lower bound than a wait. The message that carries a run
+can take long to write, and the message that carries a wait is one short command.
+
+No hook holds the rule, since a hook reads one call and not its message. No
+one-hour cache in a definition holds it either: that cache makes every write cost
+1.6 times as much, also for an agent that never waits, and it came out dearer
+than the rule followed, for each kind of agent. It is the cheaper of the two only
+where agents follow the rule in fewer than about 81 of 100 cases for the
+inspector and 90 for that crafter. The lifetime is Claude Code's and not the
+plugin's. The split of the cache writes in an agent's transcript shows which
+lifetime that agent had, and a changed lifetime changes contract rule 25 and no
+other rule.
+check: tests/text/test_an_agents_wait_is_bounded.py
+
 **The contract's rule numbers are stable.** A prompt saying *contract rule 3
 is narrowed this round*, and a round record compared with another months
 later, hold only while the number still means what it meant. So a rule
@@ -92,8 +123,9 @@ after it.** The framer judges what the work should be and the orchestrator holds
 issue, so a frame weaker than the issue asks is found by the party that holds the issue
 and decided by the party that drew the frame, and the orchestrator edits no frame file
 but the *Decision* cells of the cases left out in that exchange, where a case it decides
-as built is no proposal: the framer rejects none, and one that waited on the framer's
-answer goes in a message after the exchange, which bounds the proposals alone. A
+as built, and a row of *Cases left out* that the framer has to fill, are no proposals:
+the framer rejects none, and one that waited on the framer's answer goes in a message
+after the exchange, which bounds the proposals alone. A
 decision made later in the run is written into the frame in place, and git keeps the
 text it replaced. A framer answers it first only where its words admit more than one
 design, or where a fix needs a unit that no frame sentence names, so a choice of what
@@ -103,10 +135,11 @@ start. Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a 
 that proposed nothing among them, and the run's table, posted on the work item's pull
 request, carries the counts of those rows beside the count of the defects found later
 whose cause is the frame departing from the issue, so the settle can weigh the reading
-against what it cost and what it missed. It is guidance and no check reads it. The
+against what it cost and what it missed. It is guidance and no script reads it. The
 procedure is `skills/implement/frame-reading.md` *The frame is read against the issue at
 the spawn*, and the framer's half is `skills/implement/framing.md` *An orchestrator's
 reading of the frame is answered in one exchange*.
+check: tests/text/test_a_case_the_frame_leaves_out_is_run.py
 
 **Contract rule 21 writes out the command forms Claude Code's parser
 holds for a person beside the forms it reads, and nothing reads an
@@ -428,16 +461,25 @@ order* and *Probes and regression tests*.
 check: tests/text/test_review_axes.py
 
 **A frame lists each case the issue's words cover that it leaves out with what
-handling it would take, the orchestrator decides each before the build, the
-closing memo names each deferred one with its home, and the finding round runs
-each and raises, among those not deferred within the limits, the ones in which
-the issue is not met, its harm comes or something that worked is broken.** In
+the base gives in it and what handling it would take, the orchestrator decides
+each before the build, the closing memo names each deferred one with its home,
+and the finding round runs each and raises, among those not deferred within the
+limits, the ones in which the issue is not met, its harm comes or something that
+worked is broken.** A row says what the base gives in the case and what shows
+it, and no row that lacks this is deferred: in #2190 a row did not say it, and
+the orchestrator deferred a case in which something that worked at the base no
+longer did.
+A deferral that departs from an item of the issue stands in that item before the
+build begins, since the inspector takes a later one as an agent's word (#2189).
+No item keeps such an exception for a case that is not deferred, since the
+inspector opens no frame and would read it as part of the item. In
 the comparison of #1922, as #2146 reports it, a review round passed a case that
 the frame had narrowed or dropped, on the frame's word. In #2176 a finding round
 raised a case the frame had left out for a reason, and building it after the
 finished build took a second framer's run and a second round, since nobody had
 weighed that cost. A decision made before the build stands where the round reads
-it, and, where it departs from an item of the issue, where the inspector does.
+it, and, where it departs from an item of the issue, in that item, where the
+inspector reads it.
 The list is made as `skills/implement/framing.md` *A case the issue's words
 cover is handled or listed as left out* states, the orchestrator decides it and
 the limits stand as `skills/implement/frame-reading.md` *Each case left out is
@@ -526,3 +568,18 @@ plugin, since no shell form knows a fenced block: a `## ` line quoted in one end
 the `sed -n` range there, so an agent sent to read a section of a user's document
 that quotes one acts on part of it (#2095).
 check: tests/text/test_the_agent_contract_holds_the_universal_rules.py tests/skills/test_section_read.py
+
+**A proofer or an inspector is resumed for its later round or inspection also
+after its cache has expired.** Read on 2026-12-28 in the agents of December 2026,
+as medians: a resumed proofer whose cache had expired cost USD 2.23 and took 4.7
+minutes (107 later rounds, 12-22 to 12-28), and a fresh one 2.65 and 7.5 (215,
+12-10 to 12-21). A resumed inspector whose cache had expired cost USD 2.32, 1.57
+without what its own waits lost, and took 6.4 minutes (40, 12-22 to 12-28), and a
+fresh one 1.25 and 4.4 (101, 12-10 to 12-21), or 1.84 (64, 12-01 to 12-09). The
+periods differ in the plugin's version and in the work, so a difference of some
+tenths shows nothing. A resume within the cache's life cost 0.48 to 0.78. A fresh
+proofer holds neither the plugin files the earlier round read nor the record
+sentences it judged. A fresh inspector does not hold the earlier audit, which
+tells a resumed one where to look, though a resumed one takes again at HEAD each
+read and run that `skills/code-review/later-inspection.md` gives.
+check: tests/text/test_a_later_round_resumes_its_agent.py tests/text/test_an_agents_wait_is_bounded.py
