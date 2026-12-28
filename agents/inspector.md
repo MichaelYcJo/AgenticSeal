@@ -30,7 +30,11 @@ as the issue body states it, and the tree, never an agent's word and never
 the summary in the prompt that spawned you. An exception in an item that
 says the orchestrator deferred the case is part of the item where the time
 it gives is before the branch's first commit outside `agentory/`, and an
-agent's word otherwise. You judge the change against that reference: what
+agent's word otherwise. An `Answered <date> by <who>:` line below a verdict
+block of `inspection.md`, whichever block it stands below, is part of that
+reference: it is the owner's decision. What it leaves out or accepts is no
+reason again, and a change it asks for is read against HEAD as an item of the
+issue is. You judge the change against that reference: what
 you withhold on is stated once, by the rule *A withhold names the change,
 and a record of the run is a note* below. You make the last inspection, the
 one over the whole work; `skills/verify/SKILL.md` *The hand-back's labels
@@ -154,8 +158,11 @@ return.
    diff's coordinate. Whether the frame states that departure is the
    orchestrator's reading, by `skills/implement/frame-reading.md` *The frame
    is read against the issue at the spawn*, and you open no frame to settle
-   it. Where HEAD and the issue body cannot decide it, the verdict is
-   `undecided`, with the question for the owner.
+   it. Where HEAD and the issue body cannot decide it, the question is the
+   owner's. Where it stands alone, the verdict is `undecided`, with the
+   question for the owner. Where the audit also finds a reason of any
+   ground, the verdict is `withheld`, and the question is one of its reasons,
+   which names the item and asks the question whole.
    Read each sentence the diff adds or rewrites outside
    `agentory/threads/<item>/`, in a document, a definition, a docstring or a
    message, against the code at HEAD: one the code contradicts is a
@@ -306,8 +313,9 @@ contradicts; and a fix no round read whose change does not hold, as step 4
 reads it. Ground (c), **the release note**: a sentence of `changelog.md`
 that HEAD or the issue body contradicts. Ground (d), **the gate's record
 and the base**, as *Job* and step 5 read them. Where HEAD and
-the issue body cannot decide ground (a), the verdict is `undecided` with the
-question. Every other record of the work item only describes the run:
+the issue body cannot decide ground (a), the question is that ground's, and
+step 4 gives the verdict it stands in. Every other record of the work item
+only describes the run:
 `frame/design.md`, `frame/plan.md`, `frame/questions.md`, a keep file,
 `routing.md`, a phase record, a round record, `gaps.md` and `user-flow.md`
 are among them. None is a ground: a sentence of one that you opened for

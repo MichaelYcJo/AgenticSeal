@@ -81,8 +81,10 @@ round record the round answers. An inspection after the work item's first,
 by `skills/code-review/preflight.md` or by
 `skills/code-review/merge-of-the-base.md`, resumes the inspector that ran
 last for the work item. Each agent belongs to the work item, so two work
-items run side by side resume none of each other's. A fresh spawn is owed
-in these cases, and in no other:
+items run side by side resume none of each other's. An agent whose cache has
+expired since it handed back is resumed too, for the grounds
+`docs/running/the-agent-set.md` *What a spawn costs* gives. A fresh spawn is
+owed in these cases, and in no other:
 
 - A finding round is a fresh proofer: the work item's first round, and the
   first round that reviews a new design, which

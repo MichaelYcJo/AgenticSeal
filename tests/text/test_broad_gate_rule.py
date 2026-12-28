@@ -364,7 +364,7 @@ def test_the_last_phase_runs_its_own_files_and_a_suite_is_waited_on_once():
         "below the 600,000 ms that one call may run",
         # The example a party copies ends at each of the three.
         'until [ -f <exit file> ] || ! kill -0 "$(cat <pid file>)" 2>/dev/null '
-        '|| [ "$i" -ge 540 ]; do sleep 5; i=$((i+5)); done',
+        '|| [ "$i" -ge <bound> ]; do sleep 5; i=$((i+5)); done',
         "The call's timeout stands above that bound",
         "the party takes the next such call",
         "the run was killed before its last act",

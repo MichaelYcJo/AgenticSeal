@@ -192,6 +192,13 @@ VERSIONS_OF_ANOTHER_PRODUCT = {
         "move, and the comment says the same probe at two sizes is the whole "
         "re-measurement; no release of agentic makes the number wrong"
     ),
+    ("docs/running/the-agent-set.md", "2.1.358"): (
+        "Claude Code's, named in the grounds of contract rule 25 as the latest "
+        "build whose agents' cache lifetime was measured (#2192). The class is "
+        "the `stamp.py` row's: a loaded file naming the tool build a "
+        "measurement was taken on, and no release of agentic makes the number "
+        "wrong"
+    ),
     ("docs/running/the-run.md", "2.1.340"): (
         "Claude Code's, named in *The handoff* as the build on which print "
         "mode was measured to stop a background agent ten minutes after the "

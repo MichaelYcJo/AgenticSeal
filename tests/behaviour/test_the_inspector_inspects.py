@@ -41,6 +41,12 @@ INSPECTOR = ROOT / "agents" / "inspector.md"
 LATER = ROOT / "skills" / "code-review" / "later-inspection.md"
 GATE_RECORD = ROOT / "skills" / "code-review" / "gate-record.md"
 DOCUMENT = ROOT / "docs" / "forms" / "the-inspection.md"
+# The lead of the paragraph that sorts a verdict's reasons and holds the next
+# inspection (#2191, H1 to H3).
+SORT_LEAD = (
+    "**Each reason is sorted before any is repaired, and one that waits on the "
+    "owner holds each later inspection.**"
+)
 # The lead of step 4 of the inspector's *Order of work*, by which the cases
 # find the step (#2066, design H5).
 STEP_4 = "4. **The change against the issue.**"
@@ -177,8 +183,8 @@ class TestDefinition:
             "Ground (b), **a defect of the code or its tests that no round named**",
             "Ground (c), **the release note**",
             "Ground (d), **the gate's record and the base**",
-            "Where HEAD and the issue body cannot decide ground (a), the verdict is "
-            "`undecided` with the question.",
+            "Where HEAD and the issue body cannot decide ground (a), the question "
+            "is that ground's, and step 4 gives the verdict it stands in.",
             "Every other record of the work item only describes the run",
             "is a row of `## Notes`, and the verdict does not depend on it",
         ):
@@ -267,8 +273,9 @@ class TestDefinition:
             "Whether the frame states that departure is the orchestrator's reading, "
             "by `skills/implement/frame-reading.md` *The frame is read against the "
             "issue at the spawn*, and you open no frame to settle it",
-            "Where HEAD and the issue body cannot decide it, the verdict is "
-            "`undecided`, with the question for the owner.",
+            "Where HEAD and the issue body cannot decide it, the question is the "
+            "owner's. Where it stands alone, the verdict is `undecided`, with the "
+            "question for the owner.",
         ):
             assert fact in step, f"step 4 no longer says {fact!r}"
         reading = " ".join(
@@ -573,7 +580,7 @@ class TestDefinition:
             "Where your prompt names the gate's PID, wait for the run to end "
             "before you open the record.",
             "foreground shell calls that each end once `kill -0 <PID>` fails or at "
-            "a bound below 600,000 ms, and take another while the PID stands",
+            "contract rule 25's bound on a wait, and take another while the PID stands",
             "`skills/verify/SKILL.md` *Scope: cheap and often, broad and once* "
             "opening **A suite's command runs to its exit code in one call.**",
             "Wait on the PID alone: the call names it as a number and no path, "
@@ -1083,7 +1090,7 @@ class TestDefinition:
         start = text.index(
             "**Commit `inspection.md`; a verdict other than `cleared` opens no pull"
         )
-        paragraph = text[start : text.index("`undecided` is a question", start)]
+        paragraph = text[start : text.index(SORT_LEAD, start)]
         for fact in (
             "and the reason does not say that a verifying round reads the pass",
             "A path the `tests` globs of the `Small change` key match is not "
@@ -1159,7 +1166,7 @@ class TestDefinition:
         start = text.index(
             "**Commit `inspection.md`; a verdict other than `cleared` opens no pull"
         )
-        paragraph = text[start : text.index("`undecided` is a question", start)]
+        paragraph = text[start : text.index(SORT_LEAD, start)]
         for fact in (
             # The row that gives each repair its reader.
             "the row *No fix that no round reads* of `skills/core/SKILL.md` "
@@ -1263,8 +1270,8 @@ class TestDefinition:
             "read the whole log and the exit code from `gate.exit` directly",
             # #1983, S5: a spawn no gate runs beside names no PID.
             "A spawn that no gate runs beside, as after a merge of the base, after "
-            "an `Answered` line or after a run that ended, names no PID, and the "
-            "inspector reads the record at once.",
+            "an `Answered` line where no broad run is owed or after a run that "
+            "ended, names no PID, and the inspector reads the record at once.",
             "waits for the gate's run to end on the PID its prompt names, reads "
             "the gate's record once, before its verdict",
         ):
@@ -1620,10 +1627,10 @@ class TestPreflightBeforeEachSpawn:
         }, found
 
     def test_a_repair_of_the_records_alone_runs_the_preflight_before_its_spawn(self):
-        """#2066, H3: the paragraph that takes a `withheld` verdict has the
-        records-only repair, and an `Answered` line, run the preflight at the
-        new commit before the spawn, where it had spawned with no preflight
-        (#1938)."""
+        """#2066, H3: the paragraphs that take a verdict other than `cleared`
+        have the records-only repair, and an `Answered` line, run the preflight
+        at the new commit before the spawn, where it had spawned with no
+        preflight (#1938)."""
         text = " ".join(AFTER_FILE.read_text(encoding="utf-8").split())
         start = text.index("**Commit `inspection.md`; a verdict other than `cleared`")
         paragraph = text[start : text.index("**A note of `inspection.md`")]
@@ -1631,8 +1638,8 @@ class TestPreflightBeforeEachSpawn:
             "commit what it changed in the records in one commit, run "
             "`agentic gate --preflight --base <base>` at that commit, and when that "
             "exits 0 start the inspector again at the new HEAD",
-            "commit, run the preflight at that commit, and start the inspector again on "
-            "its exit 0",
+            "commit, run the preflight at that commit, and start the inspector again "
+            "on its exit 0",
         ):
             assert phrase in paragraph, f"the paragraph no longer says {phrase!r}"
 
@@ -1778,3 +1785,160 @@ class TestDocument:
         # resolves to the inspector's acts.
         assert "`agents/inspector.md` step 3" in inspection
         assert "step 4" in inspection
+
+
+# --- a reason only the owner can answer holds the next inspection ----------------
+
+
+class TestAnOwnersReasonHoldsTheNextInspection:
+    def test_the_orchestrator_sorts_each_reason_and_holds_the_next_inspection(self):
+        """#2191, S1 to S3, S5, S9 and S10. The paragraph that takes a verdict
+        other than `cleared` sorts each reason before any repair, repairs what
+        it can, and starts no preflight for an inspection, broad run or
+        inspector while a reason waits on the owner. It writes the row and the
+        answer line. Seen red against the text before #2191. Whether a reason
+        waits is the orchestrator's to judge."""
+        found = [p for p in paragraphs(AFTER_FILE) if p.startswith(SORT_LEAD)]
+        assert len(found) == 1, found
+        rule = found[0]
+        for fact in (
+            # H1: the sort, and what each side of it gets.
+            "the orchestrator sorts each reason of the verdict, or its question, "
+            "before it repairs any",
+            "A reason that a change, a run or a restart within the issue's words "
+            "answers is the orchestrator's",
+            "A defect is never put to the owner as a choice. Every other reason "
+            "waits on the owner.",
+            "Only an answer of the owner's leaves the case out",
+            "An open question whose default leaves the issue's decisions or its "
+            "*Done when*, or is that the work item waits for the answer, waits as a "
+            "reason does, whether it was found before the verdict or since.",
+            "While one reason waits, it starts no preflight for an inspection, no "
+            "broad run beside one and no inspector.",
+            "A run whose `Automation` row does not read `no` ends that work item "
+            "there and names each question in its report",
+            # H2: the open row.
+            "one open row of `frame/questions.md` for each reason that waits",
+            "`Who can answer` cell reads `a person`",
+            # H3: the answer.
+            "`Answered <date> by <who>: <reason>: <answer>`",
+            "`Answered <date> by <who>: <answer>`",
+            "the orchestrator writes no such line from its own judgment or from a "
+            "default",
+            "Where only some reasons are answered, it writes those answers and "
+            "starts no inspector.",
+            # What waits, and what is committed before the wait.
+            "a question that HEAD and the issue body cannot decide, the one an "
+            "`undecided` verdict asks among them",
+            "a verifying round and the runs on the real path among them, and "
+            "commits it.",
+            "The rows are committed with the run's records before the run ends.",
+            "The reasons go to the owner together, once what the orchestrator "
+            "took is committed.",
+            # The answer's place, and what follows it.
+            "Below the newest verdict block of `inspection.md`, outside the block, "
+            "goes one line for each reason answered",
+            "An answer that asks for a change is a decision made after the frame",
+            "the change is built, it gets the reader every repair gets, and the "
+            "inspector starts after that.",
+            "Once every waiting reason has its line, the orchestrator takes these "
+            "acts in order",
+            "Where `Test runner` reads `local` or is absent and a commit since the "
+            "newest broad run changed a path outside the work item's records, as a "
+            "repair made before the answer did, the broad gate starts on that exit "
+            "0 too and the inspector is started beside it",
+            "An answer alone owes no broad run.",
+        ):
+            assert fact in rule, f"the paragraph no longer says {fact!r}"
+        # The paragraph the sort stands beside sends the reader to it.
+        text = " ".join(AFTER_FILE.read_text(encoding="utf-8").split())
+        first = text[text.index("**Commit `inspection.md`;") : text.index(SORT_LEAD)]
+        assert "**Each reason is sorted before any is repaired**" in first, first
+
+    def test_no_later_inspection_starts_while_a_reason_waits(self):
+        """#2191, S6. The paragraph every later spawn of the inspector is held
+        to says that none starts while a reason waits on the owner, and cites
+        the sort. Seen red with the sentence absent."""
+        rule = next(
+            p for p in paragraphs(PREFLIGHT_FILE) if p.startswith(PREFLIGHT_LEAD)
+        )
+        assert (
+            "No inspection after the work item's first starts while a reason waits "
+            "on the owner, as the paragraph opening **Each reason is sorted before "
+            "any is repaired** of `skills/code-review/after-the-inspection.md` states."
+        ) in rule, rule
+
+    def test_the_owners_answer_is_part_of_the_inspectors_reference(self):
+        """#2191, S4. The answer line below any verdict block is the owner's
+        decision, at a first reading of the definition and at a later run.
+        Seen red with the sentences absent. Whether the answer settles a reason
+        is the inspector's to judge."""
+        job = " ".join(section(INSPECTOR.read_text(encoding="utf-8"), "## Job").split())
+        assert (
+            "An `Answered <date> by <who>:` line below a verdict block of "
+            "`inspection.md`, whichever block it stands below, is part of that "
+            "reference: it is the owner's decision. What it leaves out or accepts "
+            "is no reason again, and a change it asks for is read against HEAD as "
+            "an item of the issue is."
+        ) in job, job
+        later = " ".join(LATER.read_text(encoding="utf-8").split())
+        assert (
+            "read against HEAD with each `Answered <date> by <who>:` line of "
+            "`inspection.md`, whichever block it stands below"
+        ) in later, later
+
+    def test_the_first_inspection_is_not_held_by_a_row_that_leaves_the_issue(self):
+        """#2191, S7. The list of what stops one work item names a reason that
+        waits on the owner, and says a row whose default leaves the issue holds
+        no first inspection of work that is built. Seen red with the words
+        absent."""
+        route = " ".join(
+            (ROOT / "skills" / "implement" / "agentic-route.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        for fact in (
+            "a reason of a `withheld` verdict that waits on the owner",
+            "which holds no first inspection of work that is built",
+        ):
+            assert fact in route, f"the list no longer says {fact!r}"
+        run = " ".join(
+            (ROOT / "docs" / "running" / "the-run.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        assert "it holds no first inspection of work that is built" in run
+
+    def test_a_question_beside_another_reason_stands_among_the_reasons(self):
+        """#2191, S8 and H4. Step 4 makes a question the inspector finds beside
+        another reason one of the reasons of a `withheld` verdict. Seen red
+        with the sentence absent."""
+        step = " ".join(between(INSPECTOR, STEP_4, "5. **").split())
+        assert (
+            "Where the audit also finds a reason of any ground, the verdict is "
+            "`withheld`, and the question is one of its reasons, which names the "
+            "item and asks the question whole."
+        ) in step, step
+
+    def test_the_policy_documents_state_the_hold_and_the_answer(self):
+        """#2191, the first and third rows of the frame's *Rule changes*. Seen
+        red with the sentences broken."""
+        run = " ".join(
+            (ROOT / "docs" / "running" / "the-run.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        assert (
+            "**After a work item's first inspection, no inspection starts while a "
+            "reason of the newest verdict stands that only the owner can answer, "
+            "or a question stands open whose default leaves the issue or has the "
+            "work item wait for the answer.**"
+        ) in run
+        form = " ".join(DOCUMENT.read_text(encoding="utf-8").split())
+        for fact in (
+            "so is a reason of a `withheld` verdict that only the owner can "
+            "answer: the answer to either goes on a line below the newest block",
+            "A question the inspector finds beside another reason stands among the "
+            "reasons of a `withheld` verdict.",
+        ):
+            assert fact in form, f"the document no longer says {fact!r}"
