@@ -33,6 +33,12 @@ experimental:
   cacheTtl: 1h   # NOT SHOWN TO WORK from a plugin's definition: frame/grounding.md F8
 ```
 
+```aicd
+verdict: fixed 081645db9
+answer: The owner answered Q1 on 2026-12-28 with **Leave it out**, so the case is no longer one the first Done when item asks for. The question's Status cell, the case's Decision cell and the closing memo say so, and the item of the issue excepts the case in the owner's name. No shipped text changed. The finding's search, run again, prints the rows that name the case and none that calls it open
+location: `agentory/threads/1798421236-a-long-wait-loses-the-agents-cache/frame/questions.md`, `agentory/threads/1798421236-a-long-wait-loses-the-agents-cache/frame/design.md`, `agentory/threads/1798421236-a-long-wait-loses-the-agents-cache/gaps.md`
+```
+
 ## Confirmations
 
 ```aicd
