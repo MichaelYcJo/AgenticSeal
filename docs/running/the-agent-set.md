@@ -436,7 +436,8 @@ and the finding round runs each and raises, among those not deferred within the
 limits, the ones in which the issue is not met, its harm comes or something that
 worked is broken.** A row says what the base gives in the case and what shows
 it, and no row that lacks this is deferred: in #2190 a row did not say it, and
-the orchestrator deferred a case that the bar on what worked at the base holds.
+the orchestrator deferred a case in which something that worked at the base no
+longer did.
 A deferral that departs from an item of the issue stands in that item before the
 build begins, since the inspector takes a later one as an agent's word (#2189).
 In
