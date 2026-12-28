@@ -27,9 +27,9 @@ Read on 2026-12-28: the built branch of #2189 with #2190, and the frame of #2192
 | Work item | Where both change | Merges first | Grounds |
 |---|---|---|---|
 | #2189 with #2190 | No file by the frames. This work reads what that one changes: `skills/implement/frame-reading.md` *Each case left out is decided before the build* says which case may be deferred and that a barred one stays open, and such a case reaches H1 as a reason. That item keeps "Only an answer of the owner's leaves out a case that one of these bars", which H1 (c) stands on | #2189 with #2190 | It is built. The build here then cites that section in its final words |
-| #2192 | No text by the frames, and one test file. That item edits `skills/code-review/orchestration.md` on who is resumed, which H1 relies on and does not edit, and `skills/code-review/gate-record.md` on the inspector's wait | #2192 | It is being built, and its merge should conflict in no text: `tests/behaviour/test_the_inspector_inspects.py` is the one file both frames name, at different cases. An inspection held for an owner's answer resumes the inspector or starts a fresh one by that paragraph, as it then stands |
+| #2192 | No text by the frames, and one test file. That item edits `skills/code-review/orchestration.md` on who is resumed, which H1 relies on and does not edit, and `skills/code-review/gate-record.md` on the inspector's wait | this work | #2192 waits on an answer of the owner's after its second round, so it would hold this work for no text it needs. The later merge should conflict in no text: `tests/behaviour/test_the_inspector_inspects.py` is the one file both frames name, at different cases. An inspection held for an owner's answer resumes the inspector or starts a fresh one by that paragraph, as it then stands |
 
-The build starts from this branch as it was cut. The orchestrator merges the base once both have landed, before the first round, and the round reads the three texts together.
+The build starts from this branch as it was cut. The orchestrator merges the base once #2189 with #2190 has landed, before the first round, and the round reads the two texts together. #2192 merges the base after this work and reads the three.
 
 ## Operational impact
 
