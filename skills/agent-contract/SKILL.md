@@ -365,24 +365,28 @@ scratch file rule 23 names.
 
 ## 25 End the calls of each message within the life of your cache
 
-The calls of one message end within 180 seconds together. Claude Code keeps an
-agent's conversation in a cache for five minutes from one model request to the
-next, and a request after that pays 25 times as much for the whole conversation.
+The calls of one message end within 120 seconds together. A wait is the one
+exception: it goes out alone and ends within 180. Claude Code keeps an agent's
+conversation in a cache for five minutes from one model request to the next, and
+a request after that pays 25 times as much for the whole conversation.
 `docs/running/the-agent-set.md` *One contract every agent receives, and one
 definition each* gives the grounds.
 
-- **A call that waits is the only call of its message.** Claude Code runs the
-  calls of a message one after another and answers them together, so their
-  lengths add up.
-- **A run that may last longer goes in the background**, in the form of the
-  paragraph of `skills/verify/SKILL.md` *Scope: cheap and often, broad and once*
-  that opens **A suite's command runs to its exit code in one call.**, which you
-  open before your first such run.
-- **A foreground run that is no wait carries a `timeout` of at most 180000.**
-- **A wait runs until its run ends or until the bound**, and you take no shorter
-  wait to look at the run.
-- **A script you write and a run of it that may last over a minute go out in two
-  messages, the script first**, since the five minutes also run while you write
-  a message.
-- **The bound is an agent's.** A session's waits are `docs/running/the-run.md`
-  *The handoff*'s, also where the session builds.
+- **A call that waits is the only call of its message.** Claude Code may run the
+  calls of a message one after another, and it answers them together, so their
+  lengths count as a sum.
+- **A run that may last over the 120 seconds goes in the background**, so the
+  message that starts it ends at once, in the form of the paragraph of
+  `skills/verify/SKILL.md` *Scope: cheap and often, broad and once* that opens
+  **A suite's command runs to its exit code in one call.**, which you open before
+  your first such run.
+- **A foreground run that is no wait carries a `timeout` of at most 120000.**
+- **A wait runs until its run ends or until the 180 seconds**, and you take no
+  shorter wait to look at the run.
+- **Text you write at length, such as a script, an edit or a record, and a call
+  that may last over a minute go out in two messages, the text first**, since
+  the five minutes also run while you write a message.
+- **The bounds are an agent's.** A session waits on a run of its own, also where
+  it builds, with the bound that the same paragraph of `skills/verify/SKILL.md`
+  gives the session, and on an agent as `docs/running/the-run.md` *The handoff*
+  gives.

@@ -8,8 +8,8 @@ that definition gives them.
 
 Where your prompt names the gate's PID, wait for the run to end before you
 open the record. Take foreground shell calls that each end once
-`kill -0 <PID>` fails or at contract rule 25's bound, and take another while
-the PID stands, as the paragraph of `skills/verify/SKILL.md` *Scope: cheap
+`kill -0 <PID>` fails or at contract rule 25's bound on a wait, and take another
+while the PID stands, as the paragraph of `skills/verify/SKILL.md` *Scope: cheap
 and often, broad and once* opening
 **A suite's command runs to its exit code in one call.** gives the next call.
 Wait on the PID alone: the call names it as a number and no

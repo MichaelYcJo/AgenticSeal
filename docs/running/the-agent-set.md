@@ -43,18 +43,22 @@ request write the whole conversation again. In the agents of this plugin from
 2026-12-23 to 2026-12-28, the agent's own waits lost it 149 times in 61 crafters
 that did not run on Sonnet, 104 times in 81 inspectors, 14 times in 60 framers and
 13 times in 83 proofers. Their cache reads and writes, at the list prices of Opus
-5.6, came to USD 556 for those crafters and 245 for the inspectors, against 390
-and 154 simulated with the rule followed every time. Most losses came from several
+5.6, came to USD 556 for those crafters and 245 for the inspectors, against 409
+and 161 simulated with the rule followed every time, each request a bound adds
+counted. Most losses came from several
 waits in one message: of 267 messages whose several calls took longer than 300
 seconds, 246 held two or more waiting loops, and no call that went out alone with
 a `timeout` of 240 seconds or less, or with none, took longer than 300.
+
+A foreground run has a lower bound than a wait. The message that carries a run
+can take long to write, and the message that carries a wait is one short command.
 
 No hook holds the rule, since a hook reads one call and not its message. No
 one-hour cache in a definition holds it either: that cache makes every write cost
 1.6 times as much, also for an agent that never waits, and it came out dearer
 than the rule followed, for each kind of agent. It is the cheaper of the two only
-where agents follow the rule in fewer than about 75 of 100 cases for the
-inspector and 79 for that crafter. The lifetime is Claude Code's and not the
+where agents follow the rule in fewer than about 81 of 100 cases for the
+inspector and 90 for that crafter. The lifetime is Claude Code's and not the
 plugin's. The split of the cache writes in an agent's transcript shows which
 lifetime that agent had, and a changed lifetime changes contract rule 25 and no
 other rule.

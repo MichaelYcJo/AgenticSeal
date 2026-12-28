@@ -285,11 +285,12 @@ holds each file that reads a changed path.
 a set types each suite's command in one call that ends when the command
 does, with its output in a file under its scratch directory (contract rule
 17), reads the exit code as contract rule 1 states, and opens the file for
-its failing lines where the code is not 0. A run that may last longer than
-`<bound>` seconds goes in the background, and the party may start any other run
-there to work while it runs: a suite, a timing script and a probe are examples.
-`<bound>` is, for an agent, the seconds contract rule 25 gives, and 540 for the
-session, below the 600,000 ms that one call may run. The command that starts a
+its failing lines where the code is not 0. A run goes in the background where it
+may last longer than contract rule 25 lets an agent's run take in the
+foreground, or 540 seconds for the session, and the party may start any other
+run there to work while it runs: a suite, a timing script and a probe are
+examples. `<bound>` is, for an agent, the seconds contract rule 25 gives a wait,
+and 540 for the session, below the 600,000 ms that one call may run. The command that starts a
 run in the background records the
 run's PID in a file under the scratch directory as its first act, and writes
 the run's exit code to a file under it as its last act. The party waits with a

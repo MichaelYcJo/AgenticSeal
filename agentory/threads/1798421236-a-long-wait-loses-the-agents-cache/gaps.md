@@ -4,7 +4,7 @@
 
 ```aicd
 unverified: 1
-item: S1, S4 and S9 on the real path (Done when 1 and 3): an agent spawned from a clone of the branch, on a script that runs eleven minutes, ends the calls of each message within the bound, writes its conversation again at no request after the first, and sends no wait beside another call; its transcript is read for expired caches
+item: S1, S4 and S9 on the real path (Done when 1 and 3): an agent spawned from a clone of the branch, on a script that runs eleven minutes, ends each wait within rule 25's bound on a wait and the calls of each other message within its lower bound, writes its conversation again at no request after the first, and sends no wait beside another call; its transcript is read for expired caches
 answerer: before the preflight: the orchestrator, skills/implement/before-the-preflight.md *Orchestrator: the runs on the real path*
 state: open
 ```
