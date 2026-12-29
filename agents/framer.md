@@ -119,12 +119,10 @@ second statement.
 
 A coordinate in a frame names the file a claim stands in, as its backticked path,
 followed by the heading in italics where the claim stands under a document's heading.
-It holds no line number. A coordinate names a unit of code in two places and in no
-other: a `## Removes` row, as `path#unit`, because the inspector confirms there that
-the unit is gone, which the file's path alone cannot show; and a fold for a unit a fix
-needs, which writes the unit's name or path as `skills/implement/fold-and-reframe.md`
-states. A handover or a `chosen` row states the shape of code as what it decides, which
-is no coordinate.
+It holds no line number. A coordinate names a unit of code only in a `## Removes` row,
+as `path#unit`, because the inspector confirms there that the unit is gone, which the
+file's path alone cannot show. A handover or a `chosen` row states the shape of code as
+what it decides, which is no coordinate.
 
 ## Order of work
 

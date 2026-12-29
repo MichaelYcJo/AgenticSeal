@@ -1591,8 +1591,7 @@ def test_the_mark_rule_leaves_what_a_design_owes_to_the_repositorys_policy():
     `## Removes` row of every design that adds a mechanism, while the core
     says its test governs this plugin's own mechanisms and leaves a user's
     repository to its own policy. The rule keeps its lead and says what a
-    design owes is the repository's policy to say; the fold's file cites
-    the rule on a removal for a unit's `## Removes` row."""
+    design owes is the repository's policy to say."""
     raw = read(FRAMER)
     lead = "**A mark is not the answer to a blocked step.**"
     rule = next(flat(p) for p in raw.split("\n\n") if flat(p).startswith(lead))
@@ -1604,7 +1603,6 @@ def test_the_mark_rule_leaves_what_a_design_owes_to_the_repositorys_policy():
         "the rule on a mark still asks a `## Removes` row of every design"
     )
     fold = flat(read(FOLD))
-    assert "`agents/framer.md` *A removal is named once, at the frame*" in fold
     assert "`agents/framer.md` *A mark is not the answer to a blocked step*" not in fold
 
 

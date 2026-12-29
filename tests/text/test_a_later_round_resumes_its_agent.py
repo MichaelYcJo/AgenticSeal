@@ -193,9 +193,8 @@ def test_the_word_spawn_of_another_text_means_the_rule():
     """Round 2 and phase 2: where a text names the start of a verifying
     round, a fix pass or a later inspection a spawn, the policy root's
     sentence of the run says the start is a resume or a fresh spawn as the
-    rule's paragraph gives, once, and the rule's paragraph cites it. And the
-    fold's return to a fix pass names the paragraph that gives a fresh
-    spawn. Seen red with each sentence put back."""
+    rule's paragraph gives, once, and the rule's paragraph cites it. Seen
+    red with each sentence put back."""
     rule = led(ORCH, RULE)
     assert "is `docs/running/the-run.md` *The run*'s" in rule, (
         f"{ORCH} *{RULE}* does not cite the policy root for the word spawn"
@@ -205,11 +204,6 @@ def test_the_word_spawn_of_another_text_means_the_rule():
         "and neither calls it fresh nor sets it against a resume, means the start that `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* gives it"
         in flat("docs/running/the-run.md")
     ), "docs/running/the-run.md *The run* lost the meaning of the word spawn"
-    orch = flat(ORCH)
-    assert (
-        "spawns it fresh where the paragraph opening **A fix pass takes a fresh spawn** above gives a fresh spawn"
-        in orch
-    )
     # The inspector's description no longer says it is spawned once.
     description = flat(INSPECTOR)
     assert "Spawn for the work item's first inspection" in description
