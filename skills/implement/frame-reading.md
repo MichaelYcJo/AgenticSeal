@@ -193,6 +193,11 @@ long.** How rare the state is counts in that weighing, and in no bar.
   messages counted below. Where the session drew the frame, it handles the case
   itself. One row of *Judgments of the run*, apart from a reading's row and with
   none of its numbers, names the cases decided as built and the grounds of each.
+  The same row says how many messages to the framer have gone out, the reading's
+  and the one about to go among them, and whether one of them put the question
+  below. The orchestrator writes it, or brings it up to date, before it sends any
+  message after the reading's, one that holds rows to fill alone among them, and
+  a session that resumes reads the count there.
 - **Deferred.** Where the case departs from a decision or a *Done when* item of
   the issue, the orchestrator first rewrites that item in the issue's body, or
   in the file that holds the body where the session has no tracker, so that the
@@ -236,9 +241,9 @@ such a row or a row to fill, and where it holds rows to fill alone it puts no
 question. The question is put once in a work item. After its answer one more
 message may go, with the cases that are then decided as built, and it is the
 last. No more than four messages go in all, the reading's among them, and the
-fourth is the last whatever it holds. Each of these messages may also hold rows
-to fill, and nothing beside cases decided as built, the question and rows to
-fill. After the last, a barred row that is not handled keeps `open`, and so does
+fourth is the last whatever it holds. Each message after the reading's may also
+hold rows to fill, and holds nothing beside cases decided as built, the question
+and rows to fill. After the last, a barred row that is not handled keeps `open`, and so does
 a row still to be filled. A row on which no bar holds is decided as any row is,
 with no message where it is deferred.
 

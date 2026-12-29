@@ -822,6 +822,9 @@ def test_a_barred_row_brought_by_a_built_case_asks_about_the_mechanism():
             "it is the last",
             "No more than four messages go in all, the reading's among them, and "
             "the fourth is the last whatever it holds",
+            "The reading's message, and a message on a row that an answer first "
+            "gave, go as stated above",
+            "Each message after the reading's may also hold rows to fill, and holds "
             "nothing beside cases decided as built, the question and rows to fill",
             "After the last, a barred row that is not handled keeps `open`, and so "
             "does a row still to be filled",
@@ -841,6 +844,22 @@ def test_a_barred_row_brought_by_a_built_case_asks_about_the_mechanism():
             "The framer puts the same question to itself first",
             "Where the session drew the frame, it puts the question to itself and "
             "sends no message",
+        ),
+        DECIDED,
+    )
+
+
+def test_the_count_of_the_messages_stands_in_a_record_before_each_goes():
+    """#2193, row S9: a session that resumes reads how many messages went out."""
+    holds(
+        decided(),
+        (
+            "The same row says how many messages to the framer have gone out, the "
+            "reading's and the one about to go among them, and whether one of them "
+            "put the question below",
+            "The orchestrator writes it, or brings it up to date, before it sends "
+            "any message after the reading's, one that holds rows to fill alone "
+            "among them, and a session that resumes reads the count there",
         ),
         DECIDED,
     )
