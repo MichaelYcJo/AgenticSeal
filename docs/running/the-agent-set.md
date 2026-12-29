@@ -134,9 +134,9 @@ than one design, or where a fix needs a unit that no frame sentence names, so a 
 of what the work is stays the framer's. One exchange bounds the proposals of the reading
 before the first build spawn, so the orchestrator cannot override the framer by a second
 round. That exchange does not bound the messages on cases decided as built: in #2193 the
-orchestrator sent five of them before the build, since each case built brought another
-that it could not defer, and it was the message asking what the mechanism has to know
-that brought a mechanism which closed them. The count and the question are in
+orchestrator sent five of them before the build, since the cases built kept bringing
+others that it could not defer, and it was the message asking what the mechanism has to
+know that brought a mechanism which closed them. The count and the question are in
 `skills/implement/frame-reading.md` *Each case left out is decided before the build*.
 Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a reading that
 proposed nothing among them, and the run's table, posted on the work item's pull
