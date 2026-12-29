@@ -276,6 +276,21 @@ class Test_places:
             ("pr.ko.md", 3, SPAN),
         ]
 
+    def test_accepts_every_place_in_one_record(self, tmp_path):
+        """A9. A record that holds the words on two lines is named at each
+        of them."""
+        directory = item(
+            tmp_path,
+            {
+                "frame/design.md": design(AFTER),
+                "gaps.md": BEFORE + "\n" + BEFORE + "\n",
+            },
+        )
+        assert found(directory, "frame/design.md", BEFORE, AFTER) == [
+            ("gaps.md", 1, SPAN),
+            ("gaps.md", 2, SPAN),
+        ]
+
     def test_accepts_a_quote_whose_words_cross_a_line_break(self, tmp_path):
         """A9. The record holds the words with a line break where the edit
         held a space, and a run of spaces where it held one: whitespace is
