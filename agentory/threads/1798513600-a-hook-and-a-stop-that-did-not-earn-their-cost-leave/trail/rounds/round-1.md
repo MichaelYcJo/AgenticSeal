@@ -29,6 +29,12 @@ frame/design.md, in place of "8 of 32 notes were acted on.":
 an `Edit` that followed was seen to act on 8 of 32 notes, a lower bound.
 ```
 
+```aicd
+verdict: fixed b18571687
+answer: The finding holds: #2205's reading says under *Limits* that 8 of 32 is a lower bound. b18571687 writes the changelog's sentence as the paste-ready text has it, and bc4870f14 holds the frame's row. The evidence command, run after b18571687, prints only lines of `trail/rounds/round-1.md`, which quote the finding and its paste-ready fix and stay. Account of the read, for both findings: it ran at HEAD b18571687. `bin/agentic range agentory/threads/1798513600-a-hook-and-a-stop-that-did-not-earn-their-cost-leave --from 627489e70a4f23307e0159510317549a1a7e1746 --out <scratch>/range.txt` printed `agentic range: 627489e70a4f23307e0159510317549a1a7e1746..b185716873c7197b638165a323a87a43a227d4a0`, `wrote: <scratch>/range.txt, 171 lines`, `bytes: 18628 in the file, 15314 in its hunks, 3104 in its records`, `bound: 40 lines, printed hunks cut at it: 0` and four `not printed whole:` lines for `routing.md` and the three frame files; the read reached line 171 of 171, and no statement was left to correct. The sample search was `git grep -n -E 'acted on 8|8 of (its |the )?32|32 notes|inspector to find|left by an' -- . ':!docs/experiments'`: `changelog.md`, `frame/design.md` and the *Failure direction* line of `frame/plan.md` hold the corrected sentences; the row of `frame/plan.md` *Alternatives considered* names the next round and no inspector, and stands; `trail/rounds/round-1.md` is the round's record; `skills/verify/scripts/mutation_copy.py`, `tests/run_tests.py` and `tests/test_run_tests.py` use `left by an` of something else. The sample did not reach a sentence that states either fact in other words. No case or code changed, so no suite ran; the `Fast checks` command exited 0.
+location: `agentory/threads/1798513600-a-hook-and-a-stop-that-did-not-earn-their-cost-leave/changelog.md:3`, `agentory/threads/1798513600-a-hook-and-a-stop-that-did-not-earn-their-cost-leave/frame/design.md:96`
+```
+
 ### 2. The release note says the inspector finds the copies an `Edit` left, and the inspector opens no record to look for them
 
 ```aicd
@@ -50,6 +56,12 @@ A copy left by an `Edit` is now for the writer's own search and the review round
 frame/plan.md, in place of "is for the writer's own search, the round and the inspector to find":
 
 is for the writer's own search and the round to find
+```
+
+```aicd
+verdict: fixed b18571687
+answer: The finding holds: `agents/inspector.md` *Rules* has the inspector open no record to look for a note. b18571687 writes the changelog's last sentence as the paste-ready text has it, and bc4870f14 holds the plan's sentence. The first evidence command, run after b18571687, prints only a line of `trail/rounds/round-1.md`, which quotes the paste-ready fix and stays; the second prints the line of `agents/inspector.md` that states the rule, which stands. The account of the read is in the close block of finding 1.
+location: `agentory/threads/1798513600-a-hook-and-a-stop-that-did-not-earn-their-cost-leave/changelog.md:3`, `agentory/threads/1798513600-a-hook-and-a-stop-that-did-not-earn-their-cost-leave/frame/plan.md:29`
 ```
 
 ## Confirmations
