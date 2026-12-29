@@ -14,7 +14,7 @@
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | The analyser of the session-cost tests and `agentic layout --moved` are gone, with their cases and every text that asks for them. *Scope* items 1 to 8, H1, R1, R2 | `bin/test tests/skills/test_session_cost.py tests/skills/test_test_layout.py tests/skills/test_agentic.py tests/behaviour tests/text tests/test_censuses.py -q` and the command of the `Fast checks` key. #2204, third *Done when*: the searches of R1 and R2 at HEAD print no statement but those that stand, and S1 to S3 are run; fourth: a read of `agentory/follow-up.md` | |
+| 1 | nothing | The analyser of the session-cost tests and `agentic layout --moved` are gone, with their cases and every text that asks for them. *Scope* items 1 to 8, H1, R1, R2 | `bin/test tests/skills/test_session_cost.py tests/skills/test_test_layout.py tests/skills/test_agentic.py tests/behaviour tests/text tests/test_censuses.py -q` and the command of the `Fast checks` key. #2204, third *Done when*: the searches of R1 and R2 at HEAD print no statement but those that stand, and S1 to S3 are run; fourth: a read of `agentory/follow-up.md` | 0edf81826 |
 
 ## Overlap with the release
 
