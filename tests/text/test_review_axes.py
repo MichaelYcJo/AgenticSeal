@@ -323,8 +323,8 @@ def opened(text):
 
 def test_the_fix_pass_owes_the_class_in_one_section_of_four_rules():
     """#1721 and #1724, S7 and H3: the fix pass's file holds one section on
-    what a fix owes beyond the coordinate a finding named, between the stop
-    for a unit the frame does not name and the narrow set, and its four
+    what a fix owes beyond the coordinate a finding named, between the
+    reading of a paste-ready fix and the narrow set, and its four
     paragraphs open with H3's leads in H3's order, the fourth naming the
     line as `lib/fields.py#RECURS` spells it. A fix pass opens this file
     before it judges the first finding, so a rule elsewhere is not read at
@@ -340,7 +340,7 @@ def test_the_fix_pass_owes_the_class_in_one_section_of_four_rules():
     # The two sections H3 places it between, which the fix pass reads
     # before and after it.
     assert headings[at - 1 : at + 2] == [
-        "## A fix that needs a unit the frame does not name waits for the fold",
+        "## A paste-ready fix is read before it is applied",
         CLASS_HEADING,
         "## The narrow set, then the read of the range",
     ], headings
@@ -368,11 +368,6 @@ def test_the_fix_pass_owes_the_class_in_one_section_of_four_rules():
         "`docs/running/the-run.md` *The run*",
     ):
         assert fact in mutant, f"{FIX_PASS} *{CLASS_LEADS[2]}* lost {fact!r}"
-    # The section of the same file that stops a fix needing a unit the frame
-    # does not name, which binds each fix of a path the class owes.
-    assert f"*{headings[at - 1][3:]}*" in led(FIX_PASS, CLASS_LEADS[3]), (
-        f"{FIX_PASS} *{CLASS_LEADS[3]}* no longer cites the stop for a new unit"
-    )
 
 
 def test_the_review_skill_holds_the_three_class_rules_where_h4_places_them():

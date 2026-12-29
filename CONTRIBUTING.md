@@ -541,18 +541,14 @@ question is not its difficulty, it is when it arrives.
   HEAD, and the question does not state why it goes to a person, and
   likewise, for a session whose mark stands, while another worktree of the
   clone holds such a work item whose `routing.md` the orchestrator
-  answered, a `PreToolUse` entry matched to `Agent` that runs
+  answered, and a `PreToolUse` entry matched to `Agent` that runs
   `hooks/spawn-marks-orchestrator.py`, which marks the session that spawns
   one of the plugin's agents with an empty file under the common git
   directory, prints that session's context once, at the call that makes the
-  mark, and refuses nothing, and a
-  `PostToolUse` entry matched to `Edit` that runs
-  `hooks/edit-leaves-copies.py`, which names the places in a work item's
-  records that still hold the words an edit of one of them replaced.
+  mark, and refuses nothing.
   The plugin directory refuses a plugin that registers a command hook
   (#1376), and the owner chose on 2026-11-08 to ship such hooks until a
-  listing is possible (#1430), filed #1608 for the `PreToolUse` one, and
-  filed #1612, whose frame chose the `PostToolUse` one. Each
+  listing is possible (#1430), and filed #1608 for the `PreToolUse` one. Each
   command is `python3 <script> || py -3 <script> || exit 0`, with the
   script named under `${CLAUDE_PLUGIN_ROOT}`: shebangs and exec bits do not
   exist on Windows, and `python3` is the one name its official installer

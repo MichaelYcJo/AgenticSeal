@@ -24,11 +24,11 @@ places counted. Where the record holds `\\r\\n`, each `\\n` of the old and
 the new text is matched and written as `\\r\\n`. That one place is
 replaced, every other byte stays as it stood, and the record is written
 through a file beside it, so it stands whole, as it was or as replaced. Then
-the look of `lib/stale_copies.py`, the one the `PostToolUse` hook runs after
-an `Edit`, names each place in the item's records that it finds still holding
-the words replaced. A copy in other words or beside other words is not looked
-for, and the line printed where the look finds no place says so. The places are
-for the writer to judge and change no exit code.
+the look of `lib/stale_copies.py` names each place in the item's records that
+it finds still holding the words replaced. A copy in other words or beside
+other words is not looked for, and the line printed where the look finds no
+place says so. The places are for the writer to judge and change no exit
+code.
 
 Exit 0: the record holds the new text. Exit 1: a refusal, with nothing
 written and each cause on its own stderr line: a record the look does not

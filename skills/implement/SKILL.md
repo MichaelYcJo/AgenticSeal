@@ -274,16 +274,12 @@ no phase record*), so it writes such a gap, with what it took and who
 reads the result, in the `answer:` of the close block of the finding whose
 fix met it, otherwise in the `answer:` of the last close block the pass
 appends, and where the pass appends none, as in a repair an inspector's
-`withheld` verdict asks for, in `gaps.md` `## Not done`. In a fix pass, a
-gap whose fill needs a unit the frame does not name waits instead, as
-`skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
-name waits for the fold* states. The crafter's hand-back names each gap it
-filled and each choice it took from a `left to the build` row, and the
-orchestrator writes each gap, and each `chosen` row or handover the build
-could not keep, into the frame in place, and sends it to a framer
-where it leaves a design choice open, as
-`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
-made after the frame is committed* states.
+`withheld` verdict asks for, in `gaps.md` `## Not done`. The crafter's hand-back names
+each gap it filled and each choice it took from a `left to the build` row, and the
+orchestrator writes each gap, and each `chosen` row or handover the build could not
+keep, into the frame in place, and sends it to a framer where it leaves a design choice
+open, as `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision made
+after the frame is committed* states.
 
 ### 2. Implement test-first, and let each rule name its test
 
