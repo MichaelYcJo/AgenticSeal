@@ -18,4 +18,4 @@ state: open
 
 ## Not done
 
-The rows of `agentory/follow-up.md` that name the removed hook are left to phase 2, whose *Delivers* cell holds *Scope* item 6. `trail/phases/phase-1.md` names the one #1633 sent, which that item does not remove.
+Nothing. The rows of `agentory/follow-up.md` that named the removed hook left with phase 2, the one #1633 sent among them, as `frame/design.md` *Scope* item 6 lists.
