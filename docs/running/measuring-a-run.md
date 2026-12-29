@@ -64,12 +64,10 @@ mix a zone-aware stamp with a naive one. The meter owes a report that
 survives both, and it must not invent a percentage for a span of zero.
 check: tests/skills/test_session_cost.py
 
-**Two in-range values can make one that is not.** Every site converting a
-number for display is enumerated from the module's own source, with
-membership decided by running the code rather than by a list of names, and
-each one is discharged, by a guard or by an operand that cannot be a derived
-number. A list of names goes stale the moment somebody adds a site; an
-enumeration from the source cannot.
+**Two in-range values can make one that is not.** A value the meter computes
+from accepted counts is guarded where it is converted or divided, and a case
+runs the report on such values. No check finds a conversion added without a
+guard.
 check: tests/skills/test_session_cost.py
 
 **A reading that was published is still wrong after it is published.**
