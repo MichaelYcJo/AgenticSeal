@@ -1,0 +1,11 @@
+### Fixed
+
+- **A case in which something that worked before stops working is no longer deferred for being rare (#2200).** The orchestrator now reads the conditions that keep a left-out case from being deferred before it weighs what handling the case would cost against who meets it. Such a condition holds however rare the state is and however small the harm looks, and a refusal that the base gave counts as something that worked, unless the issue asks to end that refusal in the case. The *Decision* cell of a deferral opens its reason with `worked at the base and stops: nothing;`, and a case that would need another word there is built or stays `open`. A cell written without those words is decided anew where the build has not begun. No script reads the cell: an orchestrator that writes `nothing` where the row says otherwise still defers, and the review round raises the case as before.
+- **Where building one left-out case brings another that may not be deferred, the framer is now asked what its mechanism has to know, and the messages before the build end (#2193).** Before, nothing bounded them, and one kept run sent five messages to a framer before the build. The next message puts the question once, with the facts the orchestrator has read, and does not ask for the mechanism to be widened. The framer puts the same question to itself before it hands such a case back. One more message may follow the answer, no more than four go in all, and a case still under one of those conditions then stays `open` for the review round. Where no round is to come, the orchestrator has it handled or puts it to the owner.
+
+### Process changes
+
+| Date | Change | Why | Source |
+|---|---|---|---|
+| 2026-12-29 | The conditions under which a case is not deferred are read before any weighing, and the *Decision* cell of a deferral says that nothing that worked stops | a case that had worked was deferred on how rare it was, though its row showed the difference | https://github.com/MichaelYcJo/AgenticSeal/issues/2200 |
+| 2026-12-29 | Where a built case brings another that may not be deferred, the next message asks what the mechanism decides, and no more than four messages go to the framer before the build | each case built brought another, and nothing said when to stop sending them back | https://github.com/MichaelYcJo/AgenticSeal/issues/2193 |
