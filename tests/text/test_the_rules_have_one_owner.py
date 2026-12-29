@@ -1050,12 +1050,15 @@ def test_a_decision_after_the_frame_is_written_into_the_frame_in_place():
         # The rewrite, in every section of every frame file (H1).
         "rewrites in place, with `Edit` or with `agentic replace`, each "
         "statement of the decision's fact in every section of every frame file",
-        # Each tool names the places still holding the replaced words, and the
-        # orchestrator reads them (#2119).
-        "each of the two names the places in the work item's records that still "
-        "hold the replaced words",
+        # `agentic replace` names the places still holding the replaced words,
+        # and the orchestrator reads them (#2119) and searches the work item's
+        # directory whichever way it edits (#2208).
+        "`agentic replace` names in its own output the places in the work item's "
+        "records that still hold the replaced words",
         "the orchestrator reads each named place and rewrites each one that "
         "states the decision's fact",
+        "searches the work item's directory for the other statements of a fact "
+        "it changes, whichever way it edits",
         "Git keeps the text each rewrite replaced.",
         # The parts of the frame a decision rewrites in place, a row of
         # *Phases* among them, so a decision on an earlier phase reaches the
@@ -2475,15 +2478,11 @@ def pr_md_owner():
     return flattened(text[start : text.index("\n\n**Where `config.json`", start)])
 
 
-def test_a_changed_quote_is_named_by_the_hook_or_by_agentic_replace():
+def test_a_changed_quote_is_named_by_agentic_replace():
     """#2119, design A14. The orchestrator rewrites a quote whose source
-    changed, and either of two looks names it after the edit of the source:
-    the `PostToolUse` hook after an `Edit`, and `agentic replace`."""
+    changed, which `agentic replace` names after the edit of the source."""
     text = flattened(read(*PR_FIRST_PART))
-    fact = (
-        "`hooks/edit-leaves-copies.py`, or `agentic replace` names it after the "
-        "edit of its source"
-    )
+    fact = "`agentic replace` names it after the edit of its source"
     assert fact in text
 
 
