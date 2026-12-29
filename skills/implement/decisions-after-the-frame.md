@@ -12,23 +12,18 @@ the rule on what every row of *Judgments of the run* states among it.
 in place.** A crafter reads the frame and not the issue's comments, so the
 decision has to stand where the frame is read. A decision is anything that
 changes what the frame says the work is or why: a round finding whose route
-changes the frame, a round finding whose fix needs a unit the frame does not
-name (`skills/implement/fix-pass.md` *A fix that needs a unit the frame does
-not name waits for the fold*), a round finding located in a frame file, a
-frame statement a builder's hand-back names as one HEAD contradicts, a gap of
-the frame a builder filled, a handover or a `chosen` row the build could not
-keep as stated (each as `skills/implement/SKILL.md` *The frame is judged
-before it is built to* has the builder name it), an owner's remark, an
-issue comment, a prevention home, a scope a spawn gives beyond a plan row,
-or the version move. These are examples of the rule, not a closed list. A
-choice a builder took under a `left to the build` row of the frame, and an
-answer a builder gave a question that a row of `frame/questions.md` gives
-to `the work`, is no decision: the orchestrator sends nothing to the framer
-for it, and no sentence of the frame is rewritten for it. The builder's
-record of what it took is the phase record, as
-`skills/implement/SKILL.md` *The frame is judged before it is built to*
-states, and a row whose ground the build found false is a gap, which is a
-decision.
+changes the frame, a round finding located in a frame file, a frame statement a
+builder's hand-back names as one HEAD contradicts, a gap of the frame a builder filled,
+a handover or a `chosen` row the build could not keep as stated (each as
+`skills/implement/SKILL.md` *The frame is judged before it is built to* has the builder
+name it), an owner's remark, an issue comment, a prevention home, a scope a spawn gives
+beyond a plan row, or the version move. These are examples of the rule, not a closed
+list. A choice a builder took under a `left to the build` row of the frame, and an
+answer a builder gave a question that a row of `frame/questions.md` gives to `the work`,
+is no decision: the orchestrator sends nothing to the framer for it, and no sentence of
+the frame is rewritten for it. The builder's record of what it took is the phase record,
+as `skills/implement/SKILL.md` *The frame is judged before it is built to* states, and a
+row whose ground the build found false is a gap, which is a decision.
 
 Where the decision leaves no design choice open, the orchestrator rewrites in place,
 with `Edit` or with `agentic replace`, each statement of the decision's fact in every
@@ -41,12 +36,11 @@ file set* states, *Operational impact* and the prefix row of *Judgments of the r
 whose `Judgment` cell opens with `Which prefix the pull request's title takes:` and
 which `agentic pr-body` quotes; `frame/questions.md`; and a keep file, whose lines the
 party `skills/verify/SKILL.md` *An absence claim is only as good as the search behind
-it* names writes. In a record of the work item, each of the two names the places in the
-work item's records that still hold the replaced words, `hooks/edit-leaves-copies.py`
-after an `Edit` and `agentic replace` in its own output, and the orchestrator reads each
-named place and rewrites each one that states the decision's fact. Git keeps the text
-each rewrite replaced. No row of *Judgments of the
-run* is written as a correction of the frame, and no reader reads a row as one
+it* names writes. In a record of the work item, `agentic replace` names in its own
+output the places in the work item's records that still hold the replaced words, and the
+orchestrator reads each named place and rewrites each one that states the decision's
+fact. Git keeps the text each rewrite replaced. No row of *Judgments of the run* is
+written as a correction of the frame, and no reader reads a row as one
 (`skills/implement/SKILL.md` *Document layout*). The commit's body holds the decision as
 made, the record it came from, which is a finding as `round-<N>#<n>`, a phase record, a
 verdict, an issue comment's address, or the owner's words with their date where no
@@ -84,38 +78,26 @@ answer meets the words of the finding, the hand-back or the owner, and the
 answers differ in a result a person or another program sees, in the cases
 that fail, or in what a phase not yet built builds: the test
 `skills/implement/agentic-route.md` *Under agentic* gives the `Planning`
-row, read for one decision. It also
-sends a round finding whose fix needs a unit the frame does not name, as
-`skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
-name waits for the fold* states, with the round's other decisions, before
-the fix pass, where its paste-ready fix or its grounds show the unit, and
-when the fix pass's hand-back names it otherwise. Every other decision is the
-orchestrator's rewrite alone, a decision the owner made among them. The version
-move and a prevention home are the orchestrator's
-decisions, because another rule gives each to the orchestrator to decide:
-the move by `skills/implement/start-of-a-run.md` *Orchestrator: how the work
-is routed*, and the home by the paragraph opening *A problem that recurs
-within a run gets a prevention home at once* of
-`skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket*. Where a crafter builds the work
-item that carries the move and its `frame/plan.md` *Operational impact*
-does not name it, the
-orchestrator rewrites that section with the move before it spawns the last
-phase, because the crafter reads its version
-write there. `skills/implement/fold-and-reframe.md` states what a framer
-sent a decision writes, and `skills/core/SKILL.md` *Each agent judges its
-own target, independently of the others* the reason the open choice is the
-framer's: the framer judges what the work should be. The framer's
-answer is its own rewrite of the frame, which
-`skills/implement/fold-and-reframe.md` has it name by coordinate, so the
-orchestrator rewrites none of those statements again. A statement the framer's
-hand-back names in `routing.md` or `pr.md`
-is the orchestrator's to repair. A statement found in a file the crafter
-writes, `gaps.md` or `changelog.md`, goes to a fix pass before the
-orchestrator spawns the next round or phase. That fix pass is the
-implementer's, and `skills/code-review/orchestration.md` *Orchestrator: a
-phase is a fresh crafter, and a fix pass resumes the implementer* defines
-the implementer.
+row, read for one decision. Every other decision is the orchestrator's rewrite alone, a
+decision the owner made among them. The version move and a prevention home are the
+orchestrator's decisions, because another rule gives each to the orchestrator to decide:
+the move by `skills/implement/start-of-a-run.md` *Orchestrator: how the work is routed*,
+and the home by the paragraph opening *A problem that recurs within a run gets a
+prevention home at once* of `skills/implement/orchestration.md` *Orchestrator: the order
+inside a ticket*. Where a crafter builds the work item that carries the move and its
+`frame/plan.md` *Operational impact* does not name it, the orchestrator rewrites that
+section with the move before it spawns the last phase, because the crafter reads its
+version write there. `skills/implement/fold-and-reframe.md` states what a framer sent a
+decision writes, and `skills/core/SKILL.md` *Each agent judges its own target,
+independently of the others* the reason the open choice is the framer's: the framer
+judges what the work should be. The framer's answer is its own rewrite of the frame,
+which `skills/implement/fold-and-reframe.md` has it name by coordinate, so the
+orchestrator rewrites none of those statements again. A statement the framer's hand-back
+names in `routing.md` or `pr.md` is the orchestrator's to repair. A statement found in a
+file the crafter writes, `gaps.md` or `changelog.md`, goes to a fix pass before the
+orchestrator spawns the next round or phase. That fix pass is the implementer's, and
+`skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a
+fix pass resumes the implementer* defines the implementer.
 
 **A name is not folded.** A rewrite after a build or a fix answers what a later reader
 stands on, and no name of the code. It answers a frame statement HEAD contradicts only

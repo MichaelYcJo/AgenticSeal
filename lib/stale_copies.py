@@ -5,18 +5,18 @@ A work item's records restate one fact in several files, and a fix that
 changes the fact in one of them leaves the others for the next round to
 find (#1612). Contract rule 19 asks the writer to look for what stood on
 the old fact; this look runs that search on the records, and leaves the
-judgment of each place to the writer. `hooks/edit-leaves-copies.py` runs it
-after an `Edit` call, and states what it reads of the call and how it fails.
+judgment of each place to the writer.
 `skills/implement/scripts/record_replace.py`, `agentic replace`, runs it
 after the replacement it makes itself.
 
-It answers three questions. `located` says which record a path names: the
-path is absolute and stands at `<root>/threads/<id>/<file>`, where
-`<root>/README.md` opens with a marker of `lib/optin.py#MARKERS`, and
-`<file>` ends in `.md`, stands outside `trail/` and is not `inspection.md`,
-with no link anywhere from the root down to the file. `read_as` answers the
-same, with why where a path names none. `places` says where the replaced
-words still stand, and `context` writes the text that names those places.
+It answers these questions. `read_as` says which record a path names, and
+why where it names none: the path is absolute and stands at
+`<root>/threads/<id>/<file>`, where `<root>/README.md` opens with a marker
+of `lib/optin.py#MARKERS`, and `<file>` ends in `.md`, stands outside
+`trail/` and is not `inspection.md`, with no link anywhere from the root
+down to the file. `records` lists the records of a work item. `places` says
+where the replaced words still stand, and `context` writes the text that
+names those places.
 
 The records searched are the `.md` files of `<root>/threads/<id>/` outside
 `trail/` and other than `inspection.md`, the edited file among them, as they
@@ -32,18 +32,16 @@ the edit, so a change at an end of the old text keeps the words beside it. A
 word the edit's edge cuts is joined to the string it touches. Where the new
 text is empty or does not stand in the file, they come from the old text
 alone, so a deletion at an end of the old text can keep no span. Where the
-new text also stands earlier in the file, or a `replace_all` edit put it at
-several places, they come from its first place, and a span made of another
-place's words matches nothing or a place that holds those words. A span is
-kept where it holds `MIN_WORDS` words and `MIN_CHARS` characters or more,
-the floor #1612 measured its replay of past edits at. A place is a record
-whose text, each run of whitespace made one space, holds a kept span, and
-its line is the one where the span opens. The text names each place by its
-path under the work item's directory and its line, with the words that stand
-there, cut after `SHOWN` characters, and says what the writer does with it.
-It stays under `LIMIT` characters, the length past which the harness moves a
-hook's context to a file behind a preview: the places that do not fit are
-counted and not listed.
+new text also stands earlier in the file, they come from that earlier place,
+and a span made of another place's words matches nothing or a place that
+holds those words. A span is kept where it holds `MIN_WORDS` words and
+`MIN_CHARS` characters or more, the floor #1612 measured its replay of past
+edits at. A place is a record whose text, each run of whitespace made one
+space, holds a kept span, and its line is the one where the span opens. The
+text names each place by its path under the work item's directory and its
+line, with the words that stand there, cut after `SHOWN` characters, and
+says what the writer does with it. It stays under `LIMIT` characters: the
+places that do not fit are counted and not listed.
 
 It reads words, so a copy in other words is not found, and a place that
 holds the same words for another fact is named; the text says such a place
@@ -71,7 +69,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import optin
 
 # The words taken on each side of a changed span, from the edited file
-# around `new_string`, or from `old_string` where the file does not place it.
+# around the new text, or from the old text where the file does not place it.
 AROUND = 3
 
 # The floor a span is kept at: this many words, and this many characters
@@ -105,17 +103,11 @@ IS_INSPECTION = "it is the inspector's `" + INSPECTION + "`"
 LINKED = "a link stands on the path from the records root down to it"
 
 
-def located(path):
-    """`(item, rel)` for the absolute PATH of a record the look reads: the
-    work item's directory and the record's `/`-joined path under it; None
-    where PATH is another file, or has a link anywhere from the root down to
-    it. The file itself need not stand."""
-    return read_as(path)[0]
-
-
 def read_as(path):
-    """`((item, rel), "")` where `located` answers PATH, and `(None, why)`
-    where it does not, `why` being one of the sentences above."""
+    """`((item, rel), "")` for the absolute PATH of a record the look reads,
+    the work item's directory and the record's `/`-joined path under it, and
+    `(None, why)` where PATH names no record, `why` being one of the
+    sentences above. The file itself need not stand."""
     if not os.path.isabs(path):
         return None, NOT_ABSOLUTE
     path = os.path.normpath(path)
@@ -250,7 +242,7 @@ def places(item, rel, old, new):
     """`(rel, line, span)` for each place in the records of the work item at
     ITEM that still holds words the edit of the record REL, from OLD to NEW,
     replaced, in path, line and span order. REL is read as it stands after
-    the edit, and ITEM and REL are what `located` answered. A record that is
+    the edit, and ITEM and REL are what `read_as` answered. A record that is
     not there or cannot be read as UTF-8 raises, one that holds no place
     among them."""
     with open(os.path.join(item, *rel.split("/")), encoding="utf-8") as f:

@@ -130,22 +130,22 @@ brings another that may not be deferred, the next message asks what the mechanis
 decides and does not ask for it to be widened, and the messages before the build are
 bounded. A decision made later in the run is written into the frame in place, and git
 keeps the text it replaced. A framer answers it first only where its words admit more
-than one design, or where a fix needs a unit that no frame sentence names, so a choice
-of what the work is stays the framer's. One exchange bounds the proposals of the reading
-before the first build spawn, so the orchestrator cannot override the framer by a second
-round. That exchange does not bound the messages on cases decided as built: in #2193 the
-orchestrator sent five of them before the build, since the cases built kept bringing
-others that it could not defer, and it was the message asking what the mechanism has to
-know that brought a mechanism which closed them. The count and the question are in
-`skills/implement/frame-reading.md` *Each case left out is decided before the build*.
-Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a reading that
-proposed nothing among them, and the run's table, posted on the work item's pull
-request, carries the counts of those rows beside the count of the defects found later
-whose cause is the frame departing from the issue, so the settle can weigh the reading
-against what it cost and what it missed. It is guidance and no script reads it. The
-procedure is `skills/implement/frame-reading.md` *The frame is read against the issue at
-the spawn*, and the framer's half is `skills/implement/framing.md` *An orchestrator's
-reading of the frame is answered in one exchange*.
+than one design, so a choice of what the work is stays the framer's. One exchange bounds
+the proposals of the reading before the first build spawn, so the orchestrator cannot
+override the framer by a second round. That exchange does not bound the messages on
+cases decided as built: in #2193 the orchestrator sent five of them before the build,
+since the cases built kept bringing others that it could not defer, and it was the
+message asking what the mechanism has to know that brought a mechanism which closed
+them. The count and the question are in `skills/implement/frame-reading.md` *Each case
+left out is decided before the build*. Each reading leaves one row of `frame/plan.md`
+*Judgments of the run*, a reading that proposed nothing among them, and the run's table,
+posted on the work item's pull request, carries the counts of those rows beside the
+count of the defects found later whose cause is the frame departing from the issue, so
+the settle can weigh the reading against what it cost and what it missed. It is guidance
+and no script reads it. The procedure is `skills/implement/frame-reading.md` *The frame
+is read against the issue at the spawn*, and the framer's half is
+`skills/implement/framing.md` *An orchestrator's reading of the frame is answered in one
+exchange*.
 check: tests/text/test_a_case_the_frame_leaves_out_is_run.py
 
 **Contract rule 21 writes out the command forms Claude Code's parser
@@ -412,17 +412,13 @@ it (`docs/experiments/2026-12-19-what-the-inspector-caught-since-0600.md`).
 or more (#2064): a fact
 written once has no second statement to disagree with. The framer
 judges what the work should be, so a decision whose words admit more
-than one design reaches it, and so does a unit a fix needs that no
-frame sentence names. No rewrite answers a statement the build
-contradicts only in a name, an argument or a coordinate of the code:
-the phase record's line on the departure, or a close block's `answer:`
-after a fix pass, holds it. Who rewrites, what sends a decision to a
-framer and the order are `skills/implement/decisions-after-the-frame.md`
-*Orchestrator: a decision made after the frame is committed*, how the
-frame is read is `skills/implement/SKILL.md` *Document layout*,
-and what a unit is, the fix pass's stop and its reason are
-`skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
-name waits for the fold*.
+than one design reaches it. A fix that needs a new part is no such case by itself. No
+rewrite answers a statement the build contradicts only in a name, an argument or a
+coordinate of the code: the phase record's line on the departure, or a close block's
+`answer:` after a fix pass, holds it. Who rewrites, what sends a decision to a framer
+and the order are `skills/implement/decisions-after-the-frame.md` *Orchestrator: a
+decision made after the frame is committed*, and how the frame is read is
+`skills/implement/SKILL.md` *Document layout*.
 check: tests/text/test_the_rules_have_one_owner.py
 
 **A round's findings on a work item's records are bounded to the
