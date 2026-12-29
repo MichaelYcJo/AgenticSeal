@@ -9,7 +9,7 @@ The tree as read at `b88e0a926`.
 3. **The cases of the shared look move from the hook's command to the look or to `agentic replace`.** `tests/hooks/test_edit_leaves_copies.py` is the only holder of what the look finds, so each of its cases that holds a behaviour of `lib/stale_copies.py` stands after the change in `tests/lib/test_stale_copies.py` or `tests/skills/test_record_replace.py`, or a case there already holds that behaviour. Only a case of the payload or of the printed object goes. The two cases of `Test_located` hold through `read_as` that a root that is a link is refused before its marker is read.
 4. **The wait of a fix for a fold leaves** (#2209): the section of `skills/implement/fix-pass.md`, the paragraph of `skills/implement/fold-and-reframe.md` on a fold sent for a unit, and every statement R2 marks so.
 5. **What a fix pass does in the wait's place is said once, by the rules that stand.** It builds what its fix needs, and a gap it fills is named as `skills/implement/SKILL.md` *The frame is judged before it is built to* already states for a fix pass. No new rule is written.
-6. **The answered rows leave `agentory/follow-up.md`**: every row of *Schedulable items with nowhere else to go* that #2205 or #2206 answers. The row on #2192 stays.
+6. **The answered rows leave `agentory/follow-up.md`**: the eleven rows of *Schedulable items with nowhere else to go* that ask about #1613, #1612, #1614, #1615, #1623, #1632 and #1633, #1659, #1631, #1751, #1786 and #1787. #2205 answers the first five and #2206 the others, #1633 among them. The row on #2192 stays.
 7. **`changelog.md` holds the two removals**, the hook's under `### Removed`.
 
 Out: the false sentences of the release note, #2210, which the owner put after this release; and any mechanism in place of either removal.
@@ -40,7 +40,7 @@ None. No later phase, other person or other program reads anything new.
 
 | Rule | Document |
 |---|---|
-| The orchestrator reads the places that `agentic replace` names, and searches the work item's directory for the other statements of a fact it changes, whichever way it edits | `skills/implement/decisions-after-the-frame.md`, *Orchestrator: a decision made after the frame is committed* |
+| The orchestrator reads the places that `agentic replace` names. No look follows an `Edit`: the search the paragraph opening **A commit that changes a statement reaches every statement of the fact** already asks for covers it, and is not said a second time | `skills/implement/decisions-after-the-frame.md`, *Orchestrator: a decision made after the frame is committed* |
 | A framer answers a decision only where it leaves a design choice open; a fix that needs a new part is no such case by itself | `docs/running/the-agent-set.md`, each paragraph R2 names |
 
 ## Statements of a rewritten fact
@@ -96,7 +96,7 @@ git grep -n -i -E 'waits? for (the|a) fold|unit a fix needs|needs a unit|unit (t
 | The hook and its registration | `hooks/edit-leaves-copies.py`, and `hooks/hooks.json` `PostToolUse` | The owner decided it on 2026-12-29 in #2208: 8 of 32 notes were acted on. `agentic replace` keeps the look |
 | The hook's cases | `tests/hooks/test_edit_leaves_copies.py` | *Scope* item 3 gives each case of the look its place |
 | The look's entry for the hook | `lib/stale_copies.py#located` | `read_as` answers the same with the reason |
-| The case that compares the hook with the command | `tests/skills/test_record_replace.py#Test_main.test_accepts_and_names_the_places_the_hook_names` | No hook is left to compare with. That the command names each place in order is held beside it |
+| The case that compares the hook with the command | `tests/skills/test_record_replace.py#Test_main.test_accepts_and_names_the_places_the_hook_names` | No hook is left to compare with. `#Test_main.test_accepts_and_names_each_place_in_path_order` holds that the command names each place in order |
 | The wait of a fix for a fold, and the fold that answers it | `skills/implement/fix-pass.md` *A fix that needs a unit the frame does not name waits for the fold*, and `skills/implement/fold-and-reframe.md`, the paragraph opening **A fold sent for a unit a fix needs** | The owner decided it on 2026-12-29 in #2209: no recorded pass waited |
 | The pins on both | `tests/text/test_the_rules_have_one_owner.py`, `tests/text/test_review_axes.py`, `tests/behaviour/test_chain_hooks_hardening.py`, `tests/behaviour/test_the_stamp_reaches_the_person_it_is_drawn_for.py`, each line R1 or R2 prints | They hold what the rows above remove. A case that also holds a rule that stays keeps that part |
 | The answered rows | `agentory/follow-up.md` *Schedulable items with nowhere else to go* | #2205 and #2206 hold the answers |

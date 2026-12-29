@@ -15,7 +15,7 @@
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
 | 1 | nothing | The hook is gone, the look keeps its cases, and `agentic replace` does what it did. *Scope* items 1 to 3, R1, S1 to S3, and the hook's entry of item 7 | `bin/test tests/lib/test_stale_copies.py tests/skills/test_record_replace.py tests/hooks tests/behaviour tests/text tests/test_censuses.py -q`; the runs S2 and S3 name; the search of R1 at HEAD; the command of the `Fast checks` key | c677c0af9 |
-| 2 | phase 1, which changes the same rule files | No text has a fix wait for a fold, and the answered rows are gone. *Scope* items 4 to 7, R2, S4, S5 | `bin/test tests/behaviour tests/text tests/test_censuses.py -q`; the search of R2 at HEAD; a read of `agentory/follow-up.md`; the command of the `Fast checks` key | pending |
+| 2 | phase 1, which changes the same rule files | No text has a fix wait for a fold, and the answered rows are gone. *Scope* items 4 to 7, R2, S4, S5. It also takes out the sentence phase 1 added to `skills/implement/decisions-after-the-frame.md`, "It searches the work item's directory for the other statements", with its pin and its half of the row of `changelog.md`, as `## Rule changes` row 1 has it | `bin/test tests/behaviour tests/text tests/test_censuses.py -q`; the search of R2 at HEAD; a read of `agentory/follow-up.md`; the command of the `Fast checks` key | pending |
 
 ## Overlap with the release
 
