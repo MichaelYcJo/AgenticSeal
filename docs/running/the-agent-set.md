@@ -125,14 +125,21 @@ and decided by the party that drew the frame, and the orchestrator edits no fram
 but the *Decision* cells of the cases left out in that exchange, where a case it decides
 as built, and a row of *Cases left out* that the framer has to fill, are no proposals:
 the framer rejects none, and one that waited on the framer's answer goes in a message
-after the exchange, which bounds the proposals alone. A
-decision made later in the run is written into the frame in place, and git keeps the
-text it replaced. A framer answers it first only where its words admit more than one
-design, or where a fix needs a unit that no frame sentence names, so a choice of what
-the work is stays the framer's. One exchange bounds the proposals of the reading before
-the first build spawn, so neither a loop nor the orchestrator overriding the framer can
-start. Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a reading
-that proposed nothing among them, and the run's table, posted on the work item's pull
+after the exchange, under a bound of its own. Where handling a case decided as built
+brings another that may not be deferred, the next message asks what the mechanism
+decides and does not ask for it to be widened, and the messages before the build are
+bounded. A decision made later in the run is written into the frame in place, and git
+keeps the text it replaced. A framer answers it first only where its words admit more
+than one design, or where a fix needs a unit that no frame sentence names, so a choice
+of what the work is stays the framer's. One exchange bounds the proposals of the reading
+before the first build spawn, so the orchestrator cannot override the framer by a second
+round. That exchange does not bound the messages on cases decided as built: in #2193 the
+orchestrator sent five of them before the build, since each case built brought another
+that it could not defer, and it was the message asking what the mechanism has to know
+that brought a mechanism which closed them. The count and the question are in
+`skills/implement/frame-reading.md` *Each case left out is decided before the build*.
+Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a reading that
+proposed nothing among them, and the run's table, posted on the work item's pull
 request, carries the counts of those rows beside the count of the defects found later
 whose cause is the frame departing from the issue, so the settle can weigh the reading
 against what it cost and what it missed. It is guidance and no script reads it. The
@@ -467,8 +474,12 @@ and the finding round runs each and raises, among those not deferred within the
 limits, the ones in which the issue is not met, its harm comes or something that
 worked is broken.** A row says what the base gives in the case and what shows
 it, and no row that lacks this is deferred: in #2190 a row did not say it, and
-the orchestrator deferred a case in which something that worked at the base no
-longer did.
+the orchestrator deferred a case in which something that worked at the base
+stopped. A case in which something that worked at the base stops, a refusal
+among it, is not deferred however rare its state is, and the cell of a deferral
+says that nothing of the kind stops: in #2200 both of a row's cells showed that
+something that had worked stopped, and the orchestrator weighed how rare the
+state was and deferred the case.
 A deferral that departs from an item of the issue stands in that item before the
 build begins, since the inspector takes a later one as an agent's word (#2189).
 No item keeps such an exception for a case that is not deferred, since the
