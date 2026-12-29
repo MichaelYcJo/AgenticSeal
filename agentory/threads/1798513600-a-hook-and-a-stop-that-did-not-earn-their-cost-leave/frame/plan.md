@@ -26,7 +26,7 @@ Read on 2026-12-29: no other work item of the release is open. The settle of the
 No migration, variable, dependency, configuration key or version move.
 
 - **What a user sees.** An update takes the hook away with nothing to do. No note follows an `Edit` of a record.
-- **The failure direction.** Less is named, and nothing more is refused. A copy left by an `Edit` is for the writer's own search, the round and the inspector to find.
+- **The failure direction.** Less is named, and nothing more is refused. A copy left by an `Edit` is for the writer's own search and the round to find.
 - **The prompt budget.** No question is added, and a fix pass that met the wait would have cost a framer's spawn, which it no longer does.
 - **The platforms.** The suite runs on macOS here, and CI runs the other platforms.
 - **What it removes.** `frame/design.md` `## Removes`. No mechanism is added.

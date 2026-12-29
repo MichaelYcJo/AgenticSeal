@@ -93,7 +93,7 @@ git grep -n -i -E 'waits? for (the|a) fold|unit a fix needs|needs a unit|unit (t
 
 | Removes | Coordinate | Where it lands, or why it can go |
 |---|---|---|
-| The hook and its registration | `hooks/edit-leaves-copies.py`, and `hooks/hooks.json` `PostToolUse` | The owner decided it on 2026-12-29 in #2208: 8 of 32 notes were acted on. `agentic replace` keeps the look |
+| The hook and its registration | `hooks/edit-leaves-copies.py`, and `hooks/hooks.json` `PostToolUse` | The owner decided it on 2026-12-29 in #2208: an `Edit` that followed was seen to act on 8 of 32 notes, a lower bound. `agentic replace` keeps the look |
 | The hook's cases | `tests/hooks/test_edit_leaves_copies.py` | *Scope* item 3 gives each case of the look its place |
 | The look's entry for the hook | `lib/stale_copies.py#located` | `read_as` answers the same with the reason |
 | The case that compares the hook with the command | `tests/skills/test_record_replace.py#Test_main.test_accepts_and_names_the_places_the_hook_names` | No hook is left to compare with. `#Test_main.test_accepts_and_names_each_place_in_path_order` holds that the command names each place in order |
