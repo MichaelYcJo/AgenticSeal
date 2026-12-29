@@ -45,8 +45,8 @@ it* names writes. In a record of the work item, `agentic replace` names in its o
 output the places in the work item's records that still hold the replaced words, and the
 orchestrator reads each named place and rewrites each one that states the decision's
 fact. It searches the work item's directory for the other statements of a fact it
-changes, whichever way it edits. Git keeps the text each rewrite replaced. No row of *Judgments of the
-run* is written as a correction of the frame, and no reader reads a row as one
+changes, whichever way it edits. Git keeps the text each rewrite replaced. No row of
+*Judgments of the run* is written as a correction of the frame, and no reader reads a row as one
 (`skills/implement/SKILL.md` *Document layout*). The commit's body holds the decision as
 made, the record it came from, which is a finding as `round-<N>#<n>`, a phase record, a
 verdict, an issue comment's address, or the owner's words with their date where no

@@ -478,7 +478,8 @@ repair of it.
 
 No hook sends your code, your paths or your prompts anywhere: what the
 `SessionStart` hook prints, the reason the `PreToolUse` hook refuses a call
-with, and the line the `Agent` hook prints, go into the session's own context, as a file the session opens does.
+with, and the line the `Agent` hook prints, go into the session's own
+context, as a file the session opens does.
 These side effects are worth stating outright: the inspector's
 `agentic stamp --inspection`, run once on
 an `inspection.md` reading `cleared`, writes the stamp's values under
