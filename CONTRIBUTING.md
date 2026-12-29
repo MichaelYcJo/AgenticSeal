@@ -370,38 +370,31 @@ each kind where the mutation table shows the sample kills what enumerating
 the whole input space killed. These bind the rewrite and nothing in CI: the
 seconds the record states are read by the release table, not by a gate.
 
-**A rebuilt module's record carries its move check or its mutation table,
+**A rebuilt module's record carries its mutation table or its item counts,
 and one line per removed case.** The contributor writes it into the phase
 record of the work item that rebuilt the module, in four parts:
 
-- the move check, `bin/agentic layout --moved <base> --from <old file>...
-  --to <new file>...`, with its command and its last line. One run covers
-  a group, the modules of one shipped directory or a smaller group rebuilt
-  together, and names every old file the group's cases came from after
-  `--from` and every new file the group wrote after `--to`; an old file
-  that keeps cases for a later group stands in both lists. It passes where
-  every condition `skills/verify/scripts/test_layout.py`'s docstring
-  states for `--moved` holds. Where it exits 0, the group's cases were
-  only moved and the record has no mutation table. Where it exits 1, each
-  module of the group carries the mutation table, and so does a module
-  written anew. A failing case that stands in a file declaring no `TARGET`
-  counts for the shipped module whose function it calls as its subject.
-  Where it calls no shipped module as its subject, as a check across files
-  or a case reading prose does, it counts for every definition of a name
-  its line names that the working tree's reading reaches, in each file
-  that holds one, less any definition the base's reading also reaches in
-  the same file and as written. Those definitions' decision points carry
-  the mutants: each branch of a function, each entry of a collection the
-  case reads, and, for any other definition, the value it binds, an
-  import's module among them; they run against the cases whose lines send
-  them there and no others. A module's mutants sit at the decision points
-  where a case accepts or refuses, one or two per class and one more for
-  each further decision point a function holds, so their count follows
+- the mutation table of each module written anew, or with a case changed
+  beyond its place, its name or the class around it. For a module whose cases
+  were only moved, the record carries in its place the number of items pytest
+  collects from the old files before and from the new files after, the census
+  case left out of both, which are equal, with the command that printed each.
+  That a moved case is unchanged is the review's to read. A changed case that
+  stands in a file declaring no `TARGET` counts for the shipped module whose
+  function it calls as its subject. Where it calls no shipped module as its
+  subject, as a check across files or a case reading prose does, it counts for
+  each definition it reads that the change added or altered. Those
+  definitions' decision points carry the mutants: each branch of a function,
+  each entry of a collection the case reads, and, for any other definition,
+  the value it binds, an import's module among them; they run against the
+  cases that read them and no others. A module's mutants sit at the decision
+  points where a case accepts or refuses, one or two per class and one more
+  for each further decision point a function holds, so their count follows
   the module's classes. They run against the new file in one
   `bin/agentic mutate` call with `-x` in its tests command. The old files'
   column runs only for a mutant the new file lets survive: where the old
-  files miss it too, the table names an old gap, and where they kill it,
-  the new file gets a case seen red on that mutant;
+  files miss it too, the table names an old gap, and where they kill it, the
+  new file gets a case seen red on that mutant;
 - the module's cases and seconds before and after, from
   `bin/test <files> -q` on the machine that built it;
 - the real-git cases kept, each named;
