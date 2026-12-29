@@ -8,7 +8,8 @@ row before the build, and #2177 has an "as today" of a failure run at the base
 and at the target. Each case here holds what the design of the work item that
 took its issue asks of a text, in an acceptance row or in *Scope*. #2189 and
 #2190 add what a row says of the base, and the order in which a deferral is
-written. Whether a
+written. #2200 has no rare state lift a bar, and #2193 has the messages that
+follow a case decided as built ask what its mechanism decides, and end. Whether a
 party does what the text says is the party's act, which no case holds.
 """
 
@@ -19,7 +20,7 @@ import sys
 from conftest import ROOT, flattened, read, section
 
 # No TARGET: its cases hold the texts that state the rules of #2146, #2176,
-# #2177, #2189 and #2190.
+# #2177, #2189, #2190, #2193 and #2200.
 
 TEMPLATE = os.path.join("templates", "records", "sdd-design.md")
 FRAMING = os.path.join("skills", "implement", "framing.md")
@@ -344,9 +345,9 @@ def test_the_orchestrator_decides_each_row_before_the_build():
             "what handling the case would take, as the row says",
             "as a decision and not a proposal",
             "takes the place of the case's row",
-            "`deferred <date>, <home>: <grounds>`",
-            "goes in a message after that answer, which holds such cases and rows "
-            "to fill and nothing else",
+            "`deferred <date>, <home>: worked at the base and stops: nothing; "
+            "<grounds>`",
+            "goes in a message after that answer. The framer rejects none",
             "The framer rejects none",
             "the orchestrator decides the row once more",
             "Where the session drew the frame, it handles the case itself",
@@ -360,8 +361,8 @@ def test_the_orchestrator_decides_each_row_before_the_build():
         (
             "except a case it decides as built, which is a decision",
             "Answer each proposal with agree",
-            "A message after it may hold cases decided as built and rows to fill, and "
-            "nothing else",
+            "A message after it may hold cases decided as built, the question on "
+            "what a mechanism decides and rows to fill, and nothing else",
             "and reject none",
         ),
         FRAMING,
@@ -413,7 +414,7 @@ def test_a_case_under_a_bar_is_not_deferred():
     holds(
         decided(),
         (
-            "something that worked at the base no longer does in it",
+            "something that worked at the base stops in it",
             "the issue names the case itself, outside an exception the "
             "orchestrator wrote for a deferral",
             "the harm the issue describes comes in it, unless only a state that "
@@ -435,7 +436,7 @@ def test_a_case_under_a_bar_is_not_deferred():
         decided(),
         (
             "A row that is barred and not built keeps `open`, and so does a row "
-            "added after the first build spawn: the rule on an `open` row above "
+            "added after the first build spawn: the rule on an `open` row below "
             "holds of each",
         ),
         DECIDED,
@@ -523,9 +524,11 @@ def test_a_row_is_held_against_what_worked_at_the_base_before_it_is_deferred():
             "and what it gave, and runs nothing for it",
             "compares that cell with the one on what the tree gives once the work "
             "is built",
-            "Where something that worked at the base no longer does, the row is "
-            "not deferred",
-            "say from the two cells why that bar does not hold",
+            "and so answers, before it weighs any ground, whether something that "
+            "worked at the base stops",
+            "`<grounds>` open with what the two cells on the base and on the built "
+            "work give, then say why the other bars do not hold where one comes "
+            "near, and then weigh",
             "A cell that says the result cannot be shown, and why, is filled, and "
             "its row is not deferred: it is decided as built, or keeps `open`",
         ),
@@ -586,7 +589,7 @@ def test_the_exception_stands_in_the_item_before_the_cell_and_the_build():
             "Each such item takes it where the case departs from several",
             "Where the edit is refused or fails, the row is not deferred",
             "Only then does the orchestrator write `deferred <date>, <home>: "
-            "<grounds>`",
+            "worked at the base and stops: nothing; <grounds>`",
             "Both writes end before the build begins",
             "takes one whose time is not before the branch's first commit outside "
             "`agentory/`, or one that stands outside the item as a note or a "
@@ -701,7 +704,7 @@ def test_an_open_row_waits_only_for_a_finding_round_still_to_come():
             "a row of `frame/questions.md` whose `Who can answer` cell reads `a "
             "person`",
             "departs from a decision or a *Done when* item of the issue, or a bar "
-            "below holds of it or cannot be ruled out, the default of that "
+            "above holds of it or cannot be ruled out, the default of that "
             "question is that the work item waits for the answer",
             "a `cleared` verdict does not take the answer's place",
             "In every other case the default leaves the case as the built work "
@@ -730,5 +733,176 @@ def test_the_policy_root_states_what_a_row_says_and_when_a_deferral_stands():
     holds(
         paragraph(path, "**The orchestrator reads the frame against the issue"),
         ("a row of *Cases left out* that the framer has to fill, are no proposals",),
+        path,
+    )
+
+
+def test_a_rare_state_lifts_no_bar():
+    """#2200, rows S1 and S2: the bars are read before anything is weighed."""
+    text = decided()
+    holds(
+        text,
+        (
+            "A case is not deferred where one of these holds of it",
+            "a row on which a bar holds is a barred row",
+            "something that worked at the base stops in it. A refusal that the "
+            "base gave is something that worked, unless the issue asks to end "
+            "that refusal in the case",
+            "A bar holds whatever handling the case would take, however rare the "
+            "state is, and however small the harm looks",
+            "The exception in the bar on the issue's harm, for a state that the "
+            "merged version cannot bring about, is that bar's alone and lifts no "
+            "other",
+        ),
+        DECIDED,
+    )
+    order = [
+        text.index(lead)
+        for lead in (
+            "The build begins at that spawn",
+            "A case is not deferred where one of these holds",
+            "A row is not deferred while its cell",
+            "On a row on which no bar holds, the orchestrator weighs",
+            "- **Built.**",
+        )
+    ]
+    assert order == sorted(order)
+    assert "no longer does, the row is not deferred" not in text
+
+
+def test_only_a_row_under_no_bar_is_weighed_and_its_cell_answers_the_bar():
+    """#2200, row S3."""
+    holds(
+        decided(),
+        (
+            "On a row on which no bar holds, the orchestrator weighs what handling "
+            "the case would take, as the row says, against who meets the result "
+            "and for how long",
+            "How rare the state is counts in that weighing, and in no bar",
+            "The words from `worked` to `nothing;` are fixed, and they answer the "
+            "bar on what worked at the base: a cell that would need another word "
+            "than `nothing` there is not a deferral, and its row is built or "
+            "keeps `open`",
+        ),
+        DECIDED,
+    )
+
+
+def test_a_deferral_written_without_the_answer_is_decided_anew():
+    """#2200, row S4."""
+    holds(
+        decided(),
+        (
+            "A cell that reads `deferred` without the words from `worked` to "
+            "`nothing;` was written before this rule",
+            "Where the build has not begun, the orchestrator decides the row anew, "
+            "and the rule on a kept exception below holds where the row ends as "
+            "not deferred",
+            "Where the build has begun, the cell stands, and the finding round "
+            "runs the row as it runs any deferred row",
+        ),
+        DECIDED,
+    )
+
+
+def test_a_barred_row_brought_by_a_built_case_asks_about_the_mechanism():
+    """#2193, row S5: the next message, its question and the last message."""
+    holds(
+        decided(),
+        (
+            "Where handling a case brings a barred row, the next message asks what "
+            "the mechanism decides",
+            "leaves or brings a barred row, or a row whose cell for the base is "
+            "not filled, the orchestrator's next message decides as built each "
+            "barred row that is worth a build and puts the question below on it, "
+            "and it does not ask for the mechanism to be widened",
+            "where it holds rows to fill alone it puts no question",
+            "The question is put once in a work item. After its answer one more "
+            "message may go, with the cases that are then decided as built, and "
+            "it is the last",
+            "No more than four messages go in all, the reading's among them, and "
+            "the fourth is the last whatever it holds",
+            "The reading's message, and a message on a row that an answer first "
+            "gave, go as stated above",
+            "Each message after the reading's may also hold rows to fill, and holds "
+            "nothing beside cases decided as built, the question and rows to fill",
+            "After the last, a barred row that is not handled keeps `open`, and so "
+            "does a row still to be filled",
+            "with no message where it is deferred",
+        ),
+        DECIDED,
+    )
+    holds(
+        decided(),
+        (
+            "which mechanism of the frame leaves it, what that mechanism has to "
+            "know to decide right, and which fact shows this directly",
+            "adds each such fact it has read, as a coordinate",
+            "*The rule a mechanism is kept against*",
+            "takes out of the frame what then decides nothing",
+            "what it looked at and why no such fact serves",
+            "The framer puts the same question to itself first",
+            "Where the session drew the frame, it puts the question to itself and "
+            "sends no message",
+        ),
+        DECIDED,
+    )
+
+
+def test_the_count_of_the_messages_stands_in_a_record_before_each_goes():
+    """#2193, row S9: a session that resumes reads how many messages went out."""
+    holds(
+        decided(),
+        (
+            "The same row says how many messages to the framer have gone out, the "
+            "reading's and the one about to go among them, and whether one of them "
+            "put the question below",
+            "The orchestrator writes it, or brings it up to date, before it sends "
+            "any message after the reading's, one that holds rows to fill alone "
+            "among them, and a session that resumes reads the count there",
+        ),
+        DECIDED,
+    )
+
+
+def test_the_framer_puts_the_question_before_it_hands_a_barred_row_back():
+    """#2193, row S5: the framer's half."""
+    holds(
+        paragraph(
+            FRAMING,
+            "**An orchestrator's reading of the frame is answered in one exchange.**",
+        ),
+        (
+            "the question on what a mechanism decides",
+            "Where your handling of one would leave a row on which a bar of that "
+            "section holds, put that question to yourself before you hand the row "
+            "back, and answer it where the orchestrator puts it",
+        ),
+        FRAMING,
+    )
+
+
+def test_the_policy_root_states_the_bar_and_the_bound():
+    """*Scope* item 5 of the work item that took #2193 and #2200."""
+    path = os.path.join("docs", "running", "the-agent-set.md")
+    holds(
+        paragraph(
+            path,
+            "**A frame lists each case the issue's words cover that it leaves out",
+        ),
+        (
+            "A case in which something that worked at the base stops, a refusal "
+            "among it, is not deferred however rare its state is, and the cell of "
+            "a deferral says that nothing of the kind stops",
+        ),
+        path,
+    )
+    holds(
+        paragraph(path, "**The orchestrator reads the frame against the issue"),
+        (
+            "Where handling a case decided as built brings another that may not be "
+            "deferred, the next message asks what the mechanism decides",
+            "the messages before the build are bounded",
+        ),
         path,
     )
