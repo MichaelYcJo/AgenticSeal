@@ -46,21 +46,21 @@ output the places in the work item's records that still hold the replaced words,
 orchestrator reads each named place and rewrites each one that states the decision's
 fact. It searches the work item's directory for the other statements of a fact it
 changes, whichever way it edits. Git keeps the text each rewrite replaced. No row of
-*Judgments of the run* is written as a correction of the frame, and no reader reads a row
-as one (`skills/implement/SKILL.md` *Document layout*). The commit's body holds the
-decision as made, the record it came from, which is a finding as `round-<N>#<n>`, a phase record, a
-verdict, an issue comment's address, or the owner's words with their date where no
-record holds them, and the document judged against. A decision between approaches is
-also a `chosen` row of *Alternatives considered* with its reason, and a row of
-`frame/grounding.md` `## Alternatives dropped` for each approach it was weighed against.
-A row of *Judgments of the run* stands only for a judgment no frame statement holds. Two
-frame statements that disagree after a rewrite are a defect of the frame, found as a
-finding located in its file. A statement a builder's hand-back names in `routing.md` is
-the orchestrator's to repair. It commits the rewrites and the repairs before the spawn
-or the resume that reads them, and the prompt of that spawn or resume names, as
-coordinates, the commits since the frame's commit. A decision that changes what a later
-phase builds rewrites that phase's row of *Phases* where its cells change, so the
-phase's spawn reads the rewritten row.
+*Judgments of the run* is written as a correction of the frame, and no reader reads a
+row as one (`skills/implement/SKILL.md` *Document layout*). The commit's body holds the
+decision as made, the record it came from, which is a finding as `round-<N>#<n>`, a
+phase record, a verdict, an issue comment's address, or the owner's words with their
+date where no record holds them, and the document judged against. A decision between
+approaches is also a `chosen` row of *Alternatives considered* with its reason, and a
+row of `frame/grounding.md` `## Alternatives dropped` for each approach it was weighed
+against. A row of *Judgments of the run* stands only for a judgment no frame statement
+holds. Two frame statements that disagree after a rewrite are a defect of the frame,
+found as a finding located in its file. A statement a builder's hand-back names in
+`routing.md` is the orchestrator's to repair. It commits the rewrites and the repairs
+before the spawn or the resume that reads them, and the prompt of that spawn or resume
+names, as coordinates, the commits since the frame's commit. A decision that changes
+what a later phase builds rewrites that phase's row of *Phases* where its cells change,
+so the phase's spawn reads the rewritten row.
 
 **A row whose answer the frame now states is not written.** Before it writes a row of
 *Judgments of the run*, the orchestrator asks whether the row's answer is a sentence it
