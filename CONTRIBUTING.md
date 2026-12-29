@@ -374,14 +374,14 @@ seconds the record states are read by the release table, not by a gate.
 and one line per removed case.** The contributor writes it into the phase
 record of the work item that rebuilt the module, in four parts:
 
-- the mutation table of each module written anew, or with a case added, cut,
-  merged or changed beyond its place, its name or the class around it. For
-  modules whose cases were only moved, the record carries in its place the
-  number of items pytest collects from the old files before and from the new
-  files after, the census case left out of both, which are equal, with the
-  command that printed each. One count covers a group, the modules rebuilt
-  together: it takes every old file the group's cases came from and every new
-  file the group wrote, and an old file that keeps cases for a later group is
+- the mutation table of each module of a group, the modules rebuilt together,
+  where one of them is written anew, or has a case added, cut, merged or
+  changed beyond its place, its name or the class around it. For a group
+  whose cases were only moved, the record carries in its place one count,
+  with the command that printed each number: the items pytest collects from
+  every old file the group's cases came from, before the move, and from every
+  new file the group wrote, after it, the census case left out of both. The
+  two numbers are equal. An old file that keeps cases for a later group is
   counted both before and after. That a moved case is unchanged is the
   review's to read. A changed case that
   stands in a file declaring no `TARGET` counts for the shipped module whose

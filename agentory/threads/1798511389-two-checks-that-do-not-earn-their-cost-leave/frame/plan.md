@@ -6,7 +6,7 @@
 |---|---|---|
 | Both checks are removed and no check takes their place | A new unguarded conversion, or a case changed while it moved, reaches the review with nothing naming it | chosen: the owner decided it on the reading posted on #2204 |
 | The cases that run the report on numbers out of range stay as they are | None | chosen: they hold the behaviour #175 and #192 repaired, and S3 shows one of them able to fail |
-| A module whose cases were only moved is recorded by its item count, before and after | A case changed in the move keeps the count | chosen: the review reads the moved text. A mutation table for every pure move would cost more than the check it replaces |
+| A group of modules rebuilt together whose cases were only moved is recorded by its item count, before and after | A case changed in the move keeps the count | chosen: the review reads the moved text. A mutation table for every pure move would cost more than the check it replaces |
 | One phase | A finding on one check waits for the other | chosen: both removals are deletions with few statements outside their files |
 | The wording of the rewritten texts, and which imports and constants lose their last user | | left to the build: no program matches the words, and the lint names an unused import |
 
