@@ -22,7 +22,8 @@ closure: ran `bash <scratch>/take2.sh b21` at `50953d28f`: taken twice, with the
 unverified: 3
 item: The full suite, the repository-wide lint and the typecheck over this branch
 answerer: the broad run: Test runner names the check broad gate
-state: open
+state: closed
+closure: answered: the check `broad gate` passed at `4be7bda39`, the head of pull request #2185
 ```
 
 ```aicd

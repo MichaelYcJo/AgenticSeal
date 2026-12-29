@@ -30,7 +30,8 @@ closure: ran `bash <scratch>/take.sh run3 repo prompt3.txt` at `deb28376b`: pass
 unverified: 4
 item: The repository's full suite, lint and typecheck, among them the test files that read a changed path and are outside the phase's set
 answerer: the broad run
-state: open
+state: closed
+closure: answered: the check `broad gate` passed at `e73376cf9`, the head of pull request #2184
 ```
 
 ```aicd

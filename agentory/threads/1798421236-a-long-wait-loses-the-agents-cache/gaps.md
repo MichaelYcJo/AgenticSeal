@@ -14,14 +14,16 @@ closure: ran `claude -p '<the prompt of the run>' --plugin-dir '<clone>' --model
 unverified: 2
 item: the full suite, the repository-wide lint and the typecheck
 answerer: the broad run: the orchestrator
-state: open
+state: closed
+closure: answered: the check `broad gate` passed at `a8180bfdd`, the head of pull request #2196
 ```
 
 ```aicd
 unverified: 3
 item: the row of agentory/follow-up.md for #2192: whether the agents of the first runs with the release that carries it still lose their cache on their own waits
 answerer: a later act, phase 1: the first run with the release that carries the work, read by the repository owner
-state: open
+state: closed
+closure: re-homed: the row of `agentory/follow-up.md` *Schedulable items with nowhere else to go* on #2192 asks it
 ```
 
 ## Not done

@@ -14,7 +14,8 @@ closure: ran `claude -p '<prompt>' --plugin-dir '<clone of 579d11809>' --model c
 unverified: 2
 item: The full suite, the repository-wide lint and the typecheck
 answerer: the broad run
-state: open
+state: closed
+closure: answered: the check `broad gate` passed at `89b3bd098`, the head of pull request #2194
 ```
 
 ## Not done
