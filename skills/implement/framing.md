@@ -352,7 +352,11 @@ reject with grounds; fold what you agreed into the frame's files; write each
 rejected proposal as one row of `frame/grounding.md` `## Alternatives
 dropped`. The exchange of proposals is one message each way, and what is left
 after it stands as your judgment. A message after it may hold cases decided as
-built and rows to fill, and nothing else. Handle each case decided as built,
-whichever message holds it, as that section states, and reject none. Fill each
+built, the question on what a mechanism decides and rows to fill, and nothing
+else. Handle each case decided as built, whichever message holds it, as that
+section states, and reject none. Where your handling of one would leave a row
+on which a bar of that section holds, put that question to yourself before you
+hand the row back, and answer it where the orchestrator puts it, both as that
+section states. Fill each
 row to fill in the cell `templates/records/sdd-design.md` *Cases left out*
 gives for the base, adding its column where the table has none.

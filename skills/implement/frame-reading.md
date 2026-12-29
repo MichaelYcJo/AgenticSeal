@@ -134,9 +134,27 @@ and what it missed under the core's mechanism rule.
 
 **The orchestrator decides each row of `frame/design.md` *Cases left out* as
 built or as deferred before the first build spawn, or before its own first
-edit of the build.** The build begins at that spawn, or at that edit. The
-orchestrator weighs what handling the case would take, as the row says,
-against who meets the result and for how long.
+edit of the build.** The build begins at that spawn, or at that edit.
+
+**A case is not deferred where one of these holds of it.** Each is a bar, and a
+row on which a bar holds is a barred row:
+
+- something that worked at the base stops in it. A refusal that the base gave
+  is something that worked, unless the issue asks to end that refusal in the
+  case;
+- the issue names the case itself, outside an exception the orchestrator wrote
+  for a deferral, and not only by a word that also covers it;
+- the harm the issue describes comes in it, unless only a state that the
+  merged version cannot bring about leads there, such as an entry that an
+  earlier version left.
+
+A bar holds whatever handling the case would take, however rare the state is,
+and however small the harm looks. The exception in the bar on the issue's harm,
+for a state that the merged version cannot bring about, is that bar's alone and
+lifts no other. Only an answer of the owner's leaves out a case that one of
+these bars. A row that is barred and not built keeps `open`, and so does a row
+added after the first build spawn: the rule on an `open` row below holds of
+each.
 
 **A row is not deferred while its cell *What the base gives in it, and what
 shows it* lacks the result or what shows it.** The cell lacks them where the
@@ -145,32 +163,41 @@ it is empty, where it holds a result and nothing that shows it, and where what
 it names does not show the result. Before it defers a row, the orchestrator
 opens what the cell names, the file at the quoted line or the command and what
 it gave, and runs nothing for it. It then compares that cell with the one on
-what the tree gives once the work is built. Where something that worked at the
-base no longer does, the row is not deferred. Where it defers, the grounds in
-the *Decision* cell say from the two cells why that bar does not hold. A cell
-that says the result cannot be shown, and why, is filled, and its row is not
-deferred: it is decided as built, or keeps `open`.
+what the tree gives once the work is built, and so answers, before it weighs
+any ground, whether something that worked at the base stops. A cell that says
+the result cannot be shown, and why, is filled, and its row is not deferred: it
+is decided as built, or keeps `open`.
 
 **A row that lacks them goes to the framer as a row to fill, which is no
 proposal.** The framer rejects none, and the reading's four numbers do not
 count it. It goes in the reading's message, or, where the framer's answer
-first gave the row, in a message after that answer. Such a message holds rows
-to fill and cases decided as built, and nothing else. Each row is sent once to
-be filled, and one that still lacks them is decided as built, or keeps `open`.
+first gave the row, in a message after that answer. What else such a message
+holds, and how many messages go, the paragraph below that opens **Where
+handling a case brings a barred row** states. Each row is sent once to be
+filled, and one that still lacks them is decided as built, or keeps `open`.
 Where the session drew the frame, it fills the cell itself.
+
+**On a row on which no bar holds, the orchestrator weighs what handling the
+case would take, as the row says, against who meets the result and for how
+long.** How rare the state is counts in that weighing, and in no bar.
 
 - **Built.** The orchestrator's message to the framer names the case and the
   grounds, as a decision and not a proposal. A case it can decide only from the
   framer's answer, which first gave the row or its cost, goes in a message
-  after that answer, which holds such cases and rows to fill and nothing else.
-  The framer rejects none: it handles the case in an acceptance row, which
-  takes the place of the case's row, and changes what else of the frame that
-  takes. Where handling the case takes more than the row said, or cannot be
-  done, the framer writes that into the row instead, and the orchestrator
-  decides the row once more; a case that can be handled and is again decided
-  as built is handled. Where the session drew the frame, it handles the case
+  after that answer. The framer rejects none: it handles the case in an
+  acceptance row, which takes the place of the case's row, and changes what
+  else of the frame that takes. Where handling the case takes more than the row
+  said, or cannot be done, the framer writes that into the row instead, and the
+  orchestrator decides the row once more; a case that can be handled and is
+  again decided as built is handled, and a message that says so is one of the
+  messages counted below. Where the session drew the frame, it handles the case
   itself. One row of *Judgments of the run*, apart from a reading's row and with
   none of its numbers, names the cases decided as built and the grounds of each.
+  The same row says how many messages to the framer have gone out, the
+  reading's and the one about to go among them, and whether one of them put the
+  question below. The orchestrator writes it, or brings it up to date, before
+  it sends any message after the reading's, one that holds rows to fill alone
+  among them, and a session that resumes reads the count there.
 - **Deferred.** Where the case departs from a decision or a *Done when* item of
   the issue, the orchestrator first rewrites that item in the issue's body, or
   in the file that holds the body where the session has no tracker, so that the
@@ -180,15 +207,58 @@ Where the session drew the frame, it fills the cell itself.
   or fails, the row is not deferred, and an item that already took the
   exception loses it, as the rule on a kept exception below has it. Only then
   does the orchestrator write
-  `deferred <date>, <home>: <grounds>` into the row's *Decision* cell, `<home>`
-  being the home that `docs/running/the-run.md` *The run* gives a leftover
-  finding at its rungs 2 and 3, or `nothing owed` where the grounds say why
-  nobody has to act on the case later. Both writes end before the build begins.
-  The inspector reads the exception in the item, since it opens no frame, and
-  takes one whose time is not before the branch's first commit outside
-  `agentory/`, or one that stands outside the item as a note or a comment, as
-  an agent's word, and withholds. The builder names the case in `gaps.md`
-  `## Not done`, which the pull request body carries.
+  `deferred <date>, <home>: worked at the base and stops: nothing; <grounds>`
+  into the row's *Decision* cell. The words from `worked` to `nothing;` are
+  fixed, and they answer the bar on what worked at the base: a cell that would
+  need another word than `nothing` there is not a deferral, and its row is
+  built or keeps `open`. `<grounds>` open with what the two cells on the base
+  and on the built work give, then say why the other bars do not hold where one
+  comes near, and then weigh. `<home>` is the home that
+  `docs/running/the-run.md` *The run* gives a leftover finding at its rungs 2
+  and 3, or `nothing owed` where the grounds say why nobody has to act on the
+  case later. Both writes end before the build begins. The inspector reads the
+  exception in the item, since it opens no frame, and takes one whose time is
+  not before the branch's first commit outside `agentory/`, or one that stands
+  outside the item as a note or a comment, as an agent's word, and withholds.
+  The builder names the case in `gaps.md` `## Not done`, which the pull request
+  body carries.
+
+**A cell that reads `deferred` without the words from `worked` to `nothing;`
+was written before this rule.** Where the build has not begun, the orchestrator
+decides the row anew, and the rule on a kept exception below holds where the row
+ends as not deferred. Where the build has begun, the cell stands, and the
+finding round runs the row as it runs any deferred row.
+
+**Where handling a case brings a barred row, the next message asks what the
+mechanism decides.** This holds of the messages to the framer before the build
+begins. The reading's message, and a message on a row that an answer first
+gave, go as stated above. Where the answer to a message that held a case
+decided as built leaves or brings a barred row, or a row whose cell for the
+base is not filled, the orchestrator's next message decides as built each
+barred row that is worth a build and puts the question below on it, and it does
+not ask for the mechanism to be widened. That message goes only where there is
+such a row or a row to fill, and where it holds rows to fill alone it puts no
+question. The question is put once in a work item. After its answer one more
+message may go, with the cases that are then decided as built, and it is the
+last. No more than four messages go in all, the reading's among them, and the
+fourth is the last whatever it holds. Each message after the reading's may also
+hold rows to fill, and holds nothing beside cases decided as built, the question
+and rows to fill. After the last, a barred row that is not handled keeps `open`,
+and so does a row still to be filled. A row on which no bar holds is decided as
+any row is, with no message where it is deferred.
+
+**The question asks, for each barred row, which mechanism of the frame leaves
+it, what that mechanism has to know to decide right, and which fact shows this
+directly.** The orchestrator adds each such fact it has read, as a
+coordinate, and cites `skills/core/SKILL.md` *The rule a mechanism is kept
+against*. The framer answers by a mechanism that stands on such a fact and
+handles the cases, and takes out of the frame what then decides nothing, or it
+writes into each row's cell on what handling would take what it looked at and
+why no such fact serves. The framer puts the same question to itself first:
+where its handling of a case decided as built would leave a barred row, it asks
+this before it hands the row back, and the row's cell on what handling would
+take says what it found. Where the session drew the frame, it puts the question
+to itself and sends no message.
 
 **An item holds an exception that says the orchestrator deferred a case only
 while the row's *Decision* cell reads `deferred`, or between the two writes of
@@ -219,7 +289,7 @@ change at that point gets.
 
 A case that is the owner's is a row of `frame/questions.md` whose `Who can
 answer` cell reads `a person`. Where the case departs from a decision or a
-*Done when* item of the issue, or a bar below holds of it or cannot be ruled
+*Done when* item of the issue, or a bar above holds of it or cannot be ruled
 out, the default of that question is that the work item waits for the answer.
 That stops the work item as `docs/running/the-run.md` *The run* states of a default that
 leaves the issue, and a `cleared` verdict does not take the answer's place,
@@ -240,17 +310,3 @@ reads `deferred`, the build has begun and an item the case departs from holds
 no exception, the orchestrator writes no exception and sets the cell back to
 `open`. Each other item that holds an exception then loses it, by the rule on a
 kept exception above, and the rule on an `open` row above holds of the row.
-
-**A case is not deferred where one of these holds of it**, whatever handling it
-would take:
-
-- something that worked at the base no longer does in it;
-- the issue names the case itself, outside an exception the orchestrator wrote
-  for a deferral, and not only by a word that also covers it;
-- the harm the issue describes comes in it, unless only a state that the
-  merged version cannot bring about leads there, such as an entry that an
-  earlier version left.
-
-Only an answer of the owner's leaves out a case that one of these bars. A row
-that is barred and not built keeps `open`, and so does a row added after the
-first build spawn: the rule on an `open` row above holds of each.
