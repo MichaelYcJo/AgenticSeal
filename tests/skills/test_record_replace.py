@@ -6,14 +6,12 @@ a case holds every byte (#2119, A2 to A11 of its design).
 """
 
 import io
-import json
 import os
 import pathlib
 
 import conftest
 import pytest
 from conftest import census_case, load_module, mark_root, symlink_or_skip
-from test_core_start import start
 
 TARGET = "skills/implement/scripts/record_replace.py"
 
@@ -107,36 +105,25 @@ class Test_main:
         ), out
         assert f'- `frame/plan.md` line 3: "{SPAN}"' in lines, out
 
-    def test_accepts_and_names_the_places_the_hook_names(self, tmp_path, capsys):
-        """A3: over two copies of one set of records, the hook after an `Edit`
-        and the command name the same places in the same order."""
-        files = {
-            "frame/design.md": design_record(BEFORE),
-            "frame/plan.md": quoted(BEFORE),
-            "pr.md": quoted(BEFORE) + quoted(BEFORE),
-        }
-        by_command = item(tmp_path / "command", files)
-        by_hook = item(
-            tmp_path / "hook", {**files, "frame/design.md": design_record(AFTER)}
+    def test_accepts_and_names_each_place_in_path_order(self, tmp_path, capsys):
+        """A3: every copy the look finds is listed, in path and line order."""
+        directory = item(
+            tmp_path,
+            {
+                "pr.md": quoted(BEFORE) + quoted(BEFORE),
+                "frame/plan.md": quoted(BEFORE),
+                "frame/design.md": design_record(BEFORE),
+            },
         )
         code, out, _ = run(
-            capsys, by_command / "frame" / "design.md", stdin_of(BEFORE, AFTER)
+            capsys, directory / "frame" / "design.md", stdin_of(BEFORE, AFTER)
         )
         assert code == 0
-        payload = {
-            "hook_event_name": "PostToolUse",
-            "tool_name": "Edit",
-            "tool_input": {
-                "file_path": str(by_hook / "frame" / "design.md"),
-                "old_string": BEFORE,
-                "new_string": AFTER,
-            },
-        }
-        said = json.loads(start(json.dumps(payload), event="PostToolUse"))
-        context = said["hookSpecificOutput"]["additionalContext"]
-        named = [line for line in context.split("\n") if line.startswith("- ")]
-        assert len(named) == 3, named
-        assert [line for line in out.split("\n") if line.startswith("- ")] == named
+        assert [line for line in out.split("\n") if line.startswith("- ")] == [
+            f'- `frame/plan.md` line 3: "{SPAN}"',
+            f'- `pr.md` line 3: "{SPAN}"',
+            f'- `pr.md` line 6: "{SPAN}"',
+        ], out
 
     def test_accepts_and_says_the_look_found_no_place(self, tmp_path, capsys):
         """A4: the line says what the look searched and what it does not look

@@ -242,22 +242,13 @@ block's `answer:`, by the paragraph opening **A name is not folded** of
 made after the frame is committed*. Last, the fix pass
 appends the close block of every finding it answered, after its fix
 commits and the corrections its read made, because a `fixed` verdict names
-a commit that already exists, and leaves the round record uncommitted. A
-hand-back that leaves a finding open for the fold, as
-`skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
-name waits for the fold* has it, ends no pass: the orchestrator sends the
-finding to the framer, commits the fold, or the
-row that records the framer's rejection, and resumes the fix pass, or
-spawns it fresh where the paragraph opening **A fix pass takes a fresh
-spawn** above gives a fresh spawn. **On the hand-back that leaves no
-finding open for a fold, and at the end of its own pass where it leaves
-none open, the orchestrator reads whether a round
-follows the pass on the working tree, and changes none of the round record's
-lines.** The record as the pass left it reaches the branch once for the whole
-pass, in the commit of the next point, as the paragraph opening **The
-orchestrator commits its records at the points** of
-`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*
-states.
+a commit that already exists, and leaves the round record uncommitted. **On the
+crafter's hand-back, and at the end of its own pass, the orchestrator reads whether a
+round follows the pass on the working tree, and changes none of the round record's
+lines.** The record as the pass left it reaches the branch once for the whole pass, in
+the commit of the next point, as the paragraph opening **The orchestrator commits its
+records at the points** of `skills/implement/orchestration.md` *Orchestrator: the order
+inside a ticket* states.
 
 **The orchestrator types only the half of a spawn prompt that changes
 between rounds.** `skills/agent-contract/SKILL.md` reaches every agent

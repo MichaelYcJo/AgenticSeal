@@ -1421,35 +1421,20 @@ def token_thirds(turns):
     """The mean context over each third of the run, as whole numbers.
 
     **`count` answers for each value that enters; this answers for the sum.**
-    Two counts it accepted as finite can add to one that is not, and this is
-    the one site in the file that converts a derived number to an `int`. Both
-    routes end the report with stdout empty, on the report and on `--json`
-    alike: two floats near the top of the range summing to an
-    infinity, which `round` refuses; and two integers that each have a float
-    where their sum does not, which the division refuses. A single third can
-    also sum past the range on its own, so no per-turn guard reaches it.
+    Two counts it accepted as finite can add to one that is not, so the mean
+    taken from their sum is guarded here. Without the guard either route ends
+    the report with stdout empty, on the report and on `--json` alike: two
+    floats near the top of the range summing to an infinity, which `round`
+    refuses; and two integers that each have a float where their sum does
+    not, which the true division refuses with `OverflowError`. A single third
+    can also sum past the range on its own, so no per-turn guard reaches it.
 
     A mean the file cannot compute is charged 0, the direction every funnel
     here takes — never carried out as an infinity, which a reader would take
     for a measurement.
 
-    **The rule this site is one member of, and where it is enforced.**
-    Every site in this module that converts a number to an `int` carries a
-    guard: a finiteness test on the same operand in the enclosing
-    conditional, or a `try` catching both `OverflowError` and `ValueError`.
-    The class is not a list anybody maintains — `tests/skills/test_session_cost.py`
-    enumerates the sites from this file's own syntax tree and decides
-    membership by invoking Python's integer-conversion protocol on an
-    operand, so a conversion written under any name at all is a member. Add
-    an unguarded one and that check names it with its unit.
-
-    **Two shapes the rule does not reach, so nobody has to rediscover them.**
-    A **subscript** bound converts through `__index__` and is excluded,
-    because telling a derived bound from `len(inputs) // 3` needs provenance
-    the walk does not have. And the true **division** two lines up is not a
-    conversion at all: `sum(part) / len(part)` raises `OverflowError` on two
-    integers that each have a float where their sum does not, which is why
-    the `try` around it is doing work the finiteness test below cannot do."""
+    A conversion of a derived number added elsewhere in this file needs its
+    own guard: no check finds one that has none."""
     # Strictly positive, not truthy. A truthiness test on a SIGNED number
     # drops a zero and KEEPS A NEGATIVE, and the negative is the half that
     # matters: six turns whose first three carry minus ten input tokens would

@@ -13,10 +13,7 @@ implementer* holds the orchestrator's half: who runs the pass, what it is
 handed, and the commit of the round record after it. Where this file has a
 crafter's hand-back name something for the orchestrator, the orchestrator
 in its own pass acts on it as `skills/implement/SKILL.md` *The builder is
-the party that builds a phase or makes a fix pass* states. So where its
-pass meets the stop of *A fix that needs a unit the frame does not name
-waits for the fold*, the orchestrator sends the finding to the framer
-before the pass that builds the unit.
+the party that builds a phase or makes a fix pass* states.
 
 ## Read the round records first
 
@@ -56,47 +53,6 @@ design's `## Rule changes` states and the build has not written into the policy 
 paste-ready fix that writes a count or a universal contract rule 19 refuses fails that
 reading too. Where that reading fails, the fix pass writes the fix in its own words and
 says so in `answer:`.
-
-## A fix that needs a unit the frame does not name waits for the fold
-
-**A fix that needs a unit the frame does not name is built only once the
-framer's fold has designed the unit.** A unit the fix pass designs and
-builds in one act reaches the next round with no judge but its builder,
-and `skills/core/SKILL.md` *Each agent judges its own target, independently
-of the others* gives the framer what the work should be.
-
-A unit is a new name or path that the frame holds nowhere: a file or a
-directory; a function, a class, a type or a module-level name, private
-helpers among them; a hook's entry; an `agentic` subcommand or flag; a
-configuration key; a field of a record's form; or a heading of a skill, a
-document or a template. A name or path is new where the tree at the
-round's `target:` holds no part by it. The frame holds a unit where
-`frame/design.md` *Scope* or *Data & interfaces*, or the `frame/plan.md`
-row of the phase that built the code, writes the unit's name or path. A
-helper whose job the frame states, but whose name the frame does not hold,
-is a unit.
-
-Two kinds of change add no unit. One is a change to the body of a part the
-tree already holds, whether or not the frame names the part, such as a
-branch added to a function or a sentence added to a section. The other is
-a part only the tests read, such as a test module, or a helper, a fixture
-or a constant in one. So a fix that writes a helper's code into an existing
-body is not stopped: that is the stop's stated limit, and the round after
-reads such a fix as it reads any fix.
-
-Where a finding's fix needs a unit the frame does not hold, a paste-ready
-fix's among them, the fix pass builds no part of that fix and writes no
-close block for the finding, which stays open. It fixes the other
-findings. Its hand-back names the finding, the unit's name or path, and
-why neither `frame/design.md` *Scope*, nor its *Data & interfaces*, nor
-the phase's `frame/plan.md` row holds it. Once
-the orchestrator has committed the framer's fold, the fix pass that
-follows builds the unit to the fold's design and closes the finding, and
-its `answer:` names the *Scope* item the fold added. Where the framer
-rejects the decision, the fix pass that follows answers the finding by the
-route the orchestrator's row of `frame/plan.md` *Judgments of the run*
-gives it, and its `answer:` names that row.
-check: tests/text/test_the_rules_have_one_owner.py
 
 ## A fix covers the class, not the coordinate
 
@@ -186,18 +142,14 @@ tells apart, and each way it ends, with what it leaves behind. It reads the
 paths from the unit's code at the pass's HEAD, which is contract rule 12's
 second method. It holds each path with one case, naming a case of the tree
 where one holds the path and writing one where none does, and it fixes in
-the same pass each path whose case shows a defect. A fix among them that
-needs a unit the frame does not name waits, as *A fix that needs a unit the
-frame does not name waits for the fold* states. Where one path takes an
-open set of inputs, one case holds the path, and the `answer:` states the
-rule the path decides by and lists no shapes, as
-`skills/code-review/the-rounds.md` *Orchestrator: the rounds end with a
-verifying round* has a fix state a rule, since a list of an open set gains
-a shape at each pass. A finding the pass closes `rejected`, or leaves
-to another home, owes no list. The close's `answer:` names each path into
-and out of the unit with the case that holds it. Each list this section
-asks of an `answer:` stays in its one line of prose, which the verifying
-round reads as a claim and no script reads.
+the same pass each path whose case shows a defect. Where one path takes an open set of
+inputs, one case holds the path, and the `answer:` states the rule the path decides by
+and lists no shapes, as `skills/code-review/the-rounds.md` *Orchestrator: the rounds end
+with a verifying round* has a fix state a rule, since a list of an open set gains a
+shape at each pass. A finding the pass closes `rejected`, or leaves to another home,
+owes no list. The close's `answer:` names each path into and out of the unit with the
+case that holds it. Each list this section asks of an `answer:` stays in its one line of
+prose, which the verifying round reads as a claim and no script reads.
 check: tests/text/test_review_axes.py
 
 ## The narrow set, then the read of the range

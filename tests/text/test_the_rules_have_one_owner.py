@@ -159,10 +159,6 @@ OUTSIDE_THE_REVIEW = ("skills", "writing-style", "outside-the-review.md")
 CONTRACT = ("skills", "agent-contract", "SKILL.md")
 THE_CORES_PLACES = "the opening paragraph of `skills/core/SKILL.md`"
 WHAT_THE_GATE_RUNS = "`docs/running/the-broad-gate.md` *What the gate runs*"
-UNIT_STOP = (
-    "`skills/implement/fix-pass.md` *A fix that needs a unit the frame does "
-    "not name waits for the fold*"
-)
 FRAME_GUIDE = (
     "`agents/framer.md` *A frame states the plan and leaves the code to the build*"
 )
@@ -468,16 +464,6 @@ RULES = {
             ),
         },
     ),
-    # #1614: a fix pass designed and built a unit no frame named, and a fix
-    # that adds one was followed by a later finding on what it closed about
-    # twice as often as one that adds none. The fix pass stops at such a
-    # unit and the framer's fold designs it first, and the three files that
-    # route or design that fold cite the stop.
-    "32 a fix that needs a unit the frame does not name waits for the fold": (
-        FIX_PASS_PROCEDURE,
-        (),
-        {DECISIONS: UNIT_STOP, ORCH: UNIT_STOP, FOLD: UNIT_STOP},
-    ),
     # #1633: records stated the base, the version and what other work items
     # had done as present values, which a cut, a rename, another pull
     # request's merge or a tag made false with no commit on the work item's
@@ -499,8 +485,8 @@ RULES = {
     # numbers the build proved wrong, and stated one fact in several places,
     # so each wrong sentence cost a finding, a fix pass and a fold. The
     # framer's definition holds what a frame states and what it leaves to
-    # the build, and the design template and the unit fold, which a framer
-    # fills, cite it there. The orchestrator's citation is held in its
+    # the build, and the design template and the fold's file, which a framer
+    # fills or works from, cite it there. The orchestrator's citation is held in its
     # section by `tests/behaviour/test_waiver_decided_at_start.py`.
     "35 a frame states the plan and leaves the code to the build": (
         FRAMER,
@@ -1050,10 +1036,10 @@ def test_a_decision_after_the_frame_is_written_into_the_frame_in_place():
         # The rewrite, in every section of every frame file (H1).
         "rewrites in place, with `Edit` or with `agentic replace`, each "
         "statement of the decision's fact in every section of every frame file",
-        # Each tool names the places still holding the replaced words, and the
-        # orchestrator reads them (#2119).
-        "each of the two names the places in the work item's records that still "
-        "hold the replaced words",
+        # `agentic replace` names the places still holding the replaced words,
+        # and the orchestrator reads them (#2119).
+        "`agentic replace` names in its own output the places in the work item's "
+        "records that still hold the replaced words",
         "the orchestrator reads each named place and rewrites each one that "
         "states the decision's fact",
         "Git keeps the text each rewrite replaced.",
@@ -1839,17 +1825,12 @@ def test_the_framers_fold_answers_a_gap_and_a_handover_the_build_could_not_keep(
     stated, reach the framer as decisions. The fold answers a gap with a
     handover, a `chosen` row or a `left to the build` row, names the phase
     that rebuilds a choice that differs from what was built, and rewrites
-    the handover or the row. The unit fold
-    speaks of a handover where it spoke of a format another person or
-    program reads. Whether the paragraphs read that way is the proofer's to
-    read."""
+    the handover or the row. Whether the paragraph reads that way is the
+    proofer's to read."""
     text = flat(*FOLD)
     lead = "You have two routes back: a decision's fold, and the review chain's regression."
     start = text.index(lead)
     routes = text[start : text.index("check:", start)]
-    unit_lead = "A fold sent for a unit a fix needs designs the unit before the build"
-    start = text.index(unit_lead)
-    unit = text[start : text.index("check:", start)]
     missing = [
         f"{where}: {fact!r}"
         for where, paragraph, fact in (
@@ -1873,15 +1854,12 @@ def test_the_framers_fold_answers_a_gap_and_a_handover_the_build_could_not_keep(
                 routes,
                 "a handover or a `chosen` row a builder could not build as stated",
             ),
-            ("the unit fold", unit, "the handover"),
         )
         if fact not in paragraph
     ]
     assert not missing, (
         f"`skills/implement/fold-and-reframe.md` no longer says {missing}"
     )
-    # The words the unit fold used for a handover before #1712.
-    assert "the format another person or program reads" not in unit, unit
 
 
 def builders_reading():
@@ -1935,11 +1913,9 @@ def test_the_builder_reads_the_frames_silence_by_one_rule():
             # The departure a handover or a `chosen` row the build cannot
             # keep is.
             "that the build cannot keep as stated is such a *no*",
-            # The guide the rule cites for what a frame states (H4), the
-            # fix pass's stop it defers to, and the section that sends a gap
-            # to the framer.
+            # The guide the rule cites for what a frame states (H4), and the
+            # section that sends a gap to the framer.
             FRAME_GUIDE,
-            UNIT_STOP,
             "`skills/implement/decisions-after-the-frame.md` *Orchestrator: a "
             "decision made after the frame is committed*",
         )
@@ -2081,9 +2057,9 @@ def test_a_gap_and_a_handover_the_build_could_not_keep_are_written_into_the_fram
 
     #1939, design rows A1, A3 and A11 and H5: each such decision reaches a
     framer only where it leaves a design choice open, by the test the
-    `Planning` row of *Under agentic* gives, or where a fix needs a unit the
-    frame does not name. The removal and the narrowing are gone. #2065, design
-    H1: every other decision is the orchestrator's rewrite in place alone.
+    `Planning` row of *Under agentic* gives. The removal and the narrowing
+    are gone. #2209: a fix that needs a new part is no such case by itself,
+    which the policy root states. #2065, design H1: every other decision is the orchestrator's rewrite in place alone.
     Whether each sentence draws the line in the same place is the proofer's
     to read. #2032 moved the paragraphs to
     `skills/implement/decisions-after-the-frame.md`."""
@@ -2116,7 +2092,6 @@ def test_a_gap_and_a_handover_the_build_could_not_keep_are_written_into_the_fram
                 "fail, or in what a phase not yet built builds",
             ),
             ("the framer's answer", answer, "*Under agentic*"),
-            ("the framer's answer", answer, UNIT_STOP),
             (
                 "the framer's answer",
                 answer,
@@ -2131,6 +2106,11 @@ def test_a_gap_and_a_handover_the_build_could_not_keep_are_written_into_the_fram
                 "the builder's read of the range",
                 flat(*IMPLEMENT),
                 "or sends it to a framer where it leaves a design choice open",
+            ),
+            (
+                "the policy root",
+                flat(*AGENT_SET),
+                "A fix that needs a new part is no such case by itself.",
             ),
         )
         if fact not in text
@@ -2475,15 +2455,11 @@ def pr_md_owner():
     return flattened(text[start : text.index("\n\n**Where `config.json`", start)])
 
 
-def test_a_changed_quote_is_named_by_the_hook_or_by_agentic_replace():
+def test_a_changed_quote_is_named_by_agentic_replace():
     """#2119, design A14. The orchestrator rewrites a quote whose source
-    changed, and either of two looks names it after the edit of the source:
-    the `PostToolUse` hook after an `Edit`, and `agentic replace`."""
+    changed, which `agentic replace` names after the edit of the source."""
     text = flattened(read(*PR_FIRST_PART))
-    fact = (
-        "`hooks/edit-leaves-copies.py`, or `agentic replace` names it after the "
-        "edit of its source"
-    )
+    fact = "`agentic replace` names it after the edit of its source"
     assert fact in text
 
 
