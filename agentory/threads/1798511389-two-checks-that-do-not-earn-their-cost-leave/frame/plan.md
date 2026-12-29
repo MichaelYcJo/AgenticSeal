@@ -18,7 +18,7 @@
 
 ## Overlap with the release
 
-The issue orders #2204 before #2205 and #2206. Read on 2026-12-29, neither has a branch or a frame. Both remove other rows of `agentory/follow-up.md`.
+The run takes #2204 before #2205 and #2206. Read on 2026-12-29, neither has a branch or a frame. Both remove other rows of `agentory/follow-up.md`.
 
 | Work item | Where both change | Merges first | Grounds |
 |---|---|---|---|

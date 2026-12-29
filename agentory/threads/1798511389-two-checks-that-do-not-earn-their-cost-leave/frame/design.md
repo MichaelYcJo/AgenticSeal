@@ -36,7 +36,7 @@ The work changes no flow a user follows.
 
 | # | Handover | Read by |
 |---|---|---|
-| H1 | The first part of a rebuilt module's record: the mutation table of each module written anew or with a case changed beyond its place, its name or the class around it. For a module whose cases were only moved, in its place, the number of items pytest collects from the old files before and from the new files after, which are equal, with the command that printed each. That a moved case is unchanged is the review's to read. What the section says of where a table's mutants sit, how they run and when the old files' column runs stays | the contributor who rebuilds a module, and the reviewer of that change |
+| H1 | The first part of a rebuilt module's record: the mutation table of each module written anew, or with a case added, cut, merged or changed beyond its place, its name or the class around it. For modules whose cases were only moved, in its place, the number of items pytest collects from the old files before and from the new files after, the census case left out of both, which are equal, with the command that printed each. One count covers a group, the modules rebuilt together, and an old file that keeps cases for a later group is counted both before and after. That a moved case is unchanged is the review's to read. Where a table's mutants sit, how they run and when the old files' column runs stays, but for the sentence on a case in a file with no `TARGET`: it speaks of a changed case and of the definitions the case reads that the change added or altered | the contributor who rebuilds a module, and the reviewer of that change |
 
 ## Rule changes
 
