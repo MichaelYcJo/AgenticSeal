@@ -25,6 +25,14 @@ answerer: the broad run
 state: open
 ```
 
+```aicd
+unverified: 4
+item: The run after the fix of round 1: a session that takes over among the messages writes how many went out
+answerer: before the preflight: the orchestrator, as the row of `frame/plan.md` *Judgments of the run* on the run taken again states
+state: closed
+closure: ran `claude -p '<prompt>' --plugin-dir '<clone of f5491341e>' --model claude-opus-5-6` at `f5491341e`: one session under the fixed text took over run A's start state, wrote into the row on cases decided as built that three messages have gone out, its own among them, and that its own puts the question, before it reported the message; it left the third row undeferred and wrote no exception for it. USD 1.96. The commit after it rewraps the text and changes no word
+```
+
 ## Not done
 
 The build took the two runs of `frame/plan.md` *Phases* on the real path

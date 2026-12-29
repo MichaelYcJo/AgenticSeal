@@ -49,6 +49,11 @@ test_a_barred_row_brought_by_a_built_case_asks_about_the_mechanism: pin "how man
 messages to the framer have gone out" and "commits it before it sends any message after the reading's".
 ```
 
+```aicd
+verdict: fixed f5491341e
+answer: The row on cases decided as built now says how many messages have gone out and whether the question was put, and the orchestrator writes it before each message after the reading's. The paste-ready fix also had the row committed before each message; that clause is left out, since `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*, the paragraph opening **The orchestrator commits its records at the points**, commits no record at such a step, so a resumed session reads the row in the working tree. S9 and H2 follow, and S9 says what stays uncounted, the reading's own message until the framer has answered it. Held by test_the_count_of_the_messages_stands_in_a_record_before_each_goes, seen red by `agentic red --from dc2e4b4e6` over the section. Cases that drive another program: none in tests/text/test_a_case_the_frame_leaves_out_is_run.py. The search of the evidence line, run again after the last fix commit, prints the row's new sentence, the places that cite the bound, and the frame's S9, which are right as they stand.
+```
+
 ### 2. The sentence on what "each of these messages" may hold also covers the reading's message, which holds the proposals, and no case holds the sentence that excepts it
 
 ```aicd
@@ -80,6 +85,11 @@ test_a_barred_row_brought_by_a_built_case_asks_about_the_mechanism, two facts:
   "stated above",
   "Each message after the reading's may also hold rows to fill, and holds nothing "
   "beside cases decided as built, the question and rows to fill",
+```
+
+```aicd
+verdict: fixed f5491341e
+answer: The sentence now reads "Each message after the reading's", in the section and in H2, and test_a_barred_row_brought_by_a_built_case_asks_about_the_mechanism pins it and the sentence that has the reading's message go as stated above, seen red on the old text by the same run. Cases that drive another program: none in tests/text/test_a_case_the_frame_leaves_out_is_run.py. The account of the read, at 297ddd87a: `agentic range agentory/threads/1798503342-a-case-that-worked-is-deferred-as-rare --from dc2e4b4e6 --out <scratch>/range.txt` printed 367 lines at f5491341e, read to line 367; the commit after it rewraps the two paragraphs and changes no word, read in its own hunks. The sample `git grep -n -i -E 'in no record|these messages|how many messages|messages went out|count and the question' -- . ':!agentory/threads' ':!docs/experiments'` printed no other statement the fix makes false. What it did not reach is a statement of the fact in other words.
 ```
 
 ## Confirmations
